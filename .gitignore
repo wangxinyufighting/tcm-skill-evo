@@ -20,3 +20,4 @@ tests/*
 .DS_Store
 *.zip
 phase*.sh
+!tests/test_foundation.py

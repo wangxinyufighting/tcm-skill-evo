@@ -1,5 +1,7 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
+**v8 第 1、2 步**：[先修底座、先量信号](docs/foundation_v8.md)。`scripts/eval_foundation.py` 在 test500 上做零样本 / 空知识包 / 候选药表 / 候选药表 + 全量医案四组对比；`scripts/measure_signal.py` 只读已有 steps 文件测量候选之间有没有可学的差异（不调 API）。
+
 新增实验入口：[`scripts/evolve_knowledge.py`](scripts/evolve_knowledge.py)。使用**原始主治全文、多视角知识检索、药方及生成时依据、多维评分、跨批次经验及独立门控**；支持通过 `--reuse_run` 复用历史候选，旧流程保持不变。当前使用方式见 [v7 多方案对比与技能迭代](docs/knowledge_exploration_v7.md)。
 
 v7 的主线是“多方案 → 评分 → 同病例优劣对比 → 总结/修订技能 → 后续批次继续使用”：工作技能直接进入部分常规探索候选，不等待支持票、配对试用或门控。默认 4 个知识视角中的 syndrome/integrated 使用适用的工作技能，其余保留正式库基线；仍按批次更新。三类库表示成熟程度；配对试用默认关闭，独立门控只负责正式晋升。F1 相同时，已知知识支持指标的明确优势也可产生偏好对。v5 的 [流程](docs/knowledge_evolution.md)、[判断清单](docs/knowledge_judgment_rules.md) 及 [v6 配对试用版](docs/knowledge_cultivation_v6.md) 保留为历史说明。
