@@ -64,3 +64,39 @@ python scripts/measure_signal.py runs/knowledge_v7_auditfix64 runs/knowledge_v7_
 ## 还没做的（下一步）
 
 底座通过后，再把 `FoundationRetriever` / `FoundationPolicy` 接入 `KnowledgeEvolver`（需要新的协议版本和新运行目录）。为了不破坏旧运行的哈希校验，这一步留到第 1 步结果出来后再改。
+
+## 第 1、2 步结果（test500，2026-11-14）与之后的调整
+
+- `cases`（只给全量医案）0.430，是最好的底座；候选药表放进提示词有害（`table − empty` −0.035，`table_cases − cases` −0.034，均 p<0.001）。
+- 加药表后"症状覆盖 / 有据用药"上升而 F1 下降：药–症知识指标与 F1 方向相反。
+- v7 的 steps：平均 0.158、上限 0.261（低于零样本 0.252），信号主要来自底座缺陷，不能用来判断新底座。
+
+于是：
+
+1. **知识库退出生成和奖励**：底座只给全量医案；评分只用 F1、soft F1（同功效类别半分）、治法级 category F1（`foundation/judge.py`，功效类别分布重合）；优劣对只按 F1 差，没有知识同分比较。旧的 v7 流程若还要跑，加 `--set knowledge.knowledge_tiebreak=false`（没有改 `configs/default.yaml` 的默认值，以免旧运行续跑时协议不一致）。
+2. **新底座上换候选再量信号**：`scripts/signal_strategies.py`。
+3. **噪声对照**：同一策略（free）以温度 0.7 独立采样 4 次。每次采样用单独的缓存库，提示词完全相同，断点续跑不会重复付费。
+4. **按结果分岔**：报告第一行给出判定。
+
+## 第 3 步：策略候选 vs 噪声底噪（`scripts/signal_strategies.py`）
+
+| 候选 | 内容 | API |
+|---|---|---|
+| copy | 照抄最相似医案 C1 | 不调 |
+| vote | 前 5 医案按相似度加权投票，味数取医案味数的加权平均 | 不调 |
+| free | LLM 看医案自由开方（与底座 `cases` 组同一提示词，温度 0） | 调 |
+| select | LLM 选方加减，处方 = 底方 − remove + add（第 2 阶段的提示词） | 调 |
+| free_s0..s3 | 噪声组：free 以温度 0.7 独立采样 4 次 | 调 |
+
+```bash
+python scripts/signal_strategies.py --out runs/signal_v8_mock --llm mock --n 40          # 流程检查
+python scripts/signal_strategies.py --out runs/signal_v8_train500 --set llm.workers=8      # 训练集前 500 例（之后学技能的分布）
+python scripts/signal_strategies.py --out runs/signal_v8_val500 --split val --set llm.workers=8   # 可选：与测试同分布
+python scripts/measure_signal.py runs/signal_v8_train500/strategies runs/signal_v8_train500/noise
+```
+
+- 医案记忆为全部训练集，只排除病例自己，所以训练病例同描述的兄弟病例仍可被检索到，与测试时一致。
+- 判定：**无先例**子集上，策略组的"上限−平均"减噪声组的"上限−平均" ≥ `--margin`（默认 0.03）→ 通过。报告同时给配对 bootstrap 的 95% CI。
+- 报告还包括：各子集、各策略的 F1 / soft F1 / category F1；事后最好策略的分布；按 PTM 20 个病证类别（cat）的各策略 F1 与两组上限−平均（"先统计"那一半，通过后用于"后总结"）；soft F1、category F1 与 F1 的同向性检查。
+- 输出 `strategies/steps/`、`noise/steps/`，格式与训练运行一致，`measure_signal.py` 可直接读。
+- 费用：free、select 和 4 次噪声采样共 6 × n 次请求，约为底座单组的 6 倍（底座五组 500 例共 $0.63，按此估算 500 例约 $0.8）。

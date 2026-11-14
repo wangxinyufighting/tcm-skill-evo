@@ -33,6 +33,7 @@ from tcmskill.foundation import (
     FoundationRetriever,
     install_mock_handler,
 )
+from tcmskill.foundation.judge import category_f1
 from tcmskill.foundation.policy import FOUNDATION_RX_SYSTEM, build_user
 from tcmskill.knowledge import digest
 from tcmskill.knowledge_evolution import atomic_json, load_kb
@@ -86,6 +87,7 @@ def score_row(judge, res, case, output, table, cases):
     s["table_gold_recall"] = (len(gold & table_herbs) / len(gold)) if table and gold else None
     s["cases_gold_recall"] = (len(gold & case_herbs) / len(gold)) if cases and gold else None
     s["c1_sim"] = cases[0]["sim"] if cases else None
+    s["category_f1"] = category_f1(pred, case.herbs, res.herb_info.categories) if output["ok"] else 0.0
     return {"cid": case.cid, "output": output, "scores": s,
             "support": {k: a["support"][k] for k in ("positive_terms", "covered_terms", "unknown_herbs")}}
 
@@ -118,7 +120,7 @@ def reference_rows(retriever, res, cases_list, subs):
 
 def report(summary, refs, comparisons, args, usage):
     lines = [f"# 底座四组对比（{args.split} 前 {args.n} 例，同一中性提示词）", ""]
-    head = "| 组别 | " + " | ".join(t for _, t in SUBSETS) + " | P | R | 味数 | 有效率 | soft F1 | 处方在表内 | 处方在医案内 | 照抄 C1 |"
+    head = "| 组别 | " + " | ".join(t for _, t in SUBSETS) + " | P | R | 味数 | 有效率 | soft F1 | 治法级 F1 | 处方在表内 | 处方在医案内 | 照抄 C1 |"
     lines += [head, "|" + "---|" * (head.count("|") - 1)]
 
     def g(d, k, digits=3):
@@ -129,9 +131,9 @@ def report(summary, refs, comparisons, args, usage):
         o = s.get("overall", {})
         cells = [g(s.get(name), "f1") for name, _ in SUBSETS]
         lines.append(f"| {arm} | " + " | ".join(cells) + f" | {g(o, 'p')} | {g(o, 'r')} | {g(o, 'len_pred', 1)} | "
-                     f"{g(o, 'valid_output')} | {g(o, 'soft_f1_optimal')} | {g(o, 'pred_in_table')} | {g(o, 'pred_in_cases')} | {g(o, 'copy_c1')} |")
+                     f"{g(o, 'valid_output')} | {g(o, 'soft_f1_optimal')} | {g(o, 'category_f1')} | {g(o, 'pred_in_table')} | {g(o, 'pred_in_cases')} | {g(o, 'copy_c1')} |")
     lines.append("| 参照：照抄 C1（不调 LLM） | " + " | ".join(f"{refs[n]:.3f}" if n in refs else "—" for n, _ in SUBSETS)
-                 + " | — | — | — | — | — | — | — | 1.000 |")
+                 + " | — | — | — | — | — | — | — | — | 1.000 |")
     lines += ["", "## 材料质量（事后诊断，用到原方）", "", "| 组别 | 候选药表覆盖原方 | 前 5 医案合并覆盖原方 | C1 相似度 | 症状覆盖率 | 有据用药比例 | 配伍风险数 |",
               "|---|---|---|---|---|---|---|"]
     for arm, s in summary.items():

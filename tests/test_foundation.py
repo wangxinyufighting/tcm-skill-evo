@@ -99,3 +99,35 @@ def test_measure_signal(tmp_path):
     assert abs(r["oracle_minus_mean"] - 0.05) < 1e-9 and r["learnable"]
     assert r["pairs_one_herb_diff_rate"] == 1.0
     assert r["per_view_kind_f1"]["case/explore"]["n"] == 1
+
+
+def test_judge_category_and_pairs_without_knowledge_tiebreak():
+    from tcmskill.foundation.judge import FoundationJudge, category_f1, preference_pairs
+
+    cats = {"黄芪": {"补虚药"}, "白术": {"补虚药"}, "防风": {"解表药"}, "甘草": {"补虚药", "清热药"}}.get
+    assert category_f1(["黄芪"], ["白术"], cats) == 1.0          # 不同药、同治法
+    assert category_f1(["防风"], ["白术"], cats) == 0.0
+    res = make_res()
+    res.herb_info = SimpleNamespace(categories=cats, same_category=lambda a, b: bool(cats(a) & cats(b)))
+    res.incompat = SimpleNamespace(violations=lambda herbs: [])
+    judge = FoundationJudge(res)
+    a, b = judge.scores(["黄芪", "甘草"], ["黄芪", "白术"]), judge.scores(["防风"], ["黄芪", "白术"])
+    assert a["f1"] == 0.5 and a["soft_f1"] > a["f1"] and b["f1"] == 0.0
+    assert judge.scores([], ["黄芪"], ok=False)["valid_output"] == 0
+    same = judge.scores(["白术", "防风"], ["黄芪", "白术"])
+    pairs = preference_pairs([a, b, same])
+    assert {(p["better"], p["worse"]) for p in pairs} == {(0, 1), (2, 1)}   # F1 相同的 0、2 不成对
+
+
+def test_copy_vote_and_select_parsing():
+    from tcmskill.foundation.strategies import SelectEditPolicy, copy_c1, vote
+
+    nbs = [{"sim": 0.9, "text": "甲", "herbs": ["黄芪", "白术", "防风"]}, {"sim": 0.5, "text": "乙", "herbs": ["黄芪", "甘草"]}]
+    assert copy_c1(nbs) == ["黄芪", "白术", "防风"] and copy_c1([]) == []
+    assert vote(nbs) == ["黄芪", "白术", "防风"]                 # 味数 = 加权平均 2.6 → 3
+    res = make_res()
+    policy = SelectEditPolicy(res)
+    case = SimpleNamespace(cid="t", text="自汗")
+    data = {"base": "C2", "remove": ["甘草"], "add": [{"name": "白术", "cue": "自汗"}], "herbs": ["乱写"]}
+    out = policy.run(FakeLLM(data), [case], [nbs])[0]
+    assert out["ok"] and out["base"] == "C2" and out["herbs"] == ["黄芪", "白术"]
