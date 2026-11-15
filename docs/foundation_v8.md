@@ -113,3 +113,20 @@ python scripts/analyze_signal.py runs/signal_v8_train500 --copy_sim 0.9 --folds 
 1. **上限对上限**：每例 max(策略组) − max(噪声组)，配对 bootstrap 的 95% CI；判定仍以无先例子集 ≥ 0.03 为准，并注明 CI 下限是否也过阈值。"上限−平均"会被 copy / vote 较低的平均水平撑大，这里改为直接比两组能达到的上限。
 2. **交叉验证的策略选择器**：特征只用事前可知的量（C1 相似度、C1 与 C2 的相似度差、是否并列、病证类别 cat 独热、描述长度取对数，另加 C1 的味数——v4 学到的照抄规则用过它）。两种学习器：逐策略回归 F1 后取最大（梯度提升树），多分类预测最好策略（逻辑回归）。按描述分组 K 折（同描述不跨折），重复多次取平均。对照：全用 free、照抄规则（C1 相似度 ≥ 0.9 且无并列 → copy，否则 free）、各单一策略、事后上限；配对 bootstrap 给选择器 − free、选择器 − 照抄规则 + free。
 3. 读法：上限对上限通过只说明策略之间的差异超过采样噪声；选择器显著好于"照抄规则 + free"，才说明这些差异事前可利用。
+
+## 动手前的两个诊断：治法（`scripts/diagnose_principle.py`）
+
+功效类别来自 PTM herb_category（30 类）；每味药 1 份权重平分到它的类别上，治法级 category F1 = 2·Σmin / (Σ预测 + Σ原方)。
+
+```bash
+# 1. 治法可预测性（不调 API）：训练集上拟合，val 选 Ridge alpha，test500 上与底座实际处方的 category F1 比
+python scripts/diagnose_principle.py predict --foundation_dir runs/foundation_test500 --out runs/principle_diag
+# 2. 治法神谕（约 500 次调用；base 与 eval_foundation 的 cases 组提示相同，走缓存不重复付费）
+python scripts/diagnose_principle.py oracle --out runs/principle_diag --set llm.workers=8
+# 可选：再加"预测的治法"作提示（可部署版本，再 500 次）
+python scripts/diagnose_principle.py oracle --out runs/principle_diag --arms base,oracle,predicted --set llm.workers=8
+```
+
+- predict 的预测器：训练集平均构成（prior）、C1 的构成、kNN5 / kNN20 相似度加权平均、Ridge（字符 1–3 元 TF-IDF → 30 维构成）。每个还给一行"味数换成原方"的诊断，区分构成比例和味数各自预测得如何。参照是底座各组（cases / zeroshot / table_cases）实际开出的处方的 category F1，并给配对 bootstrap。
+- 注意：category F1 的底很高，常数预测（训练集平均构成）在 test 前 60 例上已有约 0.40，所以 0.52 的意义要对照 prior 来读。
+- oracle：底座 cases 组提示 + 一栏【治法提示】（原方各功效类别约几味）。报告药物 F1、category F1（检查是否按提示开方）、soft F1、味数，以及 oracle − base 的配对 bootstrap；无先例子集上 Δ ≥ 0.03 且 CI 下限 > 0 判为"判对治法有用"。
