@@ -1,7 +1,7 @@
-"""候选生成器 G0–G3 与统一的候选集合接口（基线也走这个接口，保证预算可比）。
+"""同预算基线（第 2 版 4.3）：底座单方、重采样、照抄前 K 医案、程序分型组方、未学习的一次列 K 种治法。
 
-候选 = {"herbs": [...], "source": "G0" / "G1:C2" / "G2:t1" / "G3:s0" / "LIST:h1", "principle": [类别集合]}。
-G0、G3 和"一次列 K 种治法"要调 LLM；G1、G2 是程序。
+程序基线成本为零，只作表格里的对照行（基线，非上限），不用于判断 agent 这条路能不能走。
+候选 = {"herbs": [...], "source": ..., "principle": [类别集合], "principle_text": ""}。
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from .. import prompts as P
 from ..foundation.policy import CASES_TITLE, FOUNDATION_RX_SYSTEM, FoundationPolicy
 from ..foundation.policy import install_mock_handler as _install_rx
 from ..llm import LLMRequestError, build_llm
+from .ledger import unit_hash
 from .principle import (
     Categories,
     cat_f1,
@@ -23,46 +24,17 @@ from .principle import (
     type_prescription,
 )
 
-SKILL_TITLE = "【开方技能】（由已揭晓病例总结；只是参考，与病例原文冲突时以原文为准）"
+
+def candidate(herbs, source, cats: Categories, principle_text=""):
+    return {"herbs": list(herbs), "source": source, "principle": cats.cat_set(cats.vec(herbs)), "principle_text": principle_text}
 
 
-def candidate(herbs, source, cats: Categories):
-    return {"herbs": list(herbs), "source": source, "principle": cats.cat_set(cats.vec(herbs))}
+# ---------------------------------------------------------------------- 底座单方 / 重采样
+class BasePolicy(FoundationPolicy):
+    """底座 cases 组提示（逐字相同，走缓存）。"""
 
-
-# ---------------------------------------------------------------------- G0 / G3
-class MainPolicy(FoundationPolicy):
-    """底座 cases 组提示 +（可选）医案旁标注治法类别集合 +（可选）技能文档。没有技能、不标注时与底座提示逐字相同。"""
-
-    def __init__(self, res, cats: Categories, annotate=True, **kw):
-        super().__init__(res, **kw)
-        self.cats, self.annotate, self.docs = cats, annotate, {}
-
-    def render(self, neighbors):
-        lines = []
-        for i, n in enumerate(neighbors, 1):
-            line = P.render_candidate(i, n["text"], n["herbs"], n["sim"])
-            if self.annotate:
-                line += f"\n   治法类别：{'、'.join(self.cats.cat_set(self.cats.vec(n['herbs']))) or '（无）'}"
-            lines.append(line)
-        return "\n".join(lines)
-
-    def messages(self, case, table, cases):
-        parts = [f"【病例原文】\n{self.res.text(case)}"]
-        if cases is not None:
-            parts.append(CASES_TITLE + "\n" + (self.render(cases) or "（无）"))
-        doc = self.docs.get(case.cid)
-        if doc:
-            parts.append(SKILL_TITLE + "\n" + doc)
-        parts.append("请输出 JSON。")
-        return [{"role": "system", "content": self.system}, {"role": "user", "content": "\n\n".join(parts)}]
-
-    def generate(self, llm, cases, neighbors, docs=None, desc="G0"):
-        self.docs = docs or {}
-        try:
-            return self.run(llm, cases, [None] * len(cases), neighbors, desc=desc)
-        finally:
-            self.docs = {}
+    def generate(self, llm, cases, neighbors, desc="base"):
+        return self.run(llm, cases, [None] * len(cases), [nb[:5] for nb in neighbors], desc=desc)
 
 
 def sample_llm(cfg, temperature, cache_path, log_path):
@@ -161,6 +133,13 @@ def install_mock_handlers(llm):
     if isinstance(llm, MockLLM) and not hasattr(MockLLM, f"_h_{LIST_TASK}"):
         setattr(MockLLM, f"_h_{LIST_TASK}", staticmethod(
             lambda meta: {"hypotheses": [{"herbs": list(c)[:10]} for c in (meta.get("cases") or [["甘草"]])[:meta.get("k", 3)]]}))
+
+
+def k_uniform(cid, budget, k_max=3, seed=0) -> int:
+    """平均分配：按病例 ID 哈希确定性地给 floor(B) 或 ceil(B) 个，使平均方数等于预算。"""
+    base = int(np.floor(budget))
+    k = base + (unit_hash("uniform", seed, cid) < budget - base)
+    return int(min(max(k, 1), k_max))
 
 
 # ---------------------------------------------------------------------- 集合

@@ -1,13 +1,20 @@
-"""账本：记账单位是"文档的某个版本"。配对 = 同一病例上提供 / 不提供该文档的主方。
+"""账本：记账单位是"技能文档的某个版本"或"某一种知识资源"（res:名称，版本记 0）。
+配对 = 同一病例上提供 / 不提供该项时 agent 的主方。
 
 止损（默认开）：配对数 ≥ min_pairs 且 ΔF1 的 95% 置信区间上界 < 0 → 退回上一版本。
 这是流程里唯一的自动规则，发生在使用之后，不是入库前的门控。
 """
 from __future__ import annotations
 
+import hashlib
+
 import numpy as np
 
-from .policy import unit_hash
+
+def unit_hash(*parts) -> float:
+    """[0, 1) 的确定性哈希，用于抽样与平均分配。"""
+    h = hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest()
+    return int(h[:12], 16) / 16 ** 12
 
 
 def sampled(cid, seed, p) -> bool:
