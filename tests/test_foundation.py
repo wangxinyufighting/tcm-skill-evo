@@ -131,3 +131,15 @@ def test_copy_vote_and_select_parsing():
     data = {"base": "C2", "remove": ["甘草"], "add": [{"name": "白术", "cue": "自汗"}], "herbs": ["乱写"]}
     out = policy.run(FakeLLM(data), [case], [nbs])[0]
     assert out["ok"] and out["base"] == "C2" and out["herbs"] == ["黄芪", "白术"]
+
+
+def test_rank_metrics():
+    import math
+
+    from tcmskill.foundation.judge import rank_metrics
+
+    m = rank_metrics(["a", "x", "b", "a"], ["a", "b", "c"])
+    assert m["p@5"] == 2 / 5 and m["r@5"] == 2 / 3 and m["p@10"] == 2 / 10
+    ideal = 1 + 1 / math.log2(3) + 1 / math.log2(4)
+    assert abs(m["ndcg@5"] - (1 + 1 / math.log2(4)) / ideal) < 1e-9
+    assert rank_metrics([], ["a"])["ndcg@10"] == 0.0

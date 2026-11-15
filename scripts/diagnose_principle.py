@@ -41,6 +41,7 @@ from tcmskill.stats import SeenStore
 from tcmskill.utils import setup_logging
 
 HINT_TITLE = "【治法提示】（本例处方应有的功效类别构成；数字为大约几味药，一味药属多类时平分）"
+HINT_TITLE_SET = "【治法提示】（本例处方应包含的主要功效类别）"
 
 
 # ---------------------------------------------------------------------- 类别向量
@@ -56,7 +57,10 @@ class Categories:
             v[self.index[c]] = w
         return v
 
-    def hint(self, v, min_weight=0.25) -> str:
+    def hint(self, v, min_weight=0.25, level="counts") -> str:
+        if level == "set":   # 只给主要类别，不给味数（diagnose_hypotheses leak 显示带味数的构成泄漏严重）
+            items = sorted(((w, c) for c, w in zip(self.names, v) if w >= 0.5), reverse=True)
+            return "、".join(c for _, c in items) or "（无）"
         items = sorted(((w, c) for c, w in zip(self.names, v) if w >= min_weight), reverse=True)
         return "、".join(f"{c} {round(w * 2) / 2:g}" for w, c in items) or "（无）"
 
@@ -221,15 +225,15 @@ def cmd_predict(args):
 class HintPolicy(FoundationPolicy):
     """底座 cases 组同一提示词，在医案之后加一栏治法提示。"""
 
-    def __init__(self, res, hints: dict[str, str], **kw):
+    def __init__(self, res, hints: dict[str, str], title=HINT_TITLE, **kw):
         super().__init__(res, **kw)
-        self.hints = hints
+        self.hints, self.title = hints, title
 
     def messages(self, case, table, cases):
         msgs = super().messages(case, table, cases)
         user = msgs[1]["content"]
         tail = "请输出 JSON。"
-        msgs[1] = {"role": "user", "content": user[: -len(tail)] + f"{HINT_TITLE}\n{self.hints[case.cid]}\n\n" + tail}
+        msgs[1] = {"role": "user", "content": user[: -len(tail)] + f"{self.title}\n{self.hints[case.cid]}\n\n" + tail}
         return msgs
 
 
@@ -245,11 +249,11 @@ def cmd_oracle(args):
     cases = res.get(ids)
     neighbors = FoundationRetriever(res, None, table_k=0, case_k=args.case_k).similar_cases(cases)
     gold = np.stack([cats.vec(c.herbs) for c in cases])
-    hints = {"oracle": {c.cid: cats.hint(g) for c, g in zip(cases, gold)}}
+    hints = {"oracle": {c.cid: cats.hint(g, level=args.hint_level) for c, g in zip(cases, gold)}}
     if "predicted" in arms:
         preds, _, _, _, _ = fit_predictors(res, cats, [float(a) for a in args.alphas.split(",")], args.n_val)
         p = preds.predict(cases)["Ridge（字符 TF-IDF）"]
-        hints["predicted"] = {c.cid: cats.hint(v) for c, v in zip(cases, p)}
+        hints["predicted"] = {c.cid: cats.hint(v, level=args.hint_level) for c, v in zip(cases, p)}
     llm = build_llm(cfg)
     llm.call_log_path = str(out / "llm_calls_oracle.jsonl")
     install_mock_handler(llm)
@@ -261,11 +265,12 @@ def cmd_oracle(args):
     results = {}
     for arm in arms:
         path = out / f"oracle_{arm}.json"
-        sig = digest({**base_sig, "arm": arm, "hint": digest(hints.get(arm)), "title": HINT_TITLE})
+        title = HINT_TITLE_SET if args.hint_level == "set" else HINT_TITLE
+        sig = digest({**base_sig, "arm": arm, "hint": digest(hints.get(arm)), "title": title})
         if path.exists() and (saved := json.loads(path.read_text(encoding="utf-8"))).get("signature") == sig:
             outputs = saved["outputs"]
         else:
-            policy = FoundationPolicy(res, **kw) if arm == "base" else HintPolicy(res, hints[arm], **kw)
+            policy = FoundationPolicy(res, **kw) if arm == "base" else HintPolicy(res, hints[arm], title=title, **kw)
             outputs = policy.run(llm, cases, [None] * len(cases), neighbors, desc=f"principle_{arm}")
             example = policy.messages(cases[0], None, neighbors[0])[1]["content"]
             atomic_json(path, {"signature": sig, "outputs": outputs, "example_prompt": example})
@@ -335,6 +340,8 @@ def main():
     o.add_argument("--llm", choices=["mock", "deepseek", "openai_compatible"])
     o.add_argument("--arms", default="base,oracle", help="base / oracle / predicted")
     o.add_argument("--case_k", type=int, default=5)
+    o.add_argument("--hint_level", choices=["counts", "set"], default="counts",
+                   help="counts：各类别约几味（泄漏较大）；set：只给主要类别，不给味数")
     args = ap.parse_args()
     if args.cmd == "predict":
         setup_logging()

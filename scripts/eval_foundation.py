@@ -33,7 +33,7 @@ from tcmskill.foundation import (
     FoundationRetriever,
     install_mock_handler,
 )
-from tcmskill.foundation.judge import category_f1
+from tcmskill.foundation.judge import RANK_NS, category_f1, rank_metrics
 from tcmskill.foundation.policy import FOUNDATION_RX_SYSTEM, build_user
 from tcmskill.knowledge import digest
 from tcmskill.knowledge_evolution import atomic_json, load_kb
@@ -88,6 +88,7 @@ def score_row(judge, res, case, output, table, cases):
     s["cases_gold_recall"] = (len(gold & case_herbs) / len(gold)) if cases and gold else None
     s["c1_sim"] = cases[0]["sim"] if cases else None
     s["category_f1"] = category_f1(pred, case.herbs, res.herb_info.categories) if output["ok"] else 0.0
+    s.update(rank_metrics(pred if output["ok"] else [], case.herbs))
     return {"cid": case.cid, "output": output, "scores": s,
             "support": {k: a["support"][k] for k in ("positive_terms", "covered_terms", "unknown_herbs")}}
 
@@ -140,6 +141,12 @@ def report(summary, refs, comparisons, args, usage):
         o = s.get("overall", {})
         lines.append(f"| {arm} | {g(o, 'table_gold_recall')} | {g(o, 'cases_gold_recall')} | {g(o, 'c1_sim')} | "
                      f"{g(o, 'symptom_coverage')} | {g(o, 'supported_herb_fraction')} | {g(o, 'risk_flags')} |")
+    rank_keys = [f"{m}@{n}" for n in RANK_NS for m in ("p", "r", "ndcg")]
+    lines += ["", "## 排序指标（按处方给出的药物顺序；全部 / 无先例）", "",
+              "| 组别 | " + " | ".join(rank_keys) + " |", "|---|" + "---|" * len(rank_keys)]
+    for arm, s in summary.items():
+        o, nn = s.get("overall", {}), s.get("prec_none", {})
+        lines.append(f"| {arm} | " + " | ".join(f"{g(o, k)} / {g(nn, k)}" for k in rank_keys) + " |")
     if comparisons:
         lines += ["", "## 配对 bootstrap（F1，全部 / 去重 / 无先例）", "", "| 比较 | ΔF1 | 95% CI | p | 去重 Δ | 无先例 Δ |", "|---|---|---|---|---|---|"]
         for c in comparisons:
@@ -203,15 +210,18 @@ def main():
     for arm, (show_table, fill_table, show_cases) in ARMS.items():   # 固定顺序，便于读表
         path = out / f"preds_{arm}.json"
         signature = digest({**base, "arm": arm})
+        arm_tables = [(t if fill_table else []) if show_table else None for t in tables]
+        arm_cases = [nb if show_cases else None for nb in neighbors]
         if path.exists():
             saved = json.loads(path.read_text(encoding="utf-8"))
             if saved.get("signature") == signature:
-                rows_by_arm[arm] = saved["rows"]
+                # 输出不变，评分按当前代码重算（新增指标对旧结果也生效）
+                outs = {r["cid"]: r["output"] for r in saved["rows"]}
+                rows_by_arm[arm] = [score_row(judge, res, c, outs[c.cid], t, nb)
+                                    for c, t, nb in zip(cases, arm_tables, arm_cases)]
             elif arm in arms:
                 print(f"[{arm}] 设置或材料已变化，重新生成（缓存里已有的请求不重复付费）")
         if arm in arms and arm not in rows_by_arm:
-            arm_tables = [(t if fill_table else []) if show_table else None for t in tables]
-            arm_cases = [nb if show_cases else None for nb in neighbors]
             outputs = policy.run(llm, cases, arm_tables, arm_cases, desc=f"foundation_{arm}")
             rows = [score_row(judge, res, c, o, t, nb) for c, o, t, nb in zip(cases, outputs, arm_tables, arm_cases)]
             atomic_json(path, {"signature": signature, "arm": arm, "rows": rows,
