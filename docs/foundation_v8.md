@@ -100,3 +100,16 @@ python scripts/measure_signal.py runs/signal_v8_train500/strategies runs/signal_
 - 报告还包括：各子集、各策略的 F1 / soft F1 / category F1；事后最好策略的分布；按 PTM 20 个病证类别（cat）的各策略 F1 与两组上限−平均（"先统计"那一半，通过后用于"后总结"）；soft F1、category F1 与 F1 的同向性检查。
 - 输出 `strategies/steps/`、`noise/steps/`，格式与训练运行一致，`measure_signal.py` 可直接读。
 - 费用：free、select 和 4 次噪声采样共 6 × n 次请求，约为底座单组的 6 倍（底座五组 500 例共 $0.63，按此估算 500 例约 $0.8）。
+
+## 第 3 步补充：不花 API 的两个确认（`scripts/analyze_signal.py`）
+
+读 `signal_strategies.py` 的输出目录，不调 API：
+
+```bash
+python scripts/analyze_signal.py runs/signal_v8_train500            # 生成 analysis.md / analysis.json
+python scripts/analyze_signal.py runs/signal_v8_train500 --copy_sim 0.9 --folds 5 --repeats 20
+```
+
+1. **上限对上限**：每例 max(策略组) − max(噪声组)，配对 bootstrap 的 95% CI；判定仍以无先例子集 ≥ 0.03 为准，并注明 CI 下限是否也过阈值。"上限−平均"会被 copy / vote 较低的平均水平撑大，这里改为直接比两组能达到的上限。
+2. **交叉验证的策略选择器**：特征只用事前可知的量（C1 相似度、C1 与 C2 的相似度差、是否并列、病证类别 cat 独热、描述长度取对数，另加 C1 的味数——v4 学到的照抄规则用过它）。两种学习器：逐策略回归 F1 后取最大（梯度提升树），多分类预测最好策略（逻辑回归）。按描述分组 K 折（同描述不跨折），重复多次取平均。对照：全用 free、照抄规则（C1 相似度 ≥ 0.9 且无并列 → copy，否则 free）、各单一策略、事后上限；配对 bootstrap 给选择器 − free、选择器 − 照抄规则 + free。
+3. 读法：上限对上限通过只说明策略之间的差异超过采样噪声；选择器显著好于"照抄规则 + free"，才说明这些差异事前可利用。
