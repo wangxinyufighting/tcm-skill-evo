@@ -134,6 +134,38 @@ def allocation(name, cids, u=None, thresholds=None, budget=1.0, seed=0):
     return [k_adaptive(x, thresholds) for x in u]
 
 
+def oracle_allocation(f1_at, budget):
+    """事后神谕分配（不可部署）：按实际的多输出增益贪心分配额外名额，平均方数等于预算。
+    给出"任何模糊度定义最多能让分配带来多少"的上限。"""
+    n = len(f1_at)
+    extra = round((budget - 1) * n)
+    ks = np.ones(n, int)
+    while extra > 0:
+        best, best_rate, best_step = None, -1.0, 1
+        for i in range(n):
+            if ks[i] >= 3:
+                continue
+            one = f1_at[i, ks[i]] - f1_at[i, ks[i] - 1]
+            if one > best_rate:
+                best, best_rate, best_step = i, one, 1
+            if ks[i] == 1 and extra >= 2 and (f1_at[i, 2] - f1_at[i, 0]) / 2 > best_rate:
+                best, best_rate, best_step = i, (f1_at[i, 2] - f1_at[i, 0]) / 2, 2
+        if best is None:
+            break
+        ks[best] += best_step
+        extra -= best_step
+    return ks.tolist()
+
+
+def add_oracle(entries, methods, ours, cases, ids, judge, subs):
+    fm = f1_at_matrix(methods[ours], cases, judge)
+    for b in BUDGETS:
+        ks = oracle_allocation(fm, b)
+        rows = score_sets(methods[ours], ks, cases, judge)
+        entries.append({"name": f"{ours}（神谕分配，不可部署）", "method": ours, "alloc": "oracle", "budget": b, "rows": rows,
+                        "ks": ks, "summary": summarize(rows, ids, subs), "_lists": methods[ours]})
+
+
 def crossfit_adaptive(u, f1_at, cids, budget, seed=0):
     """2 折交叉拟合：一折上拟合阈值，用到另一折。"""
     fold = np.array([unit_hash("fold", seed, c) < 0.5 for c in cids])
@@ -234,6 +266,14 @@ def verdict_lines(entries, ids, subs, ours, base, noise, g2, focus="prec_none"):
     out["P1"] = t and (t["diff"] >= 0.02 and t["ci95"][0] > 0)
     L.append("- **P1 名额分配**（无先例，预算 1.5，自适应 − 平均分配 F1@K ≥ +0.02 且 CI 不含 0）："
              + (f"{t['diff']:+.3f} [{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}] → {'通过' if out['P1'] else '未通过'}" if t else "—"))
+    for b in BUDGETS:
+        orc = next((e for e in entries if e["method"] == ours and e["alloc"] == "oracle" and e["budget"] == b), None)
+        if orc:
+            t = boot(orc["rows"], find(entries, ours, "uniform", b)["rows"], "f1@K", ids, subs, focus)
+            out[f"P1_ceiling_{b:g}"] = t["diff"] if t else None
+            L.append(f"  - 参考上限（不可部署）：预算 {b:g} 神谕分配 − 平均分配 = "
+                     + (f"{t['diff']:+.3f} [{t['ci95'][0]:+.3f}, {t['ci95'][1]:+.3f}]" if t else "—")
+                     + ("；上限不到 +0.02，任何模糊度定义都不可能通过 P1" if t and b == 1.5 and t["diff"] < 0.02 else ""))
     if noise and g2:
         t = boot(find(entries, g2, "always", 3)["rows"], find(entries, noise, "always", 3)["rows"], "f1@K", ids, subs, focus)
         out["P2"] = t and t["diff"] >= 0.03
@@ -322,6 +362,7 @@ def cmd_m0(args):
         n5 = max(1, len(u) // 5)
         extra.append(f"| {d} | {spearmanr(u, gain).statistic:+.3f} | {gain[q[:n5]].mean():.3f} | {gain[q[-n5:]].mean():.3f} |")
     entries = build_entries(methods, [ours], cases, ids, cids, all_u[args.u_def], judge, subs, args.seed)
+    add_oracle(entries, methods, ours, cases, ids, judge, subs)
     for e in entries:
         e["_lists"] = methods[e["method"]]
     budget_check([e for e in entries if e["alloc"] != "adaptive"], 0.05, True)
@@ -390,6 +431,7 @@ def cmd_run(args):
                "本方法": [ordered(m, p["alts"]) for m, p in zip(our_main, plans)]}
     u = np.array([p["u"][args.u_def] for p in plans])
     entries = build_entries(methods, ["本方法"], cases, ids, ids, u, judge, subs, args.seed)
+    add_oracle(entries, methods, "本方法", cases, ids, judge, subs)
     for e in entries:
         e["_lists"] = methods[e["method"]]
     budget_check([e for e in entries if e["alloc"] == "adaptive"], args.budget_tol, args.allow_budget_mismatch)
