@@ -52,6 +52,16 @@ def rank_metrics(ranked, gold, ns=RANK_NS) -> dict:
     return out
 
 
+def merged_ranking(cands: list[list[str]]) -> list[str]:
+    """多首方合成一个排序：出现次数 ↓，在各方中的最好位置 ↑，首次出现的方序 ↑。"""
+    count, best = Counter(), {}
+    for j, herbs in enumerate(cands):
+        for pos, h in enumerate(dict.fromkeys(herbs)):
+            count[h] += 1
+            best[h] = min(best.get(h, (10**6, 10**6)), (pos, j))
+    return sorted(count, key=lambda h: (-count[h], best[h]))
+
+
 class FoundationJudge:
     def __init__(self, res):
         self.res = res

@@ -31,45 +31,18 @@ from tcmskill.foundation import (
     FoundationRetriever,
     install_mock_handler,
 )
-from tcmskill.foundation.judge import FoundationJudge, category_profile
+from tcmskill.foundation.judge import FoundationJudge
 from tcmskill.foundation.policy import FOUNDATION_RX_SYSTEM
 from tcmskill.knowledge import digest
 from tcmskill.knowledge_evolution import atomic_json
 from tcmskill.llm import build_llm
 from tcmskill.metrics import paired_bootstrap
+from tcmskill.sets.principle import Categories, cat_f1
 from tcmskill.stats import SeenStore
 from tcmskill.utils import setup_logging
 
 HINT_TITLE = "【治法提示】（本例处方应有的功效类别构成；数字为大约几味药，一味药属多类时平分）"
 HINT_TITLE_SET = "【治法提示】（本例处方应包含的主要功效类别）"
-
-
-# ---------------------------------------------------------------------- 类别向量
-class Categories:
-    def __init__(self, res):
-        self.res = res
-        self.names = sorted({c for h in res.lexicon.labels for c in res.herb_info.categories(h)})
-        self.index = {c: i for i, c in enumerate(self.names)}
-
-    def vec(self, herbs) -> np.ndarray:
-        v = np.zeros(len(self.names))
-        for c, w in category_profile(herbs, self.res.herb_info.categories).items():
-            v[self.index[c]] = w
-        return v
-
-    def hint(self, v, min_weight=0.25, level="counts") -> str:
-        if level == "set":   # 只给主要类别，不给味数（diagnose_hypotheses leak 显示带味数的构成泄漏严重）
-            items = sorted(((w, c) for c, w in zip(self.names, v) if w >= 0.5), reverse=True)
-            return "、".join(c for _, c in items) or "（无）"
-        items = sorted(((w, c) for c, w in zip(self.names, v) if w >= min_weight), reverse=True)
-        return "、".join(f"{c} {round(w * 2) / 2:g}" for w, c in items) or "（无）"
-
-
-def cat_f1(p: np.ndarray, g: np.ndarray) -> np.ndarray:
-    """逐行的治法级 F1：2·Σmin(p,g)/(Σp+Σg)；两者都空记 0。"""
-    p, g = np.atleast_2d(np.clip(p, 0, None)), np.atleast_2d(g)
-    den = p.sum(1) + g.sum(1)
-    return np.where(den > 0, 2 * np.minimum(p, g).sum(1) / np.maximum(den, 1e-12), 0.0)
 
 
 # ---------------------------------------------------------------------- 预测器

@@ -20,13 +20,13 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-from collections import Counter, defaultdict
+from collections import Counter
 from functools import partial
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
 import numpy as np
-from diagnose_principle import Categories, cat_f1, load_cfg
+from diagnose_principle import load_cfg
 from eval_foundation import SUBSETS, subsets
 
 from tcmskill import prompts as P
@@ -36,12 +36,18 @@ from tcmskill.foundation import (
     FoundationRetriever,
     install_mock_handler,
 )
-from tcmskill.foundation.judge import RANK_NS, FoundationJudge, rank_metrics
+from tcmskill.foundation.judge import (
+    RANK_NS,
+    FoundationJudge,
+    merged_ranking,
+    rank_metrics,
+)
 from tcmskill.foundation.policy import FOUNDATION_RX_SYSTEM, build_user
 from tcmskill.knowledge import digest
 from tcmskill.knowledge_evolution import atomic_json
 from tcmskill.llm import LLMRequestError, build_llm
 from tcmskill.metrics import paired_bootstrap
+from tcmskill.sets.principle import Categories, cat_f1, compose, half, pool_scores
 from tcmskill.utils import setup_logging
 
 METRICS = ["f1", "p", "r", "soft_f1", "category_f1"] + [f"{m}@{n}" for n in RANK_NS for m in ("p", "r", "ndcg")]
@@ -116,57 +122,6 @@ def bootstrap_lines(pairs, ids, subs, key="f1"):
 
 
 # ---------------------------------------------------------------------- 1. leak
-def half(v):
-    """与治法神谕提示同一粒度：取整到 0.5，丢掉 < 0.25 的类别。"""
-    return np.where(v >= 0.25, np.round(v * 2) / 2, 0.0)
-
-
-def pool_scores(neighbors, k, global_freq=None, weight=1e-3):
-    """医案里的加权频次；可选用全训练集频次兜底（权重很小，只在医案里没有该类药时起作用）。"""
-    score = defaultdict(float)
-    for n in neighbors[:k]:
-        for h in n["herbs"]:
-            score[h] += max(n["sim"], 1e-6)
-    if global_freq:
-        top = max(global_freq.values())
-        for h, f in global_freq.items():
-            score[h] += weight * f / top
-    return score
-
-
-_VEC: dict = {}
-
-
-def _vec(cats, herb):
-    if herb not in _VEC:
-        _VEC[herb] = cats.vec([herb])
-    return _VEC[herb]
-
-
-def compose(target: np.ndarray, score: dict, cats: Categories, size: int) -> list[str]:
-    """贪心按类别组方：每次取对剩余构成补得最多的药（同等时取频次高的），取满 size 味或补不动为止。"""
-    residual = target.astype(float).copy()
-    chosen = []
-    vecs = {h: _vec(cats, h) for h in score}
-    score = {h: s for h, s in score.items() if float(np.minimum(residual, vecs[h]).sum()) > 1e-9}
-    while len(chosen) < size:
-        best, best_key = None, None
-        for h, s in score.items():
-            if h in chosen:
-                continue
-            gain = float(np.minimum(residual, vecs[h]).sum())
-            if gain <= 1e-9:
-                continue
-            key = (round(gain, 6), s)
-            if best_key is None or key > best_key:
-                best, best_key = h, key
-        if best is None:
-            break
-        chosen.append(best)
-        residual = np.clip(residual - vecs[best], 0, None)
-    return chosen
-
-
 def cmd_leak(args):
     setup_logging()
     _, res, ids, cases, neighbors, subs = setup(args, max(args.ks))
@@ -355,16 +310,6 @@ class HypothesisPolicy:
 def _mock_hyp(meta):
     cs = meta.get("cases") or [["甘草"]]
     return {"hypotheses": [{"syndrome": "（模拟）", "principle": "（模拟）", "herbs": list(cs[i % len(cs)])[:10]} for i in range(3)]}
-
-
-def merged_ranking(cands: list[list[str]]) -> list[str]:
-    """多首方合成一个排序：出现次数 ↓，在各方中的最好位置 ↑，首次出现的方序 ↑。"""
-    count, best = Counter(), {}
-    for j, herbs in enumerate(cands):
-        for pos, h in enumerate(dict.fromkeys(herbs)):
-            count[h] += 1
-            best[h] = min(best.get(h, (10**6, 10**6)), (pos, j))
-    return sorted(count, key=lambda h: (-count[h], best[h]))
 
 
 def group_scores(cands: list[tuple[list[str], bool]], gold, judge) -> dict:
