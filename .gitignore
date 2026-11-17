@@ -22,3 +22,5 @@ tests/*
 phase*.sh
 !tests/test_foundation.py
 !tests/test_sets.py
+!tests/test_skilllib_units.py
+!tests/test_skilllib_stream.py
