@@ -1,4 +1,4 @@
-"""主循环、提交与续跑（指南 14.2、17）。每处理完一个病例原子提交一次；重跑同一命令从断点继续。"""
+"""主循环、提交与续跑（第 3 版 15.2、18）。每处理完一个病例原子提交一次；重跑同一命令从断点继续。"""
 from __future__ import annotations
 
 import copy
@@ -13,7 +13,6 @@ import numpy as np
 import yaml
 
 from ..config import apply_override, deep_update, to_cfg, to_plain
-from ..decision import text_key
 from ..llm import build_llm
 from ..textindex import TextIndex
 from ..utils import append_jsonl, read_jsonl
@@ -21,16 +20,10 @@ from . import PROTOCOL
 from .card import OPS, Library
 from .kg import KG
 from .organize import Organizer, summarize
-from .reader import LLMTransportError, Reader
-from .review import Reviewer, apply_review, update_records
-from .rollout import (
-    Rollout,
-    fill_hypotheses,
-    layout,
-    n_hypothesis_slots,
-    pick_distinct_skills,
-)
-from .scoring import multi, score
+from .reader import LLMTransportError, PrecedentMap, Reader
+from .review import Reviewer, apply_review, idea_stats, update_records
+from .rollout import Rollout, allocate
+from .scoring import score, submit_metrics
 
 LOG = logging.getLogger(__name__)
 NON_PROTOCOL = ("n_stream", "workers", "log_every", "snapshot_every")
@@ -49,11 +42,11 @@ def load_config(path="configs/default.yaml", overrides=(), skilllib_path="config
 
 
 def make_llm(cfg, run_dir, kind: str, temperature: float | None = None, cache_suffix: str = ""):
-    """kind=agent：开方类，不开思考；kind=review：复盘与复习，开思考。"""
+    """kind=agent：开方类，不开思考，默认温度 0（首次执行）；kind=review：复盘与复习，开思考。"""
     cfg = copy.deepcopy(cfg)
     cfg.llm.thinking = kind == "review"
-    if temperature is not None:
-        cfg.llm.temperature = temperature
+    if kind == "agent":
+        cfg.llm.temperature = 0.0 if temperature is None else float(temperature)
     if cfg.llm.provider == "mock":
         cfg.llm.cache_path = ""
     elif cache_suffix and cfg.llm.cache_path:
@@ -61,6 +54,7 @@ def make_llm(cfg, run_dir, kind: str, temperature: float | None = None, cache_su
         cfg.llm.cache_path = f"{root}{cache_suffix}{ext}"
     llm = build_llm(cfg)
     llm.call_log_path = str(Path(run_dir) / f"{kind}{cache_suffix}_calls.jsonl")
+    llm.temperature_used = float(cfg.llm.temperature)
     if cfg.llm.provider == "mock":
         from .mockllm import install
         install()
@@ -90,28 +84,33 @@ def load_kg(o, root_dir="."):
     return KG(d)
 
 
-class SameText:
-    """text_key → 病例；训练时检索排除本例及描述相同的病例。"""
+class Samplers:
+    """重复采样：第 k 次采样用一个设了 resample_temperature 的独立实例，缓存文件带后缀 _r{k}。
+    缓存键不含 meta；这样同一条思路的各次采样提示词逐字相同，又不会命中同一条缓存。"""
 
-    def __init__(self, res, cids):
-        self.by = defaultdict(set)
-        self.res = res
-        for c in cids:
-            self.by[text_key(res.text(res.cases[c]))].add(c)
+    def __init__(self, cfg, run_dir, temperature: float):
+        self.cfg, self.dir, self.t = cfg, run_dir, float(temperature)
+        self.llms: dict[int, object] = {}
 
-    def exclude(self, case) -> set:
-        return {case.cid} | self.by.get(text_key(self.res.text(case)), set())
+    def __call__(self, k: int):
+        if k not in self.llms:
+            self.llms[k] = make_llm(self.cfg, self.dir, "agent", temperature=self.t, cache_suffix=f"_r{k}")
+        return self.llms[k]
+
+    def usage(self) -> dict:
+        return {f"resample_{k}": llm.usage.summary() for k, llm in sorted(self.llms.items())}
 
 
 # ---------------------------------------------------------------------- 主循环
 class StreamRunner:
-    def __init__(self, cfg, res, run_dir, agent_llm, review_llm, kg=None):
+    def __init__(self, cfg, res, run_dir, agent_llm, review_llm, kg=None, samplers=None):
         self.cfg, self.res = cfg, res
         self.o = to_plain(cfg.skilllib)
         self.dir = Path(run_dir)
         for sub in ("plans", "rollouts", "cases", "snapshots"):
             (self.dir / sub).mkdir(parents=True, exist_ok=True)
         self.agent, self.reviewer_llm = agent_llm, review_llm
+        self.samplers = samplers or Samplers(cfg, self.dir, float(self.o["resample_temperature"]))
         self.kg = kg
         self.block = json.loads(Path(self.o["block_file"]).read_text(encoding="utf-8"))
         stream = self.block["stream"]
@@ -120,8 +119,9 @@ class StreamRunner:
         eval_cids = set(self.block["val"]) | set(self.block["dev_test"]) | set(self.block["final_test"])
         if eval_cids & set(stream):
             raise ValueError("块文件的训练流与评测列表有重叠")
+        if int(self.o["n_paths"]) < 4:
+            raise ValueError("skilllib.n_paths 不得小于 4")
         self.eval_cids = eval_cids
-        self.same = SameText(res, list(stream) + sorted(eval_cids))
         self.reader, self.roll = Reader(res, kg, self.o), Rollout(res, self.o)
         self.review, self.organizer = Reviewer(res, kg, self.o), Organizer(res, self.o)
         self.protocol = {"protocol": PROTOCOL, "block": self.block["block"], "words": self.block.get("words"),
@@ -162,9 +162,10 @@ class StreamRunner:
                 raise RuntimeError("library.json 与 state.json 的库版本对不上，无法续跑")
             lib = Library(self.res.vectorizer)
         self.lib = lib
-        self.case_index = TextIndex(self.res.vectorizer)
         done = self.state["done"]
+        self.case_index = TextIndex(self.res.vectorizer)
         self.case_index.add(done, [self.res.text(self.res.cases[c]) for c in done])
+        self.precedents = PrecedentMap(self.res, done)
         self.rows = []
         for c in done:
             f = self.dir / "cases" / f"{c}.json"
@@ -183,82 +184,76 @@ class StreamRunner:
     def _rollback(self):
         self._load()
 
-    def case_log(self, cid, sid, path_type):
-        """复习时取某技能在某病例上当时开的方。"""
+    def case_log(self, cid, sid):
+        """复习时取某张卡在某病例上当时开的方（首次执行）。"""
         f = self.dir / "cases" / f"{cid}.json"
         if not f.exists():
             return []
-        d = json.loads(f.read_text(encoding="utf-8"))
-        for s in d["solutions"]:
-            if path_type == "技能路" and s["type"] == "技能" and s.get("skill") == sid:
-                return s["药物"]
-            if path_type == "部署路" and s["type"] == "部署":
+        for s in json.loads(f.read_text(encoding="utf-8"))["solutions"]:
+            if s["id"] == sid and s["sample"] == 0:
                 return s["药物"]
         return []
 
     # ------------------------------------------------------------------ 一个病例
     def prepare(self, case, step):
-        """揭晓前：检索、读题分路、8 路分配，落盘 plans/<cid>.json；已存在则读回。"""
+        """揭晓前：检索、读题排序、8 个位置的分配，落盘 plans/<cid>.json；已存在则读回。"""
         pf = self.dir / "plans" / f"{case.cid}.json"
         if pf.exists():
             return json.loads(pf.read_text(encoding="utf-8"))
-        exclude = self.same.exclude(case)
-        retr = self.reader.retrieve(case, self.case_index, self.lib, exclude)
-        n_paths = int(self.o["n_paths"])
-        thr = float(self.o["retrieval"]["principle_distinct"])
-        skill_ids = pick_distinct_skills(self.lib, [s for s, _ in retr["skills"]], 3 if n_paths == 8 else 1, thr)
-        slots = layout(n_paths, bool(retr["cases"]), skill_ids)
-        n_hyp = n_hypothesis_slots(slots)
-        plan = self.reader.plan(self.agent, case, retr, self.lib, n_hyp + 1)
-        fill_hypotheses(slots, plan["假设"], self.lib, thr)
-        deploy_ids = self.roll.deploy_cards(self.lib, retr, exclude)
-        p = {"cid": case.cid, "step": step, "lib_version": self.lib.version, "exclude": sorted(exclude),
-             "retrieval": retr, "plan": plan, "slots": slots, "deploy_cards": deploy_ids}
+        retr = self.reader.retrieve(case, self.case_index, self.lib, self.precedents)
+        plan = self.reader.plan(self.agent, case, retr, self.lib)
+        slots = allocate(retr["seeds"], plan["排序"], int(self.o["n_paths"]), self.lib)
+        p = {"cid": case.cid, "step": step, "lib_version": self.lib.version, "retrieval": retr, "plan": plan, "slots": slots}
         atomic_json(pf, p)
         return p
 
     def rollouts(self, case, p):
-        rf = self.dir / "rollouts" / f"{case.cid}.json"
-        sols = self.roll.run(self.agent, case, p["retrieval"], self.lib, p["slots"], p["deploy_cards"])
-        atomic_json(rf, sols)
+        drafts = {d["编号"]: d for d in p["plan"]["临时思路"]}
+        sols = self.roll.run(self.agent, self.samplers, case, p["retrieval"], self.lib, p["slots"], drafts)
+        atomic_json(self.dir / "rollouts" / f"{case.cid}.json", sols)
         return sols
 
-    def reveal(self, case, sols):
-        """所有路落盘之后才读取原方。"""
+    def reveal(self, case, sols, plan):
+        """所有方案落盘之后才读取原方。"""
         if not (self.dir / "rollouts" / f"{case.cid}.json").exists():
-            raise RuntimeError("评分必须发生在各路调用全部落盘之后")
+            raise RuntimeError("评分必须发生在各方案全部落盘之后")
         gold = case.herbs
         scores = [score(s["药物"], gold, self.res) for s in sols]
-        dep = next((s for s in sols if s["type"] == "部署"), None)
-        dep_multi = multi([pl["药物"] for pl in dep["方案"]], gold, self.res) if dep else None
-        dep_scores = [score(pl["药物"], gold, self.res) for pl in dep["方案"]] if dep else []
-        return scores, dep_multi, dep_scores
+        first = {s["id"]: s["药物"] for s in sols if s["sample"] == 0}
+        sub = submit_metrics(plan["排序"], first, int(plan["输出张数"]), gold, self.res, int(self.o["k_output"]))
+        return scores, sub
 
     def process(self, case, step):
         p = self.prepare(case, step)
         sols = self.rollouts(case, p)
-        scores, dep_multi, dep_scores = self.reveal(case, sols)
-        ranked = sorted(zip(sols, scores), key=lambda x: (-x[1]["f1"], x[0]["路"]))
-        review_sols = [{**s, "f1": sc["f1"]} for s, sc in ranked]
-        used = [s["skill"] for s in sols if s["type"] == "技能"] + [x for s in sols if s["type"] == "部署" for x in s.get("跟随技能") or []]
+        scores, sub = self.reveal(case, sols, p["plan"])
+        st = idea_stats(sols, scores)
+        ranked = sorted(zip(sols, scores), key=lambda x: (-x[1]["f1"], x[0]["位置"]))
+        review_sols = [{**s, "f1": sc["f1"], "samples": [round(x, 4) for x in st[s["id"]]["f1"]]} for s, sc in ranked]
+        used = list(dict.fromkeys(s["id"] for s in sols if s["kind"] == "技能"))
         rv = self.review.run(self.reviewer_llm, case, review_sols, p["retrieval"], self.lib, used)
         applied = apply_review(self.lib, rv, case, step, self.res)
-        records = update_records(self.lib, case.cid, sols, scores)
-        by_type = defaultdict(list)
+        records = update_records(self.lib, case.cid, sols, scores, p["plan"]["排序"])
+        first = {s["id"]: sc["f1"] for s, sc in zip(sols, scores) if s["sample"] == 0}
+        by_kind = defaultdict(list)
         for s, sc in zip(sols, scores):
-            by_type[s["type"]].append(sc["f1"])
-        self_f1 = by_type["自主"][0] if by_type.get("自主") else None
-        summary = {"cid": case.cid, "step": step, "by_type": {k: float(np.mean(v)) for k, v in by_type.items()},
-                   "self_f1": self_f1, "deploy_f1": next((sc["f1"] for s, sc in zip(sols, scores) if s["type"] == "部署"), None),
-                   "deploy_f1@3": dep_multi["f1@k"] if dep_multi else None, "deploy_n_out": dep_multi["n_out"] if dep_multi else 0,
-                   "best": max(sc["f1"] for sc in scores), "op": applied["op"], "card": applied["card"],
-                   "needs_fix": applied.get("needs_fix", False), "n_skills_retrieved": len(p["retrieval"]["skills"]),
-                   "skill_paths": sum(s["type"] == "技能" for s in sols)}
-        log = {"cid": case.cid, "step": step, "summary": summary,
-               "solutions": [{**s, "score": sc} for s, sc in zip(sols, scores)], "deploy_scores": dep_scores,
-               "deploy_multi": dep_multi, "review": rv, "applied": applied, "records": records}
+            if s["sample"] == 0:
+                by_kind[s["id"] if s["kind"] == "种子" else s["kind"]].append(sc["f1"])
+        spreads = [max(b["f1"]) - min(b["f1"]) for b in st.values() if len(b["f1"]) > 1]
+        summary = {"cid": case.cid, "step": step, "by_kind": {k: float(np.mean(v)) for k, v in by_kind.items()},
+                   "s0": first.get("S0"), "f1@1": sub["f1@1"], "f1@out": sub["f1@out"], "f1@3": sub["f1@3"],
+                   "n_out": sub["n_out"], "best": max(sc["f1"] for sc in scores),
+                   "n_applicable": sum(j["适用"] for j in p["plan"]["技能判断"]), "n_drafts": len(p["plan"]["临时思路"]),
+                   "n_resample": sum(s["resample"] for s in sols), "spread": float(np.mean(spreads)) if spreads else None,
+                   "n_dropped": len(p["plan"]["剔除"]), "op": applied["op"], "card": applied["card"],
+                   "needs_fix": applied.get("needs_fix", False), "n_candidates": len(p["retrieval"]["candidates"]),
+                   "n_precedents": len(p["retrieval"]["precedents"])}
+        log = {"cid": case.cid, "step": step, "summary": summary, "plan": p["plan"], "submit": sub,
+               "solutions": [{**s, "score": sc} for s, sc in zip(sols, scores)], "drafts": p["plan"]["临时思路"],
+               "review": rv, "applied": applied, "records": records}
         atomic_json(self.dir / "cases" / f"{case.cid}.json", log)
         self.case_index.add([case.cid], [self.res.text(case)])
+        self.precedents.add(case.cid)
         return summary
 
     # ------------------------------------------------------------------ 运行
@@ -277,7 +272,7 @@ class StreamRunner:
                 summary = self.process(case, step)
             except LLMTransportError as e:
                 self._rollback()
-                raise SystemExit(f"传输失败，已回滚到上次提交（{self.state['cursor']} 例）；重跑同一命令续跑。{e}")
+                raise SystemExit(f"传输失败，已回滚到上次提交（{self.state['cursor']} 例）；重跑同一命令续跑。{e}") from e
             except BaseException:
                 self._rollback()
                 raise
@@ -309,7 +304,7 @@ class StreamRunner:
             events = self.organizer.run(self.reviewer_llm, self.lib, step, self.case_log)
         except LLMTransportError as e:
             self._rollback()
-            raise SystemExit(f"复习时传输失败，已回滚；重跑同一命令续跑。{e}")
+            raise SystemExit(f"复习时传输失败，已回滚；重跑同一命令续跑。{e}") from e
         except BaseException:
             self._rollback()
             raise
@@ -319,19 +314,23 @@ class StreamRunner:
         self._commit()
 
     def log_line(self, step) -> dict:
+        """S0、S1、S2、学到的技能、临时思路各自的平均 F1（只算首次执行）；交卷指标；最高分；张数；
+        每例适用技能数、临时思路数、重复采样数；重复采样的平均 spread；库的张数；四种操作的次数。"""
         w = self.rows[-int(self.o["log_every"]):]
-        types = sorted({t for r in w for t in r["by_type"]})
 
         def m(vals):
             vals = [v for v in vals if v is not None]
             return round(float(np.mean(vals)), 4) if vals else None
 
-        return {"n": step, "window": len(w), "mean_f1_by_type": {t: m([r["by_type"].get(t) for r in w]) for t in types},
-                "deploy_f1@1": m([r["deploy_f1"] for r in w]), "deploy_f1@3": m([r["deploy_f1@3"] for r in w]),
-                "deploy_n_out": m([r["deploy_n_out"] for r in w]), "best_of_n": m([r["best"] for r in w]),
-                "skill_minus_self": m([r["by_type"]["技能"] - r["self_f1"] for r in w if "技能" in r["by_type"] and r["self_f1"] is not None]),
-                "deploy_minus_self": m([r["deploy_f1"] - r["self_f1"] for r in w if r["deploy_f1"] is not None and r["self_f1"] is not None]),
-                "cards": len(self.lib.cards), "ops": dict(self.state["ops"]), "lib": self.lib.stats()}
+        kinds = ("S0", "S1", "S2", "技能", "临时")
+        return {"n": step, "window": len(w), "mean_f1": {k: m([r["by_kind"].get(k) for r in w]) for k in kinds},
+                "f1@1": m([r["f1@1"] for r in w]), "f1@out": m([r["f1@out"] for r in w]), "f1@3": m([r["f1@3"] for r in w]),
+                "f1@1_minus_s0": m([r["f1@1"] - r["s0"] for r in w if r["s0"] is not None]),
+                "best_of_n": m([r["best"] for r in w]), "n_out": m([r["n_out"] for r in w]),
+                "n_applicable": m([r["n_applicable"] for r in w]), "n_drafts": m([r["n_drafts"] for r in w]),
+                "n_resample": m([r["n_resample"] for r in w]), "spread": m([r["spread"] for r in w]),
+                "n_dropped": m([r["n_dropped"] for r in w]), "cards": self.lib.stats()["cards"],
+                "ops": dict(self.state["ops"]), "lib": self.lib.stats()}
 
 
 def read_log(run_dir) -> list[dict]:
@@ -342,4 +341,4 @@ def read_log(run_dir) -> list[dict]:
     return [rows[k] for k in sorted(rows)]
 
 
-__all__ = ["OPS", "StreamRunner", "load_config", "load_kg", "make_llm", "read_log"]
+__all__ = ["OPS", "Samplers", "StreamRunner", "load_config", "load_kg", "make_llm", "read_log"]

@@ -1,28 +1,32 @@
-# skill-library-v9：开方技能库
+# skill-library-v9.3：开方技能库
 
-据《v9 开方技能库：设计与编码指南（第 2 版）》实现。代码在 `src/tcmskill/skilllib/`，只新增，不导入 `knowledge_*`、`skillbook`、`skills`、`induce`、`govern`。
+据《v9 开方技能库：设计与编码指南（第 3 版）》实现。代码在 `src/tcmskill/skilllib/`，只新增，不导入 `knowledge_*`、`skillbook`、`skills`、`induce`、`govern`。
 
 ## 一例的循环（训练）
 
 ```text
-检索（医案、技能、图谱候选证；不调 LLM）
-→ 读题分路 1 次（关键表现、图谱症状、互不相同的证与治法假设、描述是否足以定治法）
-→ 8 路分配，连同检索与读题结果写入 plans/<cid>.json（揭晓前落盘）
-→ 8 路并发开方 8 次，输出写入 rollouts/<cid>.json
-→ 读取原方，给每个方案打分（F1、soft F1、category F1、p/r/ndcg@5/10）
+检索（不调 LLM）：医案（只排除本例自身）、同文先例、候选技能卡（前 12 张 + 鉴别/并列相连的卡）、图谱候选证
+→ 读题排序 1 次：关键表现、图谱症状、每张候选卡适用与否、临时思路（可为 0 条）、排序、输出张数（1–3）
+→ 8 个位置分配，连同检索与读题结果写入 plans/<cid>.json（揭晓前落盘）
+→ 8 次"按一条思路开一张方"，输出写入 rollouts/<cid>.json
+→ 读取原方，给每个方案打分；交卷指标 F1@1 / F1@out / F1@3 只用各思路的首次执行
 → 复盘 1 次（开思考）：还原原方思路 → 对比得失 → 写卡 + 入库操作（新增 / 并入 / 修订 / 建立鉴别）
-→ 三项程序校验，不通过带着错误重试一次，仍不通过照存并打 needs_fix
-→ 更新战绩、病例入库，写 cases/<cid>.json，原子提交
-每 organize.every 例：定期复习（改写或存疑；归纳总纲）
+→ 三项程序校验（只针对学到的卡），不通过带着错误重试一次，仍不通过照存并打 needs_fix
+→ 每张用到的卡（含种子卡）记一条战绩；病例入库；写 cases/<cid>.json；原子提交
+每 organize.every 例：定期复习学到的卡（改写 / 存疑 / 保持；文本相近的卡组交 agent 判断归纳或不归纳）
 ```
 
-| 路 | 来源 |
-|---|---|
-| 1 自主 | 底座 cases 组提示词，只看医案 |
-| 2 医案 | 以最相似医案为底加减（库空则改假设路） |
-| 3–5 技能 | 治法互不相同（principle bigram Jaccard < 0.5）的前 3 条技能（不足改假设路） |
-| 6–7 假设 | 读题给出的、未被技能路覆盖的证与治法假设；不够时要求"另一种思路" |
-| 8 部署 | 前 5 条技能 + 相连的卡，自己决定跟随与否，1–3 张方；测试时就用它 |
+**种子卡**（正文固定，不被改写、并入或归纳；照常排序、使用、记战绩）：
+
+| id | 标题 | 何时进入候选 |
+|---|---|---|
+| S0 | 通用开方（沿用底座 cases 组提示词） | 每例必跑 |
+| S1 | 以最相似医案为底加减 | 病例库非空 |
+| S2 | 沿用先例 | 存在同文先例 |
+
+学到的卡从 S3 起编号。
+
+**8 个位置**：可用种子卡先占位 → 按排序依次放入适用的技能卡和临时思路（同一条思路只占一个位置）→ 仍有空位时按排序从第一名起轮流重复采样（温度 `resample_temperature`）。程序不比较思路之间的相似度。
 
 ## 命令
 
@@ -41,29 +45,42 @@ python scripts/eval_skill_library.py --run_dir runs/sl_kechuan --split final_tes
 python scripts/export_skill_review.py --run_dir runs/sl_kechuan --n 60 --out review/sl_kechuan
 ```
 
-配置：`configs/default.yaml` + `configs/skilllib.yaml`（`--set skilllib.xxx=...` 覆盖）。消融：`skilllib.n_paths=4|1`、
-`skilllib.review.see_rollouts=false`、`skilllib.kg.enabled=false`、`skilllib.review.use_herb_info=false`、`skilllib.organize.enabled=false`。
+配置：`configs/default.yaml` + `configs/skilllib.yaml`（`--set skilllib.xxx=...` 覆盖）。消融：`skilllib.n_paths=4`、
+`skilllib.review.see_rollouts=false`、`skilllib.kg.enabled=false`、`skilllib.review.use_herb_info=false`、
+`skilllib.organize.enabled=false`、`skilllib.allow_drafts=false`。
+
+## 冻结评测
+
+| 组 | 做法 | 每例调用 |
+|---|---|---|
+| `full` | 读题排序，取排序前「输出张数」条思路各开一张方 | 2–4 |
+| `seeds_only` | 同一流程，技能库里只有种子卡 | 2–4 |
+| `no_skill` | 只按 S0 开一张方 | 1 |
+| `resample3` | S0 在 `resample_temperature` 下采样 3 次 | 3 |
+| `copy3` | 照抄前 3 个相似医案 | 0 |
+
+配对 bootstrap：full 的 F1@1 − no_skill；full − seeds_only（F1@1、F1@out）；同张数对比（重采样、照抄取前 n 张，n = full 的输出张数）。
 
 ## run 目录
 
 | 文件 | 内容 |
 |---|---|
-| `config.json`、`protocol.json` | 完整配置；协议名、块名与四个列表的哈希、图谱文件哈希、模型名、方法设置 |
+| `config.json`、`protocol.json` | 完整配置；协议名 `skill-library-v9.3`、块名与四个列表的哈希、图谱文件哈希、模型名、方法设置 |
 | `state.json` | 游标、已处理病例、库版本、入库操作计数、复习记录 |
-| `library.json`、`library.prev.json`、`snapshots/` | 技能库、上一次提交的库、定期快照 |
-| `plans/<cid>.json` | 揭晓前：检索、读题、8 路分配、部署路的技能 |
-| `rollouts/<cid>.json` | 揭晓前：各路输出 |
-| `cases/<cid>.json` | 各方案及得分、部署路全部方案、复盘全文与校验、入库操作、战绩 |
+| `library.json`、`library.prev.json`、`snapshots/` | 技能库（含种子卡）、上一次提交的库、定期快照 |
+| `plans/<cid>.json` | 揭晓前：检索、读题排序（含剔除项）、8 个位置 |
+| `rollouts/<cid>.json` | 揭晓前：8 个方案 |
+| `cases/<cid>.json` | 方案及得分、交卷指标、临时思路、复盘全文与校验、入库操作、战绩 |
 | `stream_log.jsonl`、`organize_log.jsonl` | 曲线数据；复习明细 |
-| `usage.json`、`usage_sessions.jsonl`、`*_calls.jsonl` | 调用量与费用 |
+| `usage.json`、`usage_sessions.jsonl`、`*_calls.jsonl` | 调用量与费用（重复采样实例单列为 resample_k） |
 | `report.md` | 曲线、库统计、实现说明 |
 
 ## 防泄漏（每条都有测试，见 `tests/test_skilllib_*.py`）
 
-1. 读题分路与 8 路的提示词与当前病例原方无关（反事实测试：换掉原方，提示词逐字不变；守卫测试：原方只在各路输出落盘之后才被读取）。
-2. 训练时检索排除本例及描述相同的病例，也排除来源中含这类病例的技能卡。
+1. 读题排序与 8 次开方的提示词与当前病例自身的原方无关（反事实测试：换掉原方，提示词逐字不变；守卫测试：原方只在 8 个方案落盘之后才被读取）。更早病例（含同文先例）的原方可以出现。
+2. 病例库检索只排除当前病例自身；当前病例在复盘完成后才入库。
 3. val、dev_test、final_test 不入病例库、不产生技能、不更新战绩（块文件有重叠直接拒绝）。
-4. 评分发生在各路输出全部落盘之后。
+4. 评分发生在 8 个方案全部落盘之后。
 5. 图谱加载器只读三个白名单文件，拒读 `symPair-5.txt`、`herbPair-40.txt`、`train.txt`、`test.txt`、`kg_final_one_hop.txt`。
 
 ## 与指南不同、需要知道的地方

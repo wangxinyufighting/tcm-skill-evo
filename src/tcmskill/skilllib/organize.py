@@ -1,10 +1,10 @@
-"""定期复习（指南 4、14.6）：改写或存疑；归纳总纲（原卡作为分支保留）。各有调用上限。"""
+"""定期复习（第 3 版 5、15.6），只针对学到的卡：改写 / 存疑 / 保持；文本相近的卡组交 agent 判断归纳或不归纳。"""
 from __future__ import annotations
 
 import numpy as np
 
 from . import prompts as PR
-from .card import fields_from_json
+from .card import R_DIFF, R_F1, fields_from_json
 from .reader import check_transport
 from .review import validate
 
@@ -13,13 +13,13 @@ FIX_TASK, MERGE_TASK = "skill_organize_fix", "skill_organize_merge"
 
 def fix_candidates(lib, min_uses: int, cap: int) -> list[str]:
     c = [(lib.cards[s].mean_delta(), s) for s in lib.cards
-         if lib.cards[s].status == "正常" and lib.cards[s].uses() >= min_uses
+         if not lib.cards[s].is_seed and lib.cards[s].status == "正常" and lib.cards[s].uses() >= min_uses
          and lib.cards[s].mean_delta() is not None and lib.cards[s].mean_delta() < 0]
     return [s for _, s in sorted(c, key=lambda x: (x[0], int(x[1][1:])))[:cap]]
 
 
 def merge_groups(lib, min_size: int, thr: float, cap: int) -> list[list[str]]:
-    ids = [s for s, c in lib.cards.items() if c.status == "正常" and not c.is_outline]
+    ids = [s for s, c in lib.cards.items() if c.kind == "学到" and c.status == "正常"]
     if len(ids) < min_size:
         return []
     M = lib._matrix(ids)
@@ -42,11 +42,11 @@ def merge_groups(lib, min_size: int, thr: float, cap: int) -> list[list[str]]:
 def failures_text(lib, sid, res, case_log) -> str:
     rows = []
     for r in lib.cards[sid].record:
-        if r[5] is not None and r[5] >= 0:
+        if r[R_DIFF] is None or r[R_DIFF] >= 0:
             continue
         case = res.cases[r[0]]
-        rx = case_log(r[0], sid, r[1])
-        rows.append(f"- {r[0]}（{r[1]}，F1 {r[2]:.2f}，比自主路 {r[5]:+.2f}）描述：{res.text(case)}\n"
+        rx = case_log(r[0], sid)
+        rows.append(f"- {r[0]}（F1 {r[R_F1]:.2f}，比 S0 {r[R_DIFF]:+.2f}）描述：{res.text(case)}\n"
                     f"  原方：{'、'.join(case.herbs)}\n  它当时开的方：{'、'.join(rx) or '（未找到）'}")
     return "\n".join(rows[:8]) or "（无）"
 
@@ -108,15 +108,20 @@ class Organizer:
             meta = {"members": members, "raws": [lib.cards[m].raw for m in members],
                     "cores": [lib.cards[m].core_herbs for m in members], "step": step}
             data, fields, errs, attempts = self._validated(llm, MERGE_TASK, build, meta, sources, max_chars)
-            if fields is None:
-                events.append({"kind": "merge", "members": members, "outline": None, "errors": errs, "attempts": attempts})
+            decision = (data or {}).get("决定")
+            reason = str((data or {}).get("理由") or "")
+            if decision != "归纳" or fields is None:
+                events.append({"kind": "merge", "members": members, "outline": None,
+                               "decision": "不归纳" if decision == "不归纳" else "无效输出", "reason": reason,
+                               "errors": errs, "attempts": attempts})
                 continue
-            oid = lib.add(fields, sources, step, is_outline=True, needs_fix=bool(errs), fix_errors=list(errs))
-            how = {str(b.get("技能")): str(b.get("区分办法") or "") for b in (data.get("分支") or []) if isinstance(b, dict)}
+            oid = lib.add(fields, sources, step, kind="总纲", needs_fix=bool(errs), fix_errors=list(errs))
+            how = {str(b.get("技能")).upper(): str(b.get("区分办法") or "") for b in (data.get("分支") or []) if isinstance(b, dict)}
             for m in members:
                 lib.link(oid, m, "分支", how.get(m, ""))
                 lib.set_status(m, "已并入总纲", step)
-            events.append({"kind": "merge", "members": members, "outline": oid, "errors": errs, "attempts": attempts})
+            events.append({"kind": "merge", "members": members, "outline": oid, "decision": "归纳", "reason": reason,
+                           "errors": errs, "attempts": attempts})
         return events
 
 
@@ -125,5 +130,5 @@ def summarize(events) -> dict:
     merge = [e for e in events if e["kind"] == "merge"]
     return {"fix_calls": len(fix), "改写": sum(e["decision"] == "改写" for e in fix), "存疑": sum(e["decision"] == "存疑" for e in fix),
             "保持": sum(e["decision"] == "保持" for e in fix), "merge_calls": len(merge),
-            "总纲": sum(e["outline"] is not None for e in merge),
+            "总纲": sum(e["outline"] is not None for e in merge), "不归纳": sum(e.get("decision") == "不归纳" for e in merge),
             "merged_members": int(np.sum([len(e["members"]) for e in merge if e["outline"]])) if merge else 0}

@@ -1,5 +1,5 @@
 # ============================================================================
-# v9 开方技能库（skill-library-v9）的配置。脚本先读 configs/default.yaml，再合并本文件，最后应用 --set。
+# v9 开方技能库（skill-library-v9.3，指南第 3 版）的配置。脚本先读 configs/default.yaml，再合并本文件，最后应用 --set。
 # 单独成文件而不写进 default.yaml：knowledge-evolution-v7 的协议把整份 default 配置记入 protocol.json，
 # 往 default.yaml 加一节会让旧 run 拒绝续跑和评测。
 # ============================================================================
@@ -7,10 +7,12 @@ skilllib:
   block_file: data/blocks/咳喘.json
   kg_dir: kb/tcm_kg
   n_stream: 0              # 0 表示用完块内全部训练病例
-  n_paths: 8               # 消融可设 4 或 1
-  k_output: 3              # 部署路最多输出几张方
+  n_paths: 8               # 每例方案数；消融可设 4；不得小于 4
+  k_output: 3              # 交卷最多几张方
   k_cases: 5
-  k_skills_deploy: 5
+  k_skill_candidates: 12
+  allow_drafts: true       # 消融：false 时不允许临时思路
+  resample_temperature: 0.7
   workers: 8
   log_every: 50
   snapshot_every: 500
@@ -26,7 +28,6 @@ skilllib:
   retrieval:
     case_bonus: 0.2
     doubt_factor: 0.5
-    principle_distinct: 0.5
   card:
     max_chars: 900
   organize:

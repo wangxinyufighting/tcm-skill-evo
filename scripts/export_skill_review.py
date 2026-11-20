@@ -1,8 +1,8 @@
-"""导出专家评阅表（v9 指南 14.8）。
+"""导出专家评阅表（v9 第 3 版 15.8）。
 
   python scripts/export_skill_review.py --run_dir runs/sl_kechuan --n 60 --out review/sl_kechuan
 
-从技能库按战绩分三层各抽三分之一：好于自主路（比自主路平均差值 > 0）、不如自主路（≤ 0）、尚未使用。
+从学到的技能卡（含总纲卡，不含种子卡）按战绩分三层各抽三分之一：好于 S0（diff_s0 均值 > 0）、不如 S0（≤ 0）、尚未使用。
 - <out>/skill_review.csv：每行一张卡（卡片全文、来源病例的描述和原方），不含战绩；评分列留空。
 - <out>/skill_review_key.csv：只有卡片 id 与分层标签，评阅完成后再合并。
 """
@@ -21,19 +21,19 @@ from tcmskill.skilllib.card import Library
 from tcmskill.utils import stable_shuffle
 
 SCORE_COLS = ["像不像医生的思路（1–5）", "医理是否正确（1–5）", "是否可迁移到其他病例（1–5）", "有无编造或硬凑（是/否）", "备注"]
-LAYERS = ("好于自主路", "不如自主路", "尚未使用")
+LAYERS = ("好于 S0", "不如 S0", "尚未使用")
 
 
 def layer_of(card) -> str:
     md = card.mean_delta()
     if not card.record or md is None:
         return "尚未使用"
-    return "好于自主路" if md > 0 else "不如自主路"
+    return "好于 S0" if md > 0 else "不如 S0"
 
 
 def sample(lib, n: int, seed: int) -> list[tuple[str, str]]:
     by = {k: [] for k in LAYERS}
-    for sid in sorted(lib.cards, key=lambda s: int(s[1:])):
+    for sid in sorted(lib.learned(), key=lambda s: int(s[1:])):
         by[layer_of(lib.cards[sid])].append(sid)
     per = {k: n // 3 + (1 if i < n % 3 else 0) for i, k in enumerate(LAYERS)}
     out = []

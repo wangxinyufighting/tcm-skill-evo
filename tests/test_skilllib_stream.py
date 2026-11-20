@@ -1,4 +1,4 @@
-"""skill-library-v9 数据流测试（需要 data/processed）：防泄漏 19.1–19.4、续跑一致、mock 端到端。"""
+"""skill-library-v9.3 数据流测试（需要 data/processed）：防泄漏 20.1–20.4、续跑一致、mock 端到端。"""
 import json
 import subprocess
 import sys
@@ -18,12 +18,7 @@ if HAS_DATA:
     from tcmskill.data import Resources
     from tcmskill.decision import text_key
     from tcmskill.skilllib.blocks import split_block
-    from tcmskill.skilllib.rollout import (
-        fill_hypotheses,
-        layout,
-        n_hypothesis_slots,
-        pick_distinct_skills,
-    )
+    from tcmskill.skilllib.rollout import allocate
     from tcmskill.skilllib.stream import StreamRunner, load_config, load_kg, make_llm
 
 WORDS = ["咳嗽", "咳逆", "咳血", "喘", "哮", "肺痿", "肺痈"]
@@ -65,7 +60,7 @@ def runner(env, name, n=12, block_file=None, **over):
 
 
 class GuardCase:
-    """读取 herbs 时检查：该病例各路的输出已经落盘（19.1、19.4）；未处理的病例的原方永远不被读取。"""
+    """读取 herbs 时检查：该病例各方案已经落盘（20.1、20.4）；未处理的病例的原方永远不被读取。"""
 
     def __init__(self, inner, rollouts_dir, log):
         self._inner, self._dir, self._log = inner, rollouts_dir, log
@@ -80,7 +75,7 @@ class GuardCase:
         return self._inner.herbs
 
 
-# ---------------------------------------------------------------------- 19.1 + 19.4
+# ---------------------------------------------------------------------- 20.1 + 20.4
 def test_gold_read_only_after_all_paths_persisted(env):
     r = runner(env, "guard", n=15)
     res, log = env["res"], []
@@ -96,20 +91,18 @@ def test_gold_read_only_after_all_paths_persisted(env):
 
 
 def test_prompts_independent_of_current_gold(env):
-    """反事实：把当前病例的原方换掉，读题分路与 8 路的全部提示词逐字不变（19.1）。"""
+    """反事实：把当前病例的原方换掉，读题排序与 8 个方案的全部提示词逐字不变（20.1）。"""
     r = runner(env, "cf", n=12)
     r.run()
     case = env["res"].cases[env["block"]["stream"][12]]
 
     def build():
-        excl = r.same.exclude(case)
-        retr = r.reader.retrieve(case, r.case_index, r.lib, excl)
-        ids = pick_distinct_skills(r.lib, [s for s, _ in retr["skills"]], 3, 0.5)
-        slots = layout(8, bool(retr["cases"]), ids)
-        msgs = [r.reader.plan_messages(case, retr, r.lib, n_hypothesis_slots(slots) + 1)]
-        fill_hypotheses(slots, [{"证": "甲", "治法": "宣肺", "依据": ""}], r.lib, 0.5)
-        deploy_ids = r.roll.deploy_cards(r.lib, retr, excl)
-        msgs += [r.roll.messages(s, case, retr, r.lib, deploy_ids)[0] for s in slots]
+        retr = r.reader.retrieve(case, r.case_index, r.lib, r.precedents)
+        msgs = [r.reader.plan_messages(case, retr, r.lib)]
+        ranking = retr["candidates"][:3] + ["D1"] + retr["seeds"]
+        slots = allocate(retr["seeds"], ranking, 8, r.lib)
+        drafts = {"D1": {"编号": "D1", "辨证": "甲", "治法": "宣肺", "选方用药": "", "与已有思路的不同": ""}}
+        msgs += [r.roll.messages(s, case, retr, r.lib, drafts)[0] for s in slots]
         return json.dumps(msgs, ensure_ascii=False)
 
     before = build()
@@ -124,8 +117,8 @@ def test_prompts_independent_of_current_gold(env):
     assert "、".join(orig) not in user_text
 
 
-# ---------------------------------------------------------------------- 19.2
-def test_retrieval_excludes_self_and_same_text(env):
+# ---------------------------------------------------------------------- 20.2
+def test_retrieval_excludes_only_self_and_gives_precedents(env, monkeypatch):
     res, stream = env["res"], env["block"]["stream"]
     by = {}
     for c in env["full_stream"]:
@@ -133,25 +126,32 @@ def test_retrieval_excludes_self_and_same_text(env):
     pair = next(v for v in by.values() if len(v) >= 2)
     a, b = pair[0], pair[1]
     others = [c for c in stream if c not in pair][:4]
-    block = {**env["block"], "stream": [a] + others + [b] + [c for c in stream if c not in pair and c not in others]}
+    block = {**env["block"], "stream": [a, *others, b] + [c for c in stream if c not in pair and c not in others]}
     bf = env["tmp"] / "block_same.json"
     bf.write_text(json.dumps(block, ensure_ascii=False), encoding="utf-8")
-    r = runner(env, "same", n=5, block_file=bf)
-    r.run()
-    assert a in r.state["done"] and any(a in c.sources for c in r.lib.cards.values())
+    r = runner(env, "same", n=6, block_file=bf)
+    r.run(max_cases=5)
     case_b = res.cases[b]
-    unfiltered = r.case_index.query([res.text(case_b)], 5)[0]
-    assert unfiltered[0][0] == a                       # 不排除时同描述病例排第一
     p = r.prepare(case_b, 6)
     got = [c["cid"] for c in p["retrieval"]["cases"]]
-    assert a not in got and b not in got and {a, b} <= set(p["exclude"])
-    for sid, _ in p["retrieval"]["skills"]:
-        assert a not in r.lib.cards[sid].sources
-    for sid in p["deploy_cards"]:
-        assert a not in r.lib.cards[sid].sources
+    assert a in got and b not in got                                   # 同文的更早病例是合法先例
+    assert [x["cid"] for x in p["retrieval"]["precedents"]] == [a] and "S2" in p["retrieval"]["seeds"]
+    assert ("S2", 0) in [(s["id"], s["sample"]) for s in p["slots"]]
+
+    from tcmskill.skilllib import review as R
+    orig = R.Reviewer.run
+    seen = []
+
+    def check(self, llm, case, *x, **k):                               # 复盘时当前病例还没入库
+        seen.append((case.cid, case.cid in r.case_index.ids, any(case.cid in v for v in r.precedents.by.values())))
+        return orig(self, llm, case, *x, **k)
+
+    monkeypatch.setattr(R.Reviewer, "run", check)
+    r.run(max_cases=1)
+    assert seen == [(b, False, False)] and b in r.case_index.ids
 
 
-# ---------------------------------------------------------------------- 19.3
+# ---------------------------------------------------------------------- 20.3
 def test_eval_cases_never_enter_library(env):
     bad = {**env["block"], "stream": env["block"]["stream"][:5] + env["block"]["val"][:1]}
     bf = env["tmp"] / "block_bad.json"
@@ -202,6 +202,8 @@ def test_protocol_change_refused(env):
     runner(env, "proto", n=3).run()
     with pytest.raises(SystemExit):
         runner(env, "proto", n=3, n_paths=4)
+    with pytest.raises(ValueError):
+        runner(env, "proto3", n=3, n_paths=3)
 
 
 # ---------------------------------------------------------------------- mock 端到端：40 例训练、10 例评测、导出评阅表
@@ -218,7 +220,7 @@ def test_mock_end_to_end_scripts(env):
     assert st["cursor"] == 40 and st["organized"] == [20, 40]
     for c in st["done"][:5]:
         log = json.loads((d / "cases" / f"{c}.json").read_text(encoding="utf-8"))
-        assert len(log["solutions"]) == 8 and sum(s["type"] == "部署" for s in log["solutions"]) == 1
+        assert len(log["solutions"]) == 8 and log["solutions"][0]["id"] == "S0" and {"f1@1", "f1@out", "f1@3"} <= set(log["submit"])
     lib = json.loads((d / "library.json").read_text(encoding="utf-8"))
     for card in lib["cards"]:
         for sec in ("何时想到它", "我怎么想的", "立法", "组方", "变化", "容易错在哪", "说不清的"):
@@ -229,11 +231,12 @@ def test_mock_end_to_end_scripts(env):
                         cwd=ROOT, capture_output=True, text=True, check=False)
     assert ev.returncode == 0, ev.stderr[-2000:]
     rows = [json.loads(x) for x in (d / "eval_val" / "per_case.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert len(rows) == 10 and set(rows[0]["scores"]) >= {"full", "no_skill", "cases_with_cards", "resample3", "copy3"}
+    assert len(rows) == 10 and set(rows[0]["scores"]) >= {"full", "seeds_only", "no_skill", "resample3", "copy3"}
     assert "配对 bootstrap" in (d / "eval_val" / "report.md").read_text(encoding="utf-8")
     ex = subprocess.run([sys.executable, "scripts/export_skill_review.py", "--run_dir", str(d), "--n", "9",
                          "--out", str(tmp / "rev")], cwd=ROOT, capture_output=True, text=True, check=False)
     assert ex.returncode == 0, ex.stderr[-2000:]
     table = (tmp / "rev" / "skill_review.csv").read_text(encoding="utf-8-sig")
     assert "战绩" not in table and "存疑" not in table and "像不像医生的思路" in table
+    assert "S0," not in table and "通用开方" not in table                  # 只抽学到的卡
     assert (tmp / "rev" / "skill_review_key.csv").exists()

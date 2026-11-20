@@ -1,4 +1,4 @@
-"""skill-library-v9 纯函数测试：category F1、多方合并排序、8 路分配、四种入库操作、三项程序校验、图谱禁用文件。"""
+"""skill-library-v9.3 纯函数测试：category F1、交卷指标、8 个位置的分配、读题排序清理、四种入库操作、三项程序校验、战绩、图谱禁用文件。"""
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,25 +8,23 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tcmskill.skilllib.card import Library, fields_from_json, quoted_terms  # noqa: E402
-from tcmskill.skilllib.kg import FORBIDDEN, KG, read_kg_file  # noqa: E402
-from tcmskill.skilllib.review import (  # noqa: E402
+from tcmskill.skilllib.card import Library, fields_from_json, quoted_terms
+from tcmskill.skilllib.kg import FORBIDDEN, KG, read_kg_file
+from tcmskill.skilllib.organize import fix_candidates
+from tcmskill.skilllib.reader import parse_plan
+from tcmskill.skilllib.review import (
     apply_review,
     normalize_op,
     update_records,
     validate,
 )
-from tcmskill.skilllib.rollout import (  # noqa: E402
-    fill_hypotheses,
-    layout,
-    n_hypothesis_slots,
-    pick_distinct_skills,
-)
-from tcmskill.skilllib.scoring import (  # noqa: E402
+from tcmskill.skilllib.rollout import allocate
+from tcmskill.skilllib.scoring import (
     category_f1,
     competition_ranks,
     merged_ranking,
     multi,
+    submit_metrics,
 )
 
 CATS = {"半夏": {"化痰药"}, "陈皮": {"理气药"}, "茯苓": {"利水渗湿药"}, "甘草": {"补虚药"},
@@ -73,7 +71,16 @@ def test_merged_ranking_and_multi():
     assert competition_ranks([0.5, 0.9, 0.5, 0.1]) == [2, 1, 2, 4]
 
 
-# ---------------------------------------------------------------------- 8 路分配
+def test_submit_metrics_use_first_execution_in_ranking_order():
+    res = fake_res([])
+    gold = ["半夏", "陈皮"]
+    first = {"S5": ["人参"], "S0": ["半夏"], "D1": ["半夏", "陈皮"], "S1": ["茯苓"]}
+    m = submit_metrics(["S5", "S0", "D1", "S1"], first, 2, gold, res)
+    assert m["f1@1"] == 0.0 and m["f1@out"] == pytest.approx(2 / 3) and m["f1@3"] == pytest.approx(1.0)
+    assert m["n_out"] == 2
+
+
+# ---------------------------------------------------------------------- 8 个位置的分配
 def lib_with(principles):
     lib = Library()
     for i, p in enumerate(principles):
@@ -81,38 +88,58 @@ def lib_with(principles):
     return lib
 
 
-def test_allocation_empty_library():
-    slots = layout(8, has_cases=False, skill_ids=[])
-    assert [s["type"] for s in slots] == ["自主"] + ["假设"] * 6 + ["部署"]
-    assert [s["路"] for s in slots] == list(range(1, 9))
-    fill_hypotheses(slots, [{"证": "a", "治法": "宣肺散寒", "依据": ""}], Library(), 0.5)
-    hyps = [s["hyp"] for s in slots if s["type"] == "假设"]
-    assert hyps[0]["治法"] == "宣肺散寒" and all(h.get("另一种") for h in hyps[1:])
+def ids(slots):
+    return [(s["id"], s["sample"]) for s in slots]
 
 
-def test_allocation_fewer_than_three_skills():
-    lib = lib_with(["燥湿化痰", "燥湿化痰理气", "清肺化痰"])   # 前两条治法相近
-    ids = pick_distinct_skills(lib, ["S1", "S2", "S3"], 3, 0.5)
-    assert ids == ["S1", "S3"]
-    slots = layout(8, has_cases=True, skill_ids=ids)
-    assert [s["type"] for s in slots] == ["自主", "医案", "技能", "技能", "假设", "假设", "假设", "部署"]
-    assert n_hypothesis_slots(slots) == 3
-    # 与技能路治法相近的假设被跳过
-    fill_hypotheses(slots, [{"证": "", "治法": "燥湿化痰", "依据": ""}, {"证": "", "治法": "疏肝理气", "依据": ""}], lib, 0.5)
-    assert [s["hyp"].get("治法") for s in slots if s["type"] == "假设"][:1] == ["疏肝理气"]
+def test_allocation_empty_library_only_s0_drafts_and_resamples():
+    lib = Library()
+    slots = allocate(["S0"], ["S0"], 8, lib)
+    assert ids(slots) == [("S0", k) for k in range(8)] and slots[1]["resample"] and not slots[0]["resample"]
+    slots = allocate(["S0"], ["D1", "S0"], 8, lib)
+    assert ids(slots) == [("S0", 0), ("D1", 0), ("D1", 1), ("S0", 1), ("D1", 2), ("S0", 2), ("D1", 3), ("S0", 3)]
+    assert [s["kind"] for s in slots[:2]] == ["种子", "临时"] and [s["位置"] for s in slots] == list(range(1, 9))
 
 
-def test_allocation_enough_skills_and_ablations():
-    lib = lib_with(["燥湿化痰", "疏肝理气", "健脾益气", "活血化瘀"])
-    ids = pick_distinct_skills(lib, ["S1", "S2", "S3", "S4"], 3, 0.5)
-    slots = layout(8, has_cases=True, skill_ids=ids)
-    assert [s["type"] for s in slots] == ["自主", "医案", "技能", "技能", "技能", "假设", "假设", "部署"]
-    assert [s["type"] for s in layout(4, True, ids[:1])] == ["自主", "医案", "技能", "部署"]
-    assert [s["type"] for s in layout(1, True, ids)] == ["部署"]
+def test_allocation_few_and_many_applicable():
+    lib = lib_with([f"治法{i}" for i in range(10)])           # S3..S12
+    few = allocate(["S0", "S1"], ["S5", "S0", "S1"], 8, lib)
+    assert ids(few) == [("S0", 0), ("S1", 0), ("S5", 0), ("S5", 1), ("S0", 1), ("S1", 1), ("S5", 2), ("S0", 2)]
+    many = allocate(["S0", "S1", "S2"], [f"S{i}" for i in range(3, 13)] + ["S0", "S1", "S2"], 8, lib)
+    assert ids(many) == [("S0", 0), ("S1", 0), ("S2", 0)] + [(f"S{i}", 0) for i in range(3, 8)]
+    assert ids(allocate(["S0"], ["S3", "S0"], 4, lib)) == [("S0", 0), ("S3", 0), ("S3", 1), ("S0", 1)]
+    with pytest.raises(ValueError):
+        allocate(["S0"], ["S0"], 3, lib)
+
+
+def test_allocation_never_drops_similar_ideas():
+    lib = lib_with(["燥湿化痰", "燥湿化痰"])                 # 治法完全相同的两张卡
+    slots = allocate(["S0"], ["S3", "S4", "S0"], 8, lib)
+    assert ("S3", 0) in ids(slots) and ("S4", 0) in ids(slots)
+
+
+def plan_result(d):
+    return SimpleNamespace(ok=True, data=d, error=None, request_failed=False, text="")
+
+
+def test_parse_plan_cleans_ranking():
+    retr = {"seeds": ["S0", "S1"], "candidates": ["S5", "S6", "S7"]}
+    d = {"技能判断": [{"技能": "S5", "适用": True}, {"技能": "S6", "适用": False}],
+         "临时思路": [{"编号": "D1", "治法": "宣肺"}, {"编号": "D1", "治法": "清热"}],
+         "排序": ["S5", "S6", "S7", "S9", "D1", "S5", "S2", "D2"], "输出张数": 7}
+    p = parse_plan(plan_result(d), retr, 3)
+    assert [x["编号"] for x in p["临时思路"]] == ["D1", "D2"]
+    assert p["排序"] == ["S5", "D1", "D2", "S0", "S1"]                  # 漏掉的种子卡补在末尾
+    assert p["剔除"] == ["S6", "S7", "S9", "S5", "S2"] and p["补入种子"] == ["S0", "S1"]
+    assert p["输出张数"] == 3
+    empty = parse_plan(plan_result({"临时思路": [], "排序": [], "输出张数": "x"}), retr, 3)
+    assert empty["排序"] == ["S0", "S1"] and empty["临时思路"] == [] and empty["输出张数"] == 1
+    no_drafts = parse_plan(plan_result(d), retr, 3, allow_drafts=False)
+    assert no_drafts["临时思路"] == [] and "D1" not in no_drafts["排序"]
 
 
 # ---------------------------------------------------------------------- 程序校验
-def test_validation_three_checks():
+def test_validation_three_checks_and_variants():
     c = case("c1", "咳嗽痰多色白，胸闷", ["半夏", "陈皮", "茯苓", "甘草"])
     res = fake_res([c])
     ok = fields_from_json(card_json("t", "咳嗽而“痰多”“色白”", [["半夏", "陈皮"], ["茯苓"]], ["甘草"]), LEX)
@@ -126,8 +153,27 @@ def test_validation_three_checks():
     uncovered = fields_from_json(card_json("t", "—", [["半夏"]]), LEX)
     assert any("没有覆盖" in e for e in validate(uncovered, ["c1"], c, res, 900, True))
     assert validate(uncovered, ["c1"], c, res, 900, new_card=False) == []    # 并入 / 修订不要求覆盖
+    with_var = card_json("t", "—", [["半夏", "陈皮"]], ["甘草"])
+    with_var["变化"] = [{"情形": "脾虚", "加减": "加茯苓", "药": ["茯苓"], "来源": "c1"}]
+    f = fields_from_json(with_var, LEX)
+    assert f["variant_herbs"] == ["茯苓"] and validate(f, ["c1"], c, res, 900, True) == []   # 变化里的药计入覆盖
+    with_var["变化"][0]["药"] = ["黄芪"]
+    assert any("「变化」中的 黄芪" in e for e in validate(fields_from_json(with_var, LEX), ["c1"], c, res, 900, True))
     assert any("超过上限" in e for e in validate(ok, ["c1"], c, res, 20, True))
     assert quoted_terms("见「痰多」与\"胸闷\"") == ["痰多", "胸闷"]
+
+
+def test_seed_cards_are_fixed():
+    lib = Library()
+    assert [c.id for c in lib.cards.values() if c.is_seed] == ["S0", "S1", "S2"] and lib.next_id == 3
+    with pytest.raises(ValueError):
+        lib.rewrite("S0", {"title": "x"}, 1)
+    lib.set_status("S1", "存疑", 1)
+    assert lib.cards["S1"].status == "正常"
+    for _ in range(6):
+        lib.add_record("S1", ["c", 0.1, 0.1, 1, 0.0, 8, 3, -0.5])
+    assert fix_candidates(lib, 5, 10) == []                                   # 种子卡不参与复习
+    assert lib.retrieve("任何", [], 5, 0.2, 0.5) == [] if lib.vec else True     # 不参与检索（无向量器时跳过）
 
 
 # ---------------------------------------------------------------------- 入库操作
@@ -137,38 +183,40 @@ def review_out(op, target, card, links=(), errors=()):
             "attempts": [{"ok": not errors, "errors": list(errors), "op": op, "target": target, "note": ""}]}
 
 
-def test_four_operations_and_missing_target():
+def test_four_operations_and_degradation():
     c1, c2 = case("c1", "咳嗽痰多", ["半夏", "陈皮"]), case("c2", "咳嗽痰黄", ["黄芩", "半夏"])
     res = fake_res([c1, c2])
     lib = Library()
     a = apply_review(lib, review_out("新增", None, card_json("湿痰", "—", [["半夏", "陈皮"]])), c1, 1, res)
-    assert a["op"] == "新增" and lib.cards["S1"].sources == ["c1"]
-    a = apply_review(lib, review_out("并入", "S1", card_json("湿痰（并入）", "—", [["半夏"]])), c2, 2, res)
-    assert a["card"] == "S1" and lib.cards["S1"].version == 2 and lib.cards["S1"].sources == ["c1", "c2"]
-    assert lib.cards["S1"].history[0]["title"] == "湿痰" and len(lib.cards) == 1
-    a = apply_review(lib, review_out("修订", "S1", card_json("湿痰（修订）", "—", [["半夏"]])), c2, 3, res)
-    assert lib.cards["S1"].version == 3 and lib.cards["S1"].sources == ["c1", "c2"]
-    a = apply_review(lib, review_out("建立鉴别", "S1", card_json("痰热", "—", [["黄芩"]], ["半夏"]),
-                                     links=[("S1", "鉴别")]), c2, 4, res)
-    assert a["card"] == "S2" and ["S1", "鉴别", "看痰色"] in lib.cards["S2"].links
-    assert lib.cards["S1"].links[0][:2] == ["S2", "鉴别"]
+    assert a["op"] == "新增" and a["card"] == "S3" and lib.cards["S3"].sources == ["c1"] and lib.cards["S3"].kind == "学到"
+    a = apply_review(lib, review_out("并入", "S3", card_json("湿痰（并入）", "—", [["半夏"]])), c2, 2, res)
+    assert a["card"] == "S3" and lib.cards["S3"].version == 2 and lib.cards["S3"].sources == ["c1", "c2"]
+    assert lib.cards["S3"].history[0]["title"] == "湿痰"
+    apply_review(lib, review_out("修订", "S3", card_json("湿痰（修订）", "—", [["半夏"]])), c2, 3, res)
+    assert lib.cards["S3"].version == 3
+    a = apply_review(lib, review_out("建立鉴别", "S3", card_json("痰热", "—", [["黄芩"]], ["半夏"]), links=[("S3", "鉴别")]), c2, 4, res)
+    assert a["card"] == "S4" and ["S3", "鉴别", "看痰色"] in lib.cards["S4"].links and lib.cards["S3"].links[0][:2] == ["S4", "鉴别"]
     a = apply_review(lib, review_out("并入", "S99", card_json("新思路", "—", [["黄芩"]], ["半夏"])), c2, 5, res)
-    assert a["op"] == "新增" and a["card"] == "S3" and "不存在" in a["note"]
-    assert normalize_op({"入库": {"操作": "修订", "目标技能": "S99"}}, lib)[0] == "新增"
-    a = apply_review(lib, review_out("新增", None, card_json("x", "—", [["人参"]]), errors=["e"]), c1, 6, res)
+    assert a["op"] == "新增" and a["card"] == "S5" and "不存在" in a["note"]
+    a = apply_review(lib, review_out("修订", "S0", card_json("改种子", "—", [["黄芩"]], ["半夏"])), c2, 6, res)
+    assert a["op"] == "新增" and a["card"] == "S6" and "种子卡" in a["note"] and lib.cards["S0"].version == 1
+    assert normalize_op({"入库": {"操作": "并入", "目标技能": "s1"}}, lib)[0] == "新增"
+    a = apply_review(lib, review_out("新增", None, card_json("x", "—", [["人参"]]), errors=["e"]), c1, 7, res)
     assert lib.cards[a["card"]].needs_fix and lib.cards[a["card"]].fix_errors == ["e"]
 
 
-def test_records_rank_and_delta():
-    lib = Library()
-    lib.add(fields_from_json(card_json("t", "—", [["半夏"]]), LEX), ["c0"], 0)
-    sols = [{"type": "自主"}, {"type": "技能", "skill": "S1"}, {"type": "部署", "跟随技能": ["S1", "S404"]}]
-    scores = [{"f1": 0.4, "category_f1": 0.5}, {"f1": 0.6, "category_f1": 0.7}, {"f1": 0.4, "category_f1": 0.5}]
-    update_records(lib, "c9", sols, scores)
-    rec = lib.cards["S1"].record
-    assert rec[0] == ["c9", "技能路", 0.6, 0.7, 1, pytest.approx(0.2)]
-    assert rec[1] == ["c9", "部署路", 0.4, 0.5, 2, 0.0]
-    assert lib.cards["S1"].mean_delta() == pytest.approx(0.1)
+def test_records_average_spread_rank_plan_rank_diff_s0():
+    lib = lib_with(["燥湿化痰"])                                 # S3
+    sols = [{"id": "S0", "sample": 0}, {"id": "S3", "sample": 0}, {"id": "D1", "sample": 0},
+            {"id": "S3", "sample": 1}, {"id": "S0", "sample": 1}]
+    scores = [{"f1": 0.4, "category_f1": 0.5}, {"f1": 0.6, "category_f1": 0.7}, {"f1": 0.9, "category_f1": 0.9},
+              {"f1": 0.2, "category_f1": 0.3}, {"f1": 0.2, "category_f1": 0.5}]
+    update_records(lib, "c9", sols, scores, ["D1", "S3", "S0"])
+    s3, s0 = lib.cards["S3"].record[0], lib.cards["S0"].record[0]
+    assert s3 == ["c9", pytest.approx(0.4), pytest.approx(0.5), 2, pytest.approx(0.4), 2, 2, pytest.approx(0.1)]
+    assert s0 == ["c9", pytest.approx(0.3), pytest.approx(0.5), 2, pytest.approx(0.2), 3, 3, 0.0]
+    assert all(not c.record for c in lib.cards.values() if c.id not in ("S0", "S3"))      # 临时思路不记战绩
+    assert lib.cards["S3"].mean_delta() == pytest.approx(0.1)
 
 
 # ---------------------------------------------------------------------- 图谱（指南 19.5）

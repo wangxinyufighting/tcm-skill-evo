@@ -1,6 +1,6 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
-**skill-library-v9**：[开方技能库（每例 8 路开方 → 复盘写卡入库，先在一个病类块上试跑）](docs/v9_skill_library.md)，入口 `scripts/make_block.py`、`scripts/run_skill_library.py`、`scripts/eval_skill_library.py`、`scripts/export_skill_review.py`。
+**skill-library-v9.3**：[开方技能库（读题排序 → 按思路开 8 个方案 → 复盘写卡入库；种子卡 S0–S2；先在一个病类块上试跑）](docs/v9_skill_library.md)，入口 `scripts/make_block.py`、`scripts/run_skill_library.py`、`scripts/eval_skill_library.py`、`scripts/export_skill_review.py`。
 
 **set-evolution-v8（第 2 版）**：[agent 为推理主体的集合式开方 + 流内技能整理](docs/v8_set_evolution.md)，入口 `scripts/evolve_sets.py`、`scripts/eval_sets.py`。
 

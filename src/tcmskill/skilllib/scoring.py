@@ -75,3 +75,23 @@ def multi(rxs, gold, res) -> dict:
 def competition_ranks(values) -> list[int]:
     """竞争排名：并列取最小名次（1 起）。"""
     return [1 + sum(v > x for v in values) for x in values]
+
+
+def submit_metrics(ranking, first_rx: dict, n_out: int, gold, res, k_max: int = 3) -> dict:
+    """交卷指标：只用各思路的首次执行（温度 0）。ranking 为揭晓前的排序；first_rx：思路 id → 首次执行的药物。
+
+    f1@1 = 排序第一的思路；f1@out = 前 n_out 条的最高分；f1@3 = 前 3 条（不足按实际）的最高分。category_f1 同理。
+    合并排序指标在前 n_out 张上计算；主方的 p/r/ndcg@5/10 取排序第一的那张。
+    """
+    ranked = [i for i in ranking if i in first_rx]
+    sc = {i: score(first_rx[i], gold, res) for i in ranked}
+    out = {"n_out": min(n_out, len(ranked))}
+    for name, n in (("1", 1), ("out", n_out), ("3", k_max)):
+        top = ranked[:max(1, n)]
+        out[f"f1@{name}"] = max((sc[i]["f1"] for i in top), default=0.0)
+        out[f"category_f1@{name}"] = max((sc[i]["category_f1"] for i in top), default=0.0)
+    if ranked:
+        main = sc[ranked[0]]
+        out.update({k: main[k] for k in ("p", "r", "soft_f1") + tuple(f"{m}@{k}" for k in RANK_KS for m in ("p", "r", "ndcg"))})
+    out.update({f"merged_{k}": v for k, v in rank_metrics(merged_ranking([first_rx[i] for i in ranked[:max(1, n_out)]]), gold).items()})
+    return out

@@ -1,4 +1,4 @@
-"""v9 开方技能库训练入口：每例 读题分路 → 8 路开方 → 揭晓评分 → 复盘写卡入库；每 organize.every 例定期复习。
+"""v9 开方技能库训练入口（第 3 版）：每例 读题排序 → 按思路开 8 个方案 → 揭晓评分 → 复盘写卡入库；每 organize.every 例定期复习。
 
   python scripts/run_skill_library.py --llm mock --run_name sl_mock --set skilllib.n_stream=40      # 不花钱的全流程检查与费用估算
   python scripts/run_skill_library.py --llm openai_compatible --run_name sl_kechuan --set skilllib.n_stream=200
@@ -20,8 +20,9 @@ import numpy as np
 
 from tcmskill.data import Resources
 from tcmskill.skilllib import IMPLEMENTATION_NOTES, PROTOCOL
-from tcmskill.skilllib.card import Library
+from tcmskill.skilllib.card import R_F1, Library
 from tcmskill.skilllib.stream import (
+    Samplers,
     StreamRunner,
     load_config,
     load_kg,
@@ -38,38 +39,45 @@ def build_report(run_dir: Path, usage: dict | None = None) -> str:
         if (run_dir / "library.json").exists() else Library()
     o = proto["opts"]
     L = [f"# {PROTOCOL} 训练报告（{run_dir.name}）", "",
-         (f"块：{proto['block']}；已处理 {state['cursor']} 例；每例 {o['n_paths']} 路；部署路最多 {o['k_output']} 张方；"
-          f"图谱 {'开' if o['kg']['enabled'] else '关'}；复盘看各路 {'是' if o['review']['see_rollouts'] else '否'}；"
+         (f"块：{proto['block']}；已处理 {state['cursor']} 例；每例 {o['n_paths']} 个方案；交卷最多 {o['k_output']} 张；"
+          f"临时思路 {'允许' if o['allow_drafts'] else '不允许'}；重复采样温度 {o['resample_temperature']}；"
+          f"图谱 {'开' if o['kg']['enabled'] else '关'}；复盘看方案 {'是' if o['review']['see_rollouts'] else '否'}；"
           f"药物功效 {'用' if o['review']['use_herb_info'] else '不用'}；定期复习 {'开' if o['organize']['enabled'] else '关'}。"), ""]
     log = read_log(run_dir)
+
+    def f(x, d=3):
+        return "—" if x is None else f"{x:.{d}f}"
+
     if log:
-        types = [t for t in ("自主", "医案", "技能", "假设", "部署") if any(t in r["mean_f1_by_type"] for r in log)]
-
-        def f(x):
-            return "—" if x is None else f"{x:.3f}"
-
-        L += ["## 数据流曲线（每行是最近一个窗口的均值）", "",
-              "| 已处理 | " + " | ".join(f"{t}路 F1" for t in types) + " | 技能−自主 | 部署−自主 | 部署 F1@3 | 部署张数 | 8 方最高 | 卡数 |",
-              "|---" * (len(types) + 7) + "|"]
+        kinds = ("S0", "S1", "S2", "技能", "临时")
+        L += ["## 数据流曲线（每行是最近一个窗口的均值；各思路只算首次执行）", "",
+              "| 已处理 | " + " | ".join(f"{k} F1" for k in kinds) +
+              " | F1@1 | F1@1−S0 | F1@out | F1@3 | 8 方最高 | 交卷张数 | 适用技能数 | 临时思路数 | 重复采样数 | spread | 剔除 | 卡数 |",
+              "|---" * (len(kinds) + 13) + "|"]
         for r in log:
-            L.append(f"| {r['n']} | " + " | ".join(f(r["mean_f1_by_type"].get(t)) for t in types) +
-                     f" | {f(r['skill_minus_self'])} | {f(r['deploy_minus_self'])} | {f(r['deploy_f1@3'])} | "
-                     f"{f(r['deploy_n_out'])} | {f(r['best_of_n'])} | {r['cards']} |")
+            L.append(f"| {r['n']} | " + " | ".join(f(r["mean_f1"].get(k)) for k in kinds) +
+                     f" | {f(r['f1@1'])} | {f(r['f1@1_minus_s0'])} | {f(r['f1@out'])} | {f(r['f1@3'])} | {f(r['best_of_n'])} | "
+                     f"{f(r['n_out'], 2)} | {f(r['n_applicable'], 2)} | {f(r['n_drafts'], 2)} | {f(r['n_resample'], 2)} | "
+                     f"{f(r['spread'])} | {f(r['n_dropped'], 2)} | {r['cards']} |")
         L.append("")
     st = lib.stats()
     ops = state.get("ops", {})
-    L += ["## 技能库", "",
-          (f"共 {st['cards']} 张：正常 {st['正常']}、存疑 {st['存疑']}、已并入总纲 {st['已并入总纲']}（其中总纲卡 {st['总纲']}）；"
+    L += ["## 技能库（不含种子卡）", "",
+          (f"共 {st['cards']} 张：正常 {st['正常']}、存疑 {st['存疑']}、已并入总纲 {st['已并入总纲']}（另有总纲卡 {st['总纲']}）；"
            f"needs_fix {st['needs_fix']}；用过的 {st['used']}；链接 {st['links']} 对；平均来源病例 {st['sources_mean']:.2f} 个。"),
           "入库操作：" + "、".join(f"{k} {v}" for k, v in sorted(ops.items())) + "。"]
     if state.get("organize"):
-        L.append("定期复习：" + "；".join(f"第 {e['step']} 例 改写 {e['改写']}、存疑 {e['存疑']}、保持 {e['保持']}、总纲 {e['总纲']}"
-                                     for e in state["organize"]) + "。")
-    used = [c for c in lib.cards.values() if c.record]
+        L.append("定期复习：" + "；".join(f"第 {e['step']} 例 改写 {e['改写']}、存疑 {e['存疑']}、保持 {e['保持']}、"
+                                     f"总纲 {e['总纲']}、不归纳 {e.get('不归纳', 0)}" for e in state["organize"]) + "。")
+    seeds = [c for c in lib.cards.values() if c.is_seed and c.record]
+    if seeds:
+        L.append("种子卡：" + "；".join(f"{c.id}「{c.title}」用过 {c.uses()} 次，平均 F1 {np.mean([r[R_F1] for r in c.record]):.3f}"
+                                    for c in seeds) + "。")
+    used = [c for c in lib.cards.values() if not c.is_seed and c.record]
     if used:
         md = [c.mean_delta() for c in used if c.mean_delta() is not None]
-        L.append(f"用过的卡平均使用 {np.mean([c.uses() for c in used]):.1f} 次；比自主路平均差值的均值 "
-                 f"{np.mean(md) if md else float('nan'):+.3f}；好于自主路的卡 {sum(d > 0 for d in md)} 张，不如的 {sum(d <= 0 for d in md)} 张。")
+        L.append(f"用过的学到的卡平均使用 {np.mean([c.uses() for c in used]):.1f} 次；比 S0 平均差值的均值 "
+                 f"{np.mean(md) if md else float('nan'):+.3f}；好于 S0 的卡 {sum(d > 0 for d in md)} 张，不如的 {sum(d <= 0 for d in md)} 张。")
     if usage:
         L += ["", "## 调用量（本次会话）", ""]
         for k, u in usage.items():
@@ -103,12 +111,13 @@ def main():
     res = Resources(cfg)
     kg = load_kg(cfg.skilllib)
     agent, review = make_llm(cfg, run_dir, "agent"), make_llm(cfg, run_dir, "review")
-    runner = StreamRunner(cfg, res, run_dir, agent, review, kg)
+    samplers = Samplers(cfg, run_dir, float(cfg.skilllib.resample_temperature))
+    runner = StreamRunner(cfg, res, run_dir, agent, review, kg, samplers)
     t0, start = time.time(), runner.state["cursor"]
     try:
         runner.run(args.max_cases)
     finally:
-        usage = {"agent": agent.usage.summary(), "review": review.usage.summary()}
+        usage = {"agent": agent.usage.summary(), **samplers.usage(), "review": review.usage.summary()}
         (run_dir / "usage.json").write_text(json.dumps(usage, ensure_ascii=False, indent=1), encoding="utf-8")
         with open(run_dir / "usage_sessions.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "from": start, "to": runner.state["cursor"],
@@ -119,7 +128,7 @@ def main():
     print(review.usage.pretty())
     n_done = runner.state["cursor"] - start
     if cfg.llm.provider == "mock" and n_done:
-        per = (usage["agent"]["total"]["cost_usd"] + usage["review"]["total"]["cost_usd"]) / n_done
+        per = sum(u["total"]["cost_usd"] for u in usage.values()) / n_done
         print(f"\n费用估算（mock，按真实提示词长度、典型输出长度）：每例约 ${per:.4f}；整块 {len(runner.block['stream'])} 例约 "
               f"${per * len(runner.block['stream']):.2f}（不含复盘的思考 token 与定期复习的增长，真实费用会更高）。")
     print(f"\n已处理 {runner.state['cursor']}/{len(runner.order)} 例；报告：{run_dir / 'report.md'}")

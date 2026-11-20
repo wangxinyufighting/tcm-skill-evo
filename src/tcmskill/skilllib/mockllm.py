@@ -21,43 +21,48 @@ def _frag(text: str) -> str:
 
 
 def plan(m):
-    n = int(m.get("n_hyp", 2)) or 1
+    """候选卡按哈希一半判适用；临时思路 0–2 条；排序：适用技能、S2、S0、临时思路、S1。"""
+    cands = m.get("candidates") or []
+    judged = [{"技能": c, "适用": _h(m["cid"] + c) % 2 == 0, "理由": "（模拟）"} for c in cands]
+    ok = [j["技能"] for j in judged if j["适用"]]
+    n_d = _h(m["cid"]) % 3 if m.get("allow_drafts", True) else 0
     start = _h(m["cid"]) % len(_HYP)
-    hyps = [{"证": _HYP[(start + i) % len(_HYP)][0], "治法": _HYP[(start + i) % len(_HYP)][1], "依据": "（模拟）"} for i in range(n)]
-    return {"关键表现": [_frag(m.get("text", ""))], "图谱症状": [], "假设": hyps, "足以定治法": False}
+    drafts = [{"编号": f"D{i + 1}", "辨证": _HYP[(start + i) % len(_HYP)][0], "治法": _HYP[(start + i) % len(_HYP)][1],
+               "选方用药": "（模拟）", "与已有思路的不同": "（模拟）"} for i in range(n_d)]
+    seeds = m.get("seeds") or ["S0"]
+    ranking = ok + [s for s in ("S2", "S0") if s in seeds] + [d["编号"] for d in drafts] + (["S1"] if "S1" in seeds else [])
+    return {"关键表现": [_frag(m.get("text", ""))], "图谱症状": [], "技能判断": judged, "临时思路": drafts,
+            "排序": ranking, "输出张数": 1 + _h(m["cid"]) % 3, "理由": "（模拟）"}
 
 
 def _rx(herbs, note="（模拟）"):
     return {"想法": note, "证": "（模拟）", "治法": "（模拟）", "药物": list(herbs)[:10]}
 
 
-def path_self(m):
+def _shift(herbs, k):
+    herbs = list(herbs)
+    return herbs[k % len(herbs):] + herbs[:k % len(herbs)] if herbs and k else herbs
+
+
+def path_base(m):
     herbs = m["cases"][0] if m.get("cases") else m["fallback"]
-    return {"analysis": "（模拟）", "herbs": list(herbs)[:10]}
+    k = int(m.get("sample", 0))
+    return {"analysis": "（模拟）", "herbs": _shift(herbs, k)[: 10 - (k % 3)]}
 
 
-def path_case(m):
-    return _rx(m["cases"][0] if m.get("cases") else m["fallback"])
-
-
-def path_skill(m):
-    return _rx(m.get("core") or (m["cases"][0] if m.get("cases") else m["fallback"]))
-
-
-def path_hyp(m):
-    fb = list(m["fallback"])
-    i = int(m.get("hyp_index", 0)) % max(len(fb), 1)
-    return _rx(fb[i:] + fb[:i])
-
-
-def deploy(m):
-    plans = []
-    for sid, core in (m.get("cards") or [])[: max(1, int(m.get("k_output", 3)) - 1)]:
-        if core:
-            plans.append({"对应情形": "（模拟）", "跟随技能": [sid], **_rx(core)})
-    if not plans:
-        plans.append({"对应情形": "（模拟）", "跟随技能": [], **_rx(m["cases"][0] if m.get("cases") else m["fallback"])})
-    return {"把握": "中", "方案": plans}
+def path(m):
+    k, idea = int(m.get("sample", 0)), m.get("idea", "")
+    if idea == "S2" and m.get("precedents"):
+        herbs = m["precedents"][0]
+    elif idea == "S1" and m.get("cases"):
+        herbs = m["cases"][0]
+    elif m.get("core"):
+        herbs = list(m["core"]) + (list(m["cases"][0]) if m.get("cases") else [])
+    elif idea.startswith("D"):
+        herbs = _shift(m["fallback"], int(m.get("draft_index", 0)))
+    else:
+        herbs = m["cases"][0] if m.get("cases") else m["fallback"]
+    return _rx(list(dict.fromkeys(_shift(herbs, k)))[: 10 - (k % 3)])
 
 
 def _card(text, gold, title, kind=""):
@@ -75,7 +80,7 @@ def review(m):
         card = _card(text, gold, "并入", "也可想到")
         card["组方"] = [{"药": [], "作用": "（模拟）"}]
         card["说不清的"] = []
-        card["变化"] = [{"情形": "（模拟）", "加减": "、".join(gold[:2]), "来源": m["cid"]}]
+        card["变化"] = [{"情形": "（模拟）", "加减": "（模拟）", "药": list(gold[:2]), "来源": m["cid"]}]
         card["何时想到它"] = "（模拟）同上"
         return {"原方思路": {"证": "（模拟）", "治法": "（模拟）", "描述依据": [], "说明": ""}, "得失": [],
                 "入库": {"操作": "并入", "目标技能": tgt, "理由": "（模拟）"}, "技能卡": card, "鉴别": []}
@@ -100,11 +105,12 @@ def organize_merge(m):
         common &= set(c)
     raw = dict(m["raws"][0])
     raw.update({"标题": "（模拟）总纲", "组方": [{"药": sorted(common), "作用": "（模拟）共有核心"}], "说不清的": [], "变化": []})
-    return {"技能卡": raw, "分支": [{"技能": s, "区分办法": "（模拟）"} for s in m["members"]], "理由": "（模拟）"}
+    if _h("".join(m["members"])) % 3 == 0:
+        return {"决定": "不归纳", "理由": "（模拟）", "技能卡": None, "分支": []}
+    return {"决定": "归纳", "技能卡": raw, "分支": [{"技能": s, "区分办法": "（模拟）"} for s in m["members"]], "理由": "（模拟）"}
 
 
-HANDLERS = {"skill_plan": plan, "skill_path_self": path_self, "skill_path_case": path_case, "skill_path_skill": path_skill,
-            "skill_path_hyp": path_hyp, "skill_deploy": deploy, "skill_review": review,
+HANDLERS = {"skill_plan": plan, "skill_path_base": path_base, "skill_path": path, "skill_review": review,
             "skill_organize_fix": organize_fix, "skill_organize_merge": organize_merge}
 
 
