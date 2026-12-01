@@ -135,8 +135,8 @@ def test_retrieval_excludes_only_self_and_gives_precedents(env, monkeypatch):
     p = r.prepare(case_b, 6)
     got = [c["cid"] for c in p["retrieval"]["cases"]]
     assert a in got and b not in got                                   # 同文的更早病例是合法先例
-    assert [x["cid"] for x in p["retrieval"]["precedents"]] == [a] and "S2" in p["retrieval"]["seeds"]
-    assert ("S2", 0) in [(s["id"], s["sample"]) for s in p["slots"]]
+    assert [x["cid"] for x in p["retrieval"]["precedents"]] == [a] and p["retrieval"]["seeds"] == ["S0"]
+    assert ("S0", 0) in [(s["id"], s["sample"]) for s in p["slots"]] and all(s["id"] not in ("S1", "S2") for s in p["slots"])
 
     from tcmskill.skilllib import review as R
     orig = R.Reviewer.run
@@ -221,7 +221,9 @@ def test_mock_end_to_end_scripts(env):
     for c in st["done"][:5]:
         log = json.loads((d / "cases" / f"{c}.json").read_text(encoding="utf-8"))
         assert len(log["solutions"]) == 8 and log["solutions"][0]["id"] == "S0" and {"f1@1", "f1@out", "f1@3"} <= set(log["submit"])
+        assert "buckets" in log and "diagnosis" in log and "原方治法功效构成" in log["diagnosis"]["text"]
     lib = json.loads((d / "library.json").read_text(encoding="utf-8"))
+    assert all(c["id"] not in ("S1", "S2") for c in lib["cards"])
     for card in lib["cards"]:
         for sec in ("何时想到它", "我怎么想的", "立法", "组方", "变化", "容易错在哪", "说不清的"):
             assert f"【{sec}】" in card["body"]

@@ -12,6 +12,7 @@ skilllib:
   k_cases: 5
   k_skill_candidates: 12
   allow_drafts: true       # 消融：false 时不允许临时思路
+  max_drafts: 3            # 每例临时探索思路上限（控制草稿数量，保留重采样槽位）
   resample_temperature: 0.7
   workers: 8
   log_every: 50
@@ -35,6 +36,6 @@ skilllib:
     every: 200
     min_uses: 5
     max_fix: 20
-    merge_min: 4
-    merge_sim: 0.6
+    merge_min: 3
+    merge_sim: 0.32
     max_merge: 10

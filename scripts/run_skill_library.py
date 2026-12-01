@@ -21,6 +21,7 @@ import numpy as np
 from tcmskill.data import Resources
 from tcmskill.skilllib import IMPLEMENTATION_NOTES, PROTOCOL
 from tcmskill.skilllib.card import R_F1, Library
+from tcmskill.skilllib.scoring import RANK_KS
 from tcmskill.skilllib.stream import (
     Samplers,
     StreamRunner,
@@ -48,8 +49,10 @@ def build_report(run_dir: Path, usage: dict | None = None) -> str:
     def f(x, d=3):
         return "—" if x is None else f"{x:.{d}f}"
 
+    rank_keys = [f"{m}@{k}" for k in RANK_KS for m in ("p", "r", "ndcg")]
+    merged_keys = [f"merged_{k}" for k in rank_keys]
     if log:
-        kinds = ("S0", "S1", "S2", "技能", "临时")
+        kinds = ("S0", "技能", "临时")
         L += ["## 数据流曲线（每行是最近一个窗口的均值；各思路只算首次执行）", "",
               "| 已处理 | " + " | ".join(f"{k} F1" for k in kinds) +
               " | F1@1 | F1@1−S0 | F1@out | F1@3 | 8 方最高 | 交卷张数 | 适用技能数 | 临时思路数 | 重复采样数 | spread | 剔除 | 卡数 |",
@@ -60,6 +63,50 @@ def build_report(run_dir: Path, usage: dict | None = None) -> str:
                      f"{f(r['n_out'], 2)} | {f(r['n_applicable'], 2)} | {f(r['n_drafts'], 2)} | {f(r['n_resample'], 2)} | "
                      f"{f(r['spread'])} | {f(r['n_dropped'], 2)} | {r['cards']} |")
         L.append("")
+
+    # 从 cases/*.json 汇总逐窗口与整体的 p@N / r@N / ndcg@N（N=5, 10）及多维指标（兼容已有旧运行目录直接 --report）
+    case_rows = []
+    for cid in state.get("done", []):
+        cf = run_dir / "cases" / f"{cid}.json"
+        if cf.exists():
+            case_rows.append(json.loads(cf.read_text(encoding="utf-8")))
+    if case_rows:
+        win = max(1, int(log[0]["window"]) if log and log[0].get("window") else int(o.get("log_every", 50)))
+        L += ["## 排序与多维指标曲线（p@N / r@N / nDCG@N，N=5, 10；主方 @1 vs 交卷多方合并 merged）", "",
+              "| 窗口 | F1@1 | Soft-F1 | Cat-F1@1 | p@5 | r@5 | ndcg@5 | p@10 | r@10 | ndcg@10 | "
+              "合并p@5 | 合并r@5 | 合并ndcg@5 | 合并p@10 | 合并r@10 | 合并ndcg@10 |",
+              "|---" * 16 + "|"]
+        buckets_w = [case_rows[i : i + win] for i in range(0, len(case_rows), win)]
+        for idx, chunk in enumerate(buckets_w, 1):
+            step_n = (idx - 1) * win + len(chunk)
+            subs = [c.get("submit", {}) for c in chunk]
+            L.append(
+                f"| {step_n} | {f(np.mean([s.get('f1@1', 0.0) for s in subs]))} | "
+                f"{f(np.mean([s.get('soft_f1', 0.0) for s in subs]))} | "
+                f"{f(np.mean([s.get('category_f1@1', 0.0) for s in subs]))} | "
+                + " | ".join(f(np.mean([s.get(k, 0.0) for s in subs])) for k in rank_keys + merged_keys)
+                + " |"
+            )
+        all_subs = [c.get("submit", {}) for c in case_rows]
+        s0_scores = [
+            next((s.get("score", {}) for s in c.get("solutions", []) if s.get("id") == "S0" and s.get("sample") == 0), {})
+            for c in case_rows
+        ]
+        L += ["", "## 整体累计指标对比（主方 @1 vs 交卷合并 merged vs 无技能基线 S0）", "",
+              "| 方案口径 | F1 | Soft-F1 | Cat-F1 | p@5 | r@5 | ndcg@5 | p@10 | r@10 | ndcg@10 |",
+              "|---|---|---|---|---|---|---|---|---|---|",
+              f"| 主方单方（@1） | {f(np.mean([s.get('f1@1', 0.0) for s in all_subs]))} | "
+              f"{f(np.mean([s.get('soft_f1', 0.0) for s in all_subs]))} | "
+              f"{f(np.mean([s.get('category_f1@1', 0.0) for s in all_subs]))} | "
+              + " | ".join(f(np.mean([s.get(k, 0.0) for s in all_subs])) for k in rank_keys) + " |",
+              f"| 交卷多方合并（@out / merged） | {f(np.mean([s.get('f1@out', 0.0) for s in all_subs]))} | — | "
+              f"{f(np.mean([s.get('category_f1@out', 0.0) for s in all_subs]))} | "
+              + " | ".join(f(np.mean([s.get(k, 0.0) for s in all_subs])) for k in merged_keys) + " |",
+              f"| 无技能基线（S0） | {f(np.mean([s.get('f1', 0.0) for s in s0_scores]))} | "
+              f"{f(np.mean([s.get('soft_f1', 0.0) for s in s0_scores]))} | "
+              f"{f(np.mean([s.get('category_f1', 0.0) for s in s0_scores]))} | "
+              + " | ".join(f(np.mean([s.get(k, 0.0) for s in s0_scores])) for k in rank_keys) + " |",
+              ""]
     st = lib.stats()
     ops = state.get("ops", {})
     L += ["## 技能库（不含种子卡）", "",

@@ -12,9 +12,11 @@ FIX_TASK, MERGE_TASK = "skill_organize_fix", "skill_organize_merge"
 
 
 def fix_candidates(lib, min_uses: int, cap: int) -> list[str]:
-    c = [(lib.cards[s].mean_delta(), s) for s in lib.cards
-         if not lib.cards[s].is_seed and lib.cards[s].status == "正常" and lib.cards[s].uses() >= min_uses
-         and lib.cards[s].mean_delta() is not None and lib.cards[s].mean_delta() < 0]
+    """只挑当前版本使用满 min_uses 次且当前版本比 S0 平均差值 < 0 的卡，避免改写升级后仍因旧版本负战绩被重复改写。"""
+    c = [(lib.cards[s].mean_delta(current_version_only=True), s) for s in lib.cards
+         if not lib.cards[s].is_seed and lib.cards[s].status == "正常" and lib.cards[s].version_uses() >= min_uses
+         and lib.cards[s].mean_delta(current_version_only=True) is not None
+         and lib.cards[s].mean_delta(current_version_only=True) < 0]
     return [s for _, s in sorted(c, key=lambda x: (x[0], int(x[1][1:])))[:cap]]
 
 
@@ -39,9 +41,13 @@ def merge_groups(lib, min_size: int, thr: float, cap: int) -> list[list[str]]:
     return groups
 
 
+def failure_cids(lib, sid) -> list[str]:
+    return [r[0] for r in lib.cards[sid].recent_records() if r[R_DIFF] is not None and r[R_DIFF] < 0]
+
+
 def failures_text(lib, sid, res, case_log) -> str:
     rows = []
-    for r in lib.cards[sid].record:
+    for r in lib.cards[sid].recent_records():
         if r[R_DIFF] is None or r[R_DIFF] >= 0:
             continue
         case = res.cases[r[0]]
@@ -50,12 +56,11 @@ def failures_text(lib, sid, res, case_log) -> str:
                     f"  原方：{'、'.join(case.herbs)}\n  它当时开的方：{'、'.join(rx) or '（未找到）'}")
     return "\n".join(rows[:8]) or "（无）"
 
-
 class Organizer:
     def __init__(self, res, o: dict):
         self.res, self.o = res, o
 
-    def _validated(self, llm, task, build, meta, sources, max_chars):
+    def _validated(self, llm, task, build, meta, sources, max_chars, extra_quote_cids=()):
         errors, previous, data, attempts = None, None, None, []
         for attempt in range(2):
             result = llm.chat_json(build(errors, previous), task=task, meta={**meta, "attempt": attempt})
@@ -69,7 +74,8 @@ class Organizer:
             if not isinstance(raw, dict):
                 return data, None, [], attempts
             fields = fields_from_json(raw, self.res.lexicon)
-            errors = validate(fields, sources, None, self.res, max_chars, new_card=False)
+            errors = validate(fields, sources, None, self.res, max_chars, new_card=False,
+                              extra_quote_cids=extra_quote_cids)
             attempts.append(errors)
             if not errors:
                 return data, fields, [], attempts
@@ -84,12 +90,17 @@ class Organizer:
         for sid in fix_candidates(lib, int(oc["min_uses"]), int(oc["max_fix"])):
             card = lib.cards[sid]
             fails = failures_text(lib, sid, self.res, case_log)
+            fail_ids = failure_cids(lib, sid)
+            prev_delta = card.mean_delta(current_version_only=True)
+            prev_uses = card.version_uses()
 
             def build(errors, previous, sid=sid, fails=fails):
                 return PR.organize_fix(lib.render(sid), lib.record_text(sid), fails, errors, previous)
 
-            data, fields, errs, attempts = self._validated(llm, FIX_TASK, build,
-                                                           {"card": sid, "raw": card.raw, "step": step}, card.sources, max_chars)
+            data, fields, errs, attempts = self._validated(
+                llm, FIX_TASK, build, {"card": sid, "raw": card.raw, "step": step},
+                card.sources, max_chars, extra_quote_cids=fail_ids,
+            )
             decision = (data or {}).get("决定")
             reason = str((data or {}).get("理由") or "")
             if decision == "改写" and fields is not None:
@@ -97,7 +108,7 @@ class Organizer:
             elif decision == "存疑":
                 lib.set_status(sid, "存疑", step)
             events.append({"kind": "fix", "card": sid, "decision": decision if decision in ("改写", "存疑", "保持") else "无效输出",
-                           "reason": reason, "errors": errs, "attempts": attempts, "mean_delta": card.mean_delta(), "uses": card.uses()})
+                           "reason": reason, "errors": errs, "attempts": attempts, "mean_delta": prev_delta, "uses": prev_uses})
         for members in merge_groups(lib, int(oc["merge_min"]), float(oc["merge_sim"]), int(oc["max_merge"])):
             sources = list(dict.fromkeys(s for m in members for s in lib.cards[m].sources))
             text = "\n\n".join(lib.render(m) for m in members)

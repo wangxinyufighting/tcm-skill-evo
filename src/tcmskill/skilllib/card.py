@@ -47,15 +47,23 @@ class SkillCard:
     def uses(self) -> int:
         return len(self.record)
 
+    def recent_records(self) -> list:
+        """当前改写版本（最后一次 rewrite 之后）的新增战绩。"""
+        start = int(self.history[-1].get("record_len", 0)) if self.history else 0
+        return self.record[start:]
+
+    def version_uses(self) -> int:
+        return len(self.recent_records())
+
     @property
     def is_seed(self) -> bool:
         return self.kind == "种子"
 
-    def mean_delta(self):
-        """比 S0 的平均差值。"""
-        d = [r[R_DIFF] for r in self.record if r[R_DIFF] is not None]
+    def mean_delta(self, current_version_only: bool = False):
+        """比 S0 的平均差值。current_version_only=True 时只算当前改写版本之后的战绩。"""
+        recs = self.recent_records() if current_version_only else self.record
+        d = [r[R_DIFF] for r in recs if r[R_DIFF] is not None]
         return float(np.mean(d)) if d else None
-
     def retrieval_text(self) -> str:
         return "；".join([self.title, "、".join(self.key_signs), self.syndrome, self.principle, self.when])
 
@@ -117,24 +125,36 @@ def fields_from_json(raw: dict, lexicon) -> dict:
 
 SEEDS = {
     "S0": {"title": "通用开方", "principle": "凭自身中医知识辨证论治",
-           "when": "每例都用；不依赖任何技能，是所有技能的参照线。",
-           "body": "【何时想到它】每例都用；不依赖任何技能。\n"
-                   "【我怎么想的】凭自身中医知识辨证、立法、选方用药，参考相似医案。\n"
+           "when": "每例都用；不依赖任何技能卡，是衡量所有所学看病思路的参照基线。",
+           "body": "【何时想到它】每例都用；不依赖任何技能卡。\n"
+                   "【我怎么想的】凭自身中医知识辨证、立法、选方用药。\n"
                    "【立法】按辨证所得\n【组方】按辨证所得\n【变化】（无）\n【容易错在哪】（无）\n【说不清的】无"},
-    "S1": {"title": "以最相似医案为底加减", "principle": "以最相似医案的原方为底加减",
-           "when": "病例库里有相似医案时。",
-           "body": "【何时想到它】病例库里有相似医案时。\n"
-                   "【我怎么想的】以最相似的一个医案（C1）的原方为底，逐条对照两例表现的异同：相同的部分保留原方相应药组，"
-                   "本例多出的表现加药，本例没有的表现减去相应的药。\n"
-                   "【立法】沿用该医案的立法，按差异调整\n【组方】该医案原方，按差异加减\n【变化】（无）\n"
-                   "【容易错在哪】只看字面相似，忽略两例的寒热虚实差别。\n【说不清的】无"},
-    "S2": {"title": "沿用先例", "principle": "沿用描述完全相同的先例原方",
-           "when": "库里有描述完全相同的更早病例时。",
-           "body": "【何时想到它】库里有描述完全相同的更早病例（同文先例）时。\n"
-                   "【我怎么想的】描述完全相同，先例的原方就是最直接的依据，沿用其原方；"
-                   "几个先例的原方不一致时，自行取舍（取最常见的一首，或取各先例共有的药组再按描述补足）。\n"
-                   "【立法】沿用先例\n【组方】先例原方\n【变化】（无）\n【容易错在哪】（无）\n【说不清的】无"},
 }
+
+# 禁止将工具性的“相似医案检索 / 照抄先例 / 以 C1 为底加减”写成看病思路技能卡
+RETRIEVAL_SKILL_RE = re.compile(
+    r"相似医案|相似病例|最相似医案|同文先例|沿用先例|照抄.{0,8}(?:医案|原方|先例|病例)|检索.{0,8}(?:医案|病例)|以\s*C[1-9]\s*为底",
+    re.I,
+)
+
+
+def retrieval_skill_violations(fields_or_text) -> list[str]:
+    """检查技能卡或思路是否混入了工具性的相似病例检索/照抄指令。"""
+    if isinstance(fields_or_text, dict):
+        chunks = [
+            str(fields_or_text.get("title") or fields_or_text.get("标题") or ""),
+            str(fields_or_text.get("when") or fields_or_text.get("何时想到它") or ""),
+            str(fields_or_text.get("principle") or fields_or_text.get("立法") or fields_or_text.get("治法") or ""),
+            str(fields_or_text.get("body") or fields_or_text.get("我怎么想的") or ""),
+            str(fields_or_text.get("选方用药") or ""),
+        ]
+        text = "\n".join(chunks)
+    else:
+        text = str(fields_or_text or "")
+    hits = sorted(set(m.group(0) for m in RETRIEVAL_SKILL_RE.finditer(text)))
+    if not hits:
+        return []
+    return [f"技能必须是纯粹的中医看病思路（辨证、病机、治法、组方加减），不得将工具性的病例检索或照抄（{'、'.join(hits)}）作为技能"]
 
 
 def seed_card(sid: str) -> SkillCard:
@@ -182,6 +202,7 @@ class Library:
             raise ValueError(f"种子卡 {sid} 不能改写")
         old = {k: v for k, v in asdict(c).items() if k not in ("history", "record", "links")}
         old["reason"] = reason
+        old["record_len"] = len(c.record)
         c.history.append(old)
         for k, v in fields.items():
             setattr(c, k, v)

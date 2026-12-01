@@ -6,7 +6,7 @@ from collections import defaultdict
 import numpy as np
 
 from . import prompts as PR
-from .card import OPS, fields_from_json, quoted_terms
+from .card import OPS, fields_from_json, quoted_terms, retrieval_skill_violations
 from .kg import render_candidates
 from .reader import check_transport
 from .scoring import competition_ranks
@@ -14,12 +14,21 @@ from .scoring import competition_ranks
 REVIEW_TASK = "skill_review"
 
 
-def validate(fields: dict, source_cids, case, res, max_chars: int, new_card: bool) -> list[str]:
-    """16.3 三项：引号词出自某个来源病例原文；组方与变化的药出自来源原方、说不清的与组方不相交、新卡覆盖本例原方；正文长度。"""
-    errors = []
-    texts = [res.text(res.cases[c]) for c in source_cids]
-    for q in quoted_terms(fields["when"]):
-        if not any(q in t for t in texts):
+def validate(fields: dict, source_cids, case, res, max_chars: int, new_card: bool,
+             extra_quote_cids=()) -> list[str]:
+    """16.3 四项程序校验：
+    1. 纯粹看病思路校验：不得将「相似医案检索/照抄先例」作为技能；
+    2. 引号词出自来源病例（或定期复习时允许引用失败反例）原文；
+    3. 组方与变化的药出自正向来源原方、说不清的与组方不相交、新卡覆盖本例原方；
+    4. 正文长度。"""
+    errors = list(retrieval_skill_violations(fields))
+    quote_cids = list(dict.fromkeys(list(source_cids) + list(extra_quote_cids)))
+    texts = [res.text(res.cases[c]) for c in quote_cids if c in res.cases]
+    quotes = quoted_terms(fields["when"])
+    anchored = [q for q in quotes if any(q in t for t in texts)]
+    syn_text = f"{fields.get('syndrome') or ''}；{fields.get('principle') or ''}"
+    for q in quotes:
+        if q not in anchored and not (anchored and q in syn_text):
             errors.append(f"「何时想到它」引用的“{q}”不在来源病例原文中")
     gold = set().union(*[set(res.cases[c].herbs) for c in source_cids]) if source_cids else set()
     variant = fields.get("variant_herbs", [])
@@ -37,6 +46,8 @@ def validate(fields: dict, source_cids, case, res, max_chars: int, new_card: boo
         miss = [h for h in case.herbs if h not in cover]
         if miss:
             errors.append(f"新卡的「组方」「变化」与「说不清的」没有覆盖本例原方：缺 {'、'.join(miss)}")
+        if len(gold) >= 3 and len(fields["core_herbs"]) < 2 and len(fields["unexplained"]) >= 2:
+            errors.append("原方有多味药时，「组方」核心药不得少于 2 味（不能只列 1 味孤药而把其余药推给「说不清的」）")
     if len(fields["body"]) > max_chars:
         errors.append(f"正文 {len(fields['body'])} 字，超过上限 {max_chars} 字")
     return errors
@@ -58,6 +69,21 @@ def normalize_op(data: dict, lib) -> tuple[str, str | None, str]:
         tgt = None
     return op, tgt, note
 
+def _protect_revision_from_hijack(op: str, tgt: str | None, fields: dict, lib, buckets: dict | None) -> tuple[str, str | None, str]:
+    """防止异证失败反例在「修订」时将旧卡夺舍（把旧卡的核心药组和证型整体替换成失败反例的新证型）：
+    若目标卡在本例落入坏方组（failed_skills），且新卡核心药组与旧卡核心药组的重合不足一半（说明新卡实质是针对本例新证型所写），
+    自动将「修订」转为「建立鉴别」：完整保留旧卡，把本例另建新卡并与旧卡建立双向鉴别链接。"""
+    if op != "修订" or not tgt or tgt not in lib.cards:
+        return op, tgt, ""
+    failed = set((buckets or {}).get("failed_skills") or [])
+    old_core = set(lib.cards[tgt].core_herbs or [])
+    new_core = set(fields.get("core_herbs") or [])
+    if tgt in failed and old_core and new_core:
+        overlap = len(old_core & new_core) / min(len(old_core), len(new_core))
+        if overlap < 0.5:
+            return "建立鉴别", tgt, f"{tgt} 在本例落入坏方组且新卡核心药组与原卡重合过低（{overlap:.0%}），转按「建立鉴别」保留原卡并建鉴别边"
+    return op, tgt, ""
+
 
 class Reviewer:
     def __init__(self, res, kg, o: dict):
@@ -69,21 +95,39 @@ class Reviewer:
         top = [s for s, _ in lib.retrieve(self.res.text(case), [], n, 0.0, 1.0)]
         return list(dict.fromkeys(top + [u for u in used_ids if u in lib.cards and not lib.cards[u].is_seed]))
 
-    def messages(self, case, sols, retr, lib, near_ids, errors=None, previous=None):
+    def _render_near_card(self, lib, sid: str) -> str:
+        base = lib.render(sid, record=True)
+        c = lib.cards[sid]
+        if not c.sources:
+            return base
+        src_herbs = list(dict.fromkeys(h for cid in c.sources if cid in self.res.cases for h in self.res.cases[cid].herbs))
+        src_texts = [f"{cid}：“{self.res.text(self.res.cases[cid])[:80]}”" for cid in c.sources[:4] if cid in self.res.cases]
+        return (base + f"\n【该卡来源原方药池（并入/修订时可用）】{'、'.join(src_herbs) or '—'}"
+                + (f"\n【该卡来源原文（并入/修订时引号可引）】{'；'.join(src_texts)}" if src_texts else ""))
+
+    def messages(self, case, sols, retr, lib, near_ids, errors=None, previous=None,
+                 buckets: dict | None = None, diagnosis: dict | None = None):
         ro = self.o["review"]
-        sol_text = PR.render_solutions(sols) if ro["see_rollouts"] else None
+        sol_text = PR.render_solutions(buckets if buckets is not None else sols) if ro["see_rollouts"] else None
         kg_text = render_candidates(retr.get("kg")) if retr.get("kg") is not None else "（未使用图谱）"
         golds = PR.gold_rows(case.herbs, self.res, self.kg if self.o["kg"]["enabled"] else None, bool(ro["use_herb_info"]))
-        near = "\n\n".join(lib.render(s, record=True) for s in near_ids)
-        return PR.review(self.res.text(case), case.cid, golds, sol_text, kg_text, near, errors, previous)
-
-    def run(self, llm, case, sols, retr, lib, used_ids) -> dict:
+        near = "\n\n".join(self._render_near_card(lib, s) for s in near_ids)
+        diag_text = diagnosis.get("text") if isinstance(diagnosis, dict) and ro["see_rollouts"] else None
+        failed_skills = buckets.get("failed_skills") if isinstance(buckets, dict) and ro["see_rollouts"] else None
+        good_skills = list(dict.fromkeys(
+            r["id"] for r in (buckets.get("good") or []) if r.get("kind") == "技能"
+        )) if isinstance(buckets, dict) and ro["see_rollouts"] else None
+        return PR.review(self.res.text(case), case.cid, golds, sol_text, kg_text, near, errors, previous,
+                         diagnosis_text=diag_text, failed_skills=failed_skills, good_skills=good_skills)
+    def run(self, llm, case, sols, retr, lib, used_ids,
+            buckets: dict | None = None, diagnosis: dict | None = None) -> dict:
         """1 次调用（开思考）；校验不通过带着错误重试一次；仍不通过照存并打 needs_fix。"""
         near_ids = self.near_cards(lib, case, used_ids)
         meta = {"cid": case.cid, "text": self.res.text(case), "gold": list(case.herbs), "near": near_ids}
         attempts, errors, data, previous = [], None, None, None
         for attempt in range(2):
-            msgs = self.messages(case, sols, retr, lib, near_ids, errors, previous)
+            msgs = self.messages(case, sols, retr, lib, near_ids, errors, previous,
+                                 buckets=buckets, diagnosis=diagnosis)
             result = llm.chat_json(msgs, task=REVIEW_TASK, meta={**meta, "attempt": attempt})
             check_transport(result, REVIEW_TASK)
             data = result.data if result.ok and isinstance(result.data, dict) else None
@@ -95,6 +139,8 @@ class Reviewer:
                 continue
             op, tgt, note = normalize_op(data, lib)
             fields = fields_from_json(data["技能卡"], self.res.lexicon)
+            op, tgt, h_note = _protect_revision_from_hijack(op, tgt, fields, lib, buckets)
+            note = "；".join(x for x in (note, h_note) if x)
             sources = (lib.cards[tgt].sources if op in ("并入", "修订") else []) + [case.cid]
             errors = validate(fields, sources, case, self.res, int(self.o["card"]["max_chars"]), new_card=op in ("新增", "建立鉴别"))
             attempts.append({"ok": not errors, "errors": errors, "op": op, "target": tgt, "note": note})
@@ -104,14 +150,18 @@ class Reviewer:
         return {"data": data, "attempts": attempts, "near": near_ids}
 
 
-def apply_review(lib, out: dict, case, step: int, res) -> dict:
-    """应用入库操作。每个病例至多新增一张卡。"""
+def apply_review(lib, out: dict, case, step: int, res, buckets: dict | None = None) -> dict:
+    """应用入库操作。每个病例至多新增一张卡；对落入坏方组的旧卡自动补建鉴别关联。"""
     data = out["data"]
     if data is None:
         return {"op": None, "card": None, "note": "复盘两次都没有给出合法的技能卡，本例不写卡"}
     last = out["attempts"][-1]
     op, tgt, note = normalize_op(data, lib)
     fields = fields_from_json(data["技能卡"], res.lexicon)
+    op, tgt, h_note = _protect_revision_from_hijack(op, tgt, fields, lib, buckets)
+    note = "；".join(x for x in (note, h_note) if x)
+    if op in ("新增", "建立鉴别") and len( getattr(case, "herbs", []) or [] ) <= 1 and len(fields.get("core_herbs") or []) <= 1:
+        return {"op": None, "card": None, "target": None, "note": "单味药极简偏方不单独新建技能卡", "links": [], "needs_fix": False}
     flags = {"needs_fix": bool(last["errors"]), "fix_errors": list(last["errors"])}
     reason = str((data.get("入库") or {}).get("理由") or "")
     if op in ("并入", "修订"):
@@ -131,6 +181,10 @@ def apply_review(lib, out: dict, case, step: int, res) -> dict:
     if op == "建立鉴别" and tgt and tgt not in [x[0] for x in linked]:
         lib.link(sid, tgt, "并列" if fields["ambiguous"] else "鉴别", reason)
         linked.append([tgt, "鉴别"])
+    for f_sid in (buckets.get("failed_skills") or []) if isinstance(buckets, dict) else ():
+        if f_sid in lib.cards and f_sid != sid and not lib.cards[f_sid].is_seed and f_sid not in [x[0] for x in linked]:
+            lib.link(sid, f_sid, "鉴别", reason or f"在 {case.cid} 上 {f_sid} 落入坏方组，需与 {sid} 鉴别")
+            linked.append([f_sid, "鉴别"])
     return {"op": op, "card": sid, "target": tgt, "note": note, "links": linked, "needs_fix": flags["needs_fix"]}
 
 

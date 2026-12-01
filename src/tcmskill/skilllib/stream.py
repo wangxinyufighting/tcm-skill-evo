@@ -17,14 +17,15 @@ from ..llm import build_llm
 from ..textindex import TextIndex
 from ..utils import append_jsonl, read_jsonl
 from . import PROTOCOL
+from .blocks import resolve_block
 from .card import OPS, Library
+from .kb import PTMKnowledge, diagnose_contrast
 from .kg import KG
 from .organize import Organizer, summarize
 from .reader import LLMTransportError, PrecedentMap, Reader
 from .review import Reviewer, apply_review, idea_stats, update_records
 from .rollout import Rollout, allocate
-from .scoring import score, submit_metrics
-
+from .scoring import RANK_KS, bucket_solutions, score, submit_metrics
 LOG = logging.getLogger(__name__)
 NON_PROTOCOL = ("n_stream", "workers", "log_every", "snapshot_every")
 
@@ -103,7 +104,7 @@ class Samplers:
 
 # ---------------------------------------------------------------------- 主循环
 class StreamRunner:
-    def __init__(self, cfg, res, run_dir, agent_llm, review_llm, kg=None, samplers=None):
+    def __init__(self, cfg, res, run_dir, agent_llm, review_llm, kg=None, samplers=None, kb=None):
         self.cfg, self.res = cfg, res
         self.o = to_plain(cfg.skilllib)
         self.dir = Path(run_dir)
@@ -112,7 +113,9 @@ class StreamRunner:
         self.agent, self.reviewer_llm = agent_llm, review_llm
         self.samplers = samplers or Samplers(cfg, self.dir, float(self.o["resample_temperature"]))
         self.kg = kg
-        self.block = json.loads(Path(self.o["block_file"]).read_text(encoding="utf-8"))
+        ptm_dir = cfg.paths.get("ptm_dir") if hasattr(cfg, "paths") and isinstance(cfg.paths, dict) else None
+        self.kb = kb if kb is not None else PTMKnowledge.load(ptm_dir, res.lexicon)
+        self.block = resolve_block(self.o["block_file"], res)
         stream = self.block["stream"]
         n = int(self.o["n_stream"] or 0)
         self.order = stream[:n] if n > 0 else list(stream)
@@ -214,11 +217,12 @@ class StreamRunner:
         return sols
 
     def reveal(self, case, sols, plan):
-        """所有方案落盘之后才读取原方。"""
+        """所有方案落盘之后才读取原方，结合原方与 PTM 知识库计算多维评分。"""
         if not (self.dir / "rollouts" / f"{case.cid}.json").exists():
             raise RuntimeError("评分必须发生在各方案全部落盘之后")
         gold = case.herbs
-        scores = [score(s["药物"], gold, self.res) for s in sols]
+        case_text = self.res.text(case)
+        scores = [score(s["药物"], gold, self.res, kb=self.kb, case_text=case_text) for s in sols]
         first = {s["id"]: s["药物"] for s in sols if s["sample"] == 0}
         sub = submit_metrics(plan["排序"], first, int(plan["输出张数"]), gold, self.res, int(self.o["k_output"]))
         return scores, sub
@@ -228,28 +232,45 @@ class StreamRunner:
         sols = self.rollouts(case, p)
         scores, sub = self.reveal(case, sols, p["plan"])
         st = idea_stats(sols, scores)
-        ranked = sorted(zip(sols, scores), key=lambda x: (-x[1]["f1"], x[0]["位置"]))
-        review_sols = [{**s, "f1": sc["f1"], "samples": [round(x, 4) for x in st[s["id"]]["f1"]]} for s, sc in ranked]
+        buckets = bucket_solutions(sols, scores, case.herbs, self.res)
+        diag = diagnose_contrast(self.res.text(case), case.herbs, buckets["good"], buckets["bad"],
+                                 self.res, kb=self.kb, kg=self.kg if self.o["kg"]["enabled"] else None)
+        review_sols = buckets["ranked"]
         used = list(dict.fromkeys(s["id"] for s in sols if s["kind"] == "技能"))
-        rv = self.review.run(self.reviewer_llm, case, review_sols, p["retrieval"], self.lib, used)
-        applied = apply_review(self.lib, rv, case, step, self.res)
+        rv = self.review.run(self.reviewer_llm, case, review_sols, p["retrieval"], self.lib, used,
+                             buckets=buckets, diagnosis=diag)
+        applied = apply_review(self.lib, rv, case, step, self.res, buckets=buckets)
         records = update_records(self.lib, case.cid, sols, scores, p["plan"]["排序"])
         first = {s["id"]: sc["f1"] for s, sc in zip(sols, scores) if s["sample"] == 0}
+        s0_sc = next((sc for s, sc in zip(sols, scores) if s["id"] == "S0" and s["sample"] == 0), {})
         by_kind = defaultdict(list)
         for s, sc in zip(sols, scores):
             if s["sample"] == 0:
                 by_kind[s["id"] if s["kind"] == "种子" else s["kind"]].append(sc["f1"])
         spreads = [max(b["f1"]) - min(b["f1"]) for b in st.values() if len(b["f1"]) > 1]
+        rank_keys = [f"{m}@{k}" for k in RANK_KS for m in ("p", "r", "ndcg")]
+        merged_keys = [f"merged_{k}" for k in rank_keys]
         summary = {"cid": case.cid, "step": step, "by_kind": {k: float(np.mean(v)) for k, v in by_kind.items()},
-                   "s0": first.get("S0"), "f1@1": sub["f1@1"], "f1@out": sub["f1@out"], "f1@3": sub["f1@3"],
+                   "s0": first.get("S0"), "s0_soft_f1": s0_sc.get("soft_f1"), "s0_category_f1": s0_sc.get("category_f1"),
+                   **{f"s0_{k}": s0_sc.get(k) for k in rank_keys},
+                   "f1@1": sub["f1@1"], "f1@out": sub["f1@out"], "f1@3": sub["f1@3"],
+                   "soft_f1": sub.get("soft_f1"), "category_f1@1": sub.get("category_f1@1"),
+                   "category_f1@out": sub.get("category_f1@out"), "category_f1@3": sub.get("category_f1@3"),
+                   **{k: sub.get(k) for k in rank_keys + merged_keys},
                    "n_out": sub["n_out"], "best": max(sc["f1"] for sc in scores),
                    "n_applicable": sum(j["适用"] for j in p["plan"]["技能判断"]), "n_drafts": len(p["plan"]["临时思路"]),
                    "n_resample": sum(s["resample"] for s in sols), "spread": float(np.mean(spreads)) if spreads else None,
                    "n_dropped": len(p["plan"]["剔除"]), "op": applied["op"], "card": applied["card"],
                    "needs_fix": applied.get("needs_fix", False), "n_candidates": len(p["retrieval"]["candidates"]),
-                   "n_precedents": len(p["retrieval"]["precedents"])}
+                   "n_precedents": len(p["retrieval"]["precedents"]),
+                   "n_good": len(buckets["good"]), "n_bad": len(buckets["bad"]),
+                   "contrastive": buckets["contrastive"]}
         log = {"cid": case.cid, "step": step, "summary": summary, "plan": p["plan"], "submit": sub,
-               "solutions": [{**s, "score": sc} for s, sc in zip(sols, scores)], "drafts": p["plan"]["临时思路"],
+               "solutions": [{**s, "score": sc} for s, sc in zip(sols, scores)],
+               "buckets": {"good": [g["位置"] for g in buckets["good"]], "bad": [b["位置"] for b in buckets["bad"]],
+                           "noise": [n["位置"] for n in buckets["noise"]], "failed_skills": buckets["failed_skills"],
+                           "contrastive": buckets["contrastive"]},
+               "diagnosis": diag, "drafts": p["plan"]["临时思路"],
                "review": rv, "applied": applied, "records": records}
         atomic_json(self.dir / "cases" / f"{case.cid}.json", log)
         self.case_index.add([case.cid], [self.res.text(case)])
@@ -322,10 +343,16 @@ class StreamRunner:
             vals = [v for v in vals if v is not None]
             return round(float(np.mean(vals)), 4) if vals else None
 
-        kinds = ("S0", "S1", "S2", "技能", "临时")
+        kinds = ("S0", "技能", "临时")
+        rank_keys = [f"{m}@{k}" for k in RANK_KS for m in ("p", "r", "ndcg")]
+        merged_keys = [f"merged_{k}" for k in rank_keys]
         return {"n": step, "window": len(w), "mean_f1": {k: m([r["by_kind"].get(k) for r in w]) for k in kinds},
                 "f1@1": m([r["f1@1"] for r in w]), "f1@out": m([r["f1@out"] for r in w]), "f1@3": m([r["f1@3"] for r in w]),
                 "f1@1_minus_s0": m([r["f1@1"] - r["s0"] for r in w if r["s0"] is not None]),
+                "soft_f1": m([r.get("soft_f1") for r in w]),
+                "category_f1@1": m([r.get("category_f1@1") for r in w]),
+                "category_f1@out": m([r.get("category_f1@out") for r in w]),
+                **{k: m([r.get(k) for r in w]) for k in rank_keys + merged_keys},
                 "best_of_n": m([r["best"] for r in w]), "n_out": m([r["n_out"] for r in w]),
                 "n_applicable": m([r["n_applicable"] for r in w]), "n_drafts": m([r["n_drafts"] for r in w]),
                 "n_resample": m([r["n_resample"] for r in w]), "spread": m([r["spread"] for r in w]),

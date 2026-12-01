@@ -1,0 +1,185 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+from pathlib import Path
+
+import yaml
+
+from . import PROTOCOL_VERSION
+from .io import digest
+
+DEFAULTS = {
+    "seed": 42,
+    "data": {"cases": "data/processed/cases.jsonl", "ptm_dir": "data/raw/PTM/data",
+             "aliases": "kb/herb_aliases.json", "incompatibility": "kb/incompatibility.json",
+             "merge_processed": True, "block_terms": [], "val_fraction": 0.15,
+             "test_fraction": 0.15, "n_train": 1000, "n_val": 300, "n_test": 500,
+             "rich_min_chars": 20},
+    "kb": {"kg_dir": None},
+    "llm": {"provider": "mock", "base_url": "http://127.0.0.1:3425/v1",
+            "model": "workbuddy-ai/hy4flash-free", "api_key_env": "DEEPSEEK_API_KEY",
+            "workers": 4, "timeout": 300, "retries": 2, "max_tokens": 8192,
+            "json_mode": False, "strip_fences": True,
+            "input_cost_per_million": 0.0, "output_cost_per_million": 0.0},
+    "explorer": {"n_paths": 6, "eval_n_paths": 0, "max_skills": 3,
+                 "use_case_rag": False, "max_drafts": 3,
+                 "resample_temp": 0.7, "k_output": 3, "case_rag_k": 5,
+                 "structured": True, "max_herbs": 30, "strict_vocab": False},
+    "evaluator": {"kb_weight": 0.2, "gold_weights": [0.5, 0.15, 0.2, 0.15],
+                  "kb_tau": 0.15, "gold_calibration": True, "risk_penalty": 0.15,
+                  "length_penalty": 0.05, "good_margin": 0.04, "bad_gap": 0.06,
+                  "noise_max_diff": 1, "multiref_thr": 0.6, "multiref_shield": True},
+    "evolver": {"skip_non_contrastive": True, "consolidate_every": 40,
+                "cross_case": True, "rollback": True, "rollback_min_uses": 5,
+                "rollback_delta": -0.02, "differential_links": True,
+                "max_card_chars": 800, "max_updates": 3},
+    "evaluation": {"val_every": 0, "bootstrap_samples": 2000},
+    "method": "kd_cse",
+}
+
+
+class Cfg(dict):
+    def __setattr__(self, name: str, value) -> None:
+        self[name] = _wrap(value)
+
+    def __getattr__(self, name: str):
+        try:
+            return self[name]
+        except KeyError as exc:
+            raise AttributeError(name) from exc
+
+    def get_path(self, path: str, default=None):
+        value = self
+        for key in path.split("."):
+            if not isinstance(value, dict) or key not in value:
+                return default
+            value = value[key]
+        return value
+
+
+def _wrap(value):
+    if isinstance(value, dict):
+        return Cfg({key: _wrap(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return [_wrap(item) for item in value]
+    return value
+
+
+def to_plain(value):
+    if isinstance(value, dict):
+        return {key: to_plain(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [to_plain(item) for item in value]
+    return value
+
+
+def _merge(target: dict, source: dict, prefix: str = "") -> None:
+    for key, value in source.items():
+        if key not in target:
+            raise ValueError(f"unknown configuration key: {prefix}{key}")
+        if isinstance(target[key], dict):
+            if not isinstance(value, dict):
+                raise ValueError(f"expected mapping: {prefix}{key}")
+            _merge(target[key], value, f"{prefix}{key}.")
+        else:
+            target[key] = value
+
+
+def load_config(path: str | Path | None = None, overrides: list[str] = ()) -> Cfg:
+    result = copy.deepcopy(DEFAULTS)
+    if path:
+        payload = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+        if not isinstance(payload, dict):
+            raise ValueError("configuration must be a mapping")
+        _merge(result, payload)
+    for override in overrides:
+        key, sep, raw = override.partition("=")
+        if not sep:
+            raise ValueError(f"expected key=value: {override}")
+        parts, target = key.split("."), result
+        for part in parts[:-1]:
+            if not isinstance(target.get(part), dict):
+                raise ValueError(f"unknown configuration path: {key}")
+            target = target[part]
+        _merge(target, {parts[-1]: yaml.safe_load(raw)})
+    cfg = _wrap(result)
+    validate_config(cfg)
+    return cfg
+
+
+def validate_config(cfg: Cfg) -> None:
+    import math
+
+    for section, names in {
+        "data": ["merge_processed"], "llm": ["json_mode", "strip_fences"],
+        "explorer": ["use_case_rag", "structured", "strict_vocab"],
+        "evaluator": ["gold_calibration", "multiref_shield"],
+        "evolver": ["skip_non_contrastive", "cross_case", "rollback", "differential_links"],
+    }.items():
+        for name in names:
+            if type(cfg[section][name]) is not bool:
+                raise ValueError(f"{section}.{name} must be boolean")
+    if type(cfg.seed) is not int:
+        raise ValueError("seed must be an integer")
+    if not isinstance(cfg.data.block_terms, list) or any(not isinstance(t, str) or not t for t in cfg.data.block_terms):
+        raise ValueError("block_terms must be a list of nonempty strings")
+    for section, names in {"llm": ["timeout", "input_cost_per_million", "output_cost_per_million"],
+                           "explorer": ["resample_temp"], "data": ["val_fraction", "test_fraction"],
+                           "evaluator": ["kb_weight", "kb_tau", "risk_penalty", "length_penalty",
+                                         "good_margin", "bad_gap", "multiref_thr"],
+                           "evolver": ["rollback_delta"]}.items():
+        for name in names:
+            value = cfg[section][name]
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError(f"{section}.{name} must be a finite number")
+            if name != "rollback_delta" and value < 0:
+                raise ValueError(f"{section}.{name} must be nonnegative")
+    if cfg.llm.timeout <= 0 or not 0 <= cfg.explorer.resample_temp <= 2:
+        raise ValueError("timeout must be positive and resample_temp must be in [0, 2]")
+    if cfg.method not in {"kd_cse", "s0", "case_rag", "copy_top3", "resample", "reflexion", "expel", "naive_contrastive"}:
+        raise ValueError("unsupported method")
+
+    for section, names in {
+        "llm": ["workers", "max_tokens"],
+        "explorer": ["n_paths", "max_skills", "k_output", "max_herbs", "case_rag_k"],
+        "evolver": ["consolidate_every", "rollback_min_uses", "max_card_chars", "max_updates"],
+    }.items():
+        for name in names:
+            value = cfg[section][name]
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"{section}.{name} must be a positive integer")
+    for section, names in {"data": ["n_train", "n_val", "n_test", "rich_min_chars"],
+                           "llm": ["retries"], "explorer": ["eval_n_paths", "max_drafts"],
+                           "evaluator": ["noise_max_diff"],
+                           "evaluation": ["val_every", "bootstrap_samples"]}.items():
+        for name in names:
+            if type(cfg[section][name]) is not int or cfg[section][name] < 0:
+                raise ValueError(f"{section}.{name} must be a nonnegative integer")
+    weights = cfg.evaluator.gold_weights
+    if (not isinstance(weights, list) or len(weights) != 4
+            or any(not isinstance(x, (float, int)) or not math.isfinite(x) or x < 0 for x in weights)
+            or abs(sum(weights) - 1) > 1e-8):
+        raise ValueError("gold_weights must contain four nonnegative weights summing to one")
+    for name in ("kb_weight", "good_margin", "bad_gap", "multiref_thr"):
+        if not 0 <= cfg.evaluator[name] <= 1:
+            raise ValueError(f"evaluator.{name} must be in [0, 1]")
+    if not 0 < cfg.evaluator.kb_tau <= 1:
+        raise ValueError("kb_tau must be in (0, 1]")
+    if not 0 <= cfg.data.val_fraction < 1 or not 0 <= cfg.data.test_fraction < 1:
+        raise ValueError("split fractions must be in [0, 1)")
+    if cfg.data.val_fraction + cfg.data.test_fraction >= 1:
+        raise ValueError("split fractions must leave training groups")
+    if cfg.explorer.k_output > cfg.explorer.n_paths or cfg.explorer.max_drafts > 3:
+        raise ValueError("k_output must not exceed n_paths; max_drafts must not exceed 3")
+    if cfg.llm.provider not in {"mock", "openai_compatible"}:
+        raise ValueError("unsupported LLM provider")
+
+
+def protocol_signature(cfg: Cfg, resources: dict | None = None) -> dict:
+    root = Path(__file__).parent
+    source = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in sorted(root.rglob("*.py"))}
+    payload = {"version": PROTOCOL_VERSION, "config": to_plain(cfg),
+               "implementation": source, "resources": resources or {}}
+    return {**payload, "signature": digest(payload)}

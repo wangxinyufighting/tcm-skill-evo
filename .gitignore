@@ -24,3 +24,7 @@ phase*.sh
 !tests/test_sets.py
 !tests/test_skilllib_units.py
 !tests/test_skilllib_stream.py
+!tests/tcm_evo/
+!tests/tcm_evo/*.py
+!src/tcm_evo/data/
+!src/tcm_evo/data/*.py

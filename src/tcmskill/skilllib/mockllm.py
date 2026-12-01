@@ -21,19 +21,18 @@ def _frag(text: str) -> str:
 
 
 def plan(m):
-    """候选卡按哈希一半判适用；临时思路 0–2 条；排序：适用技能、S2、S0、临时思路、S1。"""
+    """候选卡按哈希一半判适用；提出 1–3 条不同辨证/治法切入点的临时看病思路；只保留基准 S0，不把相似医案检索作为技能。"""
     cands = m.get("candidates") or []
     judged = [{"技能": c, "适用": _h(m["cid"] + c) % 2 == 0, "理由": "（模拟）"} for c in cands]
     ok = [j["技能"] for j in judged if j["适用"]]
-    n_d = _h(m["cid"]) % 3 if m.get("allow_drafts", True) else 0
+    n_d = (1 + _h(m["cid"]) % 3) if m.get("allow_drafts", True) else 0
     start = _h(m["cid"]) % len(_HYP)
     drafts = [{"编号": f"D{i + 1}", "辨证": _HYP[(start + i) % len(_HYP)][0], "治法": _HYP[(start + i) % len(_HYP)][1],
-               "选方用药": "（模拟）", "与已有思路的不同": "（模拟）"} for i in range(n_d)]
+               "选方用药": "（模拟）按病机立方选药", "与已有思路的不同": "（模拟）辨证切入角度不同"} for i in range(n_d)]
     seeds = m.get("seeds") or ["S0"]
-    ranking = ok + [s for s in ("S2", "S0") if s in seeds] + [d["编号"] for d in drafts] + (["S1"] if "S1" in seeds else [])
+    ranking = ok + [s for s in seeds if s == "S0"] + [d["编号"] for d in drafts]
     return {"关键表现": [_frag(m.get("text", ""))], "图谱症状": [], "技能判断": judged, "临时思路": drafts,
             "排序": ranking, "输出张数": 1 + _h(m["cid"]) % 3, "理由": "（模拟）"}
-
 
 def _rx(herbs, note="（模拟）"):
     return {"想法": note, "证": "（模拟）", "治法": "（模拟）", "药物": list(herbs)[:10]}
@@ -52,14 +51,12 @@ def path_base(m):
 
 def path(m):
     k, idea = int(m.get("sample", 0)), m.get("idea", "")
-    if idea == "S2" and m.get("precedents"):
-        herbs = m["precedents"][0]
-    elif idea == "S1" and m.get("cases"):
-        herbs = m["cases"][0]
-    elif m.get("core"):
+    if m.get("core"):
         herbs = list(m["core"]) + (list(m["cases"][0]) if m.get("cases") else [])
     elif idea.startswith("D"):
-        herbs = _shift(m["fallback"], int(m.get("draft_index", 0)))
+        idx = int(m.get("draft_index", 0))
+        pool = (list(m["cases"][idx % len(m["cases"])]) if m.get("cases") else []) + list(m["fallback"])
+        herbs = _shift(pool, idx * 2)
     else:
         herbs = m["cases"][0] if m.get("cases") else m["fallback"]
     return _rx(list(dict.fromkeys(_shift(herbs, k)))[: 10 - (k % 3)])

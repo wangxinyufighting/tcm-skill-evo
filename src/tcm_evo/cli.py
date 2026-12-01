@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+from pathlib import Path
+
+from .config import load_config, protocol_signature
+from .data.dataset import load_cases, load_raw_ptm, split_cases
+from .data.lexicon import HerbLexicon, IncompatibilityChecker
+from .engine.runner import StreamRunner
+from .eval.baselines import BaselineMemory, METHODS
+from .eval.evaluator import evaluate_frozen, export_blind_review
+from .io import read_json, save_json
+from .kb.store import TCMKnowledgeBase
+from .llm import make_llm
+from .skill.graph import SkillGraph
+
+
+def resources_from_config(cfg):
+    lexicon = HerbLexicon.load(Path(cfg.data.ptm_dir) / "herbs_contains.txt", cfg.data.aliases,
+                              cfg.data.merge_processed)
+    safety = IncompatibilityChecker.load(cfg.data.incompatibility, lexicon)
+    kb = TCMKnowledgeBase.load(cfg.data.ptm_dir, lexicon, safety, cfg.kb.kg_dir)
+    exclusions = []
+    cases = (load_cases(cfg.data.cases, lexicon, audit=exclusions) if cfg.data.cases
+             else load_raw_ptm(cfg.data.ptm_dir, lexicon, audit=exclusions))
+    splits = split_cases(cases, cfg)
+    paths = [Path(cfg.data.aliases), Path(cfg.data.incompatibility),
+             Path(cfg.data.ptm_dir) / "herbs_contains.txt"]
+    if cfg.data.cases:
+        paths.append(Path(cfg.data.cases))
+    else:
+        paths.extend(Path(cfg.data.ptm_dir) / name for name in ("prescriptions.txt", "symptom_contains.txt"))
+    signatures = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+    signatures["excluded_cases"] = exclusions
+    return kb, splits, signatures
+
+
+def train_main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description="KD-CSE prequential skill evolution")
+    parser.add_argument("--config", default="configs/tcm_evo.yaml")
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--run_name")
+    destination.add_argument("--out")
+    parser.add_argument("--llm", choices=["mock", "openai_compatible"])
+    parser.add_argument("--method", choices=sorted(METHODS))
+    parser.add_argument("--n_stream", type=int, help="cumulative stopping point; omitted resumes to the end")
+    parser.add_argument("--prepare_only", action="store_true")
+    parser.add_argument("--set", action="append", default=[])
+    args = parser.parse_args(argv)
+    overrides = list(args.set)
+    if args.llm:
+        overrides.append(f"llm.provider={args.llm}")
+    if args.method:
+        overrides.append(f"method={args.method}")
+    cfg = load_config(args.config, overrides)
+    if args.run_name and (Path(args.run_name).name != args.run_name or args.run_name in {".", ".."}):
+        parser.error("--run_name must be a single directory name; use --out for a path")
+    out = Path(args.out) if args.out else Path("runs") / args.run_name
+    kb, splits, signatures = resources_from_config(cfg)
+    if not splits["train"]:
+        parser.error("the selected block/split has no training cases")
+    if args.prepare_only:
+        from .io import directory_lock
+        with directory_lock(out):
+            if (out / "state.json").exists():
+                parser.error("prepare_only cannot overwrite an existing training run")
+            save_json(out / "dataset_manifest.json", {"sources": signatures,
+                "splits": {key: [case.public() for case in values] for key, values in splits.items()}})
+        print({key: len(values) for key, values in splits.items()})
+        return
+    llm = make_llm(cfg, out / "llm_cache.sqlite")
+    try:
+        runner = StreamRunner(cfg, kb, llm, splits["train"], out,
+                              resources=signatures, val_cases=splits["val"])
+        save_json(out / "dataset_manifest.json", {"sources": signatures,
+            "splits": {key: [case.public() for case in values] for key, values in splits.items()}})
+        result = runner.run(stop_after=args.n_stream)
+        print({"run_dir": str(out), "completed": result["completed"], "mock": result["mock"],
+               "metrics": result["summary"]["all"]})
+    finally:
+        llm.close()
+
+
+def eval_main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description="Frozen KD-CSE evaluation / cross-model transfer")
+    parser.add_argument("--run_dir", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--split", choices=["val", "test"], default="test")
+    parser.add_argument("--n", type=int)
+    parser.add_argument("--llm", choices=["mock", "openai_compatible"])
+    parser.add_argument("--set", action="append", default=[])
+    parser.add_argument("--blind_review", type=int, default=0)
+    args = parser.parse_args(argv)
+    run = Path(args.run_dir)
+    training_protocol = read_json(run / "protocol.json")
+    from .config import _wrap, validate_config
+    from .data.dataset import RevealedHistory
+    cfg = _wrap(training_protocol["config"])
+    overrides = list(args.set)
+    if args.llm:
+        overrides.append(f"llm.provider={args.llm}")
+    # Transfer changes inference settings, never the data partition or learned memory.
+    for override in overrides:
+        key = override.partition("=")[0]
+        if not (key.startswith("llm.") or key in {"explorer.use_case_rag", "explorer.k_output", "explorer.eval_n_paths"}):
+            parser.error("frozen evaluation only accepts llm.*, explorer.use_case_rag, explorer.k_output and explorer.eval_n_paths overrides")
+    current = protocol_signature(cfg, training_protocol["resources"])
+    if current["signature"] != training_protocol["signature"]:
+        parser.error("training implementation/config changed; evaluate with the original code")
+    kb, splits, signatures = resources_from_config(cfg)
+    expected_resources = {**signatures, "kb": kb.signature(),
+                          "stream": [case.public() for case in splits["train"]],
+                          "val": [case.public() for case in splits["val"]]}
+    if expected_resources != training_protocol["resources"]:
+        parser.error("training data or knowledge changed")
+    import yaml
+    for override in overrides:
+        key, separator, raw = override.partition("=")
+        if not separator:
+            parser.error("expected key=value")
+        section, name = key.split(".", 1)
+        if name not in cfg[section]:
+            parser.error(f"unknown override: {key}")
+        cfg[section][name] = yaml.safe_load(raw)
+    validate_config(cfg)
+    state = read_json(run / "state.json")
+    if state["protocol"] != training_protocol["signature"]:
+        parser.error("checkpoint protocol mismatch")
+    graph = SkillGraph.from_dict(state["graph"])
+    history = RevealedHistory(state["history"])
+    baseline = BaselineMemory(state["baseline_rules"])
+    if args.n is not None and args.n <= 0:
+        parser.error("--n must be positive")
+    cases = splits[args.split][:args.n]
+    if not cases:
+        parser.error("evaluation split is empty")
+    llm = make_llm(cfg, Path(args.out) / "llm_cache.sqlite")
+    try:
+        result = evaluate_frozen(cfg, kb, llm, graph, history, cases, args.out,
+            baseline=baseline, source_model=training_protocol["config"]["llm"]["model"], resources=signatures)
+        if args.blind_review:
+            export_blind_review(graph, Path(args.out) / "blind_review", n=args.blind_review, seed=cfg.seed)
+        save_json(Path(args.out) / "usage.json", llm.usage_snapshot())
+        print(result["summary"])
+    finally:
+        llm.close()

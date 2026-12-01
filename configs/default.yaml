@@ -18,7 +18,7 @@ data:
 
 llm:
   provider: openai_compatible      # deepseek | openai_compatible | mock（不调 API 的模拟后端，用于冒烟测试与成本估计）
-  model: workbuddy-ai/deepseek-v4.1-flash   # 本地 /v1/models 宣告仅 high 思考；最大输出 64000
+  model: workbuddy-ai/hy4flash-free   # 本地 /v1/models 宣告仅 high 思考；最大输出 64000
   base_url: http://127.0.0.1:3425/v1
   api_key_env: DEEPSEEK_API_KEY
   thinking: true        # 客户端预算/参数开关；兼容端点不一定允许关闭服务端思考

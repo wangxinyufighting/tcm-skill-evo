@@ -27,6 +27,7 @@ from tcmskill.config import apply_override, to_cfg
 from tcmskill.data import Resources
 from tcmskill.metrics import bootstrap_ci, default_subsets, paired_bootstrap
 from tcmskill.skilllib import IMPLEMENTATION_NOTES, PROTOCOL
+from tcmskill.skilllib.blocks import resolve_block
 from tcmskill.skilllib.card import Library
 from tcmskill.skilllib.reader import PrecedentMap, Reader
 from tcmskill.skilllib.rollout import Rollout
@@ -85,11 +86,11 @@ def main():
     proto = json.loads((run_dir / "protocol.json").read_text(encoding="utf-8"))
     if proto["protocol"] != PROTOCOL:
         raise SystemExit(f"{run_dir} 的协议是 {proto['protocol']}，本脚本评测 {PROTOCOL}")
-    block = json.loads(Path(o["block_file"]).read_text(encoding="utf-8"))
+    res = Resources(cfg)
+    block = resolve_block(o["block_file"], res)
     if {k: digest(block[k]) for k in ("stream", "val", "dev_test", "final_test")} != proto["lists"]:
         raise SystemExit("块文件与训练时不一致，拒绝评测")
     groups = [g for g in args.groups.split(",") if g]
-    res = Resources(cfg)
     kg = load_kg(o)
     state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
     lib = Library.from_json(json.loads((run_dir / "library.json").read_text(encoding="utf-8")), res.vectorizer)
@@ -182,10 +183,16 @@ def main():
         L.append(f"| {s}（{len(ids)}） | " + " | ".join(f"{mean(g, 'f1@1', ids):.3f} / {mean(g, 'f1@out', ids):.3f}" for g in names) + " |")
     L += ["", "## 配对 bootstrap", ""]
     pairs = [("full", "f1@1", "no_skill", "f1@1", "full 的 F1@1 − no_skill"),
+             ("full", "ndcg@5", "no_skill", "ndcg@5", "full 的 ndcg@5 − no_skill"),
+             ("full", "ndcg@10", "no_skill", "ndcg@10", "full 的 ndcg@10 − no_skill"),
+             ("full", "merged_ndcg@5", "no_skill", "ndcg@5", "full 合并 ndcg@5 − no_skill"),
+             ("full", "merged_ndcg@10", "no_skill", "ndcg@10", "full 合并 ndcg@10 − no_skill"),
              ("full", "f1@1", "seeds_only", "f1@1", "full − seeds_only（F1@1）"),
              ("full", "f1@out", "seeds_only", "f1@out", "full − seeds_only（F1@out）"),
-             ("full", "f1@out", "resample_same_n", "f1@out", "同张数：full − 重采样前 n 张（最高分）"),
-             ("full", "f1@out", "copy_same_n", "f1@out", "同张数：full − 照抄前 n 个医案（最高分）")]
+             ("full", "f1@out", "resample_same_n", "f1@out", "同张数：full − 重采样前 n 张（最高 F1@out）"),
+             ("full", "merged_ndcg@10", "resample_same_n", "merged_ndcg@10", "同张数：full − 重采样前 n 张（合并 ndcg@10）"),
+             ("full", "f1@out", "copy_same_n", "f1@out", "同张数：full − 照抄前 n 个医案（最高 F1@out）"),
+             ("full", "merged_ndcg@10", "copy_same_n", "merged_ndcg@10", "同张数：full − 照抄前 n 个医案（合并 ndcg@10）")]
     for a, ka, b, kb, label in pairs:
         if per.get(a) and per.get(b):
             t = paired_bootstrap([per[a][c][ka] for c in cids], [per[b][c][kb] for c in cids])
