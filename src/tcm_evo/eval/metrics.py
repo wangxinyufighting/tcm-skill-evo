@@ -13,6 +13,27 @@ def f1(pred: list[str], gold: list[str]) -> float:
     return 2 * len(a & b) / (len(a) + len(b)) if a or b else 0.0
 
 
+def precision_at_k(pred: list[str], gold: list[str], k: int = 5) -> float:
+    if k <= 0:
+        return 0.0
+    top = list(dict.fromkeys(pred))[:k]
+    return len(set(top) & set(gold)) / k
+
+
+def recall_at_k(pred: list[str], gold: list[str], k: int = 5) -> float:
+    target = set(gold)
+    if k <= 0 or not target:
+        return 0.0
+    top = list(dict.fromkeys(pred))[:k]
+    return len(set(top) & target) / len(target)
+
+
+def f1_at_k(pred: list[str], gold: list[str], k: int = 5) -> float:
+    p = precision_at_k(pred, gold, k)
+    r = recall_at_k(pred, gold, k)
+    return 2 * p * r / (p + r) if p + r else 0.0
+
+
 def ndcg(pred: list[str], gold: list[str], k: int = 5) -> float:
     """Graded relevance from the reference's original order (an imperfect rank proxy)."""
     target = list(dict.fromkeys(gold))

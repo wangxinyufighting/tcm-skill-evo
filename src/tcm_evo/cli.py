@@ -14,6 +14,8 @@ from .io import read_json, save_json
 from .kb.store import TCMKnowledgeBase
 from .llm import make_llm
 from .skill.graph import SkillGraph
+from .skill.prior import CorpusSkillPrior
+from .skill.rulebook import TCMRuleBook
 
 
 def resources_from_config(cfg):
@@ -45,6 +47,7 @@ def train_main(argv=None) -> None:
     parser.add_argument("--llm", choices=["mock", "openai_compatible"])
     parser.add_argument("--method", choices=sorted(METHODS))
     parser.add_argument("--n_stream", type=int, help="cumulative stopping point; omitted resumes to the end")
+    parser.add_argument("--log_every", type=int, default=10, help="print progress every N cases (0 to disable)")
     parser.add_argument("--prepare_only", action="store_true")
     parser.add_argument("--set", action="append", default=[])
     args = parser.parse_args(argv)
@@ -57,7 +60,11 @@ def train_main(argv=None) -> None:
     if args.run_name and (Path(args.run_name).name != args.run_name or args.run_name in {".", ".."}):
         parser.error("--run_name must be a single directory name; use --out for a path")
     out = Path(args.out) if args.out else Path("runs") / args.run_name
+    if args.log_every > 0:
+        print("[tcm_evo] loading dataset and knowledge base...", flush=True)
     kb, splits, signatures = resources_from_config(cfg)
+    if args.log_every > 0:
+        print(f"[tcm_evo] ready: train={len(splits['train'])} val={len(splits['val'])} test={len(splits['test'])}", flush=True)
     if not splits["train"]:
         parser.error("the selected block/split has no training cases")
     if args.prepare_only:
@@ -75,7 +82,7 @@ def train_main(argv=None) -> None:
                               resources=signatures, val_cases=splits["val"])
         save_json(out / "dataset_manifest.json", {"sources": signatures,
             "splits": {key: [case.public() for case in values] for key, values in splits.items()}})
-        result = runner.run(stop_after=args.n_stream)
+        result = runner.run(stop_after=args.n_stream, progress_every=args.log_every)
         print({"run_dir": str(out), "completed": result["completed"], "mock": result["mock"],
                "metrics": result["summary"]["all"]})
     finally:
@@ -101,10 +108,20 @@ def eval_main(argv=None) -> None:
     if args.llm:
         overrides.append(f"llm.provider={args.llm}")
     # Transfer changes inference settings, never the data partition or learned memory.
+    allowed_eval_keys = {
+        "explorer.use_case_rag", "explorer.k_output", "explorer.eval_n_paths",
+        "explorer.consensus_synthesis", "explorer.use_rulebook", "explorer.w_rulebook",
+        "explorer.use_panel", "explorer.w_panel",
+        "explorer.use_corpus_prior", "explorer.use_neural_prior",
+        "explorer.w_prior", "explorer.prior_gamma", "explorer.prior_gate_c0",
+        "explorer.min_skill_score", "explorer.min_skill_evidence",
+        "explorer.w_skill", "explorer.w_rule", "explorer.w_doctrine",
+        "explorer.w_pair", "explorer.w_kb", "explorer.w_avoid", "explorer.w_s0",
+    }
     for override in overrides:
         key = override.partition("=")[0]
-        if not (key.startswith("llm.") or key in {"explorer.use_case_rag", "explorer.k_output", "explorer.eval_n_paths"}):
-            parser.error("frozen evaluation only accepts llm.*, explorer.use_case_rag, explorer.k_output and explorer.eval_n_paths overrides")
+        if not (key.startswith("llm.") or key in allowed_eval_keys):
+            parser.error(f"frozen evaluation does not allow override: {key}")
     current = protocol_signature(cfg, training_protocol["resources"])
     if current["signature"] != training_protocol["signature"]:
         parser.error("training implementation/config changed; evaluate with the original code")
@@ -135,10 +152,53 @@ def eval_main(argv=None) -> None:
     cases = splits[args.split][:args.n]
     if not cases:
         parser.error("evaluation split is empty")
+    rulebook = None
+    if cfg.method == "kd_cse" and getattr(cfg.explorer, "use_rulebook", False):
+        import copy
+        rb_path = run / "rulebook.json"
+        if rb_path.exists():
+            rulebook = TCMRuleBook.load(rb_path)
+        else:
+            full_cfg = copy.deepcopy(cfg)
+            full_cfg.data.n_train = 0
+            _, full_splits, _ = resources_from_config(full_cfg)
+            rulebook = TCMRuleBook().fit(full_splits["train"], kb, ledger=graph.ledger)
+            rulebook.save(rb_path)
+        rulebook.assert_disjoint(cases)
+    prior = None
+    if cfg.method == "kd_cse" and getattr(cfg.explorer, "use_corpus_prior", False):
+        import copy
+        prior_path = run / "corpus_prior.pkl"
+        if prior_path.exists():
+            prior = CorpusSkillPrior.load(prior_path)
+        else:
+            from .data.dataset import text_key as _text_key
+            full_cfg = copy.deepcopy(cfg)
+            full_cfg.data.n_train = 0
+            _, full_splits, _ = resources_from_config(full_cfg)
+            bg_cases = ()
+            if cfg.data.block_terms:
+                all_cfg = copy.deepcopy(cfg)
+                all_cfg.data.block_terms = []
+                all_cfg.data.n_train = 0
+                all_cfg.data.n_val = 0
+                all_cfg.data.n_test = 0
+                _, all_splits, _ = resources_from_config(all_cfg)
+                excl_cids = {c.cid for sp in ("train", "val", "test") for c in full_splits[sp]}
+                excl_keys = {_text_key(c.text) for sp in ("train", "val", "test") for c in full_splits[sp]}
+                bg_cases = [
+                    c for sp in ("train", "val", "test") for c in all_splits[sp]
+                    if c.cid not in excl_cids and _text_key(c.text) not in excl_keys
+                ]
+            use_neural = bool(getattr(cfg.explorer, "use_neural_prior", False)) and cfg.llm.provider != "mock"
+            prior = CorpusSkillPrior().fit(full_splits["train"], kb, use_neural=use_neural, background_cases=bg_cases)
+            prior.save(prior_path)
+        prior.assert_disjoint(cases)
     llm = make_llm(cfg, Path(args.out) / "llm_cache.sqlite")
     try:
         result = evaluate_frozen(cfg, kb, llm, graph, history, cases, args.out,
-            baseline=baseline, source_model=training_protocol["config"]["llm"]["model"], resources=signatures)
+            baseline=baseline, source_model=training_protocol["config"]["llm"]["model"],
+            resources=signatures, prior=prior, rulebook=rulebook)
         if args.blind_review:
             export_blind_review(graph, Path(args.out) / "blind_review", n=args.blind_review, seed=cfg.seed)
         save_json(Path(args.out) / "usage.json", llm.usage_snapshot())

@@ -4,10 +4,12 @@ import copy
 import json
 import math
 import os
+import random
 import sqlite3
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -76,6 +78,10 @@ class LLMClient:
         self.cache.execute("CREATE TABLE IF NOT EXISTS accounting (id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
         self.cache.commit()
         self.lock = threading.RLock()
+        self.sem = threading.BoundedSemaphore(max(1, int(getattr(cfg, "workers", 4))))
+        self._cooldown_until = 0.0
+        self._last_dispatch = 0.0
+        self._pace_until = 0.0
         self.usage = {"requests": 0, "cache_hits": 0, "prompt_tokens": 0,
                       "completion_tokens": 0, "estimated_cost": 0.0}
         previous = self.cache.execute("SELECT value FROM accounting WHERE id = 1").fetchone()
@@ -91,8 +97,13 @@ class LLMClient:
         headers = {"Content-Type": "application/json"}
         if key:
             headers["Authorization"] = f"Bearer {key}"
-        request = urllib.request.Request(self.cfg.base_url.rstrip("/") + "/chat/completions",
-                                         json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers)
+        url = self.cfg.base_url.rstrip("/") + "/chat/completions"
+        request = urllib.request.Request(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers)
+        host = urllib.parse.urlparse(url).hostname
+        if host in {"127.0.0.1", "localhost", "::1"}:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(request, timeout=self.cfg.timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
         with urllib.request.urlopen(request, timeout=self.cfg.timeout) as response:
             return json.loads(response.read().decode("utf-8"))
 
@@ -110,6 +121,9 @@ class LLMClient:
                   sample_key: str, task: str = "") -> JSONResult:
         payload = {"model": self.cfg.model, "messages": messages, "temperature": temperature,
                    "max_tokens": self.cfg.max_tokens}
+        effort = getattr(self.cfg, "reasoning_effort", None)
+        if effort:
+            payload["reasoning_effort"] = effort
         if getattr(self.cfg, "json_mode", False):
             payload["response_format"] = {"type": "json_object"}
         # Slot identity is part of the cache key: high-temperature draws never collapse.
@@ -122,13 +136,26 @@ class LLMClient:
                 self._save_usage()
                 return JSONResult.from_dict(json.loads(cached[0]))
         result = None
+        is_live = self.transport == self._http
         for attempt in range(self.cfg.retries + 1):
             retry_payload = dict(payload)
             if attempt:
                 retry_payload["messages"] = messages + [{"role": "user", "content":
                     "只输出一个完整且精简的 JSON 对象，不要 Markdown，不要多余字段。"}]
+            if is_live:
+                while True:
+                    with self.lock:
+                        now = time.monotonic()
+                        gap = 1.2 if now < self._pace_until else 0.25
+                        next_ok = max(self._cooldown_until, self._last_dispatch + gap)
+                        if now >= next_ok:
+                            self._last_dispatch = now
+                            break
+                        wait_cd = next_ok - now
+                    time.sleep(min(wait_cd, 2.0))
             try:
-                response = self.transport(retry_payload)
+                with self.sem:
+                    response = self.transport(retry_payload)
                 choice = response["choices"][0]
                 raw = choice["message"].get("content")
                 finish_reason = choice.get("finish_reason")
@@ -139,7 +166,24 @@ class LLMClient:
             except (OSError, TimeoutError, urllib.error.URLError, ValueError, KeyError, IndexError, TypeError) as exc:
                 if attempt == self.cfg.retries:
                     raise LLMTransportError(f"LLM request failed ({type(exc).__name__}); case not committed") from exc
-                time.sleep(min(0.5 * 2 ** attempt, 4.0))
+                if not is_live:
+                    time.sleep(min(0.05 * 2 ** attempt, 0.2))
+                elif isinstance(exc, urllib.error.HTTPError) and exc.code == 429:
+                    retry_after = 0.0
+                    if exc.headers and exc.headers.get("Retry-After"):
+                        try:
+                            retry_after = float(exc.headers.get("Retry-After"))
+                        except ValueError:
+                            retry_after = 0.0
+                    delay = max(retry_after, min(2.5 * (2 ** attempt), 30.0)) + random.uniform(0.3, 1.2)
+                    with self.lock:
+                        now = time.monotonic()
+                        self._cooldown_until = max(self._cooldown_until, now + delay)
+                        self._pace_until = max(self._pace_until, now + 60.0)
+                    time.sleep(delay)
+                else:
+                    delay = min(1.0 * (2 ** attempt), 16.0) + random.uniform(0.1, 0.6)
+                    time.sleep(delay)
                 continue
             usage = response.get("usage") or {}
             self._record_usage(usage)

@@ -30,6 +30,8 @@ class Prescription:
     herbs: list[str] = field(default_factory=list)
     principle: str = ""
     reasoning: str = ""
+    syndrome: str = ""
+    formula: str = ""
     skill_id: str | None = None
     skill_version: int | None = None
     oov: list[str] = field(default_factory=list)
@@ -51,8 +53,14 @@ class EvalResult:
     ndcg5: float = 0.0
     soft_f1: float = 0.0
     cat_f1: float = 0.0
+    p5: float = 0.0
+    r5: float = 0.0
+    f1_5: float = 0.0
+    p10: float = 0.0
+    r10: float = 0.0
     s_gold: float = 0.0
     k_sym: float = 0.0
+    k_mono: float = 0.0
     k_kg: float = 0.0
     k_raw: float = 0.0
     kb_norm: float = 0.0
@@ -128,10 +136,14 @@ class SkillCard:
     stats: dict[str, dict] = field(default_factory=dict)
     evidence: list[str] = field(default_factory=list)
     status: str = "active"
+    kind: str = "syndrome"
+    formula: str = ""
+    avoid_herbs: list[str] = field(default_factory=list)
+    herb_weights: dict[str, float] = field(default_factory=dict)
 
     def body(self) -> dict:
-        fields = ("trigger", "reasoning", "syndrome", "principle", "core_herbs", "core_roles",
-                  "modifications", "pitfalls", "evidence")
+        fields = ("trigger", "reasoning", "syndrome", "principle", "formula", "core_herbs", "core_roles",
+                  "modifications", "pitfalls", "evidence", "kind", "avoid_herbs", "herb_weights")
         return copy.deepcopy({key: getattr(self, key) for key in fields})
 
     def prompt_view(self) -> dict:

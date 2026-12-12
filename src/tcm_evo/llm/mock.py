@@ -74,8 +74,59 @@ class MockLLM:
         # Empty is a valid abstention when the fixture cannot justify a shared rule.
         return {"updates": []}
 
+    def _h_distill_doctrine(self, data, key):
+        summary = data.get("contrast_summary", {})
+        core = [x["herb"] for x in summary.get("top_gold_herbs", [])[:6]]
+        avoid = [x["herb"] for x in summary.get("top_bad_top5_false_positives", [])[:4]]
+        if len(core) < 2:
+            return {}
+        return {"card": {
+            "trigger": ["全局古方总纲"],
+            "syndrome": "古方开方总纲",
+            "principle": "骨干居前、精炼切机",
+            "reasoning": "基于训练对比统计沉淀古方高频骨干与误用药警示。",
+            "core_herbs": core,
+            "core_roles": {h: "古方高频核心药" for h in core},
+            "avoid_herbs": avoid,
+            "modifications": [],
+            "pitfalls": ["勿堆砌无据杂药。"],
+        }}
+
+    def _h_distill_herb_rules(self, data, key):
+        rules = []
+        for cand in data.get("symptom_candidates", [])[:6]:
+            core = [r["herb"] for r in cand.get("recommended", [])[:4]]
+            if len(core) >= 2:
+                rules.append({
+                    "symptom": cand["symptom"],
+                    "syndrome": f"{cand['symptom']}常见证候",
+                    "principle": "对证施治",
+                    "reasoning": f"针对{cand['symptom']}的高命中核心药配伍规律。",
+                    "core_herbs": core,
+                    "core_roles": {h: "主症核心药" for h in core},
+                    "avoid_herbs": cand.get("avoid_herbs", []),
+                    "pitfalls": [f"{cand['symptom']}需辨证选药。"],
+                })
+        return {"rules": rules}
+
     def _h_reflect(self, data, key):
         return {"rule": "核对主症、治法及核心药组，避免兼症掩盖主证。"}
+
+    def _h_panel(self, data, key):
+        experts = data.get("experts", [])
+        herbs = []
+        for ex in experts:
+            for h in ex.get("herbs", []):
+                if h not in herbs:
+                    herbs.append(h)
+                if len(herbs) >= 6:
+                    break
+            if len(herbs) >= 6:
+                break
+        if not herbs:
+            herbs = data.get("vocabulary", [])[:5]
+        return {"syndrome": "会诊综合辨证", "principle": "君臣有序、精炼定方",
+                "formula": "会诊合方", "herbs": herbs, "reasoning": "离线会诊定方测试输出。"}
 
     def map(self, fn, items, *, workers=None, desc=""):
         with ThreadPoolExecutor(max_workers=workers or (self.cfg.workers if self.cfg else 4)) as pool:

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import math
 import re
 
 from ..types import SkillCard
+
+SKILL_KINDS = {"syndrome", "doctrine", "herb_rule"}
 
 COPY_PATTERN = re.compile(
     r"相似.{0,6}(?:医案|病例)|(?:检索|照抄|复制|沿用).{0,8}(?:医案|病例|原方)|"
@@ -28,19 +31,26 @@ def text_length(value: object) -> int:
 
 
 def validate_card(card: SkillCard, lexicon, max_chars: int = 800,
-                  allowed_evidence: set[str] | None = None) -> None:
+                  allowed_evidence: set[str] | None = None,
+                  max_trigger_chars: int = 60) -> None:
     if contains_case_copy(card.body()):
         raise ValueError("skill contains a forbidden case-copy strategy")
-    if not isinstance(card.trigger, list) or not 1 <= len(card.trigger) <= 2:
+    if card.kind not in SKILL_KINDS:
+        raise ValueError(f"invalid skill kind: {card.kind}")
+    max_triggers = 3 if card.kind == "herb_rule" else 2
+    if not isinstance(card.trigger, list) or not 1 <= len(card.trigger) <= max_triggers:
         raise ValueError("trigger must contain one or two core symptoms")
-    if any(not isinstance(t, str) or not t.strip() or len(t) > 60 for t in card.trigger):
+    if any(not isinstance(t, str) or not t.strip() or len(t) > max_trigger_chars for t in card.trigger):
         raise ValueError("invalid trigger")
     for field in ("reasoning", "syndrome", "principle"):
         if not isinstance(getattr(card, field), str) or not getattr(card, field).strip():
             raise ValueError(f"missing {field}")
-    if (not isinstance(card.core_herbs, list) or not 2 <= len(card.core_herbs) <= 6
+    if not isinstance(getattr(card, "formula", ""), str) or len(getattr(card, "formula", "")) > 80:
+        raise ValueError("invalid formula")
+    max_core = 12 if card.kind == "doctrine" else 8 if card.kind == "herb_rule" else 6
+    if (not isinstance(card.core_herbs, list) or not 2 <= len(card.core_herbs) <= max_core
             or any(not isinstance(h, str) for h in card.core_herbs)):
-        raise ValueError("core_herbs must contain two to six herbs")
+        raise ValueError(f"core_herbs must contain two to {max_core} herbs")
     canonical, unknown = lexicon.normalize_list(card.core_herbs)
     if unknown or canonical != card.core_herbs:
         raise ValueError("core herbs must be unique canonical herb names")
@@ -48,6 +58,16 @@ def validate_card(card: SkillCard, lexicon, max_chars: int = 800,
         raise ValueError("each core herb requires a role")
     if any(not isinstance(role, str) or not role.strip() for role in card.core_roles.values()):
         raise ValueError("empty herb role")
+    if not isinstance(card.avoid_herbs, list) or any(not isinstance(h, str) for h in card.avoid_herbs):
+        raise ValueError("avoid_herbs must be a list of herb names")
+    if card.avoid_herbs:
+        avoid_norm, avoid_unknown = lexicon.normalize_list(card.avoid_herbs)
+        if avoid_unknown or avoid_norm != card.avoid_herbs:
+            raise ValueError("avoid_herbs must be unique canonical herb names")
+    if not isinstance(card.herb_weights, dict) or any(
+            not isinstance(k, str) or not isinstance(v, (int, float)) or not math.isfinite(v)
+            for k, v in card.herb_weights.items()):
+        raise ValueError("herb_weights must map herb names to finite numbers")
     if not isinstance(card.pitfalls, list) or any(not isinstance(p, str) or not p.strip() for p in card.pitfalls):
         raise ValueError("pitfalls must be a list of nonempty strings")
     if not isinstance(card.evidence, list) or not card.evidence or any(not isinstance(c, str) for c in card.evidence):
@@ -71,9 +91,13 @@ def validate_card(card: SkillCard, lexicon, max_chars: int = 800,
             raise ValueError("modification requires traceable training evidence")
     prose = card.body()
     prose.pop("evidence")
+    prose.pop("kind", None)
+    prose.pop("avoid_herbs", None)
+    prose.pop("herb_weights", None)
     for modification in prose["modifications"]:
         modification.pop("evidence", None)
-    if text_length(prose) > max_chars:
+    char_limit = max(max_chars, 1400) if card.kind == "doctrine" else max_chars
+    if text_length(prose) > char_limit:
         raise ValueError("skill exceeds max_card_chars")
 
 

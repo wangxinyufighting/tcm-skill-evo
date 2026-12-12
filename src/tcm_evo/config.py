@@ -20,20 +20,31 @@ DEFAULTS = {
     "llm": {"provider": "mock", "base_url": "http://127.0.0.1:3425/v1",
             "model": "workbuddy-ai/hy4flash-free", "api_key_env": "DEEPSEEK_API_KEY",
             "workers": 4, "timeout": 300, "retries": 2, "max_tokens": 8192,
+            "reasoning_effort": None,
             "json_mode": False, "strip_fences": True,
             "input_cost_per_million": 0.0, "output_cost_per_million": 0.0},
-    "explorer": {"n_paths": 6, "eval_n_paths": 0, "max_skills": 3,
+    "explorer": {"min_skill_score": 0.0, "min_skill_evidence": 1, "n_paths": 6, "eval_n_paths": 0, "max_skills": 3,
                  "use_case_rag": False, "max_drafts": 3,
                  "resample_temp": 0.7, "k_output": 3, "case_rag_k": 5,
-                 "structured": True, "max_herbs": 30, "strict_vocab": False},
+                 "structured": True, "max_herbs": 30, "strict_vocab": False,
+                 "consensus_synthesis": False, "use_corpus_prior": False, "use_neural_prior": False,
+                 "use_rulebook": False, "w_rulebook": 0.0,
+                 "use_panel": False, "w_panel": 2.80,
+                 "w_prior": 0.90, "prior_gamma": 0.75, "prior_gate_c0": 0.25,
+                 "w_skill": 0.08, "w_rule": 0.08,
+                 "w_doctrine": 0.05, "w_pair": 0.05, "w_kb": 0.01, "w_avoid": 0.08, "w_s0": 0.70},
     "evaluator": {"kb_weight": 0.2, "gold_weights": [0.5, 0.15, 0.2, 0.15],
+                  "top5_weight": 0.0,
                   "kb_tau": 0.15, "gold_calibration": True, "risk_penalty": 0.15,
                   "length_penalty": 0.05, "good_margin": 0.04, "bad_gap": 0.06,
                   "noise_max_diff": 1, "multiref_thr": 0.6, "multiref_shield": True},
     "evolver": {"skip_non_contrastive": True, "consolidate_every": 40,
                 "cross_case": True, "rollback": True, "rollback_min_uses": 5,
                 "rollback_delta": -0.02, "differential_links": True,
-                "max_card_chars": 800, "max_updates": 3},
+                "max_card_chars": 800, "max_updates": 3,
+                "distill_doctrine": False, "distill_herb_rules": False,
+                "fast_min_p5": 0.0, "max_trigger_chars": 60,
+                "stream_batch_size": 1, "max_fast_per_batch": 0},
     "evaluation": {"val_every": 0, "bootstrap_samples": 2000},
     "method": "kd_cse",
 }
@@ -113,22 +124,29 @@ def validate_config(cfg: Cfg) -> None:
 
     for section, names in {
         "data": ["merge_processed"], "llm": ["json_mode", "strip_fences"],
-        "explorer": ["use_case_rag", "structured", "strict_vocab"],
+        "explorer": ["use_case_rag", "structured", "strict_vocab", "consensus_synthesis",
+                     "use_corpus_prior", "use_neural_prior", "use_rulebook", "use_panel"],
         "evaluator": ["gold_calibration", "multiref_shield"],
-        "evolver": ["skip_non_contrastive", "cross_case", "rollback", "differential_links"],
+        "evolver": ["skip_non_contrastive", "cross_case", "rollback", "differential_links",
+                    "distill_doctrine", "distill_herb_rules"],
     }.items():
         for name in names:
             if type(cfg[section][name]) is not bool:
                 raise ValueError(f"{section}.{name} must be boolean")
     if type(cfg.seed) is not int:
         raise ValueError("seed must be an integer")
+    if cfg.llm.reasoning_effort is not None and cfg.llm.reasoning_effort not in {"low", "medium", "high", "xhigh", "max"}:
+        raise ValueError("llm.reasoning_effort must be null or one of low/medium/high/xhigh/max")
     if not isinstance(cfg.data.block_terms, list) or any(not isinstance(t, str) or not t for t in cfg.data.block_terms):
         raise ValueError("block_terms must be a list of nonempty strings")
     for section, names in {"llm": ["timeout", "input_cost_per_million", "output_cost_per_million"],
-                           "explorer": ["resample_temp"], "data": ["val_fraction", "test_fraction"],
-                           "evaluator": ["kb_weight", "kb_tau", "risk_penalty", "length_penalty",
+                           "explorer": ["resample_temp", "min_skill_score", "w_prior", "prior_gamma",
+                                        "prior_gate_c0", "w_rulebook", "w_panel", "w_skill", "w_rule",
+                                        "w_doctrine", "w_pair", "w_kb", "w_avoid", "w_s0"],
+                           "data": ["val_fraction", "test_fraction"],
+                           "evaluator": ["kb_weight", "top5_weight", "kb_tau", "risk_penalty", "length_penalty",
                                          "good_margin", "bad_gap", "multiref_thr"],
-                           "evolver": ["rollback_delta"]}.items():
+                           "evolver": ["rollback_delta", "fast_min_p5"]}.items():
         for name in names:
             value = cfg[section][name]
             if type(value) not in (int, float) or not math.isfinite(value):
@@ -142,8 +160,9 @@ def validate_config(cfg: Cfg) -> None:
 
     for section, names in {
         "llm": ["workers", "max_tokens"],
-        "explorer": ["n_paths", "max_skills", "k_output", "max_herbs", "case_rag_k"],
-        "evolver": ["consolidate_every", "rollback_min_uses", "max_card_chars", "max_updates"],
+        "explorer": ["n_paths", "max_skills", "k_output", "max_herbs", "case_rag_k", "min_skill_evidence"],
+        "evolver": ["consolidate_every", "rollback_min_uses", "max_card_chars", "max_updates",
+                    "max_trigger_chars", "stream_batch_size"],
     }.items():
         for name in names:
             value = cfg[section][name]
@@ -152,6 +171,7 @@ def validate_config(cfg: Cfg) -> None:
     for section, names in {"data": ["n_train", "n_val", "n_test", "rich_min_chars"],
                            "llm": ["retries"], "explorer": ["eval_n_paths", "max_drafts"],
                            "evaluator": ["noise_max_diff"],
+                           "evolver": ["max_fast_per_batch"],
                            "evaluation": ["val_every", "bootstrap_samples"]}.items():
         for name in names:
             if type(cfg[section][name]) is not int or cfg[section][name] < 0:
@@ -161,7 +181,7 @@ def validate_config(cfg: Cfg) -> None:
             or any(not isinstance(x, (float, int)) or not math.isfinite(x) or x < 0 for x in weights)
             or abs(sum(weights) - 1) > 1e-8):
         raise ValueError("gold_weights must contain four nonnegative weights summing to one")
-    for name in ("kb_weight", "good_margin", "bad_gap", "multiref_thr"):
+    for name in ("kb_weight", "top5_weight", "good_margin", "bad_gap", "multiref_thr"):
         if not 0 <= cfg.evaluator[name] <= 1:
             raise ValueError(f"evaluator.{name} must be in [0, 1]")
     if not 0 < cfg.evaluator.kb_tau <= 1:
@@ -180,6 +200,13 @@ def protocol_signature(cfg: Cfg, resources: dict | None = None) -> dict:
     root = Path(__file__).parent
     source = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in sorted(root.rglob("*.py"))}
-    payload = {"version": PROTOCOL_VERSION, "config": to_plain(cfg),
+    plain_cfg = to_plain(cfg)
+    hash_cfg = copy.deepcopy(plain_cfg)
+    if isinstance(hash_cfg.get("llm"), dict):
+        for runtime_key in ("workers", "timeout", "retries"):
+            hash_cfg["llm"].pop(runtime_key, None)
+    payload = {"version": PROTOCOL_VERSION, "config": hash_cfg,
                "implementation": source, "resources": resources or {}}
-    return {**payload, "signature": digest(payload)}
+    return {"version": PROTOCOL_VERSION, "config": plain_cfg,
+            "implementation": source, "resources": resources or {},
+            "signature": digest(payload)}

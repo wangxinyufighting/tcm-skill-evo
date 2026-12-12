@@ -6,7 +6,8 @@ from pathlib import Path
 from ..io import atomic_text, read_json, save_json
 from .metrics import paired_bootstrap
 
-COLUMNS = [("f1@1", "F1@1"), ("ndcg@5", "NDCG@5"), ("soft_f1", "Soft-F1"),
+COLUMNS = [("p@5", "P@5"), ("r@5", "R@5"), ("f1@5", "F1@5"), ("f1@1", "F1@1"),
+           ("ndcg@5", "NDCG@5"), ("soft_f1", "Soft-F1"),
            ("cat_f1", "Cat-F1"), ("safety", "Safety"), ("set_f1@3", "Set-F1@3"),
            ("multi_ref_f1", "Multi-Ref F1")]
 
