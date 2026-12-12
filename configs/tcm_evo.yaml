@@ -17,6 +17,9 @@ data:
 kb:
   # Clean whitelist-only KG directory (entitymapping.txt, relationmapping.txt, kg_final_two_hop.txt).
   kg_dir: kb/tcm_kg_clean
+  # Route A+: Audited zero-leakage external open-source TCM KB (ultra mode: cos<0.45 & jac<0.80 vs all eval).
+  external_kb_path: data/external_kb/clean_ext_kb.json
+  external_clean_mode: ultra
 llm:
   provider: mock
   base_url: http://127.0.0.1:3425/v1
@@ -47,7 +50,7 @@ explorer:
   strict_vocab: false
   consensus_synthesis: true
   use_rulebook: true
-  w_rulebook: 0.55
+  w_rulebook: 0.60
   use_panel: false
   w_panel: 2.80
   use_corpus_prior: false

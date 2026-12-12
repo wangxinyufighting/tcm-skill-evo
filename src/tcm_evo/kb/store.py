@@ -13,6 +13,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from ..data.lexicon import HerbLexicon, IncompatibilityChecker
 from ..io import digest
+from .external import ExternalTCMKB
 
 RELATION_FILES = ("herb_symptom_db_knowledge.txt", "herb_symptom_knowledge.txt",
                   "symptom_herb_db_knowledge.txt", "symptom_herb_knowledge.txt",
@@ -88,9 +89,11 @@ class TCMKnowledgeBase:
                  herb_meridian: dict | None = None, herb_caution: dict | None = None,
                  syndrome_profiles: list[tuple[str, str]] | None = None,
                  kg_sym_herbs: dict | None = None, kg_syndrome_symptoms: dict | None = None,
-                 herb_functions: dict | None = None):
+                 herb_functions: dict | None = None,
+                 external_kb: ExternalTCMKB | None = None):
         self.lexicon = lexicon
         self.safety = safety or IncompatibilityChecker({}, lexicon)
+        self.external_kb = external_kb
         self.herb_symptoms = MappingProxyType({h: frozenset(v) for h, v in (herb_symptoms or {}).items()})
         self.categories = MappingProxyType({h: frozenset(v) for h, v in (categories or {}).items()})
         self.descriptions = MappingProxyType(dict(descriptions or {}))
@@ -127,9 +130,13 @@ class TCMKnowledgeBase:
             for term in syms:
                 if 2 <= len(term) <= 5:
                     kg_ont_raw.add(term)
+        if self.external_kb is not None:
+            for term in self.external_kb.ontology_terms():
+                if 2 <= len(term) <= 6:
+                    kg_ont_raw.add(term)
         kg_ont_vocab = set()
         for term in kg_ont_raw:
-            if 2 <= len(term) <= 5 and re.fullmatch(r"[\u4e00-\u9fff]+", term):
+            if 2 <= len(term) <= 6 and re.fullmatch(r"[\u4e00-\u9fff]+", term):
                 kg_ont_vocab.add(term)
                 if len(term) == 4:
                     kg_ont_vocab.add(term[:2])
@@ -186,7 +193,9 @@ class TCMKnowledgeBase:
 
     @classmethod
     def load(cls, ptm_dir: str | Path, lexicon: HerbLexicon,
-             safety: IncompatibilityChecker, kg_dir: str | Path | None = None) -> TCMKnowledgeBase:
+             safety: IncompatibilityChecker, kg_dir: str | Path | None = None,
+             *, external_kb_path: str | Path | None = None,
+             external_clean_mode: str = "ultra") -> TCMKnowledgeBase:
         root = Path(ptm_dir)
         h2s, cats, s2sy, sy2h, sy2p = (defaultdict(set) for _ in range(5))
         h_nat, h_fla, h_mer, h_cau, h_fun = (defaultdict(set) for _ in range(5))
@@ -301,10 +310,17 @@ class TCMKnowledgeBase:
                 elif r in {"注意", "毒性"}:
                     for herb in lexicon.normalize(a):
                         h_cau[herb].add(b)
+        ext_kb = None
+        if external_kb_path:
+            ext_path = Path(external_kb_path)
+            if ext_path.exists():
+                ext_kb = ExternalTCMKB.load(ext_path, clean_mode=external_clean_mode)
+                sources[str(ext_path)] = ext_kb.signature()
         return cls(lexicon, safety, h2s, cats, descriptions, s2sy, sy2h, sy2p, sources,
                    herb_nature=h_nat, herb_flavor=h_fla, herb_meridian=h_mer,
                    herb_caution=h_cau, syndrome_profiles=syndrome_profiles,
-                   kg_sym_herbs=kg_s2h, kg_syndrome_symptoms=kg_sy2s, herb_functions=h_fun)
+                   kg_sym_herbs=kg_s2h, kg_syndrome_symptoms=kg_sy2s, herb_functions=h_fun,
+                   external_kb=ext_kb)
 
     def signature(self) -> str:
         return digest({"sources": dict(self.sources), "lexicon": self.lexicon.surface,
@@ -319,7 +335,8 @@ class TCMKnowledgeBase:
                        "herb_meridian": {h: sorted(v) for h, v in self.herb_meridian.items()},
                        "n_syndrome_profiles": len(self.syndrome_profiles),
                        "n_kg_syndromes": len(self.kg_syndrome_symptoms),
-                       "n_kg_sym_herbs": len(self.kg_sym_herbs)})
+                       "n_kg_sym_herbs": len(self.kg_sym_herbs),
+                       "external_kb": self.external_kb.signature() if self.external_kb is not None else ""})
 
     def herb_property_tag(self, herb: str) -> str:
         """Concise KG property annotation: 药性|归经|功效类别."""
@@ -449,11 +466,38 @@ class TCMKnowledgeBase:
             ped_ban = sorted(h for h, cs in self.herb_caution.items() if any("儿童" in x or "小儿" in x for x in cs))
             if ped_ban:
                 cautions.append(f"小儿慎用KG标注药：{'、'.join(ped_ban[:8])}")
-        return {
+        out = {
             "matched_cues": cues[:12],
             "kg_syndromes": kg_syndromes,
             "kg_supported_herbs": kg_supported,
             "cautions": cautions,
+        }
+        if self.external_kb is not None:
+            gb_diag = self.external_kb.match_gb(text, limit=3)
+            if gb_diag:
+                out["gb_diagnosis"] = [
+                    {"kind": g["kind"], "name": g["name"], "desc": g["desc"][:100]}
+                    for g in gb_diag
+                ]
+        return out
+
+    def external_context(self, text: str, prompt_limit: int = 3) -> dict:
+        """Query the optional zero-leakage ExternalTCMKB for GB standards, authoritative formulas & monographs."""
+        if self.external_kb is None:
+            return {"gb_diagnosis": [], "formula_scores": {}, "readable_formulas": [],
+                    "monograph_scores": {}, "external_pairs": []}
+        style = self.clinical_style(text)
+        gb_diag = self.external_kb.match_gb(text, limit=4)
+        fm = self.external_kb.match_formulas(text, top_k=40, prompt_limit=prompt_limit, style=style)
+        mono = self.external_kb.match_monographs(text, limit=30)
+        top_herbs = list(fm["scores"])[:8]
+        ext_pairs = self.external_kb.classical_pairs_for(top_herbs, limit=4) if top_herbs else []
+        return {
+            "gb_diagnosis": gb_diag,
+            "formula_scores": fm["scores"],
+            "readable_formulas": fm["readable_formulas"],
+            "monograph_scores": mono,
+            "external_pairs": ext_pairs,
         }
 
     def match_cues(self, text: str) -> list[str]:

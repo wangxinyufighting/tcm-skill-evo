@@ -19,7 +19,7 @@ PRESCRIBE = """你是精通中国历代古方（《伤寒论》《金匮要略�
 2. 【简短模糊病案的多证候分诊】：若 payload 中 `"multi_syndrome": true` 且病案描述极简短、寒热虚实区分度不足（存在多个临床常见可能证候），请在主字段给出最可能的证候与处方，同时在 `alt_syndromes` 中补充 1~2 个临床合理的备选证候及其独立完整药方（各 5~8 味，同样遵循理→法→方→药）；若病案证候明确无歧义，则 `alt_syndromes` 输出空列表 `[]`。
 3. 【规范药名与安全】：只用规范药名词表内的药名，不写剂量或炮制说明，严守十八反十九畏。
 4. 【辨别古方与现代药典文风】：若为古医籍文言描述（伤寒、虚劳、产后、风冷、中风、惊风等），遵循历代古方习惯（如古方多用人参而非党参、川贝母而非浙贝母、肉桂而非桂枝、按证活用赤芍/木香）；若以“用于……”开头或含现代西医病名（支气管炎、慢性胃炎、贫血、高血压等），属现代药典/中成药条目，尊重现代标准组方习惯（如党参、百部、白果、金银花等），切勿机械套换。
-5. 【善用已沉淀可解释中医技能与外部中医知识图谱】：若提供了 knowledge（外部 TCM-KG 2 跳证候→治法→推荐药与妊娠/小儿禁忌预警）、doctrine（古今开方总纲）、skill/skills（多案实证的“理—法—方—药”方证技能卡）、herb_rules（提炼的药症微技能）、formula_archetypes（BM25 检索命中的经典“对药/角药/配伍社群”方骨原型卡，附四气/归经/功效标签）、symptom_herb_skills（按当前病例主症/复症命中的 TCM-KG 核验药症精要卡，含核心药支持率、特异度与忌用避坑药）或 classical_pairs（经典对药配伍规律），须结合当前真实病机与四气五味归经合理锚定与甄别采纳——特别重视经 KG 核验且多张技能卡共同指向的高特异度古方君臣药，严守 KG 禁忌提示（如妊娠/小儿慎用禁用），精准增补对症正药，淘汰违背寒热虚实病机的杂药，并坚决规避 avoid_herbs 中经多案对比验证的假阳性套话药；无技能时（如 S0）纯凭中医古方学识独立辨证开方。
+5. 【善用已沉淀可解释中医技能与外部权威中医知识库】：若提供了 knowledge（外部 TCM-KG 2 跳证候→治法→推荐药、国标 GB/T 16751 病证参考与妊娠/小儿禁忌预警）、external_formulas（外部权威古今方库如中国药典/方剂学/TCM-MKG/名医医案的参考方及君臣佐使方解）、external_pairs（权威经典对药配伍功效）、doctrine（古今开方总纲）、skill/skills（多案实证的“理—法—方—药”方证技能卡）、herb_rules（提炼的药症微技能）、formula_archetypes（BM25 检索命中的经典“对药/角药/配伍社群”方骨原型卡）、debiased_symptom_skills（去偏后的主症/复症/国标证候核心药症规则，标有正向推荐权重与负向避坑药）、symptom_herb_skills（KG 核验药症精要卡）或 classical_pairs（经典对药配伍规律），须结合当前真实病机与四气五味归经合理锚定与甄别采纳——特别重视外部权威方剂君臣药、去偏高权重核心药与多张技能卡共同指向的高特异度正药，严守 KG 禁忌提示（如妊娠/小儿慎用禁用），精准增补对症正药，淘汰违背寒热虚实病机的杂药，并坚决规避 avoid_herbs 中经多案对比验证的假阳性套话药；无技能时（如 S0）纯凭中医古方学识独立辨证开方。
 思考精炼直击“症→理→法→方→药”核心，避免冗长重复，直接输出 JSON：
 {"syndrome":"证候（理）","principle":"治法（法）","formula":"代表方骨（方）","herbs":["药名"],"reasoning":"简明症→理→法→方→药思路（不超过100字）","alt_syndromes":[{"syndrome":"备选证候","principle":"治法","formula":"代表方","herbs":["药名"]}]}（无歧义或未启用多证候时 alt_syndromes 为 []）。"""
 
@@ -98,6 +98,26 @@ REFLECT = """从已揭晓的训练经验提炼一句简洁可迁移的辨证/用
 按 mode 指定的反思机制分析，只输出 JSON：{"rule":"规则或空字符串"}。"""
 
 
+TRACE_AUDITOR = """你是精通中国历代古方（《伤寒论》《金匮要略》《千金方》《圣济总录》《普济方》等）与《中国药典》的国家级中医临床审方定方专家。
+严格按中医【理—法—方—药】审阅可解释中医技能库为本例汇总的【可溯源临床证据表（traceable_skill_evidence）】与外部权威参考方：
+核心审方定方纪律（兼顾前5味精准率与核心召回率）：
+1. 【锚定高证骨干，切忌另起炉灶】：`traceable_skill_evidence` 前 6 位（尤重 `skill_score >= 0.55`）经多条去偏药症规则与古今方库共同印证。若无明显寒热反佐冲突或禁忌，前 5 位应优先锚定其中最切合本例主证与古今文风的 3~4 味核心骨干药（包括古方常作君臣佐使支柱的甘草、茯苓、人参、当归、陈皮、杏仁、肉桂、麝香等，切勿轻率全盘推翻另换无关中成药！）。
+2. 【精准识别经典专方，补齐关键缺漏君药】：若本例明确指向经典专病专方（如肺痈吐脓→《千金苇茎汤》桃仁/薏苡仁/芦根/冬瓜子；风寒表实喘→麻黄/杏仁/桂枝；痰热壅肺→桑白皮/黄芩/石膏；咯血→阿胶/白及/生地；血瘀痛经/产后→当归/川芎/桃仁等）而证据表遗漏了最不可替代的 1~2 味专证君臣药，须果断补入前 5 位并淘汰证据表中偏离主证的弱相关药。
+3. 【简短模糊病案多证候分诊】：若 payload 中 `"multi_syndrome": true` 且病案描述极简短、寒热虚实区分度不足，请在主字段给出最可能证候与处方，并在 `alt_syndromes` 补充 1~2 个临床合理的备选证候及其独立处方（各 5~8 味）；证候明确则 `alt_syndromes` 为 `[]`。
+4. 【严守古今文风与安全】：`style == "历代古方"` 时严禁生搬硬套现代中成药（如感冒清热颗粒、牛黄解毒片）或现代套话药；严守十八反十九畏与妊娠/小儿禁忌。
+5. 【精炼排序】：输出 5~9 味规范词表内中药（单证简方可 4~6 味），【最核心必用 5 味君臣主药排在 herbs 前 5 位】。
+直接输出 JSON：{"syndrome":"证候","principle":"治法","formula":"代表方骨","herbs":["药1","药2","药3","药4","药5"],"reasoning":"不超过80字的症→理→法→方→药审方理由","alt_syndromes":[{"syndrome":"备选证候","principle":"治法","formula":"代表方","herbs":["药名"]}]}（无歧义或未启用多证候时 alt_syndromes 为 []）。"""
+
+TRACE_SPECIALIST = """你是精通中国历代古方与《中国药典》的中医辨证专方专家。
+严格按照中医【理—法—方—药】四步思路，独立审阅本例主症、国标 GB/T 16751 病证、可溯源临床证据表（traceable_skill_evidence）、经典方骨原型卡（formula_archetypes）与权威参考方（external_formulas）：
+1. 【独立辨证审方】：先审主症与古今文风（`style`），辨明寒热、虚实、脏腑病机，锁定核心代表方骨；
+2. 【专方优先、精审采纳】：
+   - `traceable_skill_evidence` 中排名前列（`skill_score >= 0.45`）且病机契合的核心骨干药可重点采纳并优先排入前 5 位；
+   - 若本例属于简明经典专病专方（单方/小方/经方），果断将最不可替代的专证君臣药提至前 5 位，坚决剔除违背寒热虚实病机、违反禁忌或落入 `avoid_herbs` 的泛泛杂药；
+3. 【简短模糊病案多证候分诊】：若 payload 中 `"multi_syndrome": true` 且病案简短歧义，在 `alt_syndromes` 补充 1~2 个临床合理备选证候及独立药方；否则 `alt_syndromes` 为 `[]`。
+4. 【精炼排序与安全】：只用规范词表内药名，严守十八反十九畏，`style == "历代古方"` 时禁套现代中成药，输出 5~9 味（单证简方可 4~6 味），【最核心必用 5 味君臣主药居前 5 位】。
+直接输出 JSON：{"syndrome":"证候","principle":"治法","formula":"代表方骨","herbs":["药1","药2","药3","药4","药5"],"reasoning":"不超过80字的症→理→法→方→药思路","alt_syndromes":[{"syndrome":"备选证候","principle":"治法","formula":"代表方","herbs":["药名"]}]}（无歧义或未启用多证候时 alt_syndromes 为 []）。"""
+
 PANEL_CONSULT = """你是国家级名老中医临床会诊主审专家。
 现给你一份患者病案、外部中医知识图谱（证候/治法/禁忌）、以及 4 位中医专家（S0/S_classic/S_archetype/S_rule）各自独立开出的候选方剂与汇总候选药池（每味药附有四气/归经/功效、被哪些专家推荐及其排位、以及技能卡命中支持度）。
 你的核心任务是进行【名老中医会诊定方】，同时追求【前5味核心君臣药的最高准确率(P@5)与最高核心召回率(R@5)】：
@@ -113,8 +133,9 @@ def messages(system: str, payload: dict) -> list[dict]:
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False, sort_keys=True)}]
 
 
-def prescribe_messages(payload: dict, vocab_text: str | None = None) -> list[dict]:
-    system = PRESCRIBE if not vocab_text else f"{PRESCRIBE}\n\n【规范药名词表】\n{vocab_text}"
+def prescribe_messages(payload: dict, vocab_text: str | None = None, *, prompt_template: str | None = None) -> list[dict]:
+    base = prompt_template or PRESCRIBE
+    system = base if not vocab_text else f"{base}\n\n【规范药名词表】\n{vocab_text}"
     return [{"role": "system", "content": system},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False, sort_keys=True)}]
 

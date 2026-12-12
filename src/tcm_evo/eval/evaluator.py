@@ -75,6 +75,8 @@ def evaluate_frozen(cfg, kb, llm, graph, history, cases, out_dir, *, baseline=No
         prior.assert_disjoint(cases)
     if rulebook is not None and hasattr(rulebook, "assert_disjoint"):
         rulebook.assert_disjoint(cases)
+    if getattr(kb, "external_kb", None) is not None and hasattr(kb.external_kb, "assert_disjoint"):
+        kb.external_kb.assert_disjoint(cases)
     before = digest({"graph": graph.to_dict(), "history": history.to_list(),
                      "baseline": baseline.rules if baseline else []})
     out_dir = Path(out_dir)

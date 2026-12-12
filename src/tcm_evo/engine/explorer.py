@@ -53,7 +53,8 @@ class Explorer:
                               *, eval_mode: bool = False,
                               prior_scores: dict[str, float] | None = None,
                               rulebook_scores: dict[str, float] | None = None,
-                              rulebook_avoid: list[str] | None = None) -> Prescription | None:
+                              rulebook_avoid: list[str] | None = None,
+                              traceable_mode: bool = False) -> Prescription | None:
         cfg = self.cfg.explorer
         valid = [p for p in candidates if p.ok and p.herbs]
         if len(valid) < 2:
@@ -62,10 +63,18 @@ class Explorer:
         scores: dict[str, float] = defaultdict(float)
         proposed_pool: set[str] = set()
         sum_w = 0.0
+        rrf_k = 2.0 if traceable_mode else 2.5
+        has_trace_pair = traceable_mode and any(p.slot_id == "S_rule" for p in valid) and any(
+            p.slot_id == "S_archetype" for p in valid
+        )
         for p in valid:
             if p.slot_id == "S0":
                 base_s0 = float(getattr(cfg, "w_s0", 0.85))
-                if not has_skills:
+                if has_trace_pair:
+                    w = 0.0
+                elif traceable_mode:
+                    w = min(base_s0, 0.20)
+                elif not has_skills:
                     w = 1.6 if eval_mode else 1.8
                 elif eval_mode and not syndrome_scored:
                     # On unseen specialties without a matched syndrome card, keep S0 anchored.
@@ -77,13 +86,15 @@ class Explorer:
             elif p.slot_id == "S_master":
                 w = 1.85
             elif p.slot_id == "S_rule":
-                w = 2.40
+                w = 1.00 if has_trace_pair else (3.00 if traceable_mode else 2.45)
+            elif p.slot_id == "S_ext_formula":
+                w = 0.0 if has_trace_pair else (0.45 if traceable_mode else 1.90)
             elif p.slot_id == "S_archetype":
-                w = 1.95
+                w = 0.85 if has_trace_pair else (2.40 if traceable_mode else 1.95)
             elif p.slot_id == "S_syndrome":
                 w = 1.80
             elif p.slot_id == "S_classic":
-                w = 1.45
+                w = 0.0 if has_trace_pair else (0.35 if traceable_mode else 1.45)
             elif p.slot_id == "S_kb":
                 w = 1.50
             elif p.slot_id == "C_core":
@@ -103,13 +114,13 @@ class Explorer:
                 w = 0.60
             else:
                 w = 0.85
-            if top_slot and p.slot_id == top_slot:
+            if top_slot and p.slot_id == top_slot and not traceable_mode:
                 w *= 1.15
             sum_w += w
             seen_h = list(dict.fromkeys(p.herbs))
             proposed_pool.update(seen_h)
             for rank, h in enumerate(seen_h):
-                scores[h] += w / (rank + 2.5)
+                scores[h] += w / (rank + rrf_k)
         if sum_w > 0:
             for h in list(scores):
                 scores[h] /= sum_w
@@ -311,15 +322,19 @@ class Explorer:
             use_rb = bool(getattr(cfg, "use_rulebook", False)) and not bool(getattr(cfg, "use_corpus_prior", False))
             if use_rb:
                 slots.append({"id": "S_rule", "kind": "skill_rule", "temperature": 0.0,
-                              "principle": "紧扣患者临床主症与复症命中的【TCM-KG核验药症精要技能卡】、经典对药、四气五味归经与KG禁忌预警，按【症→理→法→方→药】精选5-8味最核心必用骨干药（最核心5药排前5位），坚决剔除avoid_herbs中的现代套话与违背病机杂药"})
+                              "principle": "紧扣患者临床主症、国标GB/T 16751辨证与命中的【去偏药症精要技能卡】、经典对药、四气五味归经与KG禁忌预警，按【症→理→法→方→药】精选5-8味最核心必用骨干药（最核心5药排前5位），坚决剔除avoid_herbs中的现代套话与违背病机杂药"})
+                if getattr(self.kb, "external_kb", None) is not None and len(slots) < n_paths:
+                    slots.append({"id": "S_ext_formula", "kind": "skill_ext_formula", "temperature": 0.0,
+                                  "skills": all_skill_views,
+                                  "principle": "严格依据【国标GB/T 16751病证标准】与外部权威古今方库（中国药典/方剂学/TCM-MKG/名医医案）命中的参考方剂、君臣佐使方解及经典对药配伍，结合已沉淀方证技能卡独立辨证加减，将最核心必用5味君臣药排前5位"})
                 if len(slots) < n_paths:
                     slots.append({"id": "S_archetype", "kind": "skill_archetype", "temperature": 0.0,
                                   "skills": all_skill_views,
-                                  "principle": "严格按【症→理→法→方→药】综合BM25检索命中的【经典方骨原型卡（对药/角药/配伍社群）】、多案实证方证技能卡与外部TCM-KG证候治法，辨清古方与现代药典文风，锁定最切合代表方骨并随症加减，将最核心必用5药排前5位"})
+                                  "principle": "严格按【症→理→法→方→药】综合BM25检索命中的【经典方骨原型卡（对药/角药/配伍社群）】、权威外部参考方、多案实证方证技能卡与外部TCM-KG证候治法，辨清古方与现代药典文风，锁定最切合代表方骨并随症加减，将最核心必用5药排前5位"})
                 if len(slots) < n_paths:
                     slots.append({"id": "S_classic", "kind": "skill_classic", "temperature": 0.0,
                                   "skills": all_skill_views,
-                                  "principle": "独立识别历代经典古方原方骨架，仅结合外部TCM-KG证候治法及已沉淀总纲、方证与药症微技能开具5-8味最精炼核心骨干药（最核心必用5药居前5位），杜绝现代套话杂药"})
+                                  "principle": "独立识别历代经典古方原方骨架，仅结合外部TCM-KG/国标辨证及已沉淀总纲、方证与药症微技能开具5-8味最精炼核心骨干药（最核心必用5药居前5位），杜绝现代套话杂药"})
             else:
                 slots.append({"id": "S_master", "kind": "skill_master", "temperature": 0.0,
                               "skills": all_skill_views,
@@ -389,15 +404,23 @@ class Explorer:
         doc_views = [c.prompt_view() for c in doctrine_cards]
         rule_views = [c.prompt_view() for c in herb_rule_cards]
         is_ambig = self._is_ambiguous(case.text)
+        ext_ctx = (self.kb.external_context(case.text, prompt_limit=3)
+                   if (is_kd and hasattr(self.kb, "external_context")
+                       and getattr(self.kb, "external_kb", None) is not None)
+                   else None)
         rulebook_scores: dict[str, float] = {}
         rulebook_rules: list[dict] = []
+        rulebook_debiased: list[dict] = []
+        rulebook_traceable: list[dict] = []
         rulebook_archetypes: list[dict] = []
         rulebook_pairs: list[str] = []
         rulebook_avoid: list[str] = []
         if eval_mode and is_kd and self.rulebook is not None and getattr(self.rulebook, "fitted", False):
-            rb_match = self.rulebook.match(case.text, self.kb, max_rules_prompt=10, limit=40)
+            rb_match = self.rulebook.match(case.text, self.kb, max_rules_prompt=10, limit=40, ext_ctx=ext_ctx)
             rulebook_scores = rb_match["scores"]
             rulebook_rules = rb_match["readable_rules"]
+            rulebook_debiased = rb_match.get("debiased_rules", [])
+            rulebook_traceable = rb_match.get("traceable_evidence", [])
             rulebook_archetypes = rb_match.get("archetypes", [])
             rulebook_pairs = rb_match["classical_pairs"]
             rulebook_avoid = rb_match["avoid_herbs"]
@@ -431,39 +454,97 @@ class Explorer:
         def prescribe(slot):
             # S0 in KD-CSE is always the exact zero-memory, zero-KB, zero-prior comparator.
             pure_s0 = slot["id"] == "S0" and method in {"kd_cse", "s0", "resample", "naive_contrastive"}
-            payload = {"case": public, "slot": slot, "max_herbs": cfg.max_herbs}
-            if not use_static_vocab:
-                payload["vocabulary"] = self.kb.lexicon.labels
-            if not pure_s0:
-                if eval_mode and is_kd and is_ambig and slot["id"] in {"S_master", "S_rule", "S_archetype", "S_syndrome"}:
+            prompt_template = None
+            # Route A+ lean traceable clinical audit slots (~5.8k chars, zero prompt bloat!)
+            if (not pure_s0 and eval_mode and is_kd and rulebook_traceable
+                    and slot["id"] in {"S_rule", "S_archetype"}):
+                prompt_template = (prompts.TRACE_AUDITOR if slot["id"] == "S_rule" else prompts.TRACE_SPECIALIST)
+                style = self.kb.clinical_style(case.text) if hasattr(self.kb, "clinical_style") else "历代古方"
+                payload = {
+                    "case": public,
+                    "slot": {"id": slot["id"], "kind": slot["kind"]},
+                    "style": style,
+                    "max_herbs": cfg.max_herbs,
+                    "traceable_skill_evidence": rulebook_traceable,
+                }
+                if not use_static_vocab:
+                    payload["vocabulary"] = self.kb.lexicon.labels
+                if is_ambig:
                     payload["multi_syndrome"] = True
-                if knowledge:
-                    payload["knowledge"] = knowledge
-                if doc_views:
-                    payload["doctrine"] = doc_views
-                if rule_views:
-                    payload["herb_rules"] = rule_views
-                # Route A: Pure human-readable TCM-KG ontology rules & BM25 Formula Archetypes
-                # (S_classic stays strictly orthogonal with zero RuleBook hints!)
-                if slot["id"] in {"S_rule", "S_archetype", "S_syndrome"}:
-                    if rulebook_rules:
-                        payload["symptom_herb_skills"] = rulebook_rules[:10] if slot["id"] == "S_rule" else rulebook_rules[:6]
-                    if rulebook_archetypes and slot["id"] == "S_archetype":
-                        payload["formula_archetypes"] = rulebook_archetypes[:4]
-                    if rulebook_pairs:
-                        payload["classical_pairs"] = rulebook_pairs
-                    if rulebook_avoid:
-                        payload["avoid_herbs"] = rulebook_avoid
-                # Legacy black-box prior hints (only when explicitly enabled as baseline comparison)
-                if prior_hints and slot["id"] != "S_classic":
-                    payload["corpus_skill_hints"] = prior_hints
-                    if prior_cats:
-                        payload["corpus_efficacy_categories"] = prior_cats
-                if neighbors:
-                    payload["cases"] = neighbors
-                if rules:
-                    payload["rules"] = rules
-            request = prompts.prescribe_messages(payload, self._vocab_text if use_static_vocab else None)
+                if ext_ctx is not None:
+                    if ext_ctx.get("gb_diagnosis"):
+                        payload["gb_diagnosis"] = [
+                            {"kind": g["kind"], "name": g["name"]}
+                            for g in ext_ctx["gb_diagnosis"][:3]
+                        ]
+                    if ext_ctx.get("readable_formulas"):
+                        payload["external_formulas"] = ext_ctx["readable_formulas"][:2]
+                    if ext_ctx.get("external_pairs"):
+                        payload["external_pairs"] = ext_ctx["external_pairs"][:3]
+                if slot["id"] == "S_archetype" and rulebook_archetypes:
+                    payload["formula_archetypes"] = rulebook_archetypes[:3]
+                if skills:
+                    payload["evolved_skills"] = [
+                        {
+                            "syndrome": card.syndrome,
+                            "formula": card.formula,
+                            "core_herbs": card.core_herbs[:6],
+                            "avoid_herbs": card.avoid_herbs[:4],
+                        }
+                        for card in skills[:2]
+                    ]
+                if rulebook_avoid:
+                    payload["avoid_herbs"] = rulebook_avoid[:6]
+                if knowledge.get("cautions"):
+                    payload["cautions"] = knowledge["cautions"]
+            else:
+                payload = {"case": public, "slot": slot, "max_herbs": cfg.max_herbs}
+                if not use_static_vocab:
+                    payload["vocabulary"] = self.kb.lexicon.labels
+                if not pure_s0:
+                    if eval_mode and is_kd and is_ambig and slot["id"] in {"S_master", "S_rule", "S_ext_formula", "S_archetype", "S_syndrome"}:
+                        payload["multi_syndrome"] = True
+                    if knowledge:
+                        payload["knowledge"] = knowledge
+                    if doc_views:
+                        payload["doctrine"] = doc_views
+                    if rule_views:
+                        payload["herb_rules"] = rule_views
+                    if ext_ctx is not None:
+                        if slot["id"] == "S_ext_formula":
+                            if ext_ctx.get("readable_formulas"):
+                                payload["external_formulas"] = ext_ctx["readable_formulas"][:3]
+                            if ext_ctx.get("external_pairs"):
+                                payload["external_pairs"] = ext_ctx["external_pairs"][:4]
+                        elif slot["id"] == "S_archetype" or (not eval_mode and slot["id"] != "S0"):
+                            if ext_ctx.get("readable_formulas"):
+                                payload["external_formulas"] = ext_ctx["readable_formulas"][:2]
+                            if ext_ctx.get("external_pairs"):
+                                payload["external_pairs"] = ext_ctx["external_pairs"][:3]
+                        elif slot["id"] == "S_rule" and ext_ctx.get("external_pairs"):
+                            payload["external_pairs"] = ext_ctx["external_pairs"][:3]
+                    if slot["id"] in {"S_rule", "S_archetype", "S_syndrome"}:
+                        if rulebook_debiased and slot["id"] == "S_rule":
+                            payload["debiased_symptom_skills"] = rulebook_debiased[:8]
+                        if rulebook_rules:
+                            payload["symptom_herb_skills"] = rulebook_rules[:6] if (rulebook_debiased and slot["id"] == "S_rule") else (rulebook_rules[:10] if slot["id"] == "S_rule" else rulebook_rules[:6])
+                        if rulebook_archetypes and slot["id"] == "S_archetype":
+                            payload["formula_archetypes"] = rulebook_archetypes[:4]
+                        if rulebook_pairs:
+                            payload["classical_pairs"] = rulebook_pairs
+                        if rulebook_avoid:
+                            payload["avoid_herbs"] = rulebook_avoid
+                    if prior_hints and slot["id"] != "S_classic":
+                        payload["corpus_skill_hints"] = prior_hints
+                        if prior_cats:
+                            payload["corpus_efficacy_categories"] = prior_cats
+                    if neighbors:
+                        payload["cases"] = neighbors
+                    if rules:
+                        payload["rules"] = rules
+            request = prompts.prescribe_messages(
+                payload, self._vocab_text if use_static_vocab else None, prompt_template=prompt_template,
+            )
             response = self.llm.chat_json(request, temperature=slot["temperature"],
                                          sample_key=f"{case.cid}:prescribe:{slot['id']}", task="prescribe")
             candidate = Prescription(slot["id"], skill_id=slot.get("skill", {}).get("sid"),
@@ -582,6 +663,7 @@ class Explorer:
                 graph, doctrine_cards, syndrome_scored, herb_rule_cards,
                 eval_mode=eval_mode, prior_scores=prior_scores,
                 rulebook_scores=rulebook_scores, rulebook_avoid=rulebook_avoid,
+                traceable_mode=bool(eval_mode and rulebook_traceable),
             )
             if syn is not None:
                 candidates.append(syn)

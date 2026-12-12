@@ -16,7 +16,7 @@ DEFAULTS = {
              "merge_processed": True, "block_terms": [], "val_fraction": 0.15,
              "test_fraction": 0.15, "n_train": 1000, "n_val": 300, "n_test": 500,
              "rich_min_chars": 20},
-    "kb": {"kg_dir": None},
+    "kb": {"kg_dir": None, "external_kb_path": None, "external_clean_mode": "ultra"},
     "llm": {"provider": "mock", "base_url": "http://127.0.0.1:3425/v1",
             "model": "workbuddy-ai/hy4flash-free", "api_key_env": "DEEPSEEK_API_KEY",
             "workers": 4, "timeout": 300, "retries": 2, "max_tokens": 8192,
@@ -192,6 +192,8 @@ def validate_config(cfg: Cfg) -> None:
         raise ValueError("split fractions must leave training groups")
     if cfg.explorer.k_output > cfg.explorer.n_paths or cfg.explorer.max_drafts > 3:
         raise ValueError("k_output must not exceed n_paths; max_drafts must not exceed 3")
+    if cfg.kb.external_clean_mode not in {"ultra", "strict"}:
+        raise ValueError("kb.external_clean_mode must be ultra or strict")
     if cfg.llm.provider not in {"mock", "openai_compatible"}:
         raise ValueError("unsupported LLM provider")
 

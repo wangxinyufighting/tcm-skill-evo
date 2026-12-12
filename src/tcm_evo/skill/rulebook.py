@@ -2,14 +2,23 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import networkx as nx
+import numpy as np
+import scipy.sparse as sp
 from rank_bm25 import BM25Plus
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import normalize
 
 from ..data.dataset import text_key
 from ..io import digest, read_json, save_json
+
+CLASSICAL_1CHAR = frozenset(
+    "咳喘哮痰血汗热寒虚实痛肿泻痢呕吐惊风湿燥毒瘀气阴阳性火水饮脓哑久暴冷胀满闷烦渴悸淋疸厥痹痿疮痈疽癣痒斑疹翳聋崩带胎产乳疝痔疟痫狂郁"
+)
 
 
 class TCMRuleBook:
@@ -38,6 +47,11 @@ class TCMRuleBook:
         self.archetypes: list[dict] = []
         self._bm25_arch: BM25Plus | None = None
         self.chronic_avoid: list[str] = []
+        # Route A+ v3: Jointly-calibrated sparse debiased symbolic TCM rule weights
+        # (100% explicit named TCM clinical triggers -> sparse positive/negative herb weights, ZERO neural nets).
+        self.sparse_rules: dict[str, dict] = {}
+        self.sparse_intercept: dict[str, float] = {}
+        self.compat_graph: dict[str, list[list]] = {}
         self.signature: str = ""
 
     @staticmethod
@@ -69,14 +83,160 @@ class TCMRuleBook:
 
     def _refresh_signature(self) -> None:
         self.signature = digest({
-            "version": 2,
+            "version": 3 if self.sparse_rules else 2,
             "n_train": self.n_train,
             "train_hash": self.train_hash,
             "n_rules": len(self.rules),
             "n_pairs": len(self.pair_rules),
             "n_archetypes": len(self.archetypes),
+            "n_sparse_rules": len(self.sparse_rules),
             "chronic_avoid": self.chronic_avoid,
         })
+
+    @staticmethod
+    def extract_sparse_features(text: str, kb, gb_matches: list[tuple[str, float]] | None = None) -> list[tuple[str, float]]:
+        """Extract 100% human-readable TCM clinical triggers (External Ontology + GB/T 16751 + Classical Morphemes)."""
+        style = kb.clinical_style(text) if hasattr(kb, "clinical_style") else "历代古方"
+        feats: list[tuple[str, float]] = [(f"文风:{style}", 1.0)]
+        ont_vocab = getattr(kb, "_kg_ont_vocab", frozenset())
+        m_terms = list(dict.fromkeys(kb.match_kg_ontology(text))) if hasattr(kb, "match_kg_ontology") else []
+        clean = re.sub(r"[^\u4e00-\u9fff]", "", text)
+        seen = set(m_terms)
+        if ont_vocab:
+            for length in (2, 3, 4):
+                for idx in range(len(clean) - length + 1):
+                    sub = clean[idx:idx + length]
+                    if sub in ont_vocab and sub not in seen:
+                        seen.add(sub)
+                        m_terms.append(sub)
+        for term in m_terms:
+            feats.append((f"症:{term}", 1.0))
+        c1 = [ch for ch in dict.fromkeys(text) if ch in CLASSICAL_1CHAR]
+        for ch in c1:
+            feats.append((f"元:{ch}", 0.7))
+        prim = [t for t in m_terms if len(t) >= 2][:10]
+        for i, t1 in enumerate(prim):
+            feats.append((f"风症:{style}+{t1}", 0.8))
+            for j in range(i + 1, min(len(prim), 8)):
+                t2 = prim[j]
+                a, b = (t1, t2) if t1 < t2 else (t2, t1)
+                feats.append((f"复症:{a}+{b}", 0.75))
+        c1_top = c1[:6]
+        for i in range(len(c1_top)):
+            for j in range(i + 1, len(c1_top)):
+                a, b = (c1_top[i], c1_top[j]) if c1_top[i] < c1_top[j] else (c1_top[j], c1_top[i])
+                feats.append((f"机:{a}+{b}", 0.6))
+        for cand in kb.candidates(text, limit=3):
+            feats.append((f"证:{cand['syndrome']}", 0.7))
+        if gb_matches is None and getattr(kb, "external_kb", None) is not None:
+            gb_matches = [(g["label"], float(g["score"])) for g in kb.external_kb.match_gb(text, limit=4)]
+        for gbl, sc in (gb_matches or ()):
+            feats.append((gbl, min(1.0, sc * 2.5)))
+        for length in (2, 3):
+            for idx in range(len(clean) - length + 1):
+                sub = clean[idx:idx + length]
+                if sub not in seen and any(ch in CLASSICAL_1CHAR for ch in sub):
+                    feats.append((f"词:{sub}", 0.55))
+        return feats
+
+    def _fit_sparse_rules(self, cases, kb, herbs: list[str], h_doc: Counter[str],
+                          pair_co: dict[str, Counter[str]], base_p: dict[str, float]) -> None:
+        """Jointly calibrate sparse additive TCM rule weights (eliminates correlated-symptom double counting)."""
+        n = len(cases)
+        n_h = len(herbs)
+        if n < 200 or n_h < 5:
+            self.sparse_rules = {}
+            self.sparse_intercept = {}
+            self.compat_graph = {}
+            return
+        h2i = {h: i for i, h in enumerate(herbs)}
+        ext_kb = getattr(kb, "external_kb", None)
+        gb_batch = ext_kb.batch_match_gb([c.text for c in cases], limit=4) if ext_kb is not None else [[] for _ in cases]
+        tr_feats = [self.extract_sparse_features(c.text, kb, gb_batch[i]) for i, c in enumerate(cases)]
+        min_df = 4 if n >= 15000 else 2
+        df: Counter[str] = Counter(f for fs in tr_feats for f in {k for k, _ in fs})
+        vocab = [f for f, cnt in sorted(df.items()) if cnt >= min_df]
+        if not vocab:
+            return
+        f2i = {f: i for i, f in enumerate(vocab)}
+        idf = np.array([math.log((n + 1.0) / (df[f] + 1.0)) + 1.0 for f in vocab], dtype=np.float32)
+
+        rows, cols, vals = [], [], []
+        for r, fs in enumerate(tr_feats):
+            best: dict[int, float] = {}
+            for f, w in fs:
+                ci = f2i.get(f)
+                if ci is not None and w > best.get(ci, 0.0):
+                    best[ci] = w
+            for ci, w in best.items():
+                rows.append(r)
+                cols.append(ci)
+                vals.append(w * idf[ci])
+        X_tr = normalize(sp.csr_matrix((vals, (rows, cols)), shape=(n, len(vocab)), dtype=np.float32), norm="l2", axis=1)
+
+        # Bayes-optimal P@5 + R@5 inverse-length utility target
+        Y_u = np.zeros((n, n_h), dtype=np.float32)
+        for i, c in enumerate(cases):
+            gs = [h for h in set(c.herbs) if h in h2i]
+            if not gs:
+                continue
+            u = 0.45 * 0.20 + 0.55 * (1.0 / len(gs))
+            for h in gs:
+                Y_u[i, h2i[h]] = u
+
+        clf = Ridge(alpha=3.0, solver="lsqr", tol=1e-4)
+        clf.fit(X_tr, Y_u)
+        W = clf.coef_.T  # (n_feats, n_herbs)
+        intercept = clf.intercept_
+        self.sparse_intercept = {herbs[j]: round(float(intercept[j]), 5) for j in range(n_h)}
+
+        # Lossless sparse pruning: keep Top-60 positive (> 0.002) and Top-20 negative (< -0.002) herbs per rule
+        kp = min(60, n_h - 1)
+        kn = min(20, n_h - 1)
+        sparse_rules: dict[str, dict] = {}
+        for fi, feat in enumerate(vocab):
+            row = W[fi]
+            pos_idx = np.argpartition(-row, kp)[:kp] if kp > 0 else np.arange(n_h)
+            pos_list = sorted(
+                ((float(row[j]), herbs[int(j)]) for j in pos_idx if float(row[j]) > 0.002),
+                key=lambda x: (-x[0], x[1]),
+            )
+            neg_idx = np.argpartition(row, kn)[:kn] if kn > 0 else np.arange(n_h)
+            neg_list = sorted(
+                ((float(row[j]), herbs[int(j)]) for j in neg_idx if float(row[j]) < -0.002),
+                key=lambda x: (x[0], x[1]),
+            )
+            if pos_list or neg_list:
+                sparse_rules[feat] = {
+                    "idf": round(float(idf[fi]), 4),
+                    "df": int(df[feat]),
+                    "pos": [[h, round(w, 5)] for w, h in pos_list],
+                    "neg": [[h, round(w, 5)] for w, h in neg_list],
+                }
+        self.sparse_rules = sparse_rules
+
+        # Herb-pair compatibility graph (train lift-gated co-occurrence + external classical 对药)
+        compat: dict[str, list[list]] = {}
+        for h1 in herbs:
+            if h_doc[h1] < 5:
+                continue
+            nbrs_w: dict[str, float] = {}
+            for h2, co in pair_co.get(h1, {}).items():
+                if co < 5 or h2 not in base_p or h2 == h1:
+                    continue
+                conf = co / h_doc[h1]
+                lift = conf / max(1e-6, base_p[h2])
+                if lift >= 1.35:
+                    nbrs_w[h2] = conf * min(2.0, math.log1p(max(0.0, lift - 1.0)))
+            if ext_kb is not None:
+                for h2 in ext_kb.pair_neighbors(h1):
+                    if h2 in h2i and h2 != h1:
+                        nbrs_w[h2] = nbrs_w.get(h2, 0.0) + 0.08
+            tot = sum(nbrs_w.values())
+            if tot > 0:
+                ranked = sorted(nbrs_w.items(), key=lambda kv: (-kv[1], kv[0]))[:12]
+                compat[h1] = [[h2, round(v / tot, 4)] for h2, v in ranked]
+        self.compat_graph = compat
 
     def fit(self, train_cases, kb, *, ledger=None) -> TCMRuleBook:
         cases = list(train_cases)
@@ -227,6 +387,7 @@ class TCMRuleBook:
             cases, case_cues_list, h_doc, base_p, pair_co, herb_to_cases, cue_df, n
         )
         self._rebuild_bm25()
+        self._fit_sparse_rules(cases, kb, herbs, h_doc, pair_co, base_p)
 
         self.chronic_avoid = []
         if ledger is not None and getattr(ledger, "n_cases", 0) >= 20:
@@ -380,10 +541,12 @@ class TCMRuleBook:
             if c.cid in self._cid_set or text_key(c.text) in self._key_set:
                 raise ValueError(f"TCMRuleBook leaks evaluation case {c.cid}")
 
-    def match(self, text: str, kb, *, max_rules_prompt: int = 10, limit: int = 40) -> dict:
-        """Match KG-verified symptom rules + BM25 Classical Formula Archetypes + transparent evidence."""
+    def match(self, text: str, kb, *, max_rules_prompt: int = 10, limit: int = 40,
+              ext_ctx: dict | None = None) -> dict:
+        """Match debiased sparse symbolic rules + BM25 Classical Formula Archetypes + External KB."""
         if not self.fitted or not text.strip():
-            return {"scores": {}, "readable_rules": [], "archetypes": [], "classical_pairs": [], "avoid_herbs": []}
+            return {"scores": {}, "readable_rules": [], "debiased_rules": [],
+                    "archetypes": [], "classical_pairs": [], "avoid_herbs": []}
         cues, terms, pairs, syns = self.extract_triggers(text, kb)
         matched = [self.rules[t] for t in (set(terms) | set(pairs) | set(syns)) if t in self.rules]
         matched.sort(key=lambda r: (-(1.5 if r["is_pair"] else 1.0) * r["idf"], -r["n_cases"], r["trigger"]))
@@ -415,7 +578,6 @@ class TCMRuleBook:
         if self._bm25_arch is not None and cues and self.archetypes:
             cue_set = set(cues)
             raw_asc = self._bm25_arch.get_scores(cues)
-            # Only consider archetypes that share at least one authentic clinical cue with the case.
             asc = [
                 float(raw_asc[i]) if (i < len(self._arch_term_sets) and (cue_set & self._arch_term_sets[i])) else 0.0
                 for i in range(len(self.archetypes))
@@ -449,6 +611,93 @@ class TCMRuleBook:
 
         for h in list(sc):
             sc[h] *= self.herb_inv.get(h, 0.15) ** 0.22
+
+        # Route A+ v3: Jointly-calibrated debiased sparse symbolic scoring + PairGraph + ExternalTCMKB
+        debiased_rules: list[dict] = []
+        traceable_evidence: list[dict] = []
+        if self.sparse_rules:
+            if ext_ctx is None and hasattr(kb, "external_context"):
+                ext_ctx = kb.external_context(text)
+            gb_pairs = [(g["label"], float(g["score"])) for g in (ext_ctx or {}).get("gb_diagnosis", ())]
+            raw_feats = self.extract_sparse_features(text, kb, gb_matches=gb_pairs)
+            best_f: dict[str, float] = {}
+            for feat, wt in raw_feats:
+                rule = self.sparse_rules.get(feat)
+                if rule is not None:
+                    val = wt * float(rule["idf"])
+                    if val > best_f.get(feat, 0.0):
+                        best_f[feat] = val
+            norm = math.sqrt(sum(v * v for v in best_f.values())) or 1.0
+            sp_sc: dict[str, float] = defaultdict(float, self.sparse_intercept)
+            rule_impacts: list[tuple[float, str, dict]] = []
+            herb_reasons: dict[str, list[tuple[float, str]]] = defaultdict(list)
+            for feat, val in best_f.items():
+                xv = val / norm
+                rule = self.sparse_rules[feat]
+                top_pos = rule.get("pos", ())
+                is_named = not feat.startswith(("文风:", "元:"))
+                if top_pos and is_named and not feat.startswith("词:"):
+                    rule_impacts.append((xv * float(top_pos[0][1]), feat, rule))
+                for pos_i, (h, w) in enumerate(top_pos):
+                    contrib = xv * float(w)
+                    sp_sc[h] += contrib
+                    if is_named and pos_i < 15:
+                        herb_reasons[h].append((contrib, feat))
+                for h, w in rule.get("neg", ()):
+                    sp_sc[h] += xv * float(w)
+            sp_pos = {h: max(0.0, v) for h, v in sp_sc.items() if v > 0.0}
+            mx_sp = max(sp_pos.values(), default=0.0)
+            if mx_sp > 0.0:
+                sp_norm = {h: v / mx_sp for h, v in sp_pos.items()}
+                # Second-order herb-pair compatibility propagation (top-6 anchors)
+                top_anc = sorted(sp_norm.items(), key=lambda x: (-x[1], x[0]))[:6]
+                pair_sc: dict[str, float] = defaultdict(float)
+                for h1, v1 in top_anc:
+                    for h2, w12 in self.compat_graph.get(h1, ()):
+                        pair_sc[h2] += v1 * float(w12)
+                mx_p = max(pair_sc.values(), default=0.0)
+                if mx_p > 0.0:
+                    for h, v in pair_sc.items():
+                        sp_norm[h] = sp_norm.get(h, 0.0) + 0.10 * (v / mx_p)
+                # External zero-leakage authoritative formulas & monographs (Route A+)
+                ext_f_sc = (ext_ctx or {}).get("formula_scores") or {}
+                ext_m_sc = (ext_ctx or {}).get("monograph_scores") or {}
+                for h, v in ext_f_sc.items():
+                    sp_norm[h] = sp_norm.get(h, 0.0) + 0.16 * float(v)
+                for h, v in ext_m_sc.items():
+                    sp_norm[h] = sp_norm.get(h, 0.0) + 0.06 * float(v)
+                sc = defaultdict(float, sp_norm)
+                anchors = sorted(sp_norm.items(), key=lambda x: (-x[1], x[0]))[:4]
+                rule_impacts.sort(key=lambda x: (-x[0], x[1]))
+                for _, feat, rule in rule_impacts[:8]:
+                    debiased_rules.append({
+                        "trigger": feat,
+                        "evidence_cases": rule.get("df", 0),
+                        "core_herbs": [
+                            f"{tag_fn(h)}(+{w:.2f})"
+                            for h, w in rule.get("pos", ())[:5]
+                        ],
+                        "avoid_herbs": [h for h, _ in rule.get("neg", ())[:3]],
+                    })
+                # Build lean, 100% doctor-readable per-herb clinical proof table (Top-12 herbs)
+                ext_f_by_h: dict[str, list[str]] = defaultdict(list)
+                for fm in (ext_ctx or {}).get("readable_formulas", ()):
+                    for h in fm.get("herbs", ()):
+                        ext_f_by_h[h].append(fm["name"])
+                mx_tot = max(sp_norm.values(), default=1e-6)
+                for h, v in sorted(sp_norm.items(), key=lambda x: (-x[1], x[0]))[:12]:
+                    rs = sorted(herb_reasons.get(h, ()), key=lambda x: -x[0])
+                    clean_r = [f for _, f in rs if not f.startswith("词:")][:2]
+                    if not clean_r and rs:
+                        clean_r = [rs[0][1]]
+                    if ext_f_by_h.get(h):
+                        clean_r.append(f"古今参考方:{ext_f_by_h[h][0]}")
+                    traceable_evidence.append({
+                        "herb": tag_fn(h),
+                        "skill_score": round(v / mx_tot, 2),
+                        "clinical_basis": "、".join(clean_r[:3]) if clean_r else "主证高频骨干",
+                    })
+
         mx2 = max(sc.values(), default=1e-6)
         scores = {
             h: round(v / mx2, 4)
@@ -477,19 +726,22 @@ class TCMRuleBook:
                 classical_pairs.append(f"{h1} 常配 {'/'.join(nbrs)}")
         avoid_herbs = list(dict.fromkeys(
             [h for r in prompt_cards[:6] for h in [x["herb"] for x in r["avoid_herbs"][:2]]]
+            + [h for dr in debiased_rules[:4] for h in dr.get("avoid_herbs", ())[:1]]
             + self.chronic_avoid[:4]
         ))[:8]
         return {
             "scores": scores,
             "readable_rules": readable_rules,
+            "debiased_rules": debiased_rules,
+            "traceable_evidence": traceable_evidence,
             "archetypes": readable_archetypes,
             "classical_pairs": classical_pairs,
             "avoid_herbs": avoid_herbs,
         }
 
     def to_dict(self) -> dict:
-        return {
-            "version": 2,
+        out = {
+            "version": 3 if self.sparse_rules else 2,
             "fitted": self.fitted,
             "n_train": self.n_train,
             "train_hash": self.train_hash,
@@ -503,6 +755,11 @@ class TCMRuleBook:
             "chronic_avoid": self.chronic_avoid,
             "signature": self.signature,
         }
+        if self.sparse_rules:
+            out["sparse_rules"] = self.sparse_rules
+            out["sparse_intercept"] = self.sparse_intercept
+            out["compat_graph"] = self.compat_graph
+        return out
 
     @classmethod
     def from_dict(cls, data: dict) -> TCMRuleBook:
@@ -518,6 +775,9 @@ class TCMRuleBook:
         obj.pair_rules = dict(data.get("pair_rules", {}))
         obj.archetypes = list(data.get("archetypes", []))
         obj.chronic_avoid = list(data.get("chronic_avoid", []))
+        obj.sparse_rules = dict(data.get("sparse_rules", {}))
+        obj.sparse_intercept = {k: float(v) for k, v in data.get("sparse_intercept", {}).items()}
+        obj.compat_graph = dict(data.get("compat_graph", {}))
         obj.signature = str(data.get("signature", ""))
         obj._rebuild_bm25()
         if not obj.signature and obj.fitted:

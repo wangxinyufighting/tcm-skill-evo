@@ -22,7 +22,11 @@ def resources_from_config(cfg):
     lexicon = HerbLexicon.load(Path(cfg.data.ptm_dir) / "herbs_contains.txt", cfg.data.aliases,
                               cfg.data.merge_processed)
     safety = IncompatibilityChecker.load(cfg.data.incompatibility, lexicon)
-    kb = TCMKnowledgeBase.load(cfg.data.ptm_dir, lexicon, safety, cfg.kb.kg_dir)
+    kb = TCMKnowledgeBase.load(
+        cfg.data.ptm_dir, lexicon, safety, cfg.kb.kg_dir,
+        external_kb_path=getattr(cfg.kb, "external_kb_path", None),
+        external_clean_mode=getattr(cfg.kb, "external_clean_mode", "ultra"),
+    )
     exclusions = []
     cases = (load_cases(cfg.data.cases, lexicon, audit=exclusions) if cfg.data.cases
              else load_raw_ptm(cfg.data.ptm_dir, lexicon, audit=exclusions))
