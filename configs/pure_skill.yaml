@@ -49,6 +49,7 @@ llm:
   output_cost_per_million: 0.0
 explorer:
   pure_skill: true
+  inject_kg_context: false
   use_skillgraph: true
   min_skill_score: 0.20
   min_skill_evidence: 2

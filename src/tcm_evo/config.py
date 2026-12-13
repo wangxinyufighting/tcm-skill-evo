@@ -28,7 +28,7 @@ DEFAULTS = {
                  "resample_temp": 0.7, "k_output": 3, "case_rag_k": 5,
                  "structured": True, "max_herbs": 30, "strict_vocab": False,
                  "consensus_synthesis": False, "use_corpus_prior": False, "use_neural_prior": False,
-                 "pure_skill": False, "use_skillgraph": True, "use_rulebook": False, "w_rulebook": 0.0,
+                 "pure_skill": False, "inject_kg_context": True, "use_skillgraph": True, "use_rulebook": False, "w_rulebook": 0.0,
                  "use_panel": False, "w_panel": 1.45, "use_hyde": False,
                  "w_prior": 0.90, "prior_gamma": 0.75, "prior_gate_c0": 0.25,
                  "w_skill": 0.08, "w_rule": 0.08,
@@ -125,7 +125,7 @@ def validate_config(cfg: Cfg) -> None:
     for section, names in {
         "data": ["merge_processed"], "kb": ["use_frozen_semantic"], "llm": ["json_mode", "strip_fences"],
         "explorer": ["use_case_rag", "structured", "strict_vocab", "consensus_synthesis",
-                     "use_corpus_prior", "use_neural_prior", "pure_skill", "use_skillgraph",
+                     "use_corpus_prior", "use_neural_prior", "pure_skill", "inject_kg_context", "use_skillgraph",
                      "use_rulebook", "use_panel", "use_hyde"],
         "evaluator": ["gold_calibration", "multiref_shield"],
         "evolver": ["skip_non_contrastive", "cross_case", "rollback", "differential_links",
@@ -247,6 +247,7 @@ def component_manifest(cfg: Cfg) -> dict:
     """Explicit component switch manifest signed into protocol.json for auditability."""
     return {
         "pure_skill": bool(getattr(cfg.explorer, "pure_skill", False)),
+        "inject_kg_context": bool(getattr(cfg.explorer, "inject_kg_context", True)),
         "use_skillgraph": bool(getattr(cfg.explorer, "use_skillgraph", True)),
         "use_rulebook": bool(getattr(cfg.explorer, "use_rulebook", False)),
         "w_rulebook": float(getattr(cfg.explorer, "w_rulebook", 0.0)),

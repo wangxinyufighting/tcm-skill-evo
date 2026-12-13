@@ -247,10 +247,26 @@ def _retrieve_syndrome_cards(
         min_score=min_score,
         min_evidence=min_ev,
         encoder=None,
+        link_min_score=link_min_score,
     )
     if include_links and link_min_score is not None:
         scored = [(sc, card) for sc, card in scored if sc >= link_min_score]
     return scored[:limit]
+
+
+def _build_kg_context(kb, text: str) -> dict:
+    """Explicit clean read-only KG context for M1/M3/M4/M5/M6 arms (independent of explorer.inject_kg_context)."""
+    out: dict = {}
+    if hasattr(kb, "clinical_style"):
+        out["style"] = kb.clinical_style(text)
+    cues = kb.match_cues(text) if hasattr(kb, "match_cues") else kb.match_symptoms(text)
+    if cues:
+        out["matched_cues"] = cues[:10]
+    if hasattr(kb, "kg_context"):
+        kg_ctx = kb.kg_context(text)
+        if kg_ctx.get("cautions"):
+            out["cautions"] = kg_ctx["cautions"]
+    return out
 
 
 def run_verification(
@@ -315,7 +331,7 @@ def run_verification(
         if c.status == "active" and c.kind == "herb_rule"
     ]
     for case in eval_cases:
-        knowledge = explorer._knowledge(case.text)
+        knowledge = _build_kg_context(kb, case.text)
         doc_cards = graph.retrieve_doctrine(exclude_cid=case.cid)
         syn_scored = _retrieve_syndrome_cards(
             graph,

@@ -27,14 +27,16 @@ class Explorer:
 
     def _knowledge(self, text: str) -> dict:
         if getattr(self.cfg.explorer, "pure_skill", False):
-            # Step 1.5 proved raw KG herb dumps (-2.0pp) add obscure/noisy herbs; in pure_skill mode
-            # keep only clean read-only clinical style, observable cues, and pregnancy/pediatric cautions.
+            # P0-A/P0-B proved raw KG regex metadata (M1_KG_only) hurts -1.0pp while M2_Skill_only
+            # (zero inference KG) is stronger. Respect explorer.inject_kg_context (default False in pure_skill.yaml)
+            # while always retaining safety contraindication warnings if triggered.
             out: dict = {}
-            if hasattr(self.kb, "clinical_style"):
-                out["style"] = self.kb.clinical_style(text)
-            cues = self.kb.match_cues(text) if hasattr(self.kb, "match_cues") else self.kb.match_symptoms(text)
-            if cues:
-                out["matched_cues"] = cues[:10]
+            if getattr(self.cfg.explorer, "inject_kg_context", True):
+                if hasattr(self.kb, "clinical_style"):
+                    out["style"] = self.kb.clinical_style(text)
+                cues = self.kb.match_cues(text) if hasattr(self.kb, "match_cues") else self.kb.match_symptoms(text)
+                if cues:
+                    out["matched_cues"] = cues[:10]
             if hasattr(self.kb, "kg_context"):
                 kg_ctx = self.kb.kg_context(text)
                 if kg_ctx.get("cautions"):
@@ -461,7 +463,11 @@ class Explorer:
                 if len(slots) < n_paths:
                     extra_sk = [c.prompt_view() for c in chosen_skills[1:3]]
                     explore_principle = (
-                        "严格按【理—法—方—药】结合只读中医知识图谱与已在线演化沉淀的技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"
+                        (
+                            "严格按【理—法—方—药】结合已在线演化沉淀的技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"
+                            if not getattr(cfg, "inject_kg_context", True) else
+                            "严格按【理—法—方—药】结合只读中医知识图谱与已在线演化沉淀的技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"
+                        )
                         if pure_mode else
                         "结合只读外部权威古今方库、国标GB/T 16751、TCM-KG与已沉淀技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"
                     )

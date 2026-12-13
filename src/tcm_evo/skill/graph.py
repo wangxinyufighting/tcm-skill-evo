@@ -221,7 +221,7 @@ class ContrastiveLedger:
     def symptom_contrast_candidates(self, kb, *, min_cases: int = 4, min_support: int = 3,
                                     limit: int = 32, max_cue_rate: float = 0.35,
                                     min_prec: float = 0.22, min_lift: float = 1.35,
-                                    max_herbs: int = 6) -> list[dict]:
+                                    max_herbs: int = 6, strict_lift: bool = False) -> list[dict]:
         n = max(1, self.n_cases)
         candidates = []
         # 1. Single discriminating cues (skip overly generic block-wide terms when n >= 25).
@@ -242,7 +242,10 @@ class ContrastiveLedger:
                 base = self.gold_counts.get(h, 1) / n
                 lift = prec / max(1e-6, base)
                 r5_imp = sr.get(h, 0.0) / sc
-                if prec >= min_prec and (lift >= min_lift or (prec >= max(0.45, min_prec) and lift >= 1.15)):
+                lift_ok = (lift >= min_lift) if strict_lift else (
+                    lift >= min_lift or (prec >= max(0.45, min_prec) and lift >= 1.15)
+                )
+                if prec >= min_prec and lift_ok:
                     strength = round(prec * (0.55 + 0.45 * min(lift, 3.0)) + 0.6 * r5_imp, 3)
                     herbs_scored.append({
                         "herb": h, "count": cnt, "precision": round(prec, 3),
@@ -272,6 +275,12 @@ class ContrastiveLedger:
                 continue
             s1, s2 = pkey.split("+", 1)
             if n >= 25 and (sc / n) > min(0.25, max_cue_rate):
+                continue
+            # In strict mode, never pair a block-wide generic cue (> max_cue_rate) to inflate 2-cue priority.
+            if strict_lift and n >= 25 and (
+                self.sym_cases.get(s1, 0) / n > max_cue_rate
+                or self.sym_cases.get(s2, 0) / n > max_cue_rate
+            ):
                 continue
             sg = self.pair_sym_gold.get(pkey, {})
             herbs_scored = []
@@ -422,14 +431,74 @@ class SkillGraph:
         }
         return saved
 
+    @staticmethod
+    def _version_metrics(card: SkillCard, version: int) -> tuple[int, float, float]:
+        st = card.stats.get(str(version), {})
+        uses = int(st.get("uses", 0))
+        if uses <= 0:
+            return 0, 0.0, 0.0
+        return uses, float(st.get("mean_delta_s0", 0.0)), float(st.get("mean_delta_top5", 0.0))
+
+    @staticmethod
+    def _effective_card_utility(card: SkillCard) -> tuple[int, float, float]:
+        """Current version utility if >=2 uses, else cumulative across versions (prevents revision amnesia)."""
+        cur = card.stats.get(str(card.version), {})
+        if int(cur.get("uses", 0)) >= 2:
+            return (
+                int(cur["uses"]),
+                float(cur.get("mean_delta_s0", 0.0)),
+                float(cur.get("mean_delta_top5", 0.0)),
+            )
+        tot_u, df1_sum, dt5_sum = 0, 0.0, 0.0
+        for st in card.stats.values():
+            u = int(st.get("uses", 0))
+            if u <= 0:
+                continue
+            tot_u += u
+            df1_sum += float(st.get("delta_s0_sum", 0.0))
+            dt5_sum += float(st.get("delta_top5_sum", 0.0))
+        if tot_u <= 0:
+            return 0, 0.0, 0.0
+        return tot_u, df1_sum / tot_u, dt5_sum / tot_u
+
+    @staticmethod
+    def _is_failing_metrics(uses: int, df1: float, dt5: float, min_uses: int, delta: float) -> bool:
+        return uses >= min_uses and (df1 < delta or dt5 < delta)
+
+    def _failing_revision_tail(self, card: SkillCard, min_uses: int, delta: float) -> tuple[bool, set[int]]:
+        """Detect both single-version and cross-version cumulative drift (eliminates version-reset immunity)."""
+        cur_u, cur_df1, cur_dt5 = self._version_metrics(card, card.version)
+        if self._is_failing_metrics(cur_u, cur_df1, cur_dt5, min_uses, delta):
+            return True, {card.version}
+        # Accumulate backwards across contiguous non-positive / unverified recent versions.
+        versions = [card.version] + [int(h["version"]) for h in reversed(card.history)]
+        tail_versions: set[int] = set()
+        tot_u, df1_sum, dt5_sum = 0, 0.0, 0.0
+        for v in versions:
+            st = card.stats.get(str(v), {})
+            u = int(st.get("uses", 0))
+            if u > 0:
+                v_df1 = float(st.get("mean_delta_s0", 0.0))
+                v_dt5 = float(st.get("mean_delta_top5", 0.0))
+                if v != card.version and v_df1 >= 0.0 and v_dt5 >= 0.0:
+                    break
+                tot_u += u
+                df1_sum += float(st.get("delta_s0_sum", 0.0))
+                dt5_sum += float(st.get("delta_top5_sum", 0.0))
+            tail_versions.add(v)
+            if tot_u >= min_uses:
+                if (df1_sum / tot_u) < delta or (dt5_sum / tot_u) < delta:
+                    return True, tail_versions
+        return False, set()
+
     def stop_loss(self, min_uses: int = 5, delta: float = -0.02) -> list[dict]:
         events = []
         for sid in sorted(self.cards):
             card = self.cards[sid]
-            if card.kind != "syndrome":
+            if card.kind != "syndrome" or card.status != "active":
                 continue
-            stats = card.stats.get(str(card.version), {})
-            if card.status != "active" or stats.get("uses", 0) < min_uses or stats.get("mean_delta_s0", 0) >= delta:
+            failed, bad_tail = self._failing_revision_tail(card, min_uses, delta)
+            if not failed:
                 continue
             failed_version = card.version
             while card.history:
@@ -447,8 +516,11 @@ class SkillGraph:
                                    if (edge.target, edge.kind) != (old_edge["target"], old_edge["kind"])]
                     owner.links.append(GraphEdge.from_dict(old_edge))
                     owner.links.sort(key=lambda edge: (edge.kind, edge.target))
-                historical = card.stats.get(str(previous["version"]), {})
-                if historical.get("uses", 0) >= min_uses and historical.get("mean_delta_s0", 0) < delta:
+                prev_v = int(previous["version"])
+                hu, hdf1, hdt5 = self._version_metrics(card, prev_v)
+                if self._is_failing_metrics(hu, hdf1, hdt5, min_uses, delta):
+                    continue
+                if prev_v in bad_tail and hu > 0 and (hdf1 < delta or hdt5 < delta):
                     continue
                 for name, value in previous["body"].items():
                     setattr(card, name, copy.deepcopy(value))
@@ -488,7 +560,8 @@ class SkillGraph:
 
     def retrieve_with_scores(self, text: str, kb, *, limit: int = 2, include_links: bool = True,
                              exclude_cid: str | None = None, min_score: float = 0.0,
-                             min_evidence: int = 1, encoder=None) -> list[tuple[float, SkillCard]]:
+                             min_evidence: int = 1, encoder=None,
+                             link_min_score: float | None = None) -> list[tuple[float, SkillCard]]:
         cards = [self.cards[sid] for sid in sorted(self.cards)
                  if self.cards[sid].status == "active" and self.cards[sid].kind == "syndrome"
                  and len(self.cards[sid].evidence) >= min_evidence
@@ -587,11 +660,11 @@ class SkillGraph:
                 syn_hit = 0.45
             else:
                 syn_hit = 0.0
-            st = card.stats.get(str(card.version), {})
+            eff_uses, eff_df1, eff_dt5 = self._effective_card_utility(card)
             util_adj = 0.0
-            if st.get("uses", 0) >= 2:
-                d = st.get("mean_delta_top5", 0.0) or st.get("mean_delta_s0", 0.0)
-                util_adj = max(-0.15, min(0.20, 0.5 * d))
+            if eff_uses >= 2:
+                d = eff_dt5 if eff_dt5 != 0.0 else eff_df1
+                util_adj = max(-0.18, min(0.20, 0.55 * d))
             ev_bonus = min(0.08, 0.02 * max(0, len(card.evidence) - 1))
             nsim = neural_sims[idx_c] if neural_sims is not None else 0.0
             # Blend lexical TF-IDF with domain-adapted TCM semantic similarity (zeroed below 0.35 noise floor).
@@ -632,6 +705,7 @@ class SkillGraph:
         ranked = sorted(zip(scores, cards), key=lambda item: (-item[0], item[1].sid))
         eligible = {card.sid: card for card in cards}
         score_map = {card.sid: score for score, card in ranked}
+        eff_link_min = min_score if link_min_score is None else link_min_score
         selected: list[tuple[float, SkillCard]] = []
         for score, card in ranked:
             if score <= 0 or score < min_score:
@@ -642,7 +716,11 @@ class SkillGraph:
                 for edge in card.links:
                     if edge.kind in {"differential", "parallel"} and edge.target in eligible:
                         if edge.target not in {c.sid for _, c in selected}:
-                            selected.append((score_map.get(edge.target, score * 0.5), eligible[edge.target]))
+                            t_score = score_map.get(edge.target, 0.0)
+                            if eff_link_min > 0.0 and t_score < eff_link_min:
+                                continue
+                            selected.append((t_score if eff_link_min > 0.0 else score_map.get(edge.target, score * 0.5),
+                                             eligible[edge.target]))
             if len(selected) >= limit:
                 break
         return [(sc, copy.deepcopy(card)) for sc, card in selected[:limit]]

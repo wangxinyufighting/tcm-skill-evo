@@ -50,6 +50,34 @@ class Evolver:
         norm, _ = self.kb.lexicon.normalize_list(herbs)
         return norm[:10]
 
+    def _observable_alignment(self, text: str, card: SkillCard, graph) -> bool:
+        """Domain-agnostic check that text shares at least one non-generic observable cue with card."""
+        if not text or not (card.trigger or card.syndrome):
+            return False
+        n_led = max(1, graph.ledger.n_cases)
+
+        def is_generic(term: str) -> bool:
+            return graph.ledger.n_cases >= 20 and (graph.ledger.sym_cases.get(term, 0) / n_led) > 0.28
+
+        for t in card.trigger:
+            if not isinstance(t, str) or len(t) < 2:
+                continue
+            if is_generic(t):
+                continue
+            if t in text:
+                return True
+            if len(t) >= 4:
+                bigrams = [t[i:i + 2] for i in range(0, len(t) - 1, 2)]
+                if any(bg in text and not is_generic(bg) for bg in bigrams):
+                    return True
+        match_fn = self.kb.match_cues if hasattr(self.kb, "match_cues") else self.kb.match_symptoms
+        case_cues = {c for c in match_fn(text) if len(c) >= 2 and not is_generic(c)}
+        card_cues = {
+            c for c in match_fn(" ".join(list(card.trigger) + [card.syndrome]))
+            if len(c) >= 2 and not is_generic(c)
+        }
+        return bool(case_cues & card_cues)
+
     def _ground_triggers(
         self,
         raw_triggers: list[str],
@@ -59,7 +87,7 @@ class Evolver:
         prior_triggers: list[str] = (),
         max_triggers: int = 5,
     ) -> list[str]:
-        """Ground syndrome-card triggers into concise, observable clinical symptom cues."""
+        """Ground syndrome-card triggers into concise, observable clinical cues while anchoring prior identity."""
         n_led = max(1, graph.ledger.n_cases)
 
         def is_generic(term: str) -> bool:
@@ -72,8 +100,18 @@ class Evolver:
             return math.log((n_led + 2.0) / (sc + 1.0)) / math.log(n_led + 2.0)
 
         joined = " ".join(source_texts)
+        cleaned_prior: list[str] = []
+        for t in prior_triggers:
+            if not isinstance(t, str):
+                continue
+            s = t.strip()
+            if not s or len(s) > 10 or s in cleaned_prior:
+                continue
+            if not is_generic(s) and not (ABSTRACT_TRIGGER_RE.search(s) and s not in joined):
+                cleaned_prior.append(s)
+
         cleaned_raw: list[str] = []
-        for t in list(raw_triggers) + list(prior_triggers):
+        for t in raw_triggers:
             if not isinstance(t, str):
                 continue
             s = t.strip()
@@ -99,11 +137,34 @@ class Evolver:
             if not is_generic(c)
         ]
 
-        # Priority: (1) non-generic raw triggers observed literally in source texts,
+        out: list[str] = []
+        if cleaned_prior:
+            # Anti-drift trigger anchoring: preserve replicated & established prior identity triggers FIRST,
+            # leaving up to 2 slots for genuinely new discriminating cues from the revision case(s).
+            replicated_prior = [p for p in cleaned_prior if p in joined]
+            other_prior = [p for p in cleaned_prior if p not in replicated_prior]
+            max_anchor = max(2, max_triggers - 2)
+            for term in replicated_prior + other_prior:
+                if term not in out:
+                    out.append(term)
+                if len(out) >= min(max_anchor, max_triggers):
+                    break
+            for bucket in (
+                [t for t in cleaned_raw if t in joined and not is_generic(t)],
+                extracted,
+                other_prior,
+                [t for t in cleaned_raw if not is_generic(t)],
+            ):
+                for term in bucket:
+                    if term not in out:
+                        out.append(term)
+                    if len(out) >= max_triggers:
+                        return out
+            return out
+
+        # Brand-new card: (1) non-generic raw triggers observed literally in source texts,
         # (2) non-generic observable KB cues from source texts (multi-case first),
         # (3) remaining cleaned non-generic raw triggers.
-        # Only fall back to generic/uncleaned raw triggers if nothing clean survived.
-        out: list[str] = []
         for bucket in (
             [t for t in cleaned_raw if t in joined and not is_generic(t)],
             extracted,
@@ -117,6 +178,7 @@ class Evolver:
         if not out:
             for bucket in (
                 cleaned_raw,
+                [t.strip() for t in prior_triggers if isinstance(t, str) and t.strip()],
                 [t.strip() for t in raw_triggers if isinstance(t, str) and t.strip()],
             ):
                 for term in bucket:
@@ -136,7 +198,7 @@ class Evolver:
         exclude: set[str] = frozenset(),
         limit: int = 2,
     ) -> list[SkillCard]:
-        """Post-reveal train-only lookup for compatible active syndrome cards to consolidate into."""
+        """Post-reveal train-only lookup requiring BOTH herb overlap AND observable cue alignment."""
         gold_set = set(gold)
         if len(gold_set) < 2:
             return []
@@ -150,9 +212,12 @@ class Evolver:
             card_blob = " ".join(card.trigger + [card.syndrome, card.principle])
             if not _polarity_compatible(text, card_blob):
                 continue
+            if not self._observable_alignment(text, card, graph):
+                continue
             shared = len(set(card.core_herbs) & gold_set)
             overlap = shared / max(1, len(set(card.core_herbs)))
-            if shared >= 2 and overlap >= 0.40:
+            min_ov = 0.55 if len(card.evidence) >= 3 else 0.45
+            if shared >= 2 and overlap >= min_ov:
                 scored.append((overlap, shared, len(card.evidence), sid, card))
         scored.sort(key=lambda x: (-x[0], -x[1], -x[2], x[3]))
         return [c for _, _, _, _, c in scored[:limit]]
@@ -284,13 +349,21 @@ class Evolver:
                 downgrade = ""
                 if action == "revise" and target in protected:
                     action, downgrade = "create", "parallel_protection"
-                elif (action == "revise" and self.cfg.differential_links and target in bad_cards
-                      and core_overlap(graph.cards[target], card) < 0.5):
+                elif (action == "revise" and target not in used
+                      and not self._observable_alignment(case.text, graph.cards[target], graph)):
+                    action, downgrade = "create", "alignment_protection"
+                elif (action == "revise"
+                      and core_overlap(graph.cards[target], card) < (0.60 if len(graph.cards[target].evidence) >= 3 else 0.50)
+                      and (self.cfg.differential_links and target in bad_cards
+                           or target not in used or len(graph.cards[target].evidence) >= 3)):
                     action, downgrade = "create", "identity_protection"
                 elif action == "create":
-                    # Anti-orphan consolidation: merge near-duplicate new cards into an existing compatible card.
+                    # Anti-orphan consolidation: merge near-duplicate new cards into an existing compatible card
+                    # ONLY when both core herbs AND observable cues align.
                     for cand in match_cards:
                         if cand.sid in bad_cards or cand.sid in protected:
+                            continue
+                        if not self._observable_alignment(case.text, cand, graph):
                             continue
                         if core_overlap(cand, card) >= 0.60 and core_overlap(card, cand) >= 0.50:
                             action, target, downgrade = "revise", cand.sid, "auto_consolidate"
@@ -391,7 +464,8 @@ class Evolver:
             return []
         n_cases = graph.ledger.n_cases
         if self.pure_skill:
-            # Step 1.5 showed low-precision (0.22) herb_rules hurt (-1.6pp); distill only high-precision micro-skills.
+            # Step 1.5 & P0-A showed low-precision/generic-pair herb_rules add noise; keep only
+            # high-precision, strict-lift, non-generic micro-skills and prune stale early rules.
             min_cases = max(5, min(10, n_cases // 60 + 3))
             min_support = max(3, min(6, n_cases // 100 + 2))
             max_cue_rate = 0.25
@@ -402,9 +476,10 @@ class Evolver:
                 min_support=min_support,
                 limit=80,
                 max_cue_rate=max_cue_rate,
-                min_prec=0.40,
-                min_lift=1.50,
+                min_prec=0.45,
+                min_lift=1.70,
                 max_herbs=max_herbs,
+                strict_lift=True,
             )
         else:
             min_cases = max(3, min(8, n_cases // 80 + 2))
@@ -420,11 +495,22 @@ class Evolver:
             "+".join(c.trigger): c for c in graph.cards.values()
             if c.status == "active" and c.kind == "herb_rule" and c.trigger
         }
-        # Suspend obsolete overly generic herb_rules (e.g. if a block-wide term exceeds max_cue_rate).
+        # Suspend obsolete generic rules AND stale small-sample rules that fail to hold up as evidence grows.
         valid_keys = {"+".join(c["triggers"]) for c in candidates}
         for key, card in list(existing_by_key.items()):
-            if key not in valid_keys and len(card.trigger) == 1:
-                if n_cases >= 25 and graph.ledger.sym_cases.get(card.trigger[0], 0) / n_cases > max_cue_rate:
+            if key in valid_keys:
+                continue
+            if len(card.trigger) == 1:
+                sc = graph.ledger.sym_cases.get(card.trigger[0], 0)
+                if n_cases >= 25 and sc / n_cases > max_cue_rate:
+                    card.status = "suspended"
+                elif self.pure_skill and n_cases >= 50 and sc >= min_cases:
+                    card.status = "suspended"
+            elif self.pure_skill and n_cases >= 50:
+                sc_pair = graph.ledger.pair_sym_cases.get(key, 0)
+                if sc_pair >= min_cases or any(
+                    graph.ledger.sym_cases.get(t, 0) / n_cases > max_cue_rate for t in card.trigger
+                ):
                     card.status = "suspended"
         # Incrementally distill only new cues or cues whose top-3 recommended herbs shifted,
         # while refreshing numeric herb_weights in-place on unchanged active rules.
@@ -547,7 +633,9 @@ class Evolver:
             for seed_herbs, seed_cues, members in clusters:
                 jacc = len(herbs & seed_herbs) / max(1, len(herbs | seed_herbs))
                 shared_cue = bool(cues & seed_cues)
-                if (jacc >= 0.28 or (shared_cue and jacc >= 0.20)) and len(members) < 8:
+                # Require observable cue alignment alongside herb overlap so unrelated patterns do not fuse.
+                can_join = (shared_cue and jacc >= 0.22) if (cues and seed_cues) else (jacc >= 0.35)
+                if can_join and len(members) < 8:
                     if _polarity_compatible(row.get("text", ""), members[0].get("text", "")):
                         members.append(row)
                         seed_herbs |= herbs
@@ -687,8 +775,13 @@ class Evolver:
                     if action != "create":
                         if not isinstance(target, str) or target not in used or target in protected or graph.cards[target].status != "active":
                             raise ValueError("protected, unavailable or inactive revision target")
-                        if core_overlap(graph.cards[target], card) < 0.5:
+                        min_ov = 0.60 if len(graph.cards[target].evidence) >= 3 else 0.50
+                        if core_overlap(graph.cards[target], card) < min_ov:
                             raise ValueError("cross-case revision would overwrite skill identity")
+                        if is_cross_window_upgrade and not any(
+                            self._observable_alignment(r.get("text", ""), graph.cards[target], graph) for r in src_rows
+                        ):
+                            raise ValueError("cross-window revision lacks observable cue alignment")
                     if action == "merge":
                         if not merge_ids or target in merge_ids or not set(merge_ids) <= used or set(merge_ids) & protected:
                             raise ValueError("invalid or protected merge source")

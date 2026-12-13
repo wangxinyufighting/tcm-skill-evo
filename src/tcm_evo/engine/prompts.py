@@ -67,7 +67,7 @@ EVOLVE = """进行单案高信噪比对比学习。当前原方仅为多解弱�
 noise 不作败因；alternative 是受保护的同文合理分支，不改写或惩罚其旧卡。无稳定可泛化教训则 abstain（输出空 updates）。
 输出 JSON：{"updates":[{"action":"create或revise","target_id":"旧卡id（如有）",
 "source_slots":["good槽位id"],"boundary":"可观察鉴别条件", "card":{...}}]}。
-【强制优先归并修订】：若 skills 或 existing_matching_skills 中已有同病机、核心药高度重合的旧卡（且未受 alternative 保护），务必优先使用 action="revise" 归并增补其证据、可观测症状 trigger 与活法加减，切忌重复制造孤立单案碎片卡！
+【严格同证归并、严防跨证漂移】：仅当 skills 或 existing_matching_skills 中已有与本例【主症、病机方向及核心君臣药高度一致】的旧卡（且未受 alternative 保护）时，才使用 action="revise" 归并增补证据、活法加减与警示，并务必保留旧卡原有核心主症 trigger；若本例主症或证候方向与旧卡不同（即使共享甘草/半夏/茯苓/人参等常用基础药），切忌强行并入导致旧卡语义漂移，应使用 action="create" 建立独立清晰的新卡！
 trigger 必须是3至5个患者原文中可跨病例复用的2~4字可观测症状短词（绝不可写抽象证名）。
 修订必须保留旧卡核心身份。新卡 core_herbs 须提炼 good 命中 gold 的核心骨干药，并可吸收 gold 关键核心药（须至少有 2 味来自 gold），按最重要前5位排序。
 """ + CARD_SCHEMA
@@ -76,7 +76,7 @@ CONSOLIDATE = """跨病例群组对比巩固技能。只提取至少两例独立
 每个核心药必须在至少两例独立训练病例的 good/gold（或既有旧卡核心药+新病例）中得到复现支持，按【前5位最高命中与核心度】排序；不得把个例兼症提升为通用触发。
 输出 JSON：{"updates":[{"action":"create或revise或merge","target_id":"目标id",
 "merge_ids":["合并来源id"],"evidence_cids":["cid1","cid2"],"card":{...}}]}。
-【强制跨窗归并】：若 skills 中提供了与本群组病机与核心药相符的既有方证卡（尤其仅有1例证据的旧卡，且不在 protected 中），优先使用 action="revise" 或 "merge" 将新病例证据归并入旧卡并升级为多案高纯度卡！
+【严格同证跨窗归并、严防跨证漂移】：仅当 skills 中的既有方证卡与本群组【主症触发词、病机证候及核心君臣药真正同属一证】（且不在 protected 中）时，才使用 action="revise" 或 "merge" 归并证据并保留旧卡原有核心触发词；绝不可仅因共享常用基础药（如甘草/半夏/茯苓/人参）而把不同主症/不同病机混拼为“大杂烩卡”。
 trigger 必须是3至5个多案共见的可观测临床症状短词（2~4字），严禁写抽象证候名或病种泛词。
 merge 仅用于同病机同核心身份的碎片；保留有真实鉴别条件的分支；被并列保护的卡不能合并或改写。
 """ + CARD_SCHEMA
