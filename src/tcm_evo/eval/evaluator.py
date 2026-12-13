@@ -4,7 +4,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from ..config import protocol_signature
+from ..config import assert_pure_skill_runtime, protocol_signature
 from ..data.dataset import text_key
 from ..engine.evaluator import Evaluator
 from ..engine.explorer import Explorer
@@ -62,6 +62,7 @@ def aggregate(rows: list[dict]) -> dict:
 def evaluate_frozen(cfg, kb, llm, graph, history, cases, out_dir, *, baseline=None,
                     source_model: str | None = None, resources: dict | None = None,
                     prior=None, rulebook=None) -> dict:
+    assert_pure_skill_runtime(cfg, kb, prior=prior, rulebook=rulebook)
     cases = list(cases)
     if any(case.split not in {"val", "test"} for case in cases):
         raise ValueError("frozen evaluation accepts only val/test cases")

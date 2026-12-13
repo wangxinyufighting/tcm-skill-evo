@@ -28,7 +28,7 @@ DEFAULTS = {
                  "resample_temp": 0.7, "k_output": 3, "case_rag_k": 5,
                  "structured": True, "max_herbs": 30, "strict_vocab": False,
                  "consensus_synthesis": False, "use_corpus_prior": False, "use_neural_prior": False,
-                 "use_skillgraph": True, "use_rulebook": False, "w_rulebook": 0.0,
+                 "pure_skill": False, "use_skillgraph": True, "use_rulebook": False, "w_rulebook": 0.0,
                  "use_panel": False, "w_panel": 1.45, "use_hyde": False,
                  "w_prior": 0.90, "prior_gamma": 0.75, "prior_gate_c0": 0.25,
                  "w_skill": 0.08, "w_rule": 0.08,
@@ -125,7 +125,8 @@ def validate_config(cfg: Cfg) -> None:
     for section, names in {
         "data": ["merge_processed"], "kb": ["use_frozen_semantic"], "llm": ["json_mode", "strip_fences"],
         "explorer": ["use_case_rag", "structured", "strict_vocab", "consensus_synthesis",
-                     "use_corpus_prior", "use_neural_prior", "use_skillgraph", "use_rulebook", "use_panel", "use_hyde"],
+                     "use_corpus_prior", "use_neural_prior", "pure_skill", "use_skillgraph",
+                     "use_rulebook", "use_panel", "use_hyde"],
         "evaluator": ["gold_calibration", "multiref_shield"],
         "evolver": ["skip_non_contrastive", "cross_case", "rollback", "differential_links",
                     "distill_doctrine", "distill_herb_rules"],
@@ -196,6 +197,71 @@ def validate_config(cfg: Cfg) -> None:
         raise ValueError("kb.external_clean_mode must be ultra, strict, or full")
     if cfg.llm.provider not in {"mock", "openai_compatible"}:
         raise ValueError("unsupported LLM provider")
+    if cfg.explorer.pure_skill:
+        assert_pure_skill_config(cfg)
+
+
+def assert_pure_skill_config(cfg: Cfg) -> None:
+    """Hard purity guard for explorer.pure_skill=true: forbid non-pure components at config level."""
+    violations: list[str] = []
+    if not cfg.explorer.use_skillgraph:
+        violations.append("explorer.use_skillgraph must be true")
+    for flag in (
+        "use_rulebook", "use_corpus_prior", "use_neural_prior",
+        "use_panel", "use_case_rag", "use_hyde",
+    ):
+        if cfg.explorer[flag]:
+            violations.append(f"explorer.{flag} must be false")
+    if cfg.kb.use_frozen_semantic:
+        violations.append("kb.use_frozen_semantic must be false")
+    if cfg.kb.external_kb_path is not None:
+        violations.append("kb.external_kb_path must be null")
+    if cfg.explorer.w_rulebook != 0:
+        violations.append("explorer.w_rulebook must be 0")
+    if cfg.explorer.w_prior != 0:
+        violations.append("explorer.w_prior must be 0")
+    if violations:
+        raise ValueError("pure_skill config violation: " + "; ".join(violations))
+
+
+def assert_pure_skill_runtime(cfg: Cfg, kb, *, prior=None, rulebook=None) -> None:
+    """Hard runtime object guard for explorer.pure_skill=true."""
+    if not getattr(cfg.explorer, "pure_skill", False):
+        return
+    assert_pure_skill_config(cfg)
+    violations: list[str] = []
+    if rulebook is not None:
+        violations.append("rulebook object must be None")
+    if prior is not None:
+        violations.append("prior object must be None")
+    if getattr(kb, "external_kb", None) is not None:
+        violations.append("kb.external_kb must be None")
+    sem = getattr(kb, "semantic", None)
+    if sem is not None and getattr(sem, "available", False):
+        violations.append("kb.semantic must be disabled")
+    if violations:
+        raise ValueError("pure_skill runtime violation: " + "; ".join(violations))
+
+
+def component_manifest(cfg: Cfg) -> dict:
+    """Explicit component switch manifest signed into protocol.json for auditability."""
+    return {
+        "pure_skill": bool(getattr(cfg.explorer, "pure_skill", False)),
+        "use_skillgraph": bool(getattr(cfg.explorer, "use_skillgraph", True)),
+        "use_rulebook": bool(getattr(cfg.explorer, "use_rulebook", False)),
+        "w_rulebook": float(getattr(cfg.explorer, "w_rulebook", 0.0)),
+        "use_frozen_semantic": bool(getattr(cfg.kb, "use_frozen_semantic", False)),
+        "external_kb_path": getattr(cfg.kb, "external_kb_path", None),
+        "kg_dir": getattr(cfg.kb, "kg_dir", None),
+        "use_corpus_prior": bool(getattr(cfg.explorer, "use_corpus_prior", False)),
+        "use_neural_prior": bool(getattr(cfg.explorer, "use_neural_prior", False)),
+        "w_prior": float(getattr(cfg.explorer, "w_prior", 0.0)),
+        "use_panel": bool(getattr(cfg.explorer, "use_panel", False)),
+        "use_case_rag": bool(getattr(cfg.explorer, "use_case_rag", False)),
+        "use_hyde": bool(getattr(cfg.explorer, "use_hyde", False)),
+        "consensus_synthesis": bool(getattr(cfg.explorer, "consensus_synthesis", False)),
+        "eval_n_paths": int(getattr(cfg.explorer, "eval_n_paths", 0)),
+    }
 
 
 def protocol_signature(cfg: Cfg, resources: dict | None = None) -> dict:
@@ -207,8 +273,9 @@ def protocol_signature(cfg: Cfg, resources: dict | None = None) -> dict:
     if isinstance(hash_cfg.get("llm"), dict):
         for runtime_key in ("workers", "timeout", "retries"):
             hash_cfg["llm"].pop(runtime_key, None)
-    payload = {"version": PROTOCOL_VERSION, "config": hash_cfg,
+    manifest = component_manifest(cfg)
+    payload = {"version": PROTOCOL_VERSION, "config": hash_cfg, "component_manifest": manifest,
                "implementation": source, "resources": resources or {}}
-    return {"version": PROTOCOL_VERSION, "config": plain_cfg,
+    return {"version": PROTOCOL_VERSION, "config": plain_cfg, "component_manifest": manifest,
             "implementation": source, "resources": resources or {},
             "signature": digest(payload)}

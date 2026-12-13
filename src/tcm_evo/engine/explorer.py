@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
+from ..config import assert_pure_skill_runtime
 from ..eval.baselines import BaselineMemory, consensus_order, validate_method
 from ..skill.rulebook import synthesize_skill_evidence
 from ..skill.validator import contains_case_copy
@@ -15,6 +16,7 @@ class Explorer:
         self.cfg, self.kb, self.llm, self.prior, self.rulebook = cfg, kb, llm, prior, rulebook
         self._vocab_text = "、".join(kb.lexicon.labels)
         validate_method(cfg.method)
+        assert_pure_skill_runtime(cfg, kb, prior=prior, rulebook=rulebook)
 
     def _is_ambiguous(self, text: str) -> bool:
         clean = re.sub(r"[\W_]+", "", text)
@@ -58,6 +60,8 @@ class Explorer:
                               traceable_mode: bool = False,
                               ext_top_lex_sim: float = 0.0) -> Prescription | None:
         cfg = self.cfg.explorer
+        if getattr(cfg, "pure_skill", False) and traceable_mode:
+            raise ValueError("pure_skill forbids traceable_mode fusion")
         valid = [p for p in candidates if p.ok and p.herbs]
         if len(valid) < 2:
             return None
@@ -303,12 +307,19 @@ class Explorer:
                     "selected": [p.slot_id for p in candidates], "prompts": trace}
         target_paths = cfg.eval_n_paths if (eval_mode and getattr(cfg, "eval_n_paths", 0) > 0) else cfg.n_paths
         n_paths = 1 if method in {"s0", "case_rag", "reflexion", "expel"} else target_paths
+        pure_mode = bool(getattr(cfg, "pure_skill", False))
+        if pure_mode:
+            assert_pure_skill_runtime(self.cfg, self.kb, prior=self.prior, rulebook=self.rulebook)
         use_sg = bool(getattr(cfg, "use_skillgraph", True))
         max_sk = getattr(cfg, "max_skills", 5)
-        skill_limit = 1 if (eval_mode and n_paths == 1) else (max(max_sk, 5) if eval_mode else min(max_sk, max(1, n_paths - 1)))
+        skill_limit = (
+            1 if (eval_mode and n_paths == 1)
+            else (min(max_sk, max(1, n_paths)) if (eval_mode and pure_mode)
+                  else (max(max_sk, 5) if eval_mode else min(max_sk, max(1, n_paths - 1))))
+        )
         doctrine_cards = graph.retrieve_doctrine(exclude_cid=case.cid) if (is_kd and use_sg) else []
         sem_encoder = None
-        if is_kd and use_sg:
+        if is_kd and use_sg and not pure_mode:
             if eval_mode and self.prior is not None and getattr(self.prior, "fitted", False) and hasattr(self.prior, "encode_texts"):
                 sem_encoder = self.prior.encode_texts
             elif getattr(self.kb, "semantic", None) is not None and self.kb.semantic.available:
@@ -321,8 +332,21 @@ class Explorer:
             min_evidence=getattr(cfg, "min_skill_evidence", 1) if eval_mode else 1,
             encoder=sem_encoder) if (is_kd and use_sg) else []
         skills = [card for _, card in syndrome_scored]
-        herb_rule_cards = graph.retrieve_herb_rules(case.text, self.kb, limit=8, exclude_cid=case.cid) if (is_kd and use_sg) else []
-        if eval_mode and is_kd and n_paths == 1 and (skills or doctrine_cards or herb_rule_cards):
+        herb_rule_cards = graph.retrieve_herb_rules(case.text, self.kb, limit=(5 if pure_mode else 8), exclude_cid=case.cid) if (is_kd and use_sg) else []
+        if eval_mode and is_kd and pure_mode:
+            drafts, plan_error = [], ""
+            all_skill_views = [card.prompt_view() for card in skills[:2]]
+            slots = [
+                {"id": "S0", "kind": "baseline", "temperature": 0.0},
+                {
+                    "id": "S_classic",
+                    "kind": "skill_classic",
+                    "temperature": 0.0,
+                    "skills": all_skill_views,
+                    "principle": "严格按【理—法—方—药】结合已在线演化沉淀的全局古方总纲、方证技能卡与药症微技能独立辨证开方，开具5-8味最精炼核心骨干药（最核心必用5药居前5位），杜绝现代套话杂药",
+                },
+            ]
+        elif eval_mode and is_kd and n_paths == 1 and (skills or doctrine_cards or herb_rule_cards):
             if skills:
                 slots = [{"id": skills[0].sid, "kind": "skill", "skill": skills[0].prompt_view(),
                           "principle": skills[0].principle, "temperature": 0.0}]
@@ -444,14 +468,14 @@ class Explorer:
         rule_views = [c.prompt_view() for c in herb_rule_cards]
         is_ambig = self._is_ambiguous(case.text)
         ext_ctx = (self.kb.external_context(case.text, prompt_limit=3)
-                   if (is_kd and hasattr(self.kb, "external_context")
+                   if (is_kd and not pure_mode and hasattr(self.kb, "external_context")
                        and getattr(self.kb, "external_kb", None) is not None)
                    else None)
         rb_match = None
         rulebook_rules: list[dict] = []
         rulebook_archetypes: list[dict] = []
         rulebook_pairs: list[str] = []
-        if eval_mode and is_kd and self.rulebook is not None and getattr(self.rulebook, "fitted", False):
+        if eval_mode and is_kd and not pure_mode and self.rulebook is not None and getattr(self.rulebook, "fitted", False):
             rb_match = self.rulebook.match(case.text, self.kb, max_rules_prompt=10, limit=40, ext_ctx=ext_ctx)
             rulebook_rules = rb_match["readable_rules"]
             rulebook_archetypes = rb_match.get("archetypes", [])
@@ -459,7 +483,7 @@ class Explorer:
         rulebook_scores: dict[str, float] = {}
         rulebook_traceable: list[dict] = []
         rulebook_avoid: list[str] = []
-        if eval_mode and is_kd and not bool(getattr(cfg, "use_corpus_prior", False)):
+        if eval_mode and is_kd and not pure_mode and not bool(getattr(cfg, "use_corpus_prior", False)):
             rulebook_scores, rulebook_traceable, rulebook_avoid = synthesize_skill_evidence(
                 case.text, self.kb,
                 doctrine_cards=doctrine_cards,
@@ -500,9 +524,9 @@ class Explorer:
         def prescribe(slot):
             # S0 in KD-CSE is always the exact zero-memory, zero-KB, zero-prior comparator.
             pure_s0 = slot["id"] == "S0" and method in {"kd_cse", "s0", "resample", "naive_contrastive"}
-            prompt_template = None
+            prompt_template = prompts.PRESCRIBE_PURE if pure_mode else None
             # Route A+ lean traceable clinical audit slots (~5.8k chars, zero prompt bloat!)
-            if (not pure_s0 and eval_mode and is_kd and rulebook_traceable
+            if (not pure_s0 and not pure_mode and eval_mode and is_kd and rulebook_traceable
                     and slot["id"] in {"S_rule", "S_archetype"}):
                 prompt_template = (prompts.TRACE_AUDITOR if slot["id"] == "S_rule" else prompts.TRACE_SPECIALIST)
                 style = self.kb.clinical_style(case.text) if hasattr(self.kb, "clinical_style") else "历代古方"
@@ -696,7 +720,9 @@ class Explorer:
                     seen_primary.add(ident)
                     candidates.append(alt)
         trace.update({candidate.slot_id: request for candidate, request, _ in outputs})
-        if method in {"resample", "naive_contrastive"} or (is_kd and getattr(cfg, "consensus_synthesis", False)):
+        if pure_mode and eval_mode and is_kd:
+            order = ["S_classic", "S0"]
+        elif method in {"resample", "naive_contrastive"} or (is_kd and getattr(cfg, "consensus_synthesis", False)):
             order = consensus_order(candidates)
         elif len(candidates) == 1:
             order = [candidates[0].slot_id]
@@ -737,7 +763,7 @@ class Explorer:
                 if st.get("uses", 0) >= 1 and st.get("mean_delta_s0", 0.0) < -0.02:
                     selected.remove("S0")
                     selected.insert(0, "S0")
-        if is_kd and eval_mode and getattr(cfg, "use_panel", False) and len(candidates) >= 2:
+        if is_kd and eval_mode and not pure_mode and getattr(cfg, "use_panel", False) and len(candidates) >= 2:
             panel_cand, panel_req = self._run_panel_consult(
                 case, candidates, knowledge, rulebook_scores, rulebook_avoid, use_static_vocab,
                 rulebook_traceable=rulebook_traceable, ext_ctx=ext_ctx, skills=skills,
@@ -746,18 +772,25 @@ class Explorer:
             if panel_cand.ok and panel_cand.herbs:
                 candidates.append(panel_cand)
                 by_id["S_panel"] = panel_cand
-        if is_kd and getattr(cfg, "consensus_synthesis", False):
+        if is_kd and not (pure_mode and eval_mode) and getattr(cfg, "consensus_synthesis", False):
+            traceable_flag = bool(eval_mode and rulebook_traceable)
+            if pure_mode and traceable_flag:
+                raise ValueError("pure_skill forbids traceable_mode")
             syn = self._synthesize_consensus(
                 case, candidates, selected[0] if selected else None,
                 graph, doctrine_cards, syndrome_scored, herb_rule_cards,
                 eval_mode=eval_mode, prior_scores=prior_scores,
                 rulebook_scores=rulebook_scores, rulebook_avoid=rulebook_avoid,
-                traceable_mode=bool(eval_mode and rulebook_traceable),
+                traceable_mode=traceable_flag,
                 ext_top_lex_sim=float((ext_ctx or {}).get("formula_top_lex_sim", 0.0)),
             )
             if syn is not None:
                 candidates.append(syn)
                 selected = ["SYN"] + [s for s in selected if s != "SYN"]
+                selected = selected[:cfg.k_output]
+        if pure_mode and eval_mode and is_kd:
+            if "S_classic" in by_id and by_id["S_classic"].ok and by_id["S_classic"].herbs:
+                selected = ["S_classic"] + [s for s in selected if s != "S_classic"]
                 selected = selected[:cfg.k_output]
         if not selected:
             selected = ["S0"]

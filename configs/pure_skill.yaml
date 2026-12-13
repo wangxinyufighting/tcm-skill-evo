@@ -1,0 +1,114 @@
+# Pure Online Self-Evolving Skill Configuration (Route A — Pure Skill Mainline).
+#
+# ALLOWED:
+#   - Frozen LLM (no parameter updates / fine-tuning)
+#   - Online-evolved SkillGraph (doctrine + syndrome cards + herb_rules + differential/parallel edges + ledger + avoid_herbs)
+#   - Read-only whitelist TCM-KG (kb/tcm_kg_clean: nature/flavor/meridian/contraindications) & 十八反十九畏 safety table
+#   - Read-only KB verifier used by post-reveal evaluator during online training
+#
+# FORBIDDEN (enforced by explorer.pure_skill=true hard assertions & component_manifest):
+#   - Any train-fitted regression/classifier/prior (Ridge, RBF kernel, neural Prior, TF-IDF classifier, CorpusSkillPrior)
+#   - Any unseen-train corpus statistics or RuleBook (use_rulebook=false, w_rulebook=0.0)
+#   - External frozen semantic encoder retrieval (use_frozen_semantic=false)
+#   - External formula database retrieval (external_kb_path=null)
+#   - Case-RAG, HyDE, Stage-2 panel (left for explicit separate ablations)
+
+seed: 42
+method: kd_cse
+data:
+  cases: data/processed/cases.jsonl
+  ptm_dir: data/raw/PTM/data
+  aliases: kb/herb_aliases.json
+  incompatibility: kb/incompatibility.json
+  merge_processed: true
+  block_terms: []
+  val_fraction: 0.15
+  test_fraction: 0.15
+  n_train: 150
+  n_val: 100
+  n_test: 200
+  rich_min_chars: 20
+kb:
+  kg_dir: kb/tcm_kg_clean
+  external_kb_path: null
+  external_clean_mode: ultra
+  use_frozen_semantic: false
+llm:
+  provider: mock
+  base_url: http://127.0.0.1:3425/v1
+  model: workbuddy-ai/deepseek-v4.1-flash
+  api_key_env: DEEPSEEK_API_KEY
+  workers: 2
+  timeout: 300
+  retries: 10
+  max_tokens: 8192
+  reasoning_effort: low
+  json_mode: false
+  strip_fences: true
+  input_cost_per_million: 0.0
+  output_cost_per_million: 0.0
+explorer:
+  pure_skill: true
+  use_skillgraph: true
+  min_skill_score: 0.25
+  min_skill_evidence: 2
+  n_paths: 5
+  eval_n_paths: 2
+  max_skills: 3
+  use_case_rag: false
+  max_drafts: 3
+  resample_temp: 0.7
+  k_output: 3
+  case_rag_k: 5
+  structured: true
+  max_herbs: 30
+  strict_vocab: false
+  consensus_synthesis: false
+  use_rulebook: false
+  w_rulebook: 0.0
+  use_panel: false
+  w_panel: 0.0
+  use_hyde: false
+  use_corpus_prior: false
+  use_neural_prior: false
+  w_prior: 0.0
+  prior_gamma: 0.75
+  prior_gate_c0: 0.25
+  w_skill: 0.08
+  w_rule: 0.10
+  w_doctrine: 0.08
+  w_pair: 0.08
+  w_kb: 0.01
+  w_avoid: 0.06
+  w_s0: 0.55
+evaluator:
+  kb_weight: 0.20
+  gold_weights: [0.50, 0.15, 0.20, 0.15]
+  top5_weight: 0.55
+  kb_tau: 0.15
+  gold_calibration: true
+  risk_penalty: 0.15
+  length_penalty: 0.05
+  good_margin: 0.04
+  bad_gap: 0.06
+  noise_max_diff: 1
+  multiref_thr: 0.60
+  multiref_shield: true
+evolver:
+  skip_non_contrastive: true
+  consolidate_every: 25
+  cross_case: true
+  rollback: true
+  rollback_min_uses: 5
+  rollback_delta: -0.02
+  differential_links: true
+  max_card_chars: 800
+  max_updates: 2
+  distill_doctrine: true
+  distill_herb_rules: true
+  fast_min_p5: 0.20
+  max_trigger_chars: 18
+  stream_batch_size: 25
+  max_fast_per_batch: 4
+evaluation:
+  val_every: 0

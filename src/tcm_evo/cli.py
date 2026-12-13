@@ -4,7 +4,7 @@ import argparse
 import hashlib
 from pathlib import Path
 
-from .config import load_config, protocol_signature
+from .config import assert_pure_skill_runtime, load_config, protocol_signature
 from .data.dataset import load_cases, load_raw_ptm, split_cases
 from .data.lexicon import HerbLexicon, IncompatibilityChecker
 from .engine.runner import StreamRunner
@@ -69,6 +69,7 @@ def train_main(argv=None) -> None:
     if args.log_every > 0:
         print("[tcm_evo] loading dataset and knowledge base...", flush=True)
     kb, splits, signatures = resources_from_config(cfg)
+    assert_pure_skill_runtime(cfg, kb)
     if args.log_every > 0:
         print(f"[tcm_evo] ready: train={len(splits['train'])} val={len(splits['val'])} test={len(splits['test'])}", flush=True)
     if not splits["train"]:
@@ -97,7 +98,10 @@ def train_main(argv=None) -> None:
 
 def eval_main(argv=None) -> None:
     parser = argparse.ArgumentParser(description="Frozen KD-CSE evaluation / cross-model transfer")
-    parser.add_argument("--run_dir", required=True)
+    src_group = parser.add_mutually_exclusive_group(required=True)
+    src_group.add_argument("--run_dir")
+    src_group.add_argument("--library", help="Standalone frozen library.json path (used with --config)")
+    parser.add_argument("--config", default="configs/pure_skill.yaml", help="Config YAML for --library mode")
     parser.add_argument("--out", required=True)
     parser.add_argument("--split", choices=["val", "test"], default="test")
     parser.add_argument("--n", type=int)
@@ -105,18 +109,51 @@ def eval_main(argv=None) -> None:
     parser.add_argument("--set", action="append", default=[])
     parser.add_argument("--blind_review", type=int, default=0)
     args = parser.parse_args(argv)
-    run = Path(args.run_dir)
-    training_protocol = read_json(run / "protocol.json")
     from .config import _wrap, validate_config
     from .data.dataset import RevealedHistory
-    cfg = _wrap(training_protocol["config"])
+
     overrides = list(args.set)
     if args.llm:
         overrides.append(f"llm.provider={args.llm}")
+
+    if args.library:
+        cfg = load_config(args.config, overrides)
+        kb, splits, signatures = resources_from_config(cfg)
+        graph = SkillGraph.load(args.library)
+        history = RevealedHistory()
+        baseline = BaselineMemory()
+        if args.n is not None and args.n <= 0:
+            parser.error("--n must be positive")
+        cases = splits[args.split][:args.n]
+        if not cases:
+            parser.error("evaluation split is empty")
+        eval_cids = {c.cid for c in cases}
+        leaked = [card.sid for card in graph.cards.values() if set(card.evidence) & eval_cids]
+        if leaked:
+            raise ValueError(f"library leaks evaluation case IDs in cards: {leaked[:5]}")
+        assert_pure_skill_runtime(cfg, kb, prior=None, rulebook=None)
+        llm = make_llm(cfg, Path(args.out) / "llm_cache.sqlite")
+        try:
+            result = evaluate_frozen(
+                cfg, kb, llm, graph, history, cases, args.out,
+                baseline=baseline, source_model=cfg.llm.model,
+                resources=signatures, prior=None, rulebook=None,
+            )
+            if args.blind_review:
+                export_blind_review(graph, Path(args.out) / "blind_review", n=args.blind_review, seed=cfg.seed)
+            save_json(Path(args.out) / "usage.json", llm.usage_snapshot())
+            print(result["summary"])
+        finally:
+            llm.close()
+        return
+
+    run = Path(args.run_dir)
+    training_protocol = read_json(run / "protocol.json")
+    cfg = _wrap(training_protocol["config"])
     # Transfer changes inference settings, never the data partition or learned memory.
     allowed_eval_keys = {
-        "kb.external_clean_mode", "kb.external_kb_path",
-        "explorer.use_case_rag", "explorer.k_output", "explorer.eval_n_paths",
+        "kb.external_clean_mode", "kb.external_kb_path", "kb.use_frozen_semantic",
+        "explorer.pure_skill", "explorer.use_case_rag", "explorer.k_output", "explorer.eval_n_paths",
         "explorer.consensus_synthesis", "explorer.use_skillgraph", "explorer.use_rulebook", "explorer.w_rulebook",
         "explorer.use_panel", "explorer.w_panel", "explorer.use_hyde",
         "explorer.use_corpus_prior", "explorer.use_neural_prior",
@@ -220,6 +257,7 @@ def eval_main(argv=None) -> None:
             prior = CorpusSkillPrior().fit(full_splits["train"], kb, use_neural=use_neural, background_cases=bg_cases)
             prior.save(prior_path)
         prior.assert_disjoint(cases)
+    assert_pure_skill_runtime(cfg, kb, prior=prior, rulebook=rulebook)
     llm = make_llm(cfg, Path(args.out) / "llm_cache.sqlite")
     try:
         result = evaluate_frozen(cfg, kb, llm, graph, history, cases, args.out,
