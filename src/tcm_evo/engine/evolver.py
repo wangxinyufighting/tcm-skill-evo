@@ -238,10 +238,10 @@ class Evolver:
         if not getattr(self.cfg, "distill_herb_rules", False) or graph.ledger.n_cases < 8:
             return []
         n_cases = graph.ledger.n_cases
-        min_cases = max(3, min(6, n_cases // 60 + 2))
-        min_support = max(2, min(4, n_cases // 100 + 2))
+        min_cases = max(3, min(8, n_cases // 80 + 2))
+        min_support = max(2, min(5, n_cases // 120 + 2))
         candidates = graph.ledger.symptom_contrast_candidates(
-            self.kb, min_cases=min_cases, min_support=min_support, limit=64)
+            self.kb, min_cases=min_cases, min_support=min_support, limit=120)
         if not candidates:
             return []
         by_sym = {item["symptom"]: item for item in candidates}
@@ -393,7 +393,7 @@ class Evolver:
             if len(dedup_rows) >= 2:
                 eligible_groups.append((key, dedup_rows[:3]))
         eligible_groups.sort(key=lambda x: (-len(x[1]), x[0]))
-        eligible_groups = eligible_groups[:4]
+        eligible_groups = eligible_groups[:6]
 
         def compact_case(row: dict) -> dict:
             return {

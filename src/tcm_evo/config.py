@@ -16,7 +16,7 @@ DEFAULTS = {
              "merge_processed": True, "block_terms": [], "val_fraction": 0.15,
              "test_fraction": 0.15, "n_train": 1000, "n_val": 300, "n_test": 500,
              "rich_min_chars": 20},
-    "kb": {"kg_dir": None, "external_kb_path": None, "external_clean_mode": "ultra"},
+    "kb": {"kg_dir": None, "external_kb_path": None, "external_clean_mode": "ultra", "use_frozen_semantic": False},
     "llm": {"provider": "mock", "base_url": "http://127.0.0.1:3425/v1",
             "model": "workbuddy-ai/hy4flash-free", "api_key_env": "DEEPSEEK_API_KEY",
             "workers": 4, "timeout": 300, "retries": 2, "max_tokens": 8192,
@@ -28,8 +28,8 @@ DEFAULTS = {
                  "resample_temp": 0.7, "k_output": 3, "case_rag_k": 5,
                  "structured": True, "max_herbs": 30, "strict_vocab": False,
                  "consensus_synthesis": False, "use_corpus_prior": False, "use_neural_prior": False,
-                 "use_rulebook": False, "w_rulebook": 0.0,
-                 "use_panel": False, "w_panel": 2.80,
+                 "use_skillgraph": True, "use_rulebook": False, "w_rulebook": 0.0,
+                 "use_panel": False, "w_panel": 1.45, "use_hyde": False,
                  "w_prior": 0.90, "prior_gamma": 0.75, "prior_gate_c0": 0.25,
                  "w_skill": 0.08, "w_rule": 0.08,
                  "w_doctrine": 0.05, "w_pair": 0.05, "w_kb": 0.01, "w_avoid": 0.08, "w_s0": 0.70},
@@ -123,9 +123,9 @@ def validate_config(cfg: Cfg) -> None:
     import math
 
     for section, names in {
-        "data": ["merge_processed"], "llm": ["json_mode", "strip_fences"],
+        "data": ["merge_processed"], "kb": ["use_frozen_semantic"], "llm": ["json_mode", "strip_fences"],
         "explorer": ["use_case_rag", "structured", "strict_vocab", "consensus_synthesis",
-                     "use_corpus_prior", "use_neural_prior", "use_rulebook", "use_panel"],
+                     "use_corpus_prior", "use_neural_prior", "use_skillgraph", "use_rulebook", "use_panel", "use_hyde"],
         "evaluator": ["gold_calibration", "multiref_shield"],
         "evolver": ["skip_non_contrastive", "cross_case", "rollback", "differential_links",
                     "distill_doctrine", "distill_herb_rules"],
@@ -192,8 +192,8 @@ def validate_config(cfg: Cfg) -> None:
         raise ValueError("split fractions must leave training groups")
     if cfg.explorer.k_output > cfg.explorer.n_paths or cfg.explorer.max_drafts > 3:
         raise ValueError("k_output must not exceed n_paths; max_drafts must not exceed 3")
-    if cfg.kb.external_clean_mode not in {"ultra", "strict"}:
-        raise ValueError("kb.external_clean_mode must be ultra or strict")
+    if cfg.kb.external_clean_mode not in {"ultra", "strict", "full"}:
+        raise ValueError("kb.external_clean_mode must be ultra, strict, or full")
     if cfg.llm.provider not in {"mock", "openai_compatible"}:
         raise ValueError("unsupported LLM provider")
 

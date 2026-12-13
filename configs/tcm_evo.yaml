@@ -20,6 +20,7 @@ kb:
   # Route A+: Audited zero-leakage external open-source TCM KB (ultra mode: cos<0.45 & jac<0.80 vs all eval).
   external_kb_path: data/external_kb/clean_ext_kb.json
   external_clean_mode: ultra
+  use_frozen_semantic: true
 llm:
   provider: mock
   base_url: http://127.0.0.1:3425/v1
@@ -35,24 +36,26 @@ llm:
   input_cost_per_million: 0.0
   output_cost_per_million: 0.0
 explorer:
-  min_skill_score: 0.25
-  min_skill_evidence: 2
-  n_paths: 5
+  min_skill_score: 0.20
+  min_skill_evidence: 1
+  n_paths: 3
   eval_n_paths: 4
-  max_skills: 3
+  max_skills: 5
   use_case_rag: false
   max_drafts: 3
   resample_temp: 0.7
   k_output: 3
   case_rag_k: 5
-  structured: true
+  structured: false
   max_herbs: 30
   strict_vocab: false
   consensus_synthesis: true
+  use_skillgraph: true
   use_rulebook: true
-  w_rulebook: 0.60
+  w_rulebook: 0.55
   use_panel: false
-  w_panel: 2.80
+  w_panel: 1.00
+  use_hyde: false
   use_corpus_prior: false
   use_neural_prior: false
   w_prior: 0.0
@@ -93,7 +96,7 @@ evolver:
   fast_min_p5: 0.20
   max_trigger_chars: 18
   stream_batch_size: 25
-  max_fast_per_batch: 4
+  max_fast_per_batch: 5
 evaluation:
   val_every: 0
   bootstrap_samples: 2000

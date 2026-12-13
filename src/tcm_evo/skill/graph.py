@@ -53,9 +53,9 @@ class ContrastiveLedger:
         self.bad_n: int = int(d.get("bad_n", 0))
 
     def to_dict(self) -> dict:
-        # Keep top pairs bounded so checkpoint JSON stays compact and fast across full PTM domains.
-        top_pairs = dict(sorted(self.pair_gold.items(), key=lambda x: (-x[1], x[0]))[:600])
-        top_psym = [k for k, _ in sorted(self.pair_sym_cases.items(), key=lambda x: (-x[1], x[0]))[:400]]
+        # Keep top pairs bounded so checkpoint JSON stays compact and fast across 500-1000 case streams.
+        top_pairs = dict(sorted(self.pair_gold.items(), key=lambda x: (-x[1], x[0]))[:1500])
+        top_psym = [k for k, _ in sorted(self.pair_sym_cases.items(), key=lambda x: (-x[1], x[0]))[:1000]]
         return {
             "n_cases": self.n_cases,
             "gold_counts": dict(sorted(self.gold_counts.items())),

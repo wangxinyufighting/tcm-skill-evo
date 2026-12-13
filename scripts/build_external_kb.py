@@ -356,6 +356,124 @@ def build(ext_dir: Path, out_path: Path, config_path: str = "configs/tcm_evo.yam
                 elif cur_h and ("主治" in s or "主" in s[:6] or "治" in s[:6]) and len(s) >= 8:
                     herb_mono[cur_h].append(s[:160])
 
+    # 8b. Tang & Han Classical Formula Canons (《备急千金要方》, 《千金翼方》, 《伤寒论》, 古方集, 中成药说明书)
+    qj_path = ext_dir / "classics" / "千金要方.md"
+    if qj_path.exists():
+        sources_used.append("qianjin_yaofang")
+        qj_txt = qj_path.read_text(encoding="utf-8", errors="replace")
+        for blk in re.split(r"\n(?=●)", qj_txt)[1:]:
+            lines = [ln.strip() for ln in blk.splitlines() if ln.strip()]
+            if len(lines) < 2:
+                continue
+            name = lines[0].lstrip("●").strip()[:32]
+            body = "\n".join(lines[1:6])
+            m_ind = re.search(r"(治[^\n。]+?(?:方|。))", body)
+            ind = m_ind.group(1) if m_ind else lines[1][:140]
+            htxt = body[m_ind.end():] if m_ind else "\n".join(lines[2:5])
+            htxt = re.split(r"上[一二三四五六七八九十百\d]+味|右[一二三四五六七八九十百\d]+味|右为末|以水|煮取", htxt)[0]
+            htxt = re.sub(r"（[^）]*）|\([^)]*\)", " ", htxt)
+            hs = lex.tokenize(htxt)
+            if len(hs) >= 2 and len(ind) >= 4:
+                records.append({
+                    "source": "qianjin_yaofang", "name": name, "indication": ind[:180],
+                    "rationale": "", "caution": "", "herbs": hs[:20],
+                })
+
+    yf_path = ext_dir / "classics" / "千金翼方.md"
+    if yf_path.exists():
+        sources_used.append("qianjin_yifang")
+        yf_lines = [ln.strip() for ln in yf_path.read_text(encoding="utf-8", errors="replace").splitlines()]
+        for idx in range(len(yf_lines) - 2):
+            l0, l1, l2 = yf_lines[idx], yf_lines[idx + 1], yf_lines[idx + 2]
+            if (2 <= len(l0) <= 14
+                    and re.fullmatch(r"[\u4e00-\u9fff]+(?:汤|散|丸|饮|膏|酒|丹|方|煎|饼|汤方|散方|丸方)", l0)
+                    and l1.startswith(("主", "治")) and len(l1) >= 5):
+                htxt = re.split(r"上[一二三四五六七八九十百\d]+味|右[一二三四五六七八九十百\d]+味|以水|煮取|捣筛", l2)[0]
+                htxt = re.sub(r"（[^）]*）|\([^)]*\)", " ", htxt)
+                hs = lex.tokenize(htxt)
+                if len(hs) >= 2:
+                    records.append({
+                        "source": "qianjin_yifang", "name": l0, "indication": l1[:180],
+                        "rationale": "", "caution": "", "herbs": hs[:20],
+                    })
+            m_in = re.match(r"^(?:[\u4e00-\u9fff]{2,8}方\s+)?((?:治|主)[^∶:]{3,80}方)[∶:](.+)$", l0)
+            if m_in:
+                htxt = re.split(r"上[一二三四五六七八九十百\d]+味|右[一二三四五六七八九十百\d]+味|以水|煮取|捣筛", m_in.group(2))[0]
+                htxt = re.sub(r"（[^）]*）|\([^)]*\)", " ", htxt)
+                hs = lex.tokenize(htxt)
+                if len(hs) >= 2:
+                    records.append({
+                        "source": "qianjin_yifang", "name": "千金翼方", "indication": m_in.group(1)[:180],
+                        "rationale": "", "caution": "", "herbs": hs[:20],
+                    })
+
+    sh_path = ext_dir / "classics" / "伤寒论.md"
+    if sh_path.exists():
+        sources_used.append("shanghanlun")
+        sh_txt = sh_path.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"([\u4e00-\u9fff]{2,12}(?:汤|散|丸)方)\s*\n([^\n]+(?:\n[^\n]+){0,3})", sh_txt):
+            prev = sh_txt[max(0, m.start() - 300):m.start()].strip().splitlines()
+            ind = prev[-1].strip() if prev else ""
+            htxt = re.split(r"上[一二三四五六七八九十百\d]+味|右[一二三四五六七八九十百\d]+味|以水", m.group(2))[0]
+            htxt = re.sub(r"（[^）]*）|\([^)]*\)", " ", htxt)
+            hs = lex.tokenize(htxt)
+            if len(hs) >= 2 and len(ind) >= 6:
+                records.append({
+                    "source": "shanghanlun", "name": m.group(1), "indication": ind[:180],
+                    "rationale": "", "caution": "", "herbs": hs[:16],
+                })
+
+    gf_path = ext_dir / "gufang_example.xlsx"
+    if gf_path.exists():
+        try:
+            import pandas as pd
+            sources_used.append("gufang_example")
+            df_gf = pd.read_excel(gf_path)
+            for _, row in df_gf.iterrows():
+                nm = str(row.get("方剂名称", "")).strip()
+                ind = str(row.get("主治", "")).strip()
+                comp = str(row.get("方剂药物组成", "")).strip()
+                if ind == "nan":
+                    ind = ""
+                hs = lex.tokenize(re.sub(r"（[^）]*）|\([^)]*\)", " ", comp))
+                if len(hs) >= 2 and len(ind) >= 3:
+                    records.append({
+                        "source": "gufang_example", "name": nm[:32], "indication": ind[:180],
+                        "rationale": "", "caution": "", "herbs": hs[:20],
+                    })
+        except Exception:
+            pass
+
+    cm_path = ext_dir / "chinesemedicine.csv"
+    if cm_path.exists():
+        sources_used.append("chinesemedicine_otc")
+        with cm_path.open(encoding="utf-8-sig", errors="replace") as f:
+            for r in csv.DictReader(f):
+                nm = (r.get("药品名称") or "").strip()
+                comp = (r.get("主要成分") or "").strip()
+                ind = (r.get("主治功能") or "").strip()
+                caut = (r.get("注意事项") or "").strip()
+                hs = lex.tokenize(re.sub(r"（[^）]*）|\([^)]*\)", " ", comp))
+                if len(hs) >= 2 and len(ind) >= 6:
+                    records.append({
+                        "source": "chinesemedicine_otc", "name": nm[:32], "indication": ind[:220],
+                        "rationale": "", "caution": caut[:160], "herbs": hs[:20],
+                    })
+
+    # 8c. SymMap standardized TCM symptoms (2,364 authoritative clinical terms)
+    sm_path = ext_dir / "symmap_symptom.xlsx"
+    if sm_path.exists():
+        try:
+            import pandas as pd
+            sources_used.append("symmap_symptoms")
+            df_sm = pd.read_excel(sm_path)
+            for _, row in df_sm[df_sm["Field_name"] == "TCM_symptom_name"].iterrows():
+                t = str(row.get("Field_context", "")).strip()
+                if 2 <= len(t) <= 6 and re.fullmatch(r"[\u4e00-\u9fff]+", t):
+                    tcm_terms.add(t)
+        except Exception:
+            pass
+
     # 9. Strict automated zero-leakage audit against ALL PTM val+test cases
     X_rec = vec_aud.transform([r["indication"] for r in records])
     max_cos = np.zeros(len(records), dtype=np.float32)
@@ -386,6 +504,7 @@ def build(ext_dir: Path, out_path: Path, config_path: str = "configs/tcm_evo.yam
                 by_key[key] = r
         return list(by_key.values())
 
+    full_recs = _dedup(records)
     strict_recs = _dedup([
         records[i] for i in range(len(records))
         if (not exact_tk[i]) and max_cos[i] < 0.55 and not (max_jac[i] >= 0.80 and max_cos[i] >= 0.30)
@@ -409,9 +528,10 @@ def build(ext_dir: Path, out_path: Path, config_path: str = "configs/tcm_evo.yam
             pair_map[(a, b)] = {"h1": a, "h2": b, "desc": p["desc"]}
 
     bundle = {
-        "version": 2,
+        "version": 3,
         "audit_eval_cases": len(eval_cases),
         "sources": sources_used,
+        "full_formulas": full_recs,
         "strict_formulas": strict_recs,
         "ultra_formulas": ultra_recs,
         "herb_monographs": {h: "；".join(dict.fromkeys(v))[:950] for h, v in sorted(herb_mono.items())},
@@ -420,10 +540,13 @@ def build(ext_dir: Path, out_path: Path, config_path: str = "configs/tcm_evo.yam
         "gb_syndromes": gb_syn,
         "tcm_mkg_terms": sorted(tcm_terms),
     }
-    out_path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    tmp_path = out_path.with_suffix(".tmp.json")
+    tmp_path.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
+    tmp_path.replace(out_path)
     summary = {
         "audit_eval_cases": len(eval_cases),
         "raw_records": len(records),
+        "full_formulas": len(full_recs),
         "strict_formulas": len(strict_recs),
         "ultra_formulas": len(ultra_recs),
         "herb_monographs": len(bundle["herb_monographs"]),

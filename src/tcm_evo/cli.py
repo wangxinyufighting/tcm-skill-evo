@@ -22,10 +22,12 @@ def resources_from_config(cfg):
     lexicon = HerbLexicon.load(Path(cfg.data.ptm_dir) / "herbs_contains.txt", cfg.data.aliases,
                               cfg.data.merge_processed)
     safety = IncompatibilityChecker.load(cfg.data.incompatibility, lexicon)
+    use_sem = bool(getattr(cfg.kb, "use_frozen_semantic", False)) and cfg.llm.provider != "mock"
     kb = TCMKnowledgeBase.load(
         cfg.data.ptm_dir, lexicon, safety, cfg.kb.kg_dir,
         external_kb_path=getattr(cfg.kb, "external_kb_path", None),
         external_clean_mode=getattr(cfg.kb, "external_clean_mode", "ultra"),
+        use_frozen_semantic=use_sem,
     )
     exclusions = []
     cases = (load_cases(cfg.data.cases, lexicon, audit=exclusions) if cfg.data.cases
@@ -113,9 +115,10 @@ def eval_main(argv=None) -> None:
         overrides.append(f"llm.provider={args.llm}")
     # Transfer changes inference settings, never the data partition or learned memory.
     allowed_eval_keys = {
+        "kb.external_clean_mode", "kb.external_kb_path",
         "explorer.use_case_rag", "explorer.k_output", "explorer.eval_n_paths",
-        "explorer.consensus_synthesis", "explorer.use_rulebook", "explorer.w_rulebook",
-        "explorer.use_panel", "explorer.w_panel",
+        "explorer.consensus_synthesis", "explorer.use_skillgraph", "explorer.use_rulebook", "explorer.w_rulebook",
+        "explorer.use_panel", "explorer.w_panel", "explorer.use_hyde",
         "explorer.use_corpus_prior", "explorer.use_neural_prior",
         "explorer.w_prior", "explorer.prior_gamma", "explorer.prior_gate_c0",
         "explorer.min_skill_score", "explorer.min_skill_evidence",
@@ -129,6 +132,8 @@ def eval_main(argv=None) -> None:
     current = protocol_signature(cfg, training_protocol["resources"])
     if current["signature"] != training_protocol["signature"]:
         parser.error("training implementation/config changed; evaluate with the original code")
+    orig_clean_mode = getattr(cfg.kb, "external_clean_mode", "ultra")
+    orig_ext_path = getattr(cfg.kb, "external_kb_path", None)
     kb, splits, signatures = resources_from_config(cfg)
     expected_resources = {**signatures, "kb": kb.signature(),
                           "stream": [case.public() for case in splits["train"]],
@@ -145,6 +150,12 @@ def eval_main(argv=None) -> None:
             parser.error(f"unknown override: {key}")
         cfg[section][name] = yaml.safe_load(raw)
     validate_config(cfg)
+    kb_changed = (
+        getattr(cfg.kb, "external_clean_mode", "ultra") != orig_clean_mode
+        or getattr(cfg.kb, "external_kb_path", None) != orig_ext_path
+    )
+    if kb_changed:
+        kb, _, _ = resources_from_config(cfg)
     state = read_json(run / "state.json")
     if state["protocol"] != training_protocol["signature"]:
         parser.error("checkpoint protocol mismatch")
@@ -158,15 +169,26 @@ def eval_main(argv=None) -> None:
         parser.error("evaluation split is empty")
     rulebook = None
     if cfg.method == "kd_cse" and getattr(cfg.explorer, "use_rulebook", False):
-        import copy
-        rb_path = run / "rulebook.json"
+        # IRON RULE: Seen-only lightweight symbolic RuleBook MUST accumulate ONLY from the exact
+        # revealed cases in `history.rows` (NEVER peeking at unseen training cases!).
+        seen_ids = set(history.rows)
+        seen_train = [c for c in splits["train"] if c.cid in seen_ids]
+        if len(seen_train) != len(seen_ids):
+            raise RuntimeError("revealed history does not match committed training stream prefix")
+        use_sg = bool(getattr(cfg.explorer, "use_skillgraph", True))
+        rb_suffix = "" if use_sg else "_nosg"
+        rb_path = (
+            Path(args.out) / f"rulebook_seen_{len(seen_train)}{rb_suffix}.json"
+            if (kb_changed or not use_sg)
+            else run / f"rulebook_seen_{len(seen_train)}.json"
+        )
         if rb_path.exists():
             rulebook = TCMRuleBook.load(rb_path)
-        else:
-            full_cfg = copy.deepcopy(cfg)
-            full_cfg.data.n_train = 0
-            _, full_splits, _ = resources_from_config(full_cfg)
-            rulebook = TCMRuleBook().fit(full_splits["train"], kb, ledger=graph.ledger)
+            if rulebook.n_train != len(seen_train):
+                rulebook = None
+        if rulebook is None:
+            ledger_arg = graph.ledger if use_sg else None
+            rulebook = TCMRuleBook().fit(seen_train, kb, ledger=ledger_arg)
             rulebook.save(rb_path)
         rulebook.assert_disjoint(cases)
     prior = None

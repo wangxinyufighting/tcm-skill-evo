@@ -14,6 +14,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from ..data.lexicon import HerbLexicon, IncompatibilityChecker
 from ..io import digest
 from .external import ExternalTCMKB
+from .semantic import FrozenSemanticEncoder
 
 RELATION_FILES = ("herb_symptom_db_knowledge.txt", "herb_symptom_knowledge.txt",
                   "symptom_herb_db_knowledge.txt", "symptom_herb_knowledge.txt",
@@ -90,10 +91,12 @@ class TCMKnowledgeBase:
                  syndrome_profiles: list[tuple[str, str]] | None = None,
                  kg_sym_herbs: dict | None = None, kg_syndrome_symptoms: dict | None = None,
                  herb_functions: dict | None = None,
-                 external_kb: ExternalTCMKB | None = None):
+                 external_kb: ExternalTCMKB | None = None,
+                 semantic_encoder: FrozenSemanticEncoder | None = None):
         self.lexicon = lexicon
         self.safety = safety or IncompatibilityChecker({}, lexicon)
         self.external_kb = external_kb
+        self.semantic = semantic_encoder if (semantic_encoder is not None and getattr(semantic_encoder, "available", False)) else None
         self.herb_symptoms = MappingProxyType({h: frozenset(v) for h, v in (herb_symptoms or {}).items()})
         self.categories = MappingProxyType({h: frozenset(v) for h, v in (categories or {}).items()})
         self.descriptions = MappingProxyType(dict(descriptions or {}))
@@ -195,7 +198,8 @@ class TCMKnowledgeBase:
     def load(cls, ptm_dir: str | Path, lexicon: HerbLexicon,
              safety: IncompatibilityChecker, kg_dir: str | Path | None = None,
              *, external_kb_path: str | Path | None = None,
-             external_clean_mode: str = "ultra") -> TCMKnowledgeBase:
+             external_clean_mode: str = "ultra",
+             use_frozen_semantic: bool = False) -> TCMKnowledgeBase:
         root = Path(ptm_dir)
         h2s, cats, s2sy, sy2h, sy2p = (defaultdict(set) for _ in range(5))
         h_nat, h_fla, h_mer, h_cau, h_fun = (defaultdict(set) for _ in range(5))
@@ -310,17 +314,24 @@ class TCMKnowledgeBase:
                 elif r in {"注意", "毒性"}:
                     for herb in lexicon.normalize(a):
                         h_cau[herb].add(b)
+                elif r == "部位":
+                    for herb in lexicon.normalize(a):
+                        if len(b) >= 2:
+                            kg_s2h[b].add(herb)
+        sem_enc = FrozenSemanticEncoder() if use_frozen_semantic else None
+        if sem_enc is not None and not sem_enc.available:
+            sem_enc = None
         ext_kb = None
         if external_kb_path:
             ext_path = Path(external_kb_path)
             if ext_path.exists():
-                ext_kb = ExternalTCMKB.load(ext_path, clean_mode=external_clean_mode)
+                ext_kb = ExternalTCMKB.load(ext_path, clean_mode=external_clean_mode, semantic_encoder=sem_enc)
                 sources[str(ext_path)] = ext_kb.signature()
         return cls(lexicon, safety, h2s, cats, descriptions, s2sy, sy2h, sy2p, sources,
                    herb_nature=h_nat, herb_flavor=h_fla, herb_meridian=h_mer,
                    herb_caution=h_cau, syndrome_profiles=syndrome_profiles,
                    kg_sym_herbs=kg_s2h, kg_syndrome_symptoms=kg_sy2s, herb_functions=h_fun,
-                   external_kb=ext_kb)
+                   external_kb=ext_kb, semantic_encoder=sem_enc)
 
     def signature(self) -> str:
         return digest({"sources": dict(self.sources), "lexicon": self.lexicon.surface,
@@ -481,20 +492,23 @@ class TCMKnowledgeBase:
                 ]
         return out
 
-    def external_context(self, text: str, prompt_limit: int = 3) -> dict:
+    def external_context(self, text: str, prompt_limit: int = 3, *, query_expansion: str | None = None) -> dict:
         """Query the optional zero-leakage ExternalTCMKB for GB standards, authoritative formulas & monographs."""
         if self.external_kb is None:
-            return {"gb_diagnosis": [], "formula_scores": {}, "readable_formulas": [],
-                    "monograph_scores": {}, "external_pairs": []}
+            return {"gb_diagnosis": [], "formula_scores": {}, "formula_top_lex_sim": 0.0,
+                    "readable_formulas": [], "monograph_scores": {}, "external_pairs": []}
         style = self.clinical_style(text)
         gb_diag = self.external_kb.match_gb(text, limit=4)
-        fm = self.external_kb.match_formulas(text, top_k=40, prompt_limit=prompt_limit, style=style)
+        fm = self.external_kb.match_formulas(
+            text, top_k=45, prompt_limit=prompt_limit, style=style, query_expansion=query_expansion,
+        )
         mono = self.external_kb.match_monographs(text, limit=30)
         top_herbs = list(fm["scores"])[:8]
         ext_pairs = self.external_kb.classical_pairs_for(top_herbs, limit=4) if top_herbs else []
         return {
             "gb_diagnosis": gb_diag,
             "formula_scores": fm["scores"],
+            "formula_top_lex_sim": float(fm.get("top_lex_sim", 0.0)),
             "readable_formulas": fm["readable_formulas"],
             "monograph_scores": mono,
             "external_pairs": ext_pairs,
