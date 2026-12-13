@@ -530,8 +530,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--n", type=int, default=50)
     parser.add_argument("--llm", choices=["mock", "openai_compatible"], default="openai_compatible")
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--arms", default="", help="Comma-separated subset of arms (default: all 7)")
     parser.add_argument("--set", action="append", default=[])
     args = parser.parse_args(argv)
+
+    arms = [a.strip() for a in args.arms.split(",") if a.strip()] if args.arms else list(ARM_ORDER)
+    invalid_arms = [a for a in arms if a not in ARM_ORDER]
+    if invalid_arms:
+        raise ValueError(f"unknown arms: {invalid_arms}")
 
     overrides = list(args.set) + [f"llm.provider={args.llm}"]
     cfg = load_config(args.config, overrides)
@@ -550,6 +556,7 @@ def main(argv: list[str] | None = None) -> None:
             graph,
             eval_cases,
             out_dir,
+            arms=arms,
             lib_path=args.library,
             workers=args.workers,
         )
