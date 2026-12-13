@@ -36,12 +36,12 @@ kb:
 llm:
   provider: mock
   base_url: http://127.0.0.1:3425/v1
-  model: workbuddy-ai/deepseek-v4.1-flash
+  model: workbuddy-ai/hy4flash-free
   api_key_env: DEEPSEEK_API_KEY
   workers: 2
   timeout: 300
   retries: 10
-  max_tokens: 8192
+  max_tokens: 16384
   reasoning_effort: low
   json_mode: false
   strip_fences: true
