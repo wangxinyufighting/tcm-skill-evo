@@ -179,5 +179,29 @@ def test_pure_skill_lean_stream_runs_cleanly_without_forbidden_text(tmp_path):
     assert out["completed"] == 4
     for ro_path in sorted((tmp_path / "run_pure_lean" / "rollouts").glob("*.json")):
         txt = ro_path.read_text(encoding="utf-8")
-        for forbidden in ("外部权威古今方库", "国标GB/T 16751", "traceable_skill_evidence", "corpus_skill_hints"):
+        for forbidden in (
+            "外部权威古今方库",
+            "国标GB/T 16751",
+            "traceable_skill_evidence",
+            "corpus_skill_hints",
+            "kg_supported_herbs",
+            "top_monograph_herbs",
+        ):
             assert forbidden not in txt
+
+
+def test_modern_style_guard_blocks_classical_card_on_modern_entry():
+    cfg, kb, _ = setup()
+    graph = SkillGraph()
+    graph.ledger.n_cases = 50
+    graph.ledger.sym_cases["咳嗽"] = 40
+    graph.ledger.sym_cases["气喘"] = 18
+    graph.ledger.sym_cases["恶寒"] = 5
+
+    classical = graph.add(_make_card(GOOD, ["恶寒", "无汗"], syndrome="风寒束肺证", evidence=["c1", "c2"]))
+    # Classical case matches:
+    hits_classic = graph.retrieve_with_scores("咳嗽恶寒无汗，鼻塞", kb, limit=3, min_score=0.20, min_evidence=2)
+    assert hits_classic and hits_classic[0][1].sid == classical.sid
+    # Modern pharmacopoeia entry with same cues gets style-mismatch penalty:
+    hits_modern = graph.retrieve_with_scores("用于急慢性支气管炎，咳嗽恶寒无汗", kb, limit=3, min_score=0.35, min_evidence=2)
+    assert all(c.sid != classical.sid for _, c in hits_modern)

@@ -24,10 +24,14 @@ SPECIALTY_GROUPS = (
     frozenset({"外伤", "跌打", "金疮", "打扑", "折伤"}),
     frozenset({"疮疡", "痈肿", "肿毒", "瘰疬", "乳痈", "疥", "癣", "痔"}),
     frozenset({"目赤", "目昏", "青盲", "翳"}),
-    frozenset({"慢惊", "急惊", "惊风", "疳积", "痘疹"}),
+    frozenset({"慢惊", "急惊", "惊风", "疳积", "痘疹", "麻疹", "痧麻"}),
     frozenset({"肺痈", "吐脓", "脓血", "腥臭", "咳吐脓"}),
     frozenset({"咳血", "咯血", "吐血", "唾血", "衄血", "痰中带血"}),
 )
+MODERN_STYLE_CUES = frozenset({
+    "用于", "支气管炎", "肺炎", "哮喘", "慢性胃炎", "慢性肾炎", "高血压", "糖尿病",
+    "中成药", "现代药典", "胶囊", "颗粒", "口服液", "糖浆", "片剂", "放化疗", "肿瘤",
+})
 PATHOGENESIS_CORES = (
     "风寒", "风热", "风温", "痰热", "痰湿", "痰浊", "痰火", "寒痰", "燥痰",
     "寒饮", "水饮", "支饮", "悬饮", "肺热", "肺虚", "气虚", "阴虚", "阳虚",
@@ -215,7 +219,9 @@ class ContrastiveLedger:
         return cond
 
     def symptom_contrast_candidates(self, kb, *, min_cases: int = 4, min_support: int = 3,
-                                    limit: int = 32, max_cue_rate: float = 0.35) -> list[dict]:
+                                    limit: int = 32, max_cue_rate: float = 0.35,
+                                    min_prec: float = 0.22, min_lift: float = 1.35,
+                                    max_herbs: int = 6) -> list[dict]:
         n = max(1, self.n_cases)
         candidates = []
         # 1. Single discriminating cues (skip overly generic block-wide terms when n >= 25).
@@ -236,7 +242,7 @@ class ContrastiveLedger:
                 base = self.gold_counts.get(h, 1) / n
                 lift = prec / max(1e-6, base)
                 r5_imp = sr.get(h, 0.0) / sc
-                if prec >= 0.22 and (lift >= 1.35 or (prec >= 0.45 and lift >= 1.10)):
+                if prec >= min_prec and (lift >= min_lift or (prec >= max(0.45, min_prec) and lift >= 1.15)):
                     strength = round(prec * (0.55 + 0.45 * min(lift, 3.0)) + 0.6 * r5_imp, 3)
                     herbs_scored.append({
                         "herb": h, "count": cnt, "precision": round(prec, 3),
@@ -254,16 +260,18 @@ class ContrastiveLedger:
             ][:4]
             candidates.append({
                 "symptom": sym, "triggers": [sym], "n_cases": sc,
-                "recommended": herbs_scored[:6],
+                "recommended": herbs_scored[:max_herbs],
                 "avoid_herbs": avoid,
                 "syndromes": sorted(kb.symptom_syndromes.get(sym, ()))[:4],
             })
         # 2. High-specificity 2-cue combinations (e.g., 咳嗽+风寒, 咳嗽+呕吐, 咳嗽+吐血).
+        pair_min_prec = max(0.28, min_prec + 0.05)
+        pair_min_lift = max(1.45, min_lift + 0.10)
         for pkey, sc in sorted(self.pair_sym_cases.items(), key=lambda x: (-x[1], x[0])):
             if sc < max(min_cases, 4):
                 continue
             s1, s2 = pkey.split("+", 1)
-            if n >= 25 and (sc / n) > 0.25:
+            if n >= 25 and (sc / n) > min(0.25, max_cue_rate):
                 continue
             sg = self.pair_sym_gold.get(pkey, {})
             herbs_scored = []
@@ -273,7 +281,7 @@ class ContrastiveLedger:
                 prec = cnt / sc
                 base = self.gold_counts.get(h, 1) / n
                 lift = prec / max(1e-6, base)
-                if prec >= 0.28 and lift >= 1.45:
+                if prec >= pair_min_prec and lift >= pair_min_lift:
                     strength = round(prec * (0.60 + 0.40 * min(lift, 3.5)), 3)
                     herbs_scored.append({
                         "herb": h, "count": cnt, "precision": round(prec, 3),
@@ -285,7 +293,7 @@ class ContrastiveLedger:
             if len(herbs_scored) >= 2:
                 candidates.append({
                     "symptom": pkey, "triggers": [s1, s2], "n_cases": sc,
-                    "recommended": herbs_scored[:6],
+                    "recommended": herbs_scored[:max_herbs],
                     "avoid_herbs": [],
                     "syndromes": [],
                 })
@@ -529,10 +537,14 @@ class SkillGraph:
         def is_generic_cue(cue: str) -> bool:
             if self.ledger.n_cases < 20:
                 return False
-            return (self.ledger.sym_cases.get(cue, 0) / n_led) > 0.40
+            return (self.ledger.sym_cases.get(cue, 0) / n_led) > 0.28
 
         case_cold = any(c in text for c in COLD_CUES)
         case_heat = any(c in text for c in HEAT_CUES)
+        case_modern = (
+            (hasattr(kb, "clinical_style") and kb.clinical_style(text) == "现代药典")
+            or any(c in text for c in MODERN_STYLE_CUES)
+        )
         case_specs = [g for g in SPECIALTY_GROUPS if any(c in text for c in g)]
         case_syn_cores = {core for core in PATHOGENESIS_CORES if any(core in s for s in syndromes)}
 
@@ -602,12 +614,19 @@ class SkillGraph:
                 if not any(c in card_blob for c in grp):
                     conflict += 0.24
                     break
-            # Reverse specialty guard: do not let a specialty card (e.g., 肺痈/产后/妊娠/咯血) fire onto plain cases.
+            # Reverse specialty guard: do not let a specialty card (e.g., 肺痈/产后/妊娠/咯血/麻疹) fire onto plain cases.
             card_specs = [g for g in SPECIALTY_GROUPS if any(c in card_blob for c in g)]
             for grp in card_specs:
                 if not any(c in text for c in grp):
                     conflict += 0.24
                     break
+            # Clinical-style compatibility guard: prevent strictly classical formula cards from misfiring
+            # onto modern pharmacopoeia patent-medicine entries ("用于...支气管炎...") and vice versa.
+            card_full = " ".join(card.trigger + [card.syndrome, card.formula, card.reasoning])
+            card_modern = any(c in card_full for c in MODERN_STYLE_CUES)
+            if case_modern != card_modern and self.ledger.n_cases >= 20:
+                base_score *= 0.40
+                conflict += 0.22
             score = max(0.0, base_score + util_adj + ev_bonus - conflict) if base_score > 0 else 0.0
             scores.append(score)
         ranked = sorted(zip(scores, cards), key=lambda item: (-item[0], item[1].sid))

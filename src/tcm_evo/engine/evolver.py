@@ -6,7 +6,7 @@ import re
 from collections import Counter, defaultdict
 
 from ..kb.verifier import KnowledgeVerifier
-from ..skill.graph import COLD_CUES, HEAT_CUES, SPECIALTY_GROUPS
+from ..skill.graph import COLD_CUES, HEAT_CUES, MODERN_STYLE_CUES, SPECIALTY_GROUPS
 from ..skill.validator import core_overlap, validate_card
 from ..types import SkillCard
 from . import prompts
@@ -25,6 +25,10 @@ def _polarity_compatible(text_a: str, text_b: str) -> bool:
     cold_b, heat_b = any(c in text_b for c in COLD_CUES), any(c in text_b for c in HEAT_CUES)
     if (heat_a and not cold_a and cold_b and not heat_b) or (cold_a and not heat_a and heat_b and not cold_b):
         return False
+    mod_a = any(c in text_a for c in MODERN_STYLE_CUES)
+    mod_b = any(c in text_b for c in MODERN_STYLE_CUES)
+    if mod_a != mod_b:
+        return False
     for grp in SPECIALTY_GROUPS:
         in_a = any(c in text_a for c in grp)
         in_b = any(c in text_b for c in grp)
@@ -36,6 +40,7 @@ def _polarity_compatible(text_a: str, text_b: str) -> bool:
 class Evolver:
     def __init__(self, cfg, kb, llm):
         self.cfg, self.kb, self.llm = cfg.evolver, kb, llm
+        self.pure_skill = bool(getattr(getattr(cfg, "explorer", None), "pure_skill", False))
         self.verifier = KnowledgeVerifier(kb)
 
     def _clean_avoid(self, raw) -> list[str]:
@@ -385,10 +390,29 @@ class Evolver:
         if not getattr(self.cfg, "distill_herb_rules", False) or graph.ledger.n_cases < 8:
             return []
         n_cases = graph.ledger.n_cases
-        min_cases = max(3, min(8, n_cases // 80 + 2))
-        min_support = max(2, min(5, n_cases // 120 + 2))
-        candidates = graph.ledger.symptom_contrast_candidates(
-            self.kb, min_cases=min_cases, min_support=min_support, limit=120)
+        if self.pure_skill:
+            # Step 1.5 showed low-precision (0.22) herb_rules hurt (-1.6pp); distill only high-precision micro-skills.
+            min_cases = max(5, min(10, n_cases // 60 + 3))
+            min_support = max(3, min(6, n_cases // 100 + 2))
+            max_cue_rate = 0.25
+            max_herbs = 4
+            candidates = graph.ledger.symptom_contrast_candidates(
+                self.kb,
+                min_cases=min_cases,
+                min_support=min_support,
+                limit=80,
+                max_cue_rate=max_cue_rate,
+                min_prec=0.40,
+                min_lift=1.50,
+                max_herbs=max_herbs,
+            )
+        else:
+            min_cases = max(3, min(8, n_cases // 80 + 2))
+            min_support = max(2, min(5, n_cases // 120 + 2))
+            max_cue_rate = 0.35
+            max_herbs = 6
+            candidates = graph.ledger.symptom_contrast_candidates(
+                self.kb, min_cases=min_cases, min_support=min_support, limit=120)
         if not candidates:
             return []
         by_sym = {item["symptom"]: item for item in candidates}
@@ -400,7 +424,7 @@ class Evolver:
         valid_keys = {"+".join(c["triggers"]) for c in candidates}
         for key, card in list(existing_by_key.items()):
             if key not in valid_keys and len(card.trigger) == 1:
-                if n_cases >= 25 and graph.ledger.sym_cases.get(card.trigger[0], 0) / n_cases > 0.35:
+                if n_cases >= 25 and graph.ledger.sym_cases.get(card.trigger[0], 0) / n_cases > max_cue_rate:
                     card.status = "suspended"
         # Incrementally distill only new cues or cues whose top-3 recommended herbs shifted,
         # while refreshing numeric herb_weights in-place on unchanged active rules.
@@ -445,9 +469,9 @@ class Evolver:
             try:
                 raw_core = item.get("core_herbs", []) if isinstance(item.get("core_herbs"), list) else []
                 norm_core, _ = self.kb.lexicon.normalize_list(raw_core)
-                filtered = [h for h in norm_core if h in rec_map][:6]
+                filtered = [h for h in norm_core if h in rec_map][:max_herbs]
                 if len(filtered) < 2:
-                    filtered = [r["herb"] for r in cand["recommended"][:5]]
+                    filtered = [r["herb"] for r in cand["recommended"][:min(5, max_herbs)]]
                 old_roles = item.get("core_roles") if isinstance(item.get("core_roles"), dict) else {}
                 roles = {h: (str(old_roles.get(h) or "主症对应核心药")[:40]) for h in filtered}
                 avoid = [h for h in self._clean_avoid(item.get("avoid_herbs", [])) if h in set(cand["avoid_herbs"])]

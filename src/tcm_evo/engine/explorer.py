@@ -26,6 +26,20 @@ class Explorer:
         return len(cues) < 2
 
     def _knowledge(self, text: str) -> dict:
+        if getattr(self.cfg.explorer, "pure_skill", False):
+            # Step 1.5 proved raw KG herb dumps (-2.0pp) add obscure/noisy herbs; in pure_skill mode
+            # keep only clean read-only clinical style, observable cues, and pregnancy/pediatric cautions.
+            out: dict = {}
+            if hasattr(self.kb, "clinical_style"):
+                out["style"] = self.kb.clinical_style(text)
+            cues = self.kb.match_cues(text) if hasattr(self.kb, "match_cues") else self.kb.match_symptoms(text)
+            if cues:
+                out["matched_cues"] = cues[:10]
+            if hasattr(self.kb, "kg_context"):
+                kg_ctx = self.kb.kg_context(text)
+                if kg_ctx.get("cautions"):
+                    out["cautions"] = kg_ctx["cautions"]
+            return out
         evidence = self.kb.evidence(text)
         mono_scores = evidence.get("mono_scores") or {}
         herb_cov: dict[str, int] = defaultdict(int)
@@ -336,7 +350,7 @@ class Explorer:
             min_evidence=getattr(cfg, "min_skill_evidence", 1) if eval_mode else 1,
             encoder=sem_encoder) if (is_kd and use_sg) else []
         skills = [card for _, card in syndrome_scored]
-        herb_rule_cards = graph.retrieve_herb_rules(case.text, self.kb, limit=(5 if pure_mode else 8), exclude_cid=case.cid) if (is_kd and use_sg) else []
+        herb_rule_cards = graph.retrieve_herb_rules(case.text, self.kb, limit=(2 if pure_mode else 8), exclude_cid=case.cid) if (is_kd and use_sg) else []
         if eval_mode and is_kd and pure_mode:
             drafts, plan_error = [], ""
             all_skill_views = [card.prompt_view() for card in skills[:max(1, max_sk)]]
