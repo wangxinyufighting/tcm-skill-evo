@@ -50,9 +50,9 @@ llm:
 explorer:
   pure_skill: true
   use_skillgraph: true
-  min_skill_score: 0.25
+  min_skill_score: 0.20
   min_skill_evidence: 2
-  n_paths: 5
+  n_paths: 3
   eval_n_paths: 2
   max_skills: 3
   use_case_rag: false
@@ -60,7 +60,7 @@ explorer:
   resample_temp: 0.7
   k_output: 3
   case_rag_k: 5
-  structured: true
+  structured: false
   max_herbs: 30
   strict_vocab: false
   consensus_synthesis: false
@@ -109,6 +109,6 @@ evolver:
   fast_min_p5: 0.20
   max_trigger_chars: 18
   stream_batch_size: 25
-  max_fast_per_batch: 4
+  max_fast_per_batch: 6
 evaluation:
   val_every: 0

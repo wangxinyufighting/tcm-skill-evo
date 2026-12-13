@@ -1,15 +1,36 @@
 from __future__ import annotations
 
 import copy
+import math
+import re
 from collections import Counter, defaultdict
 
 from ..kb.verifier import KnowledgeVerifier
+from ..skill.graph import COLD_CUES, HEAT_CUES, SPECIALTY_GROUPS
 from ..skill.validator import core_overlap, validate_card
 from ..types import SkillCard
 from . import prompts
 
 BODY_FIELDS = {"trigger", "reasoning", "syndrome", "principle", "formula", "core_herbs", "core_roles",
                "modifications", "pitfalls", "evidence", "kind", "avoid_herbs", "herb_weights"}
+
+ABSTRACT_TRIGGER_RE = re.compile(
+    r"(?:证$|袭肺|犯肺|壅肺|宣降|中阻|不和|上攻|内阻|上扰|动风|壅盛|伤肺|灼肺|内结|互结|"
+    r"气逆不降|失于|兼津伤|两燔|蒙蔽|犯胃|上冲|郁肺|不宣|肺胃气逆|脾虚气滞|肺气不足)"
+)
+
+
+def _polarity_compatible(text_a: str, text_b: str) -> bool:
+    cold_a, heat_a = any(c in text_a for c in COLD_CUES), any(c in text_a for c in HEAT_CUES)
+    cold_b, heat_b = any(c in text_b for c in COLD_CUES), any(c in text_b for c in HEAT_CUES)
+    if (heat_a and not cold_a and cold_b and not heat_b) or (cold_a and not heat_a and heat_b and not cold_b):
+        return False
+    for grp in SPECIALTY_GROUPS:
+        in_a = any(c in text_a for c in grp)
+        in_b = any(c in text_b for c in grp)
+        if in_a != in_b:
+            return False
+    return True
 
 
 class Evolver:
@@ -23,6 +44,113 @@ class Evolver:
         herbs = [h for h in raw if isinstance(h, str)]
         norm, _ = self.kb.lexicon.normalize_list(herbs)
         return norm[:10]
+
+    def _ground_triggers(
+        self,
+        raw_triggers: list[str],
+        source_texts: list[str],
+        graph,
+        *,
+        prior_triggers: list[str] = (),
+        max_triggers: int = 5,
+    ) -> list[str]:
+        """Ground syndrome-card triggers into concise, observable clinical symptom cues."""
+        n_led = max(1, graph.ledger.n_cases)
+
+        def is_generic(term: str) -> bool:
+            return graph.ledger.n_cases >= 20 and (graph.ledger.sym_cases.get(term, 0) / n_led) > 0.40
+
+        def cue_idf(term: str) -> float:
+            if graph.ledger.n_cases < 15:
+                return 1.0
+            sc = graph.ledger.sym_cases.get(term, 0)
+            return math.log((n_led + 2.0) / (sc + 1.0)) / math.log(n_led + 2.0)
+
+        joined = " ".join(source_texts)
+        cleaned_raw: list[str] = []
+        for t in list(raw_triggers) + list(prior_triggers):
+            if not isinstance(t, str):
+                continue
+            s = t.strip()
+            if not s or len(s) > 10 or s in cleaned_raw:
+                continue
+            in_source = s in joined
+            # Reject abstract pathogenesis/syndrome labels unless literally observed in patient text.
+            if not in_source and (ABSTRACT_TRIGGER_RE.search(s) or len(s) > 6):
+                continue
+            cleaned_raw.append(s)
+
+        match_fn = self.kb.match_cues if hasattr(self.kb, "match_cues") else self.kb.match_symptoms
+        cue_df: Counter[str] = Counter()
+        for txt in source_texts:
+            for c in set(match_fn(txt)):
+                if 2 <= len(c) <= 6:
+                    cue_df[c] += 1
+        extracted = [
+            c for c, _ in sorted(
+                cue_df.items(),
+                key=lambda kv: (-kv[1], -cue_idf(kv[0]), len(kv[0]), kv[0]),
+            )
+            if not is_generic(c)
+        ]
+
+        # Priority: (1) non-generic raw triggers observed literally in source texts,
+        # (2) non-generic observable KB cues from source texts (multi-case first),
+        # (3) remaining cleaned non-generic raw triggers.
+        # Only fall back to generic/uncleaned raw triggers if nothing clean survived.
+        out: list[str] = []
+        for bucket in (
+            [t for t in cleaned_raw if t in joined and not is_generic(t)],
+            extracted,
+            [t for t in cleaned_raw if not is_generic(t)],
+        ):
+            for term in bucket:
+                if term not in out:
+                    out.append(term)
+                if len(out) >= max_triggers:
+                    return out
+        if not out:
+            for bucket in (
+                cleaned_raw,
+                [t.strip() for t in raw_triggers if isinstance(t, str) and t.strip()],
+            ):
+                for term in bucket:
+                    if term not in out:
+                        out.append(term)
+                    if len(out) >= max_triggers:
+                        return out
+        return out
+
+    def _matching_existing_cards(
+        self,
+        graph,
+        text: str,
+        gold: list[str],
+        *,
+        protected: set[str],
+        exclude: set[str] = frozenset(),
+        limit: int = 2,
+    ) -> list[SkillCard]:
+        """Post-reveal train-only lookup for compatible active syndrome cards to consolidate into."""
+        gold_set = set(gold)
+        if len(gold_set) < 2:
+            return []
+        scored = []
+        for sid in sorted(graph.cards):
+            if sid in protected or sid in exclude:
+                continue
+            card = graph.cards[sid]
+            if card.status != "active" or card.kind != "syndrome" or not card.core_herbs:
+                continue
+            card_blob = " ".join(card.trigger + [card.syndrome, card.principle])
+            if not _polarity_compatible(text, card_blob):
+                continue
+            shared = len(set(card.core_herbs) & gold_set)
+            overlap = shared / max(1, len(set(card.core_herbs)))
+            if shared >= 2 and overlap >= 0.40:
+                scored.append((overlap, shared, len(card.evidence), sid, card))
+        scored.sort(key=lambda x: (-x[0], -x[1], -x[2], x[3]))
+        return [c for _, _, _, _, c in scored[:limit]]
 
     def _card(self, value: dict, evidence: list[str], allowed: set[str], *,
               kind: str = "syndrome", herb_weights: dict[str, float] | None = None) -> SkillCard:
@@ -112,6 +240,10 @@ class Evolver:
         protected = self._protected(prescriptions, buckets)
         bad_cards = {p.skill_id for p in prescriptions if p.skill_id and p.slot_id in bad_slots}
         used = set(record["skill_ids"])
+        match_cards = self._matching_existing_cards(
+            graph, case.text, gold, protected=protected, exclude=used, limit=2
+        )
+        revisable = used | {c.sid for c in match_cards}
         payload = {"case": case.public(), "gold": gold,
                    "good": [{**row, "p5": round(buckets.scores[row["slot_id"]].p5, 3),
                              "r5": round(buckets.scores[row["slot_id"]].r5, 3),
@@ -122,6 +254,8 @@ class Evolver:
                    "alternative": record["alternative"], "diagnosis": diagnosis,
                    "skills": [graph.cards[sid].prompt_view() for sid in sorted(used) if sid in graph.cards],
                    "max_card_chars": self.cfg.max_card_chars}
+        if match_cards:
+            payload["existing_matching_skills"] = [c.prompt_view() for c in match_cards]
         response = self.llm.chat_json(prompts.messages(prompts.EVOLVE, payload),
                                       sample_key=f"{case.cid}:evolve", task="evolve")
         updates = response.data.get("updates", []) if response.ok else []
@@ -138,7 +272,7 @@ class Evolver:
                     raise ValueError("updates must cite good slots")
                 target = update.get("target_id")
                 action = update["action"]
-                if action == "revise" and (not isinstance(target, str) or target not in used or target not in graph.cards):
+                if action == "revise" and (not isinstance(target, str) or target not in revisable or target not in graph.cards):
                     raise ValueError("revision target must have competed in this case")
                 evidence = sorted(set(graph.cards[target].evidence) | {case.cid}) if action == "revise" else [case.cid]
                 card = self._card(update.get("card"), evidence, allowed, kind="syndrome")
@@ -148,14 +282,26 @@ class Evolver:
                 elif (action == "revise" and self.cfg.differential_links and target in bad_cards
                       and core_overlap(graph.cards[target], card) < 0.5):
                     action, downgrade = "create", "identity_protection"
+                elif action == "create":
+                    # Anti-orphan consolidation: merge near-duplicate new cards into an existing compatible card.
+                    for cand in match_cards:
+                        if cand.sid in bad_cards or cand.sid in protected:
+                            continue
+                        if core_overlap(cand, card) >= 0.60 and core_overlap(card, cand) >= 0.50:
+                            action, target, downgrade = "revise", cand.sid, "auto_consolidate"
+                            break
                 gold_set = set(gold)
                 min_gold = min(2, len(card.core_herbs), len(gold_set))
                 if action == "revise":
-                    old_core = set(graph.cards[target].core_herbs)
+                    old_card = graph.cards[target]
+                    old_core = set(old_card.core_herbs)
                     if not any(set(card.core_herbs) <= (old_core | gold_set | set(by_id[s].herbs))
                                and len(set(card.core_herbs) & (gold_set | set(by_id[s].herbs))) >= min_gold for s in sources):
                         raise ValueError("revised core herbs must come from old skill, gold, or good prescription with current support")
-                    card.evidence = sorted(set(graph.cards[target].evidence) | {case.cid})
+                    card.evidence = sorted((set(old_card.evidence) & allowed) | {case.cid})
+                    card.trigger = self._ground_triggers(
+                        card.trigger, [case.text], graph, prior_triggers=old_card.trigger, max_triggers=5
+                    )
                     validate_card(card, self.kb.lexicon, self.cfg.max_card_chars, allowed,
                                   max_trigger_chars=getattr(self.cfg, "max_trigger_chars", 60))
                     saved = graph.revise(target, card)
@@ -166,6 +312,7 @@ class Evolver:
                         raise ValueError("new skill core herbs must have gold prescription support")
                     card.evidence = [case.cid]
                     card.modifications = [m for m in card.modifications if set(m["evidence"]) <= {case.cid}]
+                    card.trigger = self._ground_triggers(card.trigger, [case.text], graph, max_triggers=5)
                     # Clean avoid_herbs on 1-case cards: never ban classical or specialty herbs.
                     if graph.ledger.n_cases >= 10:
                         card.avoid_herbs = [h for h in card.avoid_herbs
@@ -344,6 +491,7 @@ class Evolver:
 
         protected = {sid for row in window for sid in row["protected"]}
         groups = defaultdict(list)
+        card_groups: dict[str, list[dict]] = defaultdict(list)
         ungrouped = []
         for row in window:
             if not row["good"] or not row["bad"]:
@@ -354,8 +502,16 @@ class Evolver:
                 for key in sorted(keys):
                     groups[key].append(row)
             else:
-                ungrouped.append(row)
-        # Cluster ungrouped contrastive cases by shared clinical cues + Good/Gold herb overlap.
+                # Cross-window match: attach compatible cases to existing active syndrome cards
+                # (including ev=1 cards from earlier windows) so they consolidate instead of remaining orphans.
+                matched = self._matching_existing_cards(
+                    graph, row.get("text", ""), row.get("gold", []), protected=protected, limit=1
+                )
+                if matched and row["cid"] not in matched[0].evidence:
+                    card_groups[matched[0].sid].append(row)
+                else:
+                    ungrouped.append(row)
+        # Cluster remaining ungrouped contrastive cases by shared clinical cues + Good/Gold herb overlap.
         match_fn = self.kb.match_cues if hasattr(self.kb, "match_cues") else self.kb.match_symptoms
         n_led = max(1, graph.ledger.n_cases)
         clusters: list[tuple[set[str], set[str], list[dict]]] = []
@@ -368,11 +524,12 @@ class Evolver:
                 jacc = len(herbs & seed_herbs) / max(1, len(herbs | seed_herbs))
                 shared_cue = bool(cues & seed_cues)
                 if (jacc >= 0.28 or (shared_cue and jacc >= 0.20)) and len(members) < 8:
-                    members.append(row)
-                    seed_herbs |= herbs
-                    seed_cues |= cues
-                    placed = True
-                    break
+                    if _polarity_compatible(row.get("text", ""), members[0].get("text", "")):
+                        members.append(row)
+                        seed_herbs |= herbs
+                        seed_cues |= cues
+                        placed = True
+                        break
             if not placed:
                 clusters.append((set(herbs), set(cues), [row]))
         for idx, (_, _, members) in enumerate(clusters):
@@ -380,20 +537,30 @@ class Evolver:
                 key = next((p["principle"] for r in members for p in r["good"] if p.get("principle")), f"cluster_{idx}")
                 groups[key].extend(members)
 
-        # Cap and sort candidate clusters (largest multi-case clusters first), then run LLM calls in parallel!
-        eligible_groups = []
+        # Cap and sort candidate clusters (cross-window upgrades + largest multi-case clusters first).
+        eligible_groups: list[tuple[str, list[dict], str | None]] = []
+        for sid, rows in sorted(card_groups.items()):
+            seen_cids, dedup_rows = set(), []
+            for row in rows:
+                if row["cid"] not in seen_cids:
+                    seen_cids.add(row["cid"])
+                    dedup_rows.append(row)
+            old_card = graph.cards.get(sid)
+            if old_card is not None and old_card.status == "active" and dedup_rows:
+                prior_ev = (set(old_card.evidence) & revealed_ids) - seen_cids
+                if len(prior_ev) + len(dedup_rows) >= 2:
+                    eligible_groups.append((f"card:{sid}", dedup_rows[:5], sid))
         for key in sorted(groups):
             rows = groups[key]
-            # Deduplicate by cid inside each group
             seen_cids, dedup_rows = set(), []
             for row in rows:
                 if row["cid"] not in seen_cids:
                     seen_cids.add(row["cid"])
                     dedup_rows.append(row)
             if len(dedup_rows) >= 2:
-                eligible_groups.append((key, dedup_rows[:3]))
-        eligible_groups.sort(key=lambda x: (-len(x[1]), x[0]))
-        eligible_groups = eligible_groups[:6]
+                eligible_groups.append((key, dedup_rows[:6], None))
+        eligible_groups.sort(key=lambda x: (0 if x[2] is not None else 1, -len(x[1]), x[0]))
+        eligible_groups = eligible_groups[:8]
 
         def compact_case(row: dict) -> dict:
             return {
@@ -413,18 +580,27 @@ class Evolver:
             }
 
         def fetch_consolidation(item):
-            key, rows = item
+            key, rows, anchor_sid = item
             used = {sid for row in rows for sid in row["skill_ids"]
                     if sid in graph.cards and graph.cards[sid].kind == "syndrome"}
+            if anchor_sid and anchor_sid in graph.cards:
+                used.add(anchor_sid)
+            else:
+                # Surface up to 2 overlapping existing cards so CONSOLIDATE can revise/merge instead of duplicating.
+                cluster_gold = [h for r in rows for h in r.get("gold", [])]
+                top_gold = [h for h, _ in Counter(cluster_gold).most_common(8)]
+                rep_text = " ".join(r.get("text", "") for r in rows[:3])
+                for c in self._matching_existing_cards(graph, rep_text, top_gold, protected=protected, exclude=used, limit=2):
+                    used.add(c.sid)
             payload = {"group": key, "cases": [compact_case(r) for r in rows],
                        "skills": [graph.cards[sid].prompt_view() for sid in sorted(used)[:3]],
                        "protected": sorted(protected)[:6], "max_card_chars": self.cfg.max_card_chars}
             resp = self.llm.chat_json(prompts.messages(prompts.CONSOLIDATE, payload),
                                       sample_key=f"slow:{step}:{key}", task="consolidate")
-            return key, rows, used, resp
+            return key, rows, anchor_sid, used, resp
 
         responses = self.llm.map(fetch_consolidation, eligible_groups, desc="consolidate") if eligible_groups else []
-        for key, rows, used, response in responses:
+        for key, rows, anchor_sid, used, response in responses:
             ids = {row["cid"] for row in rows}
             updates = response.data.get("updates", []) if response.ok else []
             if not isinstance(updates, list):
@@ -433,20 +609,45 @@ class Evolver:
                 try:
                     if not isinstance(update, dict) or update.get("action") not in {"create", "revise", "merge"}:
                         raise ValueError("invalid consolidation action")
+                    target, action = update.get("target_id"), update["action"]
                     sources = update.get("evidence_cids", [])
                     if not isinstance(sources, list) or any(not isinstance(cid, str) for cid in sources):
                         raise ValueError("invalid evidence_cids")
-                    if len(set(sources)) < 2 or not set(sources) <= ids:
-                        raise ValueError("consolidation needs two independent revealed cases")
-                    card = self._card(update.get("card"), sources, revealed_ids, kind="syndrome")
+                    is_cross_window_upgrade = (
+                        anchor_sid is not None and action == "revise" and target == anchor_sid
+                        and target in graph.cards and graph.cards[target].status == "active"
+                    )
+                    if is_cross_window_upgrade:
+                        prior_ev = (set(graph.cards[target].evidence) & revealed_ids) - ids
+                        new_sources = [c for c in sources if c in ids]
+                        if not new_sources or len(prior_ev | set(new_sources)) < 2:
+                            raise ValueError("consolidation needs two independent revealed cases")
+                        all_evidence = sorted(prior_ev | set(new_sources))
+                    else:
+                        if len(set(sources)) < 2 or not set(sources) <= ids:
+                            raise ValueError("consolidation needs two independent revealed cases")
+                        new_sources = list(dict.fromkeys(sources))
+                        all_evidence = list(new_sources)
+                        if action in {"revise", "merge"} and isinstance(target, str) and target in graph.cards:
+                            all_evidence = sorted((set(graph.cards[target].evidence) & revealed_ids) | set(new_sources))
+                    card = self._card(update.get("card"), all_evidence, revealed_ids, kind="syndrome")
                     if graph.ledger.n_cases >= 10:
                         card.avoid_herbs = [h for h in card.avoid_herbs
                                             if graph.ledger.gold_counts.get(h, 0) / graph.ledger.n_cases < 0.035]
-                    src_rows = [row for row in rows if row["cid"] in sources]
+                    src_rows = [row for row in rows if row["cid"] in set(new_sources)]
                     counts = Counter(h for row in src_rows
                                      for h in set().union(*(set(p["herbs"]) for p in row["good"])))
-                    if any(counts[h] < 2 for h in card.core_herbs):
-                        raise ValueError("core herbs lack replicated cross-case support")
+                    if is_cross_window_upgrade:
+                        old_core = set(graph.cards[target].core_herbs)
+                        gold_in_src = Counter(h for row in src_rows for h in set(row.get("gold", [])))
+                        for h in card.core_herbs:
+                            cur_sup = counts[h] + (1 if counts[h] == 0 and gold_in_src[h] > 0 else 0)
+                            prior_sup = 1 if h in old_core else 0
+                            if cur_sup + prior_sup < 2:
+                                raise ValueError("core herbs lack replicated cross-case support")
+                    else:
+                        if any(counts[h] < 2 for h in card.core_herbs):
+                            raise ValueError("core herbs lack replicated cross-case support")
                     gold_counts = Counter(h for row in src_rows for h in set(row.get("gold", [])))
                     card.herb_weights = {
                         h: round((0.6 * gold_counts[h] + 0.4 * counts[h]) / max(1, len(src_rows)), 3)
@@ -456,7 +657,6 @@ class Evolver:
                     if risks and not all(risks <= set(self.kb.safety.violations(row["gold"]))
                                          for row in src_rows):
                         raise ValueError("consolidation introduces contraindications")
-                    target, action = update.get("target_id"), update["action"]
                     merge_ids = update.get("merge_ids", []) if action == "merge" else []
                     if not isinstance(merge_ids, list) or any(not isinstance(s, str) for s in merge_ids):
                         raise ValueError("invalid merge_ids")
@@ -474,8 +674,15 @@ class Evolver:
                                 raise ValueError("merge source has a different identity")
                             if any(e.target == target and e.kind in {"parallel", "differential"} for e in source.links):
                                 raise ValueError("cannot merge explicit differential or parallel branches")
+                    prior_trigs = graph.cards[target].trigger if (action != "create" and isinstance(target, str) and target in graph.cards) else ()
+                    card.trigger = self._ground_triggers(
+                        card.trigger, [r.get("text", "") for r in src_rows], graph,
+                        prior_triggers=prior_trigs, max_triggers=5,
+                    )
+                    validate_card(card, self.kb.lexicon, self.cfg.max_card_chars, revealed_ids,
+                                  max_trigger_chars=getattr(self.cfg, "max_trigger_chars", 60))
                     if action == "merge":
-                        saved = graph.merge(target, card, merge_ids, sources)
+                        saved = graph.merge(target, card, merge_ids, all_evidence)
                     else:
                         saved = graph.add(card) if action == "create" else graph.revise(target, card)
                     events.append({"action": action, "sid": saved.sid, "group": key})

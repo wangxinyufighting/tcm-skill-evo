@@ -288,6 +288,8 @@ class StreamRunner:
                         self.state = committed
                         self._event("after_commit", batch[-1])
                         self.graph.save(self.root / "library.json")
+                        if next_end in {50, 100, 150, 250, 500, 1000}:
+                            self.graph.save(self.root / "snapshots" / f"library_{next_end:06d}.json")
                         cursor = next_end
                         done_now = cursor - start_idx
                         if verbose:

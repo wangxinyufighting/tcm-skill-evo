@@ -314,7 +314,7 @@ class Explorer:
         max_sk = getattr(cfg, "max_skills", 5)
         skill_limit = (
             1 if (eval_mode and n_paths == 1)
-            else (min(max_sk, max(1, n_paths)) if (eval_mode and pure_mode)
+            else (max(1, max_sk) if (eval_mode and pure_mode)
                   else (max(max_sk, 5) if eval_mode else min(max_sk, max(1, n_paths - 1))))
         )
         doctrine_cards = graph.retrieve_doctrine(exclude_cid=case.cid) if (is_kd and use_sg) else []
@@ -324,18 +324,22 @@ class Explorer:
                 sem_encoder = self.prior.encode_texts
             elif getattr(self.kb, "semantic", None) is not None and self.kb.semantic.available:
                 sem_encoder = self.kb.semantic.encode_texts_for_graph
+        eff_min_score = float(getattr(cfg, "min_skill_score", 0.0))
+        if pure_mode and not eval_mode:
+            # Allow evolving ev=1/ev>=2 cards to compete during training so credit assignment & revision fire.
+            eff_min_score = min(eff_min_score, 0.14)
         syndrome_scored = graph.retrieve_with_scores(
             case.text, self.kb, limit=skill_limit,
             include_links=self.cfg.evolver.differential_links and skill_limit > 1,
             exclude_cid=case.cid,
-            min_score=getattr(cfg, "min_skill_score", 0.0),
+            min_score=eff_min_score,
             min_evidence=getattr(cfg, "min_skill_evidence", 1) if eval_mode else 1,
             encoder=sem_encoder) if (is_kd and use_sg) else []
         skills = [card for _, card in syndrome_scored]
         herb_rule_cards = graph.retrieve_herb_rules(case.text, self.kb, limit=(5 if pure_mode else 8), exclude_cid=case.cid) if (is_kd and use_sg) else []
         if eval_mode and is_kd and pure_mode:
             drafts, plan_error = [], ""
-            all_skill_views = [card.prompt_view() for card in skills[:2]]
+            all_skill_views = [card.prompt_view() for card in skills[:max(1, max_sk)]]
             slots = [
                 {"id": "S0", "kind": "baseline", "temperature": 0.0},
                 {
@@ -442,9 +446,15 @@ class Explorer:
                                   "reasoning": "严格依据全局古方总纲与命中药症技能，聚焦最核心的5-7味古方骨干药。"})
                 if len(slots) < n_paths:
                     extra_sk = [c.prompt_view() for c in chosen_skills[1:3]]
-                    slots.append({"id": "S_explore", "kind": "skill_explore", "temperature": 0.0,
+                    explore_principle = (
+                        "严格按【理—法—方—药】结合只读中医知识图谱与已在线演化沉淀的技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"
+                        if pure_mode else
+                        "结合只读外部权威古今方库、国标GB/T 16751、TCM-KG与已沉淀技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"
+                    )
+                    slots.append({"id": "S_explore", "kind": "skill_explore",
+                                  "temperature": (0.5 if pure_mode else 0.0),
                                   **({"skills": extra_sk} if extra_sk else {}),
-                                  "principle": "结合只读外部权威古今方库、国标GB/T 16751、TCM-KG与已沉淀技能卡独立辨证探索，输出最精准5-8味核心骨干药（前5位居先）"})
+                                  "principle": explore_principle})
                 for card in chosen_skills[1:]:
                     if len(slots) < n_paths:
                         slots.append({"id": card.sid, "kind": "skill", "skill": card.prompt_view(),
@@ -722,6 +732,8 @@ class Explorer:
         trace.update({candidate.slot_id: request for candidate, request, _ in outputs})
         if pure_mode and eval_mode and is_kd:
             order = ["S_classic", "S0"]
+        elif pure_mode and not eval_mode and is_kd and not cfg.structured:
+            order = consensus_order(candidates)
         elif method in {"resample", "naive_contrastive"} or (is_kd and getattr(cfg, "consensus_synthesis", False)):
             order = consensus_order(candidates)
         elif len(candidates) == 1:

@@ -37,9 +37,9 @@ def validate_card(card: SkillCard, lexicon, max_chars: int = 800,
         raise ValueError("skill contains a forbidden case-copy strategy")
     if card.kind not in SKILL_KINDS:
         raise ValueError(f"invalid skill kind: {card.kind}")
-    max_triggers = 3 if card.kind == "herb_rule" else 2
+    max_triggers = 6 if card.kind == "syndrome" else 3 if card.kind == "herb_rule" else 2
     if not isinstance(card.trigger, list) or not 1 <= len(card.trigger) <= max_triggers:
-        raise ValueError("trigger must contain one or two core symptoms")
+        raise ValueError(f"trigger must contain one to {max_triggers} core symptoms")
     if any(not isinstance(t, str) or not t.strip() or len(t) > max_trigger_chars for t in card.trigger):
         raise ValueError("invalid trigger")
     for field in ("reasoning", "syndrome", "principle"):

@@ -25,6 +25,13 @@ SPECIALTY_GROUPS = (
     frozenset({"疮疡", "痈肿", "肿毒", "瘰疬", "乳痈", "疥", "癣", "痔"}),
     frozenset({"目赤", "目昏", "青盲", "翳"}),
     frozenset({"慢惊", "急惊", "惊风", "疳积", "痘疹"}),
+    frozenset({"肺痈", "吐脓", "脓血", "腥臭", "咳吐脓"}),
+    frozenset({"咳血", "咯血", "吐血", "唾血", "衄血", "痰中带血"}),
+)
+PATHOGENESIS_CORES = (
+    "风寒", "风热", "风温", "痰热", "痰湿", "痰浊", "痰火", "寒痰", "燥痰",
+    "寒饮", "水饮", "支饮", "悬饮", "肺热", "肺虚", "气虚", "阴虚", "阳虚",
+    "脾虚", "肾虚", "血瘀", "气滞", "热毒", "肺痈", "肝郁", "湿热", "外寒内饮",
 )
 
 
@@ -480,7 +487,14 @@ class SkillGraph:
                  and (exclude_cid is None or exclude_cid not in self.cards[sid].evidence)]
         if not cards or limit <= 0:
             return []
-        documents = [" ".join(card.trigger + [card.syndrome, card.principle, card.reasoning]) for card in cards]
+        documents = [
+            " ".join(
+                list(card.trigger) * 2
+                + [card.syndrome, card.formula]
+                + [m.get("condition", "") for m in card.modifications if isinstance(m, dict)]
+            )
+            for card in cards
+        ]
         try:
             vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 4), sublinear_tf=True)
             matrix = vectorizer.fit_transform(documents)
@@ -512,46 +526,70 @@ class SkillGraph:
             sc = self.ledger.sym_cases.get(cue, 0)
             return math.log((n_led + 2.0) / (sc + 1.0)) / math.log(n_led + 2.0)
 
+        def is_generic_cue(cue: str) -> bool:
+            if self.ledger.n_cases < 20:
+                return False
+            return (self.ledger.sym_cases.get(cue, 0) / n_led) > 0.40
+
         case_cold = any(c in text for c in COLD_CUES)
         case_heat = any(c in text for c in HEAT_CUES)
         case_specs = [g for g in SPECIALTY_GROUPS if any(c in text for c in g)]
+        case_syn_cores = {core for core in PATHOGENESIS_CORES if any(core in s for s in syndromes)}
 
         scores = []
         for idx_c, (sim, card) in enumerate(zip(semantic, cards)):
             card_blob = " ".join(card.trigger + [card.syndrome, card.principle])
+            card_cue_blob = " ".join(card.trigger + [card.syndrome])
             trig_num = 0.0
             trig_den = 0.0
+            disc_trig_hits = 0.0
             for t in card.trigger:
                 w_t = cue_idf(t)
                 trig_den += w_t
-                if t in text:
+                if t in text or t in case_cues:
                     trig_num += w_t
+                    if not is_generic_cue(t):
+                        disc_trig_hits += 1.0
                 elif len(t) >= 4:
                     # Partial match for 2-char clinical bigrams inside compound trigger phrases (e.g. 倚息 / 脓血).
                     bigrams = [t[i:i + 2] for i in range(0, len(t) - 1, 2)]
-                    hits = sum(1 for bg in bigrams if bg in text)
-                    if hits > 0:
-                        trig_num += 0.55 * w_t * (hits / max(1, len(bigrams)))
+                    hits = [bg for bg in bigrams if bg in text]
+                    if hits:
+                        trig_num += 0.55 * w_t * (len(hits) / max(1, len(bigrams)))
+                        if any(not is_generic_cue(bg) for bg in hits):
+                            disc_trig_hits += 0.5
             trig_hit = trig_num / max(1e-6, trig_den)
-            card_cues = {s for s in match_fn(card_blob) if len(s) >= 2}
+            card_cues = {s for s in match_fn(card_cue_blob) if len(s) >= 2}
+            disc_cue_hits = 0
             if card_cues and case_cues:
                 shared = case_cues & card_cues
+                disc_cue_hits = sum(1 for c in shared if not is_generic_cue(c))
                 num = sum(cue_idf(c) for c in shared)
                 den = sum(cue_idf(c) for c in card_cues)
                 cue_ov = num / max(1e-6, den)
             else:
                 cue_ov = 0.0
-            syn_hit = 1.0 if (card.syndrome in syndromes or any(s in card.syndrome for s in syndromes if len(s) >= 3)) else 0.0
+            if card.syndrome in syndromes or any(s in card.syndrome for s in syndromes if len(s) >= 3):
+                syn_hit = 1.0
+            elif case_syn_cores and any(core in card.syndrome for core in case_syn_cores):
+                syn_hit = 0.45
+            else:
+                syn_hit = 0.0
             st = card.stats.get(str(card.version), {})
             util_adj = 0.0
             if st.get("uses", 0) >= 2:
                 d = st.get("mean_delta_top5", 0.0) or st.get("mean_delta_s0", 0.0)
                 util_adj = max(-0.15, min(0.20, 0.5 * d))
-            ev_bonus = min(0.06, 0.015 * max(0, len(card.evidence) - 1))
+            ev_bonus = min(0.08, 0.02 * max(0, len(card.evidence) - 1))
             nsim = neural_sims[idx_c] if neural_sims is not None else 0.0
             # Blend lexical TF-IDF with domain-adapted TCM semantic similarity (zeroed below 0.35 noise floor).
             sem_comb = float(sim) + (0.42 * max(0.0, (nsim - 0.35) / 0.65) if neural_sims is not None else 0.0)
-            base_score = sem_comb + 0.28 * syn_hit + 0.24 * trig_hit + 0.22 * cue_ov
+            base_score = sem_comb + 0.24 * syn_hit + 0.36 * trig_hit + 0.24 * cue_ov
+            # Precision guard: prevent a card from firing solely on a block-wide generic cue (e.g., 咳嗽 alone)
+            # when no discriminating symptom cue or exact syndrome matches (skipped if neural encoder is active).
+            if (neural_sims is None and self.ledger.n_cases >= 20
+                    and disc_trig_hits <= 0.0 and disc_cue_hits == 0 and syn_hit < 1.0):
+                base_score = min(base_score * 0.15, 0.08)
             # TCM pathogenesis polarity & specialty conflict gate.
             conflict = 0.0
             card_cold = any(c in card_blob for c in COLD_CUES)
@@ -562,6 +600,12 @@ class SkillGraph:
                 conflict += 0.28
             for grp in case_specs:
                 if not any(c in card_blob for c in grp):
+                    conflict += 0.24
+                    break
+            # Reverse specialty guard: do not let a specialty card (e.g., 肺痈/产后/妊娠/咯血) fire onto plain cases.
+            card_specs = [g for g in SPECIALTY_GROUPS if any(c in card_blob for c in g)]
+            for grp in card_specs:
+                if not any(c in text for c in grp):
                     conflict += 0.24
                     break
             score = max(0.0, base_score + util_adj + ev_bonus - conflict) if base_score > 0 else 0.0
