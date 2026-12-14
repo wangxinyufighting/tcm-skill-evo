@@ -18,6 +18,7 @@ from tcm_evo.cli import make_llm, resources_from_config
 from tcm_evo.config import assert_pure_skill_runtime, load_config
 from tcm_evo.eval.metrics import f1, precision_at_k, recall_at_k
 from tcm_evo.io import read_json, save_json
+from tcm_evo.skill.evidence_gate import apply_evidence_gate
 from tcm_evo.skill.graph import SkillGraph
 from verify_skill_contribution import (
     _ci,
@@ -93,6 +94,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--include_links", choices=["true", "false"], default="true")
     parser.add_argument("--link_min_score", type=float, default=None)
+    parser.add_argument("--avoid_min_support", type=int, default=0)
+    parser.add_argument("--clear_syndrome_avoid", action="store_true", default=False)
     parser.add_argument("--bootstrap", type=int, default=10000)
     parser.add_argument("--set", action="append", default=[])
     args = parser.parse_args(argv)
@@ -118,6 +121,7 @@ def main(argv: list[str] | None = None) -> None:
     min_ev = int(getattr(cfg.explorer, "min_skill_evidence", 2))
     max_sk = int(getattr(cfg.explorer, "max_skills", 2))
 
+    gate_enabled = args.avoid_min_support > 0 or args.clear_syndrome_avoid
     try:
         # Evaluate each snapshot with M0_S0 (step 0 cached once), M2_Skill_only (Primary), M5_KG_FullSkill
         for step in steps:
@@ -128,6 +132,15 @@ def main(argv: list[str] | None = None) -> None:
                 else:
                     raise FileNotFoundError(f"missing snapshot: {snap_path}")
             graph = SkillGraph.load(snap_path)
+            eval_graph = graph
+            gate_stats = None
+            if gate_enabled:
+                eval_graph, gate_stats = apply_evidence_gate(
+                    graph,
+                    splits["train"],
+                    avoid_min_support=args.avoid_min_support,
+                    clear_syndrome_avoid=args.clear_syndrome_avoid,
+                )
             s_out = out_root / f"step_{step:04d}"
             arms = ["M0_S0", "M2_Skill_only", "M5_KG_FullSkill"] if step == steps[0] else ["M2_Skill_only", "M5_KG_FullSkill"]
             print(f"\n[curve] === Evaluating frozen snapshot step={step} ({snap_path}) ===", flush=True)
@@ -144,18 +157,24 @@ def main(argv: list[str] | None = None) -> None:
                 include_links=inc_links,
                 link_min_score=args.link_min_score,
                 bootstrap_samples=args.bootstrap,
+                train_cases=splits["train"] if gate_enabled else None,
+                avoid_min_support=args.avoid_min_support,
+                clear_syndrome_avoid=args.clear_syndrome_avoid,
             )
             step_dirs[step] = s_out
             stats = _offline_card_stats(
-                graph, kb, eval_cases, min_score=min_sc, min_ev=min_ev, max_sk=max_sk, include_links=inc_links
+                eval_graph, kb, eval_cases, min_score=min_sc, min_ev=min_ev, max_sk=max_sk, include_links=inc_links
             )
-            curve_rows.append({
+            row_entry = {
                 "step": step,
                 "library_path": str(snap_path),
                 "library_stats": stats,
                 "M2_Skill_only": summary["arm_summary"]["M2_Skill_only"],
                 "M5_KG_FullSkill": summary["arm_summary"]["M5_KG_FullSkill"],
-            })
+            }
+            if gate_stats is not None:
+                row_entry["evidence_gate"] = gate_stats
+            curve_rows.append(row_entry)
     finally:
         llm.close()
 
@@ -211,6 +230,12 @@ def main(argv: list[str] | None = None) -> None:
         "curve": curve_rows,
         "progression": progression,
     }
+    if gate_enabled:
+        report["evidence_gate_config"] = {
+            "avoid_min_support": int(args.avoid_min_support),
+            "clear_syndrome_avoid": bool(args.clear_syndrome_avoid),
+            "herb_rule_gated": False,
+        }
     save_json(Path(args.report_json), report)
 
     lines = [

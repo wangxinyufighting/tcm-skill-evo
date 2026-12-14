@@ -45,6 +45,7 @@ from tcm_evo.eval.metrics import (
     recall_at_k,
 )
 from tcm_evo.io import read_json, save_json
+from tcm_evo.skill.evidence_gate import apply_evidence_gate
 from tcm_evo.skill.graph import SkillGraph
 from tcm_evo.types import Prescription
 
@@ -284,6 +285,9 @@ def run_verification(
     link_min_score: float | None = None,
     bootstrap_samples: int = 10000,
     seed: int = 42,
+    train_cases: list | None = None,
+    avoid_min_support: int = 0,
+    clear_syndrome_avoid: bool = False,
 ) -> dict:
     assert_pure_skill_runtime(cfg, kb)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -296,17 +300,29 @@ def run_verification(
     if eval_cids & ev_cids:
         raise ValueError(f"eval CIDs overlap library evidence: {sorted(eval_cids & ev_cids)[:5]}")
 
-    proto = protocol_signature(
-        cfg,
-        {
-            "kb": kb.signature(),
-            "library_path": lib_path,
-            "arms": arms,
-            "include_links": include_links,
-            "link_min_score": link_min_score,
-            "strict_neutral_slot": True,
-        },
-    )
+    gate_stats: dict | None = None
+    if avoid_min_support > 0 or clear_syndrome_avoid:
+        if train_cases is None:
+            raise ValueError("train_cases is required when evidence gate is enabled")
+        graph, gate_stats = apply_evidence_gate(
+            graph,
+            train_cases,
+            avoid_min_support=avoid_min_support,
+            clear_syndrome_avoid=clear_syndrome_avoid,
+        )
+
+    proto_resources = {
+        "kb": kb.signature(),
+        "library_path": lib_path,
+        "arms": arms,
+        "include_links": include_links,
+        "link_min_score": link_min_score,
+        "strict_neutral_slot": True,
+    }
+    if gate_stats is not None:
+        proto_resources["avoid_min_support"] = int(avoid_min_support)
+        proto_resources["clear_syndrome_avoid"] = bool(clear_syndrome_avoid)
+    proto = protocol_signature(cfg, proto_resources)
     save_json(out_dir / "protocol.json", proto)
 
     explorer = Explorer(cfg, kb, llm)
@@ -602,6 +618,8 @@ def run_verification(
         "stratified": stratified,
         "usage": llm.usage_snapshot(),
     }
+    if gate_stats is not None:
+        summary["evidence_gate"] = gate_stats
     save_json(out_dir / "results.json", summary)
     save_json(out_dir / "usage.json", llm.usage_snapshot())
     return summary
@@ -684,6 +702,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--arms", default="", help="Comma-separated subset of arms (default: all 7)")
     parser.add_argument("--include_links", choices=["true", "false"], default="true")
     parser.add_argument("--link_min_score", type=float, default=None)
+    parser.add_argument("--avoid_min_support", type=int, default=0)
+    parser.add_argument("--clear_syndrome_avoid", action="store_true", default=False)
     parser.add_argument("--bootstrap", type=int, default=10000)
     parser.add_argument("--set", action="append", default=[])
     args = parser.parse_args(argv)
@@ -717,6 +737,9 @@ def main(argv: list[str] | None = None) -> None:
             include_links=(args.include_links == "true"),
             link_min_score=args.link_min_score,
             bootstrap_samples=args.bootstrap,
+            train_cases=splits["train"] if (args.avoid_min_support > 0 or args.clear_syndrome_avoid) else None,
+            avoid_min_support=args.avoid_min_support,
+            clear_syndrome_avoid=args.clear_syndrome_avoid,
         )
     finally:
         llm.close()
