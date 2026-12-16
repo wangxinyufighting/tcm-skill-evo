@@ -527,3 +527,153 @@ def test_clashing_training_replies_rejected(tmp_path):
                 JSONResult({"rank": [str(n)]}).to_dict())))
     with pytest.raises(ValueError, match="conflicting"):
         compact(tmp_path / "c1", tmp_path / "out", tmp_path / "c2")
+
+
+def test_attribute_program_and_memory_changes():
+    import numpy as np
+    from attribute_case_skills import analyze, decompose
+
+    rows = [replace(r, split="valid", cues=(str(i),)) for i, r in enumerate(samples()[:2])]
+    old = np.array([0., .4])
+    early_with_late_evidence = np.array([.2, .6])
+    late_with_early_evidence = np.array([.2, .2])
+    final = np.array([.6, .4])
+    values = {2112: {"early": old, "observed": old, "late": late_with_early_evidence},
+              12352: {"routed": old},
+              21755: {"early": early_with_late_evidence, "observed": final, "late": final, "static": old,
+                          "fixed": old, "routed": final}}
+    metrics = decompose(rows, values)["effects"]
+    assert metrics["mean_evidence"]["delta"] == pytest.approx(.25)
+    assert metrics["mean_program"]["delta"] == pytest.approx(.05)
+    assert metrics["interaction"]["delta"] == pytest.approx(.1)
+    with pytest.raises(ValueError):
+        analyze(samples(), {}, None)
+
+
+def test_prompt_ablation_removes_guidance_but_keeps_output_schema():
+    from probe_case_skills import instructions, restore
+
+    from tcm_evo.caseskills.credit import ROUTE
+
+    assert "错误观察" in ROUTE and "错误观察" not in instructions()
+    assert "第一条以Q为主" not in instructions()
+    assert instructions().split("输出严格JSON对象")[1] == ROUTE.split("输出严格JSON对象")[1]
+    with pytest.raises(ValueError):
+        restore({})
+
+
+def test_prompt_repeats_use_identical_requests_in_distinct_slots():
+    from repeat_case_skills import CONDITIONS, collect, measure
+
+    class Fake:
+        def __init__(self):
+            self.calls = []
+
+        def chat_json(self, messages, **kwargs):
+            self.calls.append((canonical_json(messages), kwargs["sample_key"]))
+            return JSONResult({"skills": []})
+
+    llm = Fake()
+    slots = collect({"history": "one"}, llm, copies=3)
+    assert len(set(llm.calls)) == 12
+    assert len({m for m, _ in llm.calls}) == 4
+    assert len({k for _, k in llm.calls}) == 3
+    rows = [replace(c, split="valid", target="0", cues=(str(i),)) for i, c in enumerate(samples())]
+    preds = []
+    for slot in slots:
+        for name in CONDITIONS:
+            if name.endswith("feedback"):
+                slot[name]["rank"] = {"source": "Q"}
+        preds.append({name: {c.key: ["甲"] if name.endswith("feedback") else [] for c in rows}
+                      for name in CONDITIONS})
+    report = measure(rows, slots, preds)
+    assert report["effects"]["hints"]["delta"] == 0.
+    assert report["effects"]["feedback"]["ci95"] == pytest.approx([.2, .2])
+    with pytest.raises(ValueError):
+        measure(samples(), slots, preds)
+
+
+@pytest.mark.parametrize("patching", [False, True])
+def test_feedback_pairs_commit_before_reveal_and_resume(tmp_path, patching):
+    from feedback_case_skills import assess, plan
+    from feedback_case_skills import run as learn_pairs
+
+    from tcm_evo.caseskills.counterexample import Counterexamples
+
+    output = tmp_path / "paired"
+    spec = {"source": "Q", "gain": 1, "power": 0, "smooth": .1, "linear": .1, "reciprocal": 0}
+    group = [{"cut": i, "brief": spec, "rich": {**spec, "gain": i/2}} for i in (1, 2, 3)]
+    bank = [group, list(reversed(group))]
+    batches = [samples()[i:i+4] for i in (0, 4, 8)]
+    drafts = {c.key: ["甲", "乙"] for batch in batches[1:] for c in batch}
+
+    class Compare:
+        def __init__(self):
+            self.calls = []
+
+        def chat_json(self, messages, **kwargs):
+            self.calls.append(canonical_json(messages))
+            if kwargs["task"] == "amend":
+                return JSONResult({"skills": [{"lesson": "adjust", "side": "rich", "field": "power", "value": .1}]})
+            feedback = "本轮反馈" in messages[-1]["content"]
+            rule = {"choice": 1 if feedback else 0, "lesson": "new", "cut": 8, "brief": spec, "rich": spec}
+            return JSONResult({"skills": [rule]})
+
+    class Guard:
+        def __init__(self, c, window):
+            self.row, self.window = c, window
+
+        def __getattr__(self, name):
+            if name == "herbs" and self.window > 0:
+                obj = read_json(output / "rollouts" / f"{self.window-1}.json")
+                assert all(self.row.key in a for a in obj["ranks"].values())
+                assert [self.row.cid, self.row.key] in obj["cases"]
+            return getattr(self.row, name)
+
+    def checkpoints(parts):
+        book = Counterexamples(VOCAB)
+        for chunk in parts:
+            for c in chunk:
+                book.observe(c, c.herbs, revealed=True, prediction=[])
+            yield len(book.seen), book, SKILL, {}
+
+    guarded = [[Guard(c, i) for c in chunk] for i, chunk in enumerate(batches)]
+    client, uninterrupted = Compare(), Compare()
+    extra = {"initial": client} if patching else {}
+    learn_pairs(guarded, checkpoints(guarded), drafts, output, bank, client, stop=1, **extra)
+    state, book, past, skill = learn_pairs(guarded, checkpoints(guarded), drafts, output, bank, client, **extra)
+    clean = learn_pairs(batches, checkpoints(batches), drafts, tmp_path / "fresh", bank, uninterrupted,
+                        initial=uninterrupted if patching else None)
+    assert clean[0] == state
+    assert client.calls == uninterrupted.calls
+    assert all(s["feedback"]["choice"] == 1 and s["masked"]["choice"] == 0 for s in state["slots"])
+    assert all(len(s["feedback"]["rules"]) == 4 for s in state["slots"])
+    masked = client.calls[2 if patching else 1]
+    assert "本轮反馈" in client.calls[0] and "本轮反馈" not in masked
+    assert "过去反馈" not in masked
+    future = [replace(c, cid=f"v{c.cid}", split="valid") for c in batches[2]]
+    bare = {c.key: ["甲", "乙"] for c in future}
+    left = plan(book, past, skill, future, bare, state["slots"])
+    right = plan(book, past, skill, [replace(c, target="7") for c in future], bare, state["slots"])
+    assert canonical_json(left) == canonical_json(right)
+    assert len(assess(future, state, left)["blocks"]) == 2
+    with pytest.raises(ValueError):
+        learn_pairs(batches[:-1]+[future], checkpoints(batches), drafts, output, bank, client)
+    with pytest.raises(ValueError):
+        plan(book, past, skill, batches[2], bare, state["slots"])
+    (output / "rollouts/1.json").write_text("{}")
+    with pytest.raises(ValueError, match="rollout"):
+        learn_pairs(guarded, checkpoints(guarded), drafts, output, bank, None, frozen=True, **extra)
+
+
+def test_only_new_bounded_changes_can_alter_a_rule():
+    from feedback_case_skills import changes
+
+    spec = {"source": "Q", "gain": 1, "power": 0, "smooth": .1, "linear": .1, "reciprocal": 0}
+    initial = {"cut": 10, "brief": spec, "rich": spec}
+    edit = {"side": "rich", "field": "power", "value": .3, "lesson": "reason"}
+    rules = changes(initial, JSONResult({"skills": [edit, edit]}))
+    assert rules == [{**initial, "rich": {**spec, "power": .3}}]
+    for move in ({"value": 0}, {"field": "bad"}, {"side": "rich-mismatch"}, {"value": 2}):
+        assert not changes(initial, JSONResult({"skills": [{**edit, **move}]}))
+    assert initial["rich"]["power"] == 0

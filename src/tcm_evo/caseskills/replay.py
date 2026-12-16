@@ -31,7 +31,8 @@ def compact(cache: Path, out: Path, *additional: Path):
 
 
 def contents(cache):
-    schema = {"skills": {"lesson", "evidence", "rank", "center", "errors", "brief", "rich", "cut", "text", "draft"},
+    schema = {"skills": {"lesson", "evidence", "rank", "center", "errors", "brief", "rich", "cut", "text", "draft", "choice",
+                         "side", "field", "value"},
               "rules": {"when", "why", "keep", "also"}}
     db = sqlite3.connect(cache.resolve().as_uri() + "?mode=ro", uri=True)
     try:

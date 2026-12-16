@@ -1,0 +1,406 @@
+{
+  "bootstrap": 10000,
+  "checkpoint": 12352,
+  "conditions": {
+    "guided_empty": {
+      "accepted": 3,
+      "cards": [
+        {
+          "lesson": "Q层扣除同例其他片段已解释的贡献后，信号更独立，在长描述中能避免重复计票；但需控制增益与草稿总量，防止高频标签挤占前五。短句证据稀疏，Q扣减后仍保留的结构信息有限，故给较高增益和草稿权重。",
+          "rank": {
+            "brief": {
+              "gain": 1.6,
+              "linear": 0.1,
+              "power": 0.0,
+              "reciprocal": 0.06,
+              "smooth": 0.05,
+              "source": "Q"
+            },
+            "cut": 16,
+            "rich": {
+              "gain": 1.0,
+              "linear": 0.05,
+              "power": 0.0,
+              "reciprocal": 0.05,
+              "smooth": 0.05,
+              "source": "Q"
+            }
+          }
+        },
+        {
+          "lesson": "低背景药用标签在历史出现率P低时容易被背景平滑淹没，适度幂次补偿可放大其独立证据；但补偿过强会放大错例中的噪声，因此短句用较高补偿和较强证据，长描述用温和补偿并保持草稿低权重。",
+          "rank": {
+            "brief": {
+              "gain": 1.4,
+              "linear": 0.12,
+              "power": 0.45,
+              "reciprocal": 0.05,
+              "smooth": 0.08,
+              "source": "B"
+            },
+            "cut": 40,
+            "rich": {
+              "gain": 0.9,
+              "linear": 0.04,
+              "power": 0.15,
+              "reciprocal": 0.03,
+              "smooth": 0.03,
+              "source": "B"
+            }
+          }
+        },
+        {
+          "lesson": "前瞻胜负显示，仅靠A会把同例重复事实反复相加，仅靠Q又可能纠偏过头；第三条采用A在短句保召回、Q在长描述保独立性的分流，并压低草稿校准，避免短窗高频标签固化。",
+          "rank": {
+            "brief": {
+              "gain": 1.2,
+              "linear": 0.08,
+              "power": 0.25,
+              "reciprocal": 0.04,
+              "smooth": 0.1,
+              "source": "A"
+            },
+            "cut": 20,
+            "rich": {
+              "gain": 1.1,
+              "linear": 0.06,
+              "power": 0.1,
+              "reciprocal": 0.04,
+              "smooth": 0.02,
+              "source": "Q"
+            }
+          }
+        }
+      ],
+      "prompt": "da005981ac71d269926763eacdbf479507ab22aa956b4a2863096e59aca9d693"
+    },
+    "guided_feedback": {
+      "accepted": 3,
+      "cards": [
+        {
+          "lesson": "本轮Q证据在长描述病例中能有效拆开相互覆盖片段，减少同一事实重复计票；短句病例证据少，需保留中等草稿名次信号以免只靠原文波动。",
+          "rank": {
+            "brief": {
+              "gain": 1.25,
+              "linear": 0.08,
+              "power": 0.2,
+              "reciprocal": 0.06,
+              "smooth": 0.04,
+              "source": "Q"
+            },
+            "cut": 32,
+            "rich": {
+              "gain": 1.45,
+              "linear": 0.03,
+              "power": 0.25,
+              "reciprocal": 0.03,
+              "smooth": 0.05,
+              "source": "Q"
+            }
+          }
+        },
+        {
+          "lesson": "前五漏掉中低背景药较多，而高频药误报集中；对低背景药做适度幂次补偿可提升长尾药，同时不宜把背景率压得过低。",
+          "rank": {
+            "brief": {
+              "gain": 1.1,
+              "linear": 0.07,
+              "power": 0.3,
+              "reciprocal": 0.05,
+              "smooth": 0.06,
+              "source": "B"
+            },
+            "cut": 24,
+            "rich": {
+              "gain": 1.3,
+              "linear": 0.04,
+              "power": 0.38,
+              "reciprocal": 0.03,
+              "smooth": 0.08,
+              "source": "B"
+            }
+          }
+        },
+        {
+          "lesson": "结合错例，短主治常被高频背景药挤占，需以更独立的Q层加低频补偿；长主治信息丰富但重复证据多，应降低草稿权重并提高证据增益，避免草稿分盖过原文。",
+          "rank": {
+            "brief": {
+              "gain": 1.15,
+              "linear": 0.06,
+              "power": 0.38,
+              "reciprocal": 0.04,
+              "smooth": 0.05,
+              "source": "Q"
+            },
+            "cut": 40,
+            "rich": {
+              "gain": 1.55,
+              "linear": 0.02,
+              "power": 0.2,
+              "reciprocal": 0.02,
+              "smooth": 0.03,
+              "source": "Q"
+            }
+          }
+        }
+      ],
+      "prompt": "99e897ec8355ae22ff2bad5db072a7c321263a56a27ce79cd0be851bb53a2d95"
+    },
+    "schema_empty": {
+      "accepted": 3,
+      "cards": [
+        {
+          "lesson": "短片段往往只保留单一主诉和关键结果，若统一做多次扣减容易把主证稀释；长片段信息密集，单一来源的额外支持更稳定。",
+          "rank": {
+            "brief": {
+              "gain": 1.15,
+              "linear": 0.03,
+              "power": 0.15,
+              "reciprocal": 0.01,
+              "smooth": 0.06,
+              "source": "A"
+            },
+            "cut": 28,
+            "rich": {
+              "gain": 1.1,
+              "linear": 0.04,
+              "power": 0.1,
+              "reciprocal": 0.01,
+              "smooth": 0.07,
+              "source": "Q"
+            }
+          }
+        },
+        {
+          "lesson": "病例片段越多，共现证据的重复计分越明显；一次共同证据可保留即时信号，低频历史率需适度补偿，长描述则依赖扣除同例解释后的独立信号。",
+          "rank": {
+            "brief": {
+              "gain": 1.05,
+              "linear": 0.05,
+              "power": 0.25,
+              "reciprocal": 0.02,
+              "smooth": 0.05,
+              "source": "B"
+            },
+            "cut": 55,
+            "rich": {
+              "gain": 0.95,
+              "linear": 0.06,
+              "power": 0.2,
+              "reciprocal": 0.02,
+              "smooth": 0.08,
+              "source": "X"
+            }
+          }
+        },
+        {
+          "lesson": "高密度长描述中单一来源容易过拟合，二次扣减可去掉同例其他片段已解释的部分；短病例保留直接支持并少量信任草稿名次，避免历史率偏差放大。",
+          "rank": {
+            "brief": {
+              "gain": 1.2,
+              "linear": 0.04,
+              "power": 0.05,
+              "reciprocal": 0.015,
+              "smooth": 0.04,
+              "source": "A"
+            },
+            "cut": 70,
+            "rich": {
+              "gain": 1.0,
+              "linear": 0.05,
+              "power": 0.3,
+              "reciprocal": 0.025,
+              "smooth": 0.09,
+              "source": "B"
+            }
+          }
+        }
+      ],
+      "prompt": "cba586756651e489a956a07fd327a73a929ba696d606232aab131782ccf9e865"
+    },
+    "schema_feedback": {
+      "accepted": 3,
+      "cards": [
+        {
+          "lesson": "本轮误报集中在甘草、当归、茯苓、人参、白术等高频药，而漏报多为半夏、陈皮、枳壳、芍药、干姜等中频药；逐例共同证据两次核算可压低高频药重复出现带来的虚高，保留独立性信号，适合纠正前五过窄。",
+          "rank": {
+            "brief": {
+              "gain": 1.1,
+              "linear": 0.04,
+              "power": 0.35,
+              "reciprocal": 0.03,
+              "smooth": 0.05,
+              "source": "B"
+            },
+            "cut": 18,
+            "rich": {
+              "gain": 1.25,
+              "linear": 0.06,
+              "power": 0.45,
+              "reciprocal": 0.05,
+              "smooth": 0.08,
+              "source": "B"
+            }
+          }
+        },
+        {
+          "lesson": "同症异方对照显示，单看主治高频药会误把套方当命中，真正换位药多来自同例其余片段；三次共同证据扣除同例已解释贡献后信号更独立，适合在长描述病例中抑制套方、提升漏报中频药。",
+          "rank": {
+            "brief": {
+              "gain": 1.0,
+              "linear": 0.03,
+              "power": 0.25,
+              "reciprocal": 0.02,
+              "smooth": 0.04,
+              "source": "Q"
+            },
+            "cut": 45,
+            "rich": {
+              "gain": 1.15,
+              "linear": 0.05,
+              "power": 0.4,
+              "reciprocal": 0.04,
+              "smooth": 0.06,
+              "source": "Q"
+            }
+          }
+        },
+        {
+          "lesson": "误报量随高频背景药放大，而漏报药背景率较低；以背景出现率做低频补偿并对超长病例折减，可把证据集中在区分度较高的中低频药，同时用少量草稿名次增量稳定排序。",
+          "rank": {
+            "brief": {
+              "gain": 0.9,
+              "linear": 0.02,
+              "power": 0.5,
+              "reciprocal": 0.01,
+              "smooth": 0.03,
+              "source": "A"
+            },
+            "cut": 8,
+            "rich": {
+              "gain": 1.05,
+              "linear": 0.04,
+              "power": 0.6,
+              "reciprocal": 0.03,
+              "smooth": 0.12,
+              "source": "A"
+            }
+          }
+        }
+      ],
+      "prompt": "90c571269145d6d4d7f691f9f9d72d1d10c7dc7cd820a1cb073273429197037b"
+    }
+  },
+  "difference": {
+    "guided_empty": {
+      "ci95": [
+        -0.002260936346701345,
+        0.010014575391613547
+      ],
+      "delta": 0.003958691910499135
+    },
+    "guided_empty_2": {
+      "ci95": [
+        -0.0007422362884547763,
+        0.012036355178883447
+      ],
+      "delta": 0.005507745266781439
+    },
+    "guided_empty_3": {
+      "ci95": [
+        -0.003246819184065325,
+        0.007749179667429584
+      ],
+      "delta": 0.002409638554216831
+    },
+    "guided_feedback_2": {
+      "ci95": [
+        0.0019047241418375437,
+        0.012755519215044971
+      ],
+      "delta": 0.0072289156626506035
+    },
+    "guided_feedback_3": {
+      "ci95": [
+        -0.0026649204194159996,
+        0.004478885114953315
+      ],
+      "delta": 0.0008605851979345824
+    },
+    "schema_empty": {
+      "ci95": [
+        0.0021864073014487614,
+        0.014471333105174991
+      ],
+      "delta": 0.008433734939759019
+    },
+    "schema_empty_2": {
+      "ci95": [
+        0.009046718296733635,
+        0.024134875083770435
+      ],
+      "delta": 0.01652323580034426
+    },
+    "schema_empty_3": {
+      "ci95": [
+        0.003401825982669213,
+        0.01759729272419628
+      ],
+      "delta": 0.010499139414802072
+    },
+    "schema_feedback": {
+      "ci95": [
+        -0.001364655932067612,
+        0.01104984120720111
+      ],
+      "delta": 0.004819277108433717
+    },
+    "schema_feedback_2": {
+      "ci95": [
+        0.0007289512289953375,
+        0.010091892538027072
+      ],
+      "delta": 0.005335628227194522
+    },
+    "schema_feedback_3": {
+      "ci95": [
+        0.007083300327719459,
+        0.020879741727199343
+      ],
+      "delta": 0.013941480206540457
+    }
+  },
+  "evidence": 21755,
+  "groups": 483,
+  "p5": {
+    "guided_empty": 0.38967297762478487,
+    "guided_empty_2": 0.38812392426850256,
+    "guided_empty_3": 0.39122203098106717,
+    "guided_feedback": 0.393631669535284,
+    "guided_feedback_2": 0.3864027538726334,
+    "guided_feedback_3": 0.3927710843373494,
+    "schema_empty": 0.385197934595525,
+    "schema_empty_2": 0.37710843373493974,
+    "schema_empty_3": 0.38313253012048193,
+    "schema_feedback": 0.3888123924268503,
+    "schema_feedback_2": 0.3882960413080895,
+    "schema_feedback_3": 0.37969018932874354
+  },
+  "policy": "First syntactically valid suggestion per prompt, zero when none. Other suggestions diagnostic.",
+  "rows": 1162,
+  "sha256": {
+    "guided_empty": "4d93bfc3c69f8825ae9a5bcf71e70a3bf8eddfd41ca64ec243cdf36437e092a1",
+    "guided_empty_2": "04e9678b07aff3abc2292df8dec3552aa5167d9a75f3d9c2c77b8f9dd0888a27",
+    "guided_empty_3": "a07fc2ec03946a5bd811e68950735fc4788ffb61fb5974df41d4b65bb97c1178",
+    "guided_feedback": "6a77dac06436e10548239b7ecc2300090408b307b7600ee97f09c04c4be7e600",
+    "guided_feedback_2": "b16263a47cf24c2fa2b55d96c13dcef68af55a96e8c46467557732a148c142b1",
+    "guided_feedback_3": "9f1a85172a59f920c7872adbf2e46891b59f208cb88b0de08d2e506cb0f000a8",
+    "schema_empty": "eecb6ed41f248519c0e8739fea98dcaf818b47378a24887a8f6271a666c6656f",
+    "schema_empty_2": "7c5efe568b5bc5cb98c8b533c0eda11d77c3dee98337838344823de3b7cabac7",
+    "schema_empty_3": "bc845a1e11ac48d7bf2012fad9bff33fcc5a147583872a00b67b940de9d9264e",
+    "schema_feedback": "7b5933387fd51b03e9b6ffaf757699cb3a03d0ee68e4d9cf095045c0fef7f6d9",
+    "schema_feedback_2": "177beba043454118d97792f4e91b84cd9afd7beb84d10b159e82753770715562",
+    "schema_feedback_3": "79376f328fb528e6a7d99d6ec840aa6a0eff3dcc6691c252ed37d6e3965217c4"
+  },
+  "split": "valid"
+}
