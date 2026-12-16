@@ -67,14 +67,18 @@ foreach ($domain in "original", "extended") {
   python scripts/bench_readings.py score --scope sdpr --domain $domain --split test --out $report
   python scripts/check_sdpr_metrics.py --domain $domain --out $report
   python scripts/analyze_readings.py --domain $domain --out $report
+  python scripts/diagnose_updates.py --domain $domain --out $report
 }
 python scripts/bench_readings.py score --scope unmapped --domain unmapped --split unmapped --out $report
 python scripts/analyze_readings.py --domain unmapped --out $report
+python scripts/diagnose_updates.py --domain unmapped --out $report
 python scripts/plot_readings.py --out $report
 ```
 
 * 锁定文件记录程序、统计来源、学习状态、主次端点、代码与草稿散列。锁定后预测步骤核对同一版本。两份锁定文件分别覆盖已有 SDPR 划分和无症状词留出集。所有比较读取同一份逐例提交，按各自训练语料确定高频标签。
 * `scripts/check_sdpr_metrics.py` 要求 SDPR 源文件和测试 ID 文件与指定提交的 LF 散列完全相同。只加载作者的 test、dcg_at_k 和 ndcg_at_k 三个函数，绕过全局训练图初始化。适配 NumPy 2 中已删除的 asfarray，原函数体不变。冻结排名通过模拟打分矩阵输入，未填位置给不在参考词表内的独立编号，不按词表顺序补齐。正向验证比较 P、R、NDCG、R-MRR 在 K 为 5 和 20 时的全部结果，容许绝对误差小于 10⁻¹⁰。
 * 组内贡献分解和三顺序差值由 analyze_readings.py 读取固定排名计算。绘图只使用已汇总的表格，需要微软雅黑、思源黑体或另一种受支持的中文字体。
+* diagnose_updates.py 对已计分的预测做事后分析。它核对训练状态、查询标签和排名摘要，给出相同输入约束下的逐行精确率上限、候选取代现任之前及之后的差值，以及相对首个被采用版本的前五换位。对扩展条件还需原训练量的测试报告，用于同一批病例上的配对比较。额外分析不参与选择方案。
+* 如需重建新训练的离线重放包，在两组都训练结束后执行 `python scripts/audit_readings.py --scope unmapped --out $report --export`。两个范围合并导出，本次共有 2,622 个不同请求键。新实验应在独立缓存中进行。
 * 对第三方提供者可能产生的传输异常，恢复原命令即可利用缓存。模型已完成的无效草稿计空，不重抽。原始划分有 1 种无效输入。训练草稿与评价草稿的请求分开缓存。
 * 全量离线测试沿用[旧 SDK 兼容配置](../reproduce.md#显式反馈的独立验证)。本轮新增用例单独运行 `python -m pytest -q tests/test_case_readings.py`。
