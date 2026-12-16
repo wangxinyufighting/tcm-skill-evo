@@ -1,0 +1,2270 @@
+{
+  "code": {
+    "bench_hba.py": "834530a82f6fa2a1fe9acd8d9f58119b9bb04935e80f9ad6874437c76863d2ea",
+    "credit.py": "030cbf20473e0e6dac39b3c04c6144966d1661c8113732443310041616cb3a83",
+    "exchange.py": "3b7168fca630c89c25df034d61fdf57e7c62c6f378712986957fd7e3cc86ea17",
+    "hba_cases.py": "7764f28cdac9f95cf57eb800d06e7d6caee0876b9e68c3b338a26795d1b2fdde",
+    "learn_hba.py": "15567239cad711eddac11cbb86ab49c34e583acd1e6c6f16910b8aed4e78ba50",
+    "readings.py": "d3f86820df738fb30a0b477bbec6d775c19c5e1034de0cc2cc11765aac01f494"
+  },
+  "controls": [
+    "LR",
+    "text_knn10",
+    "text_knn50"
+  ],
+  "dataset": {
+    "data": "6c447b7f23cbfd49a7548b4a74c72ca156a6833b882ecb0f5aed820637cfcb6d",
+    "herb": {
+      "ids": 811,
+      "mapping": "ca51c34eef1be15d4cec64607eb7d0df6657cf3c28e8e2856820127b94f156b9",
+      "previous_nonzero": 810,
+      "same": 0
+    },
+    "inputs": "ca0f7137096e0e054c1c4c9b5e8fc15e4811c3ef0b3777c9de6f4541c48ebab4",
+    "n": 33765,
+    "seeds": {
+      "1234": {
+        "test": {
+          "ids": "56ec8380472f3e19904b3e729064a1adb0ec084bf5fe32d21ae1597ed4ccf2c7",
+          "labels": "2a09086dba3c119ab94f3249e0a8a60f7974458a113d29f81281dcb2d00d5b8f",
+          "n": 6753
+        },
+        "train": {
+          "ids": "59b212c420e1acb7473a6b0f4ed544d7f479081efe3c5b7337c4d6ecd894c13a",
+          "labels": "a54bf09429d9cc0d34c54e92784c2b5926a1e0428fdac0f45f9cd4e73a07238e",
+          "n": 20259
+        },
+        "valid": {
+          "ids": "1715908368240dc45cea79dc85376201990278cee2229e505327b03977506c32",
+          "labels": "f3ff422b58be69033dd0b37c9ae7dd8fe31e75da77cc62fde68c49892bec99d4",
+          "n": 6753
+        }
+      },
+      "2024": {
+        "test": {
+          "ids": "9d0d4fd199aa4c6737a7a65d3c748acaf1b2f42bba233180ec0ab5add9c21d7b",
+          "labels": "82cec75e66a65dca6cccfa6aeba7fac964abf9746a6a07eee9fb56b872b3ca27",
+          "n": 6753
+        },
+        "train": {
+          "ids": "81c5ef109d70215525aa38b7513581ef5973d6ff39e4e16127f497d6106375fd",
+          "labels": "799c751f3d255edeec21f3cd44db8754434932a880471da3aac24bb65de3fd02",
+          "n": 20259
+        },
+        "valid": {
+          "ids": "06639160c675d4b74bda49e6756db0198e591482d7124e01f7ad1eedca68f0b1",
+          "labels": "6c294b363170431f3739e16570372aa392aa7f04d7ad59119b790e566e9aa55c",
+          "n": 6753
+        }
+      },
+      "3407": {
+        "test": {
+          "ids": "fd01d87395b4cda20dc6756b15b289720beca78ee35e15ac0dcffd0650b9433a",
+          "labels": "0dd1748931dcab0739ef351e8e30b49f2a83a6aea64a04f84e3f527d1b2e6ef5",
+          "n": 6753
+        },
+        "train": {
+          "ids": "38a8b77ea23f7d4c6b8d245aeb1772edb2dd6edb5f0d9e4cb0bc3619455e1c6b",
+          "labels": "9017f15f0c828f76eecd3fce4476650981663857b9f6b20fabd236502ac46571",
+          "n": 20259
+        },
+        "valid": {
+          "ids": "aafcddd926ce115bc70f3e54937004db851a6643ebd1276a6dd47629e5763acd",
+          "labels": "a7c935f09317d18cb968c161cf0b51469e5c25294695065c7ff5bbac2e8a3e23",
+          "n": 6753
+        }
+      },
+      "42": {
+        "test": {
+          "ids": "7264bf050dd3974c1a52caa8a62723bd7edbfdccda83e182ee5c94f41097e1f4",
+          "labels": "53617e3b02dc22b8b3e352145b6fa68ef402631c9688b492beb92530bb64e166",
+          "n": 6753
+        },
+        "train": {
+          "ids": "ba837ac44d5f2c8d46e1cc15d081a4d1b78fdad6489d9a7b4ecf5cac69655ca6",
+          "labels": "47a5e537eada09e99482f8a9c1cc1ebb71e305cae7ea2b27ea27dcd4610ff3bd",
+          "n": 20259
+        },
+        "valid": {
+          "ids": "57a248d5246857e51d0f1aa833ab3fc49f997d7f3c6255465746836a6e495ff1",
+          "labels": "2bbfc28f7d1f53ec469fa689c6656e744834972bd36afaa31810b27c7ebc2e4f",
+          "n": 6753
+        }
+      },
+      "777": {
+        "test": {
+          "ids": "2b4b43d8301a5bd15ec073099f44a76d4f83d905a9bc60ab66ef5dc592ba1608",
+          "labels": "fd19cdf85111f407b0abb65af63243e625f051f8860626259be4405884b81f4e",
+          "n": 6753
+        },
+        "train": {
+          "ids": "e72ebc4b642111d9edc79da806bf59ffae619a0867e67bf0904a5045bfa3327a",
+          "labels": "4ed05ea87e9db745c9b6d7f65d37aecee5e319179045660744ef0b2c66519c4b",
+          "n": 20259
+        },
+        "valid": {
+          "ids": "2015f44290d0fc16086c2ec050bf3affcc025a2f58697da9ff28f076841c6a3c",
+          "labels": "2640d079dcb23f9357427b76065e1ba974f6693479930e1cc0a665fbdd1fb9ee",
+          "n": 6753
+        }
+      }
+    },
+    "source": "ea41febe2b629f0ac20f146a8a42bdc30e600a217f6459303a7ae480e3d661bd",
+    "symptom": {
+      "ids": 390,
+      "mapping": "c50741f87dda9645e98afd30ef9359ffbd59478397a867fe34db63ca0b9b71ba",
+      "previous_nonzero": 389,
+      "same": 0
+    },
+    "vocab": "39f985795cf7ae73a1f5eed5f90ce557a7b30d05e5a0f4f3f1206e5cfe2c193b"
+  },
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "primary": "agent mean row P@5",
+  "runs": {
+    "1234": {
+      "practice": 4096,
+      "prefix": 16163,
+      "programs": {
+        "agent": {
+          "brief": {
+            "contrast": 0.08,
+            "gain": 1.2,
+            "power": 0.36,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "high（power=0.16）在本次探测中 P@5=38.0088、P@20=20.3367，均为最高，但长尾前五占比 15.1684 低于起点 15.2269，直接采用会伤害长尾；low（power=0.48）长尾最高 17.2767，却牺牲 P@5。为纠正此冲突，保留 uniform 的三类票并小幅提高 power 至 0.36，试图在低频长尾与高频精度之间折中；同时用 contrast=0.08 轻微奖励见解不一，以检验是否能在不损长尾下增加前五净改善。",
+          "rich": {
+            "contrast": 0.08,
+            "gain": 1.2,
+            "power": 0.36,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "first": {
+          "brief": {
+            "contrast": 0.08,
+            "gain": 1.2,
+            "power": 0.36,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "high（power=0.16）在本次探测中 P@5=38.0088、P@20=20.3367，均为最高，但长尾前五占比 15.1684 低于起点 15.2269，直接采用会伤害长尾；low（power=0.48）长尾最高 17.2767，却牺牲 P@5。为纠正此冲突，保留 uniform 的三类票并小幅提高 power 至 0.36，试图在低频长尾与高频精度之间折中；同时用 contrast=0.08 轻微奖励见解不一，以检验是否能在不损长尾下增加前五净改善。",
+          "rich": {
+            "contrast": 0.08,
+            "gain": 1.2,
+            "power": 0.36,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "masked": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "目前没有任何真实参考或得分反馈；为避免在未知分布上过度拟合，先提出一个直接测试多视角合并的稳健基线。它把连续片段、有序字对和前后半位置三种证据等权投票，并沿用起点参数。若本轮结果优于起点，说明有序字对和位置信息有增量；若下降，则说明噪声或重叠线索未扣干净，应回到连续片段或降低权重。该程序不依赖具体病例或药名，并保留长尾标签的低背景补偿。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "relaxed": {
+          "brief": {
+            "contrast": 0.12,
+            "gain": 1.4,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "high（power=0.16）的 P@5=34.6706 和 P@20=18.8653 均较高，但长尾=10.4246 明显低于起点；low（power=0.48）长尾=13.06 最高但 P@5 较低。为同时兼顾高频精度与长尾，采用 uniform 票，power 取中间值 0.32，并将 gain 提高至 1.4 以增强证据强度，使高背景标签的分数提升更明显，同时用 contrast=0.12 奖励三类阅读的差异，尝试复制 disagree 的稳健性。此程序检验提高 gain 与差异奖励能否在不降长尾的前提下增加前五净改善。",
+          "rich": {
+            "contrast": 0.12,
+            "gain": 1.4,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "span": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "uniform": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "queries": "b047c2bd21fe2c81bbd78056f65f0651073b93a0e8ca992b54c2e0ff9b918303",
+      "traces": {
+        "hidden": {
+          "active": "v01",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1240,
+                  2676,
+                  520
+                ],
+                "uniform": [
+                  1284,
+                  2759,
+                  552
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1114,
+                  2505,
+                  374
+                ],
+                "uniform": [
+                  1164,
+                  2587,
+                  397
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1205,
+                  2600,
+                  422
+                ],
+                "uniform": [
+                  1227,
+                  2651,
+                  440
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1202,
+                  2717,
+                  426
+                ],
+                "uniform": [
+                  1235,
+                  2792,
+                  457
+                ],
+                "v01": [
+                  1235,
+                  2792,
+                  457
+                ]
+              },
+              "loose": "v01",
+              "n": 683,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1229,
+                  2767,
+                  495
+                ],
+                "uniform": [
+                  1295,
+                  2857,
+                  526
+                ],
+                "v01": [
+                  1295,
+                  2857,
+                  526
+                ]
+              },
+              "loose": "v01",
+              "n": 682,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1019,
+                  2290,
+                  373
+                ],
+                "uniform": [
+                  1041,
+                  2342,
+                  378
+                ],
+                "v01": [
+                  1041,
+                  2342,
+                  378
+                ]
+              },
+              "loose": "v01",
+              "n": 682,
+              "relaxed": "v01",
+              "selected": "v01"
+            }
+          ],
+          "state": "7240fa8e040b3a28d2fef9c335f395e16b43b42a95144d8820ee4069229bb25c",
+          "valid": 12
+        },
+        "shown": {
+          "active": "v02",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1240,
+                  2676,
+                  520
+                ],
+                "uniform": [
+                  1284,
+                  2759,
+                  552
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1114,
+                  2505,
+                  374
+                ],
+                "uniform": [
+                  1164,
+                  2587,
+                  397
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1205,
+                  2600,
+                  422
+                ],
+                "uniform": [
+                  1227,
+                  2651,
+                  440
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v02",
+              "selected": "v02"
+            },
+            {
+              "active": "v02",
+              "hits": {
+                "start": [
+                  1202,
+                  2717,
+                  426
+                ],
+                "uniform": [
+                  1235,
+                  2792,
+                  457
+                ],
+                "v02": [
+                  1235,
+                  2789,
+                  476
+                ]
+              },
+              "loose": "v02",
+              "n": 683,
+              "relaxed": "v02",
+              "selected": "v02"
+            },
+            {
+              "active": "v02",
+              "hits": {
+                "start": [
+                  1229,
+                  2767,
+                  495
+                ],
+                "uniform": [
+                  1295,
+                  2857,
+                  526
+                ],
+                "v02": [
+                  1286,
+                  2858,
+                  540
+                ]
+              },
+              "loose": "v02",
+              "n": 682,
+              "relaxed": "v05",
+              "selected": "v02"
+            },
+            {
+              "active": "v02",
+              "hits": {
+                "start": [
+                  1019,
+                  2290,
+                  373
+                ],
+                "uniform": [
+                  1041,
+                  2342,
+                  378
+                ],
+                "v02": [
+                  1035,
+                  2350,
+                  391
+                ],
+                "v05": [
+                  1045,
+                  2321,
+                  407
+                ]
+              },
+              "loose": "v05",
+              "n": 682,
+              "relaxed": "v05",
+              "selected": "v02"
+            }
+          ],
+          "state": "834395dd035e737195393d300f0b0c584e7762367b9aeaedc9335096af0c0751",
+          "valid": 11
+        }
+      }
+    },
+    "2024": {
+      "practice": 4096,
+      "prefix": 16163,
+      "programs": {
+        "agent": {
+          "brief": {
+            "contrast": -0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              7,
+              8,
+              5
+            ]
+          },
+          "cut": 120,
+          "lesson": "disagree在uniform基础上P@5由41.14降到41.05，但P@20由22.25升到22.31，长尾由16.19升到16.31；high的power=0.16使长尾降到14.64，说明低背景补偿不可丢。故保留power=0.32，加入contrast=-0.18测试‘一致阅读’相反假设，同时提高有序字对票权以强调跨位置共现，并设置cut=120使连续片段数不超过120时用brief、否则用rich，检验证据量对票权分配的影响。此方案保留长尾并尝试与disagree相反的假设。",
+          "rich": {
+            "contrast": -0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              3,
+              4,
+              3
+            ]
+          }
+        },
+        "first": {
+          "brief": {
+            "contrast": -0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              7,
+              8,
+              5
+            ]
+          },
+          "cut": 120,
+          "lesson": "disagree在uniform基础上P@5由41.14降到41.05，但P@20由22.25升到22.31，长尾由16.19升到16.31；high的power=0.16使长尾降到14.64，说明低背景补偿不可丢。故保留power=0.32，加入contrast=-0.18测试‘一致阅读’相反假设，同时提高有序字对票权以强调跨位置共现，并设置cut=120使连续片段数不超过120时用brief、否则用rich，检验证据量对票权分配的影响。此方案保留长尾并尝试与disagree相反的假设。",
+          "rich": {
+            "contrast": -0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              3,
+              4,
+              3
+            ]
+          }
+        },
+        "masked": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "目前没有任何真实参考或得分反馈；为避免在未知分布上过度拟合，先提出一个直接测试多视角合并的稳健基线。它把连续片段、有序字对和前后半位置三种证据等权投票，并沿用起点参数。若本轮结果优于起点，说明有序字对和位置信息有增量；若下降，则说明噪声或重叠线索未扣干净，应回到连续片段或降低权重。该程序不依赖具体病例或药名，并保留长尾标签的低背景补偿。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "relaxed": {
+          "brief": {
+            "contrast": -0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              7,
+              8,
+              5
+            ]
+          },
+          "cut": 120,
+          "lesson": "disagree在uniform基础上P@5由41.14降到41.05，但P@20由22.25升到22.31，长尾由16.19升到16.31；high的power=0.16使长尾降到14.64，说明低背景补偿不可丢。故保留power=0.32，加入contrast=-0.18测试‘一致阅读’相反假设，同时提高有序字对票权以强调跨位置共现，并设置cut=120使连续片段数不超过120时用brief、否则用rich，检验证据量对票权分配的影响。此方案保留长尾并尝试与disagree相反的假设。",
+          "rich": {
+            "contrast": -0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              3,
+              4,
+              3
+            ]
+          }
+        },
+        "span": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "uniform": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "queries": "820cffd92ac5b5184e61fbf9dcfd943fdb68ce4e580084f024e283eeb98d9df8",
+      "traces": {
+        "hidden": {
+          "active": "v01",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1329,
+                  2984,
+                  510
+                ],
+                "uniform": [
+                  1405,
+                  3040,
+                  553
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1324,
+                  2852,
+                  437
+                ],
+                "uniform": [
+                  1368,
+                  2918,
+                  468
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1289,
+                  2751,
+                  458
+                ],
+                "uniform": [
+                  1340,
+                  2798,
+                  485
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1075,
+                  2484,
+                  424
+                ],
+                "uniform": [
+                  1111,
+                  2533,
+                  460
+                ],
+                "v01": [
+                  1111,
+                  2533,
+                  460
+                ]
+              },
+              "loose": "v01",
+              "n": 683,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1195,
+                  2653,
+                  422
+                ],
+                "uniform": [
+                  1263,
+                  2715,
+                  461
+                ],
+                "v01": [
+                  1263,
+                  2715,
+                  461
+                ]
+              },
+              "loose": "v01",
+              "n": 682,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1051,
+                  2376,
+                  435
+                ],
+                "uniform": [
+                  1060,
+                  2434,
+                  430
+                ],
+                "v01": [
+                  1060,
+                  2434,
+                  430
+                ]
+              },
+              "loose": "v01",
+              "n": 682,
+              "relaxed": "v01",
+              "selected": "v01"
+            }
+          ],
+          "state": "be658fc06ed5f7242d18a9273259e50af656f391447b432e67270491dff840e4",
+          "valid": 12
+        },
+        "shown": {
+          "active": "v03",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1329,
+                  2984,
+                  510
+                ],
+                "uniform": [
+                  1405,
+                  3040,
+                  553
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1324,
+                  2852,
+                  437
+                ],
+                "uniform": [
+                  1368,
+                  2918,
+                  468
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1289,
+                  2751,
+                  458
+                ],
+                "uniform": [
+                  1340,
+                  2798,
+                  485
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1075,
+                  2484,
+                  424
+                ],
+                "uniform": [
+                  1111,
+                  2533,
+                  460
+                ],
+                "v03": [
+                  1122,
+                  2519,
+                  465
+                ]
+              },
+              "loose": "v03",
+              "n": 683,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1195,
+                  2653,
+                  422
+                ],
+                "uniform": [
+                  1263,
+                  2715,
+                  461
+                ],
+                "v03": [
+                  1266,
+                  2703,
+                  466
+                ]
+              },
+              "loose": "v03",
+              "n": 682,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1051,
+                  2376,
+                  435
+                ],
+                "uniform": [
+                  1060,
+                  2434,
+                  430
+                ],
+                "v03": [
+                  1050,
+                  2406,
+                  429
+                ]
+              },
+              "loose": "v03",
+              "n": 682,
+              "relaxed": "v03",
+              "selected": "v03"
+            }
+          ],
+          "state": "05f10ca5725dbe263cf0cfdf42447e5668c49e118c7e1698798e4156d4f32dd8",
+          "valid": 9
+        }
+      }
+    },
+    "3407": {
+      "practice": 4096,
+      "prefix": 16163,
+      "programs": {
+        "agent": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.4,
+            "votes": [
+              2,
+              1,
+              1
+            ]
+          },
+          "cut": 100,
+          "lesson": "本轮high的P@5最高（37.19）而长尾最低（14.93），low把长尾抬到17.72而P@5跌到36.43：支持在P较高时把增益向低背景标签补偿，但不能走到low。故取中间偏低power=0.40，并比uniform略提高gain到1.3；保留等权三读和连续片段优先的cut，防止偏科。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.3,
+            "power": 0.4,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "first": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.4,
+            "votes": [
+              2,
+              1,
+              1
+            ]
+          },
+          "cut": 100,
+          "lesson": "本轮high的P@5最高（37.19）而长尾最低（14.93），low把长尾抬到17.72而P@5跌到36.43：支持在P较高时把增益向低背景标签补偿，但不能走到low。故取中间偏低power=0.40，并比uniform略提高gain到1.3；保留等权三读和连续片段优先的cut，防止偏科。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.3,
+            "power": 0.4,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "masked": {
+          "brief": {
+            "contrast": 0.2,
+            "gain": 1.3,
+            "power": 0.24,
+            "votes": [
+              2,
+              1,
+              3
+            ]
+          },
+          "cut": 60,
+          "lesson": "本程序执行与‘一致意见更可靠’相反的假设：用正contrast奖励三种阅读之间见解差异大的标签，并用前后半位置阅读补充序列位置信息。它把位置阅读权重设得较高，同时降低低背景补偿以检验是否只是高频标签被增强。若结果优于基线，说明差异性和位置信号有价值；若失败，说明一致性或低背景补偿更关键，应转向负contrast或恢复连续片段主导。该程序同样不记录病例或药名，并可处理未见主治。",
+          "rich": {
+            "contrast": 0.2,
+            "gain": 1.3,
+            "power": 0.24,
+            "votes": [
+              2,
+              2,
+              3
+            ]
+          }
+        },
+        "relaxed": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.3,
+            "power": 0.36,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "本轮反馈显示：half在P@5上最高（37.83）但长尾仅11.30，gap在长尾上最好（13.06）但P@5低于起点，说明单一阅读偏科。uniform把P@5提到38.30、双窗均升，但仍未达到v02（38.42/20.64/13.00），且长尾只有12.21。v02的P@5与disagree持平、P@20最高、长尾高于uniform且高于agree，因此本程序保留v02的cut=100与rich三读等权，但把brief的连续片段权重从2降到1，使短时也能利用gap与half的证据，同时将power略降至0.36以在长尾与高频之间取折中，gain保持1.3，contrast保持0，避免因本轮agree/disagree只差0.03/0.05而过度调整。此改动试图纠正v02在长尾上不如low（13.85）的失败，又保留其双窗优势。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.3,
+            "power": 0.36,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "span": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "uniform": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "queries": "4e395a785172b8c1595dbf825567a35f893e37f87cfa83324301183f437c04f4",
+      "traces": {
+        "hidden": {
+          "active": "v03",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1238,
+                  2666,
+                  548
+                ],
+                "uniform": [
+                  1263,
+                  2736,
+                  560
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1241,
+                  2738,
+                  369
+                ],
+                "uniform": [
+                  1308,
+                  2813,
+                  417
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1165,
+                  2544,
+                  468
+                ],
+                "uniform": [
+                  1182,
+                  2612,
+                  480
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1141,
+                  2682,
+                  397
+                ],
+                "uniform": [
+                  1177,
+                  2711,
+                  425
+                ],
+                "v03": [
+                  1171,
+                  2727,
+                  408
+                ]
+              },
+              "loose": "v03",
+              "n": 683,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1092,
+                  2488,
+                  426
+                ],
+                "uniform": [
+                  1115,
+                  2540,
+                  435
+                ],
+                "v03": [
+                  1120,
+                  2532,
+                  427
+                ]
+              },
+              "loose": "v03",
+              "n": 682,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1240,
+                  2716,
+                  439
+                ],
+                "uniform": [
+                  1278,
+                  2822,
+                  469
+                ],
+                "v03": [
+                  1262,
+                  2815,
+                  447
+                ]
+              },
+              "loose": "v03",
+              "n": 682,
+              "relaxed": "v01",
+              "selected": "v03"
+            }
+          ],
+          "state": "7244e6563577ec848e4d537de3a1ba70190360c288e6bb948dbe9085f40c06a4",
+          "valid": 12
+        },
+        "shown": {
+          "active": "v02",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1238,
+                  2666,
+                  548
+                ],
+                "uniform": [
+                  1263,
+                  2736,
+                  560
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1241,
+                  2738,
+                  369
+                ],
+                "uniform": [
+                  1308,
+                  2813,
+                  417
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1165,
+                  2544,
+                  468
+                ],
+                "uniform": [
+                  1182,
+                  2612,
+                  480
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v02",
+              "selected": "v02"
+            },
+            {
+              "active": "v02",
+              "hits": {
+                "start": [
+                  1141,
+                  2682,
+                  397
+                ],
+                "uniform": [
+                  1177,
+                  2711,
+                  425
+                ],
+                "v02": [
+                  1156,
+                  2720,
+                  448
+                ]
+              },
+              "loose": "v02",
+              "n": 683,
+              "relaxed": "v04",
+              "selected": "v02"
+            },
+            {
+              "active": "v02",
+              "hits": {
+                "start": [
+                  1092,
+                  2488,
+                  426
+                ],
+                "uniform": [
+                  1115,
+                  2540,
+                  435
+                ],
+                "v02": [
+                  1112,
+                  2536,
+                  459
+                ],
+                "v04": [
+                  1113,
+                  2524,
+                  462
+                ]
+              },
+              "loose": "v04",
+              "n": 682,
+              "relaxed": "v04",
+              "selected": "v02"
+            },
+            {
+              "active": "v02",
+              "hits": {
+                "start": [
+                  1240,
+                  2716,
+                  439
+                ],
+                "uniform": [
+                  1278,
+                  2822,
+                  469
+                ],
+                "v02": [
+                  1261,
+                  2796,
+                  491
+                ],
+                "v04": [
+                  1273,
+                  2814,
+                  500
+                ]
+              },
+              "loose": "v04",
+              "n": 682,
+              "relaxed": "v04",
+              "selected": "v02"
+            }
+          ],
+          "state": "c8de958eec2f465e104c491e718c6b93d0b747674c01229a53f91986e0bc2011",
+          "valid": 12
+        }
+      }
+    },
+    "42": {
+      "practice": 4128,
+      "prefix": 16131,
+      "programs": {
+        "agent": {
+          "brief": {
+            "contrast": 0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "相反证据显示high虽前五更高却显著压低长尾，因此不盲追高分段；disagree的前五与长尾同时不差，说明适度奖励阅读间差异可能捕获互补线索。尝试在均匀票型上加入正向contrast，保持相同幂补偿，cut=0走rich以防短处方的连续片段数限制误切换。",
+          "rich": {
+            "contrast": 0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "first": {
+          "brief": {
+            "contrast": 0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "相反证据显示high虽前五更高却显著压低长尾，因此不盲追高分段；disagree的前五与长尾同时不差，说明适度奖励阅读间差异可能捕获互补线索。尝试在均匀票型上加入正向contrast，保持相同幂补偿，cut=0走rich以防短处方的连续片段数限制误切换。",
+          "rich": {
+            "contrast": 0.18,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "masked": {
+          "brief": {
+            "contrast": 0.2,
+            "gain": 1.3,
+            "power": 0.24,
+            "votes": [
+              2,
+              1,
+              3
+            ]
+          },
+          "cut": 60,
+          "lesson": "本程序执行与‘一致意见更可靠’相反的假设：用正contrast奖励三种阅读之间见解差异大的标签，并用前后半位置阅读补充序列位置信息。它把位置阅读权重设得较高，同时降低低背景补偿以检验是否只是高频标签被增强。若结果优于基线，说明差异性和位置信号有价值；若失败，说明一致性或低背景补偿更关键，应转向负contrast或恢复连续片段主导。该程序同样不记录病例或药名，并可处理未见主治。",
+          "rich": {
+            "contrast": 0.2,
+            "gain": 1.3,
+            "power": 0.24,
+            "votes": [
+              2,
+              2,
+              3
+            ]
+          }
+        },
+        "relaxed": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "当前禁用start，依据uniform比start在前五、前二十均更高，说明连续片段之外的相距字对和位置片段也有稳定互补信号。先保留连续片段为主导，再给三种阅读各1票，避免某一新线索压过原有连续片段；cut=0始终走rich以优先覆盖长处方，但保留平衡票型。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "span": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "uniform": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "queries": "d15435ef4acca9b1ff51bd8360372d43214828e2a0e77c6496861f6370df24c7",
+      "traces": {
+        "hidden": {
+          "active": "v03",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1309,
+                  2817,
+                  505
+                ],
+                "uniform": [
+                  1333,
+                  2893,
+                  511
+                ]
+              },
+              "loose": "start",
+              "n": 688,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1253,
+                  2787,
+                  415
+                ],
+                "uniform": [
+                  1274,
+                  2872,
+                  433
+                ]
+              },
+              "loose": "start",
+              "n": 688,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1180,
+                  2695,
+                  407
+                ],
+                "uniform": [
+                  1238,
+                  2766,
+                  446
+                ]
+              },
+              "loose": "start",
+              "n": 688,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1188,
+                  2732,
+                  377
+                ],
+                "uniform": [
+                  1237,
+                  2756,
+                  419
+                ],
+                "v03": [
+                  1221,
+                  2786,
+                  392
+                ]
+              },
+              "loose": "v03",
+              "n": 688,
+              "relaxed": "v01",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1120,
+                  2537,
+                  428
+                ],
+                "uniform": [
+                  1142,
+                  2570,
+                  445
+                ],
+                "v01": [
+                  1142,
+                  2570,
+                  445
+                ],
+                "v03": [
+                  1137,
+                  2570,
+                  430
+                ]
+              },
+              "loose": "v01",
+              "n": 688,
+              "relaxed": "v01",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1179,
+                  2616,
+                  491
+                ],
+                "uniform": [
+                  1231,
+                  2660,
+                  512
+                ],
+                "v01": [
+                  1231,
+                  2660,
+                  512
+                ],
+                "v03": [
+                  1237,
+                  2674,
+                  508
+                ]
+              },
+              "loose": "v01",
+              "n": 688,
+              "relaxed": "v01",
+              "selected": "v03"
+            }
+          ],
+          "state": "622f7a6eca0ee2f749a1fc52a3aceed28cb2ee90e541c235465bfd414a666d6e",
+          "valid": 12
+        },
+        "shown": {
+          "active": "v03",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1309,
+                  2817,
+                  505
+                ],
+                "uniform": [
+                  1333,
+                  2893,
+                  511
+                ]
+              },
+              "loose": "start",
+              "n": 688,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1253,
+                  2787,
+                  415
+                ],
+                "uniform": [
+                  1274,
+                  2872,
+                  433
+                ]
+              },
+              "loose": "start",
+              "n": 688,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1180,
+                  2695,
+                  407
+                ],
+                "uniform": [
+                  1238,
+                  2766,
+                  446
+                ]
+              },
+              "loose": "start",
+              "n": 688,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1188,
+                  2732,
+                  377
+                ],
+                "uniform": [
+                  1237,
+                  2756,
+                  419
+                ],
+                "v03": [
+                  1227,
+                  2794,
+                  420
+                ]
+              },
+              "loose": "v03",
+              "n": 688,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1120,
+                  2537,
+                  428
+                ],
+                "uniform": [
+                  1142,
+                  2570,
+                  445
+                ],
+                "v03": [
+                  1134,
+                  2564,
+                  451
+                ]
+              },
+              "loose": "v03",
+              "n": 688,
+              "relaxed": "v06",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1179,
+                  2616,
+                  491
+                ],
+                "uniform": [
+                  1231,
+                  2660,
+                  512
+                ],
+                "v03": [
+                  1231,
+                  2667,
+                  528
+                ],
+                "v06": [
+                  1229,
+                  2655,
+                  514
+                ]
+              },
+              "loose": "v06",
+              "n": 688,
+              "relaxed": "v01",
+              "selected": "v03"
+            }
+          ],
+          "state": "d5523fe15f37d393e53507cec50fed0a73c731c39b9152fb20cf80b1cfcf9af8",
+          "valid": 11
+        }
+      }
+    },
+    "777": {
+      "practice": 4096,
+      "prefix": 16163,
+      "programs": {
+        "agent": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.45,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "固定探测显示联合线索（uniform）显著优于起点（连续片段），且低背景补偿（low）在长尾非高频前20比例上最高（18.36%）。因此采用三类证据等权投票，并适度提高低背景补偿（power=0.45），以兼顾前五与前二十，同时保留长尾。尝试纠正起点只依赖连续片段的偏差，并保留长尾标签。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.45,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "first": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.45,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "固定探测显示联合线索（uniform）显著优于起点（连续片段），且低背景补偿（low）在长尾非高频前20比例上最高（18.36%）。因此采用三类证据等权投票，并适度提高低背景补偿（power=0.45），以兼顾前五与前二十，同时保留长尾。尝试纠正起点只依赖连续片段的偏差，并保留长尾标签。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.45,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "masked": {
+          "brief": {
+            "contrast": 0.15,
+            "gain": 1.05,
+            "power": 0.38,
+            "votes": [
+              2,
+              3,
+              3
+            ]
+          },
+          "cut": 0,
+          "lesson": "此支刻意与‘连续片段主导’相反，但仍保留连续片段作为基础：将连续片段与有序字对设为接近票数，并把位置阅读提高到1，检验多视角在未见主治上是否有独立价值；正contrast奖励三种阅读见解不同的标签，避免只强化共同高频片段。gain降低以控制噪声，power略高以保护长尾。若前五与前二十均不降且长尾不降，说明分歧性多视角有增量；若失败，则支持更保守的连续片段主导或负contrast。",
+          "rich": {
+            "contrast": 0.15,
+            "gain": 1.05,
+            "power": 0.38,
+            "votes": [
+              2,
+              3,
+              3
+            ]
+          }
+        },
+        "relaxed": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.44,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "lesson": "上轮实测确认：三类等权联合证据（v07/v01）前五32.86、前二十18.78、长尾14.79–15.14均稳居高位，且长尾明显优于起点；固定探测中low长尾15.58最高、half前五33.27最高，说明适度低背景补偿保护长尾、位置线索略有前五价值。但v03/v05加重后两类权重及v09切点30均导致前五下降，说明改权重或切点引入波动；v06的power=0.46使前五降至32.59却抬高长尾，显示过高补偿牺牲前五。故保留三票等权、不设对比、power=0.44略高于起点以保长尾，gain=1.2维持证据强度，cut=0一律联合程序。此程序纠正起点只依赖连续片段的偏差，保留长尾，并尝试相反于“强对比/强切点更优”的假设。",
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.44,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "span": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "uniform": {
+          "brief": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          },
+          "cut": 0,
+          "rich": {
+            "contrast": 0.0,
+            "gain": 1.2,
+            "power": 0.32,
+            "votes": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "queries": "4764b09646019d760063e95e4e8ecef6d3b940a5d862267af09b0965ea67a1e6",
+      "traces": {
+        "hidden": {
+          "active": "v09",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1303,
+                  2804,
+                  541
+                ],
+                "uniform": [
+                  1347,
+                  2892,
+                  585
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1287,
+                  2818,
+                  425
+                ],
+                "uniform": [
+                  1353,
+                  2878,
+                  489
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1239,
+                  2683,
+                  408
+                ],
+                "uniform": [
+                  1311,
+                  2754,
+                  452
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1095,
+                  2540,
+                  443
+                ],
+                "uniform": [
+                  1124,
+                  2574,
+                  481
+                ],
+                "v03": [
+                  1138,
+                  2576,
+                  474
+                ]
+              },
+              "loose": "v03",
+              "n": 683,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1243,
+                  2862,
+                  488
+                ],
+                "uniform": [
+                  1300,
+                  2891,
+                  498
+                ],
+                "v03": [
+                  1289,
+                  2886,
+                  477
+                ]
+              },
+              "loose": "v03",
+              "n": 682,
+              "relaxed": "v03",
+              "selected": "v03"
+            },
+            {
+              "active": "v03",
+              "hits": {
+                "start": [
+                  1067,
+                  2422,
+                  403
+                ],
+                "uniform": [
+                  1095,
+                  2510,
+                  404
+                ],
+                "v03": [
+                  1092,
+                  2517,
+                  392
+                ]
+              },
+              "loose": "v03",
+              "n": 682,
+              "relaxed": "v09",
+              "selected": "v09"
+            }
+          ],
+          "state": "31f9ef94055fe459eb7f6c9a5685a3b4279365451f37f75e86d5e0dc72811778",
+          "valid": 12
+        },
+        "shown": {
+          "active": "v01",
+          "history": [
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1303,
+                  2804,
+                  541
+                ],
+                "uniform": [
+                  1347,
+                  2892,
+                  585
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1287,
+                  2818,
+                  425
+                ],
+                "uniform": [
+                  1353,
+                  2878,
+                  489
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "start",
+              "selected": "start"
+            },
+            {
+              "active": "start",
+              "hits": {
+                "start": [
+                  1239,
+                  2683,
+                  408
+                ],
+                "uniform": [
+                  1311,
+                  2754,
+                  452
+                ]
+              },
+              "loose": "start",
+              "n": 683,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1095,
+                  2540,
+                  443
+                ],
+                "uniform": [
+                  1124,
+                  2574,
+                  481
+                ],
+                "v01": [
+                  1124,
+                  2565,
+                  517
+                ]
+              },
+              "loose": "v01",
+              "n": 683,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1243,
+                  2862,
+                  488
+                ],
+                "uniform": [
+                  1300,
+                  2891,
+                  498
+                ],
+                "v01": [
+                  1297,
+                  2882,
+                  553
+                ]
+              },
+              "loose": "v01",
+              "n": 682,
+              "relaxed": "v01",
+              "selected": "v01"
+            },
+            {
+              "active": "v01",
+              "hits": {
+                "start": [
+                  1067,
+                  2422,
+                  403
+                ],
+                "uniform": [
+                  1095,
+                  2510,
+                  404
+                ],
+                "v01": [
+                  1078,
+                  2506,
+                  445
+                ]
+              },
+              "loose": "v01",
+              "n": 682,
+              "relaxed": "v10",
+              "selected": "v01"
+            }
+          ],
+          "state": "3b4db87280f70eab565755da75fb355ef3dd436d7543ed37f7e2a7c8673cb6d8",
+          "valid": 12
+        }
+      }
+    }
+  }
+}
