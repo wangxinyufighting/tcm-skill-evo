@@ -1,0 +1,4276 @@
+{
+  "bootstrap": 10000,
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "parent": "bffab8800b7e0d10a317723ddcb742a724bb3b9f051dfaf732c97724335622aa",
+  "primary": "HBA mean P@5: full minus table, full minus examples",
+  "source": {
+    "bench_feedback.py": "215e71b0ad52f058430c0b3b52f6278311208030e54d3713eec429169c42c4a1",
+    "eval_feedback.py": "2afa6e6ebc8a907f8bd5bd217c3fed701b7635305c54dac1e5ca7f5d4a2e8d36",
+    "feedback_cases.py": "b3a6fc0104a247d4f874b52704963e27a2e18c30c27b797d432184ad7a961ead",
+    "feedback_channels.py": "1e90d4ab93631ae11c6ae8ab5dcb36929e5db9710e5f4b6ccb7098a47e4f75ae"
+  },
+  "studies": {
+    "1234": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无实测行显示任一技能在三个情形的前五总净增与多窗一致性上稳定优于base，故首轮不更换默认操作。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无实测行显示任一技能在三个情形的前五总净增与多窗一致性上稳定优于base，故保留基础排序。"
+            },
+            "r3_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无实测行显示任一技能在三个情形的前五总净增与多窗一致性上稳定优于base，故保留基础排序。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 409,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1407,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 2580,
+              "valid": 1
+            }
+          ],
+          "state": "86efbe21a77335ec883fdc79723558a3ef18881415fa8a3f9c3467abc2e08d75"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    10,
+                    49
+                  ],
+                  "tail": [
+                    23,
+                    31
+                  ],
+                  "value": 998
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    10,
+                    -26
+                  ],
+                  "tail": [
+                    -7,
+                    -3
+                  ],
+                  "value": -266
+                },
+                "r2_2": {
+                  "front": [
+                    -19,
+                    0
+                  ],
+                  "tail": [
+                    3,
+                    6
+                  ],
+                  "value": -295
+                },
+                "r2_3": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_2": {
+                  "front": [
+                    -7,
+                    -15
+                  ],
+                  "tail": [
+                    12,
+                    2
+                  ],
+                  "value": -338
+                },
+                "r3_3": {
+                  "front": [
+                    5,
+                    -21
+                  ],
+                  "tail": [
+                    3,
+                    -8
+                  ],
+                  "value": -261
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "cross_1",
+              "exceptions": {},
+              "why": "cross_1累计综合净增最高且总前五、总前二十均为正，作为默认操作最值得复用。"
+            },
+            "r2_1": {
+              "default": "long3_1",
+              "exceptions": {
+                "weak": "near4_1"
+              },
+              "why": "long3_1前五三窗均不亏且总前五最高，weak中near4_1前五净增更高，作为例外保留。"
+            },
+            "r2_2": {
+              "default": "near4_1",
+              "exceptions": {
+                "weak": "long3_1"
+              },
+              "why": "near4_1在weak前五净增42显著优于long3_1的39，而long3_1在mid/rich前五更稳。"
+            },
+            "r2_3": {
+              "default": "cross_1",
+              "exceptions": {},
+              "why": "cross_1累计综合净增最高且前五每窗均正，可检验其长期复利是否优于更保守的long3_1。"
+            },
+            "r3_1": {
+              "default": "cross_1",
+              "exceptions": {},
+              "why": "cross_1累计综合净增最高且三窗前五均正，作为默认最稳。"
+            },
+            "r3_2": {
+              "default": "long3_1",
+              "exceptions": {
+                "weak": "near4_1"
+              },
+              "why": "按前五每窗不亏且总前五提高的标准，long3_1前五三窗均正且总前五最高，weak中near4_1前五更高可作例外。"
+            },
+            "r3_3": {
+              "default": "near4_1",
+              "exceptions": {
+                "weak": "long3_1"
+              },
+              "why": "检验更重近距匹配的近4_1是否在weak反超long3_1、同时mid/rich前五保持不亏。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": true,
+              "utility": 409,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": true,
+              "utility": 1407,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": true,
+              "utility": 2580,
+              "valid": 3
+            }
+          ],
+          "state": "67842ae6d95771f88145a8fb7d3e88425aa64dc9a86f0445026d23a962fcc7af"
+        }
+      },
+      "repeat": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无任何技能同时满足每窗前五不亏且总前五提高的两窗独立准入，故保留原高阶投票作为默认。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无任何技能同时满足两窗独立准入（每窗前五不亏且总前五提高），故继续保留原高阶投票作为默认。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "mask",
+              "retained": false,
+              "utility": 297,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "mask",
+              "retained": false,
+              "utility": 723,
+              "valid": 1
+            }
+          ],
+          "state": "966b23038a1b10d5640def6116d28a24fda039b5c5f8ff622873a3ad9a903262"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    13,
+                    13
+                  ],
+                  "tail": [
+                    2,
+                    8
+                  ],
+                  "value": 426
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    1,
+                    0
+                  ],
+                  "tail": [
+                    -3,
+                    1
+                  ],
+                  "value": 14
+                },
+                "r2_2": {
+                  "front": [
+                    -2,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    1
+                  ],
+                  "value": -31
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "mask",
+              "exceptions": {},
+              "why": "mask在三种情形的前五净增均为正且累计前五最高之一，前二十也总体为正，最值得作为默认复用。"
+            },
+            "r2_1": {
+              "default": "mask",
+              "exceptions": {
+                "many": "reset"
+              },
+              "why": "mask在one和few的前五每窗不亏且前二十总体不亏，many的前二十出现负值，改由reset兜底且reset在many三窗均为正。"
+            },
+            "r2_2": {
+              "default": "repeat",
+              "exceptions": {
+                "many": "reset"
+              },
+              "why": "repeat前五累计净增16高于mask的13，且one和few前五均不亏，但many前二十转负，仍需reset兜底。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "mask",
+              "retained": true,
+              "utility": 297,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "mask",
+              "retained": false,
+              "utility": 723,
+              "valid": 2
+            }
+          ],
+          "state": "1d8184b3bf348b5124b5b67ac4e2f726a2e14a0bbfe4ded122527d75f9e746aa"
+        }
+      }
+    },
+    "2024": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无两窗独立准入的正收益操作，先保留基础排序，避免仅凭零散换位案例过拟合。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无任何操作满足前五每窗不亏且总前五提高的两窗独立准入，继续保留基础排序。"
+            },
+            "r3_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无操作同时满足前五每窗不亏且总前五提高的两窗独立准入，保留基础排序以避免由零散换位案例过拟合。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "cross_0",
+              "retained": false,
+              "utility": 387,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1074,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1900,
+              "valid": 1
+            }
+          ],
+          "state": "79e5aadd787e281f164f454f109673fae59805987de4e4f6009fe7064a160855"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    33,
+                    7
+                  ],
+                  "tail": [
+                    30,
+                    9
+                  ],
+                  "value": 679
+                },
+                "r1_2": {
+                  "front": [
+                    32,
+                    5
+                  ],
+                  "tail": [
+                    24,
+                    14
+                  ],
+                  "value": 630
+                },
+                "r1_3": {
+                  "front": [
+                    31,
+                    5
+                  ],
+                  "tail": [
+                    11,
+                    27
+                  ],
+                  "value": 614
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_2",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    16,
+                    -1
+                  ],
+                  "tail": [
+                    -2,
+                    35
+                  ],
+                  "value": 273
+                },
+                "r2_2": {
+                  "front": [
+                    7,
+                    2
+                  ],
+                  "tail": [
+                    -9,
+                    28
+                  ],
+                  "value": 163
+                }
+              }
+            },
+            {
+              "incumbent": "r2_2",
+              "selected": "r3_1",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    19,
+                    30
+                  ],
+                  "tail": [
+                    -2,
+                    -10
+                  ],
+                  "value": 772
+                },
+                "r3_2": {
+                  "front": [
+                    18,
+                    23
+                  ],
+                  "tail": [
+                    0,
+                    -6
+                  ],
+                  "value": 650
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "cross_0",
+              "exceptions": {
+                "mid": "long1_1",
+                "rich": "cross_1"
+              },
+              "why": "cross_0在总前五、总前二十和三窗累计均正且为首选，但weak首窗不如cross_1，mid首窗不如long1_1，rich前二十不如cross_1。"
+            },
+            "r1_2": {
+              "default": "cross_0",
+              "exceptions": {
+                "mid": "long1_1",
+                "weak": "cross_1"
+              },
+              "why": "按前五每窗不亏门槛，cross_0在weak首窗与cross_1持平但前二十更高，mid首窗低于long1_1，rich两窗均不劣于cross_1。"
+            },
+            "r1_3": {
+              "default": "long1_1",
+              "exceptions": {
+                "mid": "cross_0",
+                "rich": "cross_1"
+              },
+              "why": "long1_1多窗前五较稳且总收益正，cross_0总收益更高，rich下cross_1前二十更强。"
+            },
+            "r2_1": {
+              "default": "cross_1",
+              "exceptions": {
+                "mid": "long3_1"
+              },
+              "why": "cross_1总净增最高且三窗前五全正，但mid首窗略低于long3_1，weak与rich两窗均不劣。"
+            },
+            "r2_2": {
+              "default": "near6_1",
+              "exceptions": {
+                "mid": "cross_1"
+              },
+              "why": "检验近距补偿是否能在weak与rich替代cross：near6_1前五总高且三窗均正，但mid累计及首窗明显低于cross_1。"
+            },
+            "r3_1": {
+              "default": "cross_1",
+              "exceptions": {
+                "mid": "long4_1"
+              },
+              "why": "cross_1总净增最高且三窗前五全正；mid首窗虽低于long4_1，但其余窗前五不亏，long4_1在weak首窗和rich前五偏弱。"
+            },
+            "r3_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "mid": "long4_1",
+                "rich": "long3_1"
+              },
+              "why": "cross_1为两窗准入后最强候选；mid改用long4_1首窗更高，rich改用long3_1可补cross_1首窗缺口且三窗前五均正。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "cross_0",
+              "retained": false,
+              "utility": 387,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1074,
+              "valid": 2
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1900,
+              "valid": 2
+            }
+          ],
+          "state": "f7d5395c0adaaf41bf9fff6819932a30c5f0478d87d5fa485b3ace8888278569"
+        }
+      },
+      "repeat": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    8,
+                    17
+                  ],
+                  "tail": [
+                    5,
+                    19
+                  ],
+                  "value": 424
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    -21,
+                    -9
+                  ],
+                  "tail": [
+                    -18,
+                    -9
+                  ],
+                  "value": -507
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "mask",
+              "exceptions": {
+                "many": "mask",
+                "one": "prior"
+              },
+              "why": "首轮无实测操作表，仅凭换位案例可见mask对重症咳嗽有胜有败、prior在重症胜但久咳失败，暂以mask为默认并仅在one情形试prior。"
+            },
+            "r2_1": {
+              "default": "mask",
+              "exceptions": {
+                "one": "prior"
+              },
+              "why": "暂无实测操作表，沿用mask为默认并在one情形试prior，待两窗独立准入再决定是否整条替换。"
+            },
+            "r2_2": {
+              "default": "base",
+              "exceptions": {},
+              "why": "挑战当前mask/prior经验，改用base作为无例外默认，检验高阶投票在三种情形下是否前五更稳且总前五不低。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 301,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 752,
+              "valid": 2
+            }
+          ],
+          "state": "9c7379c78346385e70e12eed9d00e65d6d65641ad75949e200b15af079651316"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    8,
+                    19
+                  ],
+                  "tail": [
+                    0,
+                    19
+                  ],
+                  "value": 451
+                },
+                "r1_2": {
+                  "front": [
+                    1,
+                    15
+                  ],
+                  "tail": [
+                    5,
+                    15
+                  ],
+                  "value": 276
+                },
+                "r1_3": {
+                  "front": [
+                    11,
+                    15
+                  ],
+                  "tail": [
+                    15,
+                    9
+                  ],
+                  "value": 440
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -3,
+                    -3
+                  ],
+                  "tail": [
+                    -5,
+                    -10
+                  ],
+                  "value": -111
+                },
+                "r2_2": {
+                  "front": [
+                    7,
+                    -4
+                  ],
+                  "tail": [
+                    3,
+                    -6
+                  ],
+                  "value": 45
+                },
+                "r2_3": {
+                  "front": [
+                    8,
+                    -3
+                  ],
+                  "tail": [
+                    3,
+                    -4
+                  ],
+                  "value": 79
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "prior",
+              "exceptions": {},
+              "why": "prior在累计综合净增与总前五上最高，且仅在few窗前二十略有回撤，需后续用例外检验其多窗一致性。"
+            },
+            "r1_2": {
+              "default": "mask",
+              "exceptions": {},
+              "why": "mask在总前五与累计前五净增上均高且多窗前五不亏，虽前二十无增益，仍可作为前五优先的稳健备选。"
+            },
+            "r1_3": {
+              "default": "reset",
+              "exceptions": {},
+              "why": "reset累计综合净增次于prior与mask，但前二十净增为正且三窗前五仅few小亏，可检验停用高阶投票在多数方情形的稳健性。"
+            },
+            "r2_1": {
+              "default": "reset",
+              "exceptions": {},
+              "why": "reset在三窗前五均不亏且合计前五增40，累计综合净增667仅次于被两窗独立准入淘汰的prior，前二十也全正，适合作为可复用的默认。"
+            },
+            "r2_2": {
+              "default": "reset",
+              "exceptions": {
+                "one": "mask"
+              },
+              "why": "mask在one窗前五增15、前二十9且前五不亏，而reset在one仅增14但前二十更稳；few和many保持reset，因mask在few前五亏2且many前五仅增2。"
+            },
+            "r2_3": {
+              "default": "mask",
+              "exceptions": {
+                "few": "reset"
+              },
+              "why": "mask三窗前五合计31高于reset的40以下测试需谨慎，而few窗mask前五亏2，故few例外回reset以检验前五优先准入。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "prior",
+              "retained": true,
+              "utility": 301,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 752,
+              "valid": 3
+            }
+          ],
+          "state": "d091f9c26115bfd4b1d8ea7661baa24195c854c0cb776010559684b144d231f6"
+        }
+      }
+    },
+    "3407": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r1_2": {
+                  "front": [
+                    -8,
+                    1
+                  ],
+                  "tail": [
+                    2,
+                    19
+                  ],
+                  "value": -91
+                },
+                "r1_3": {
+                  "front": [
+                    1,
+                    -1
+                  ],
+                  "tail": [
+                    -3,
+                    25
+                  ],
+                  "value": 22
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    -12,
+                    -1
+                  ],
+                  "tail": [
+                    -5,
+                    9
+                  ],
+                  "value": -204
+                },
+                "r2_3": {
+                  "front": [
+                    -19,
+                    3
+                  ],
+                  "tail": [
+                    -2,
+                    4
+                  ],
+                  "value": -254
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "r3_3",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_2": {
+                  "front": [
+                    -2,
+                    15
+                  ],
+                  "tail": [
+                    0,
+                    1
+                  ],
+                  "value": 209
+                },
+                "r3_3": {
+                  "front": [
+                    3,
+                    10
+                  ],
+                  "tail": [
+                    6,
+                    13
+                  ],
+                  "value": 227
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "现有换位案例中胜负混杂，尚无可跨窗复用的正收益操作，保留基础排序最稳。"
+            },
+            "r1_2": {
+              "default": "base",
+              "exceptions": {
+                "rich": "near4_1"
+              },
+              "why": "丰富情形下近距字对四次匹配有胜例，但仅作为例外待验证。"
+            },
+            "r1_3": {
+              "default": "base",
+              "exceptions": {
+                "rich": "cross_1"
+              },
+              "why": "丰富情形可探索近远距乘积校正，但虚烦类失败提示需严格准入。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "现有换位案例胜负混杂且无任一操作在前五两窗独立准入下稳定胜出，保留基础排序最稳。"
+            },
+            "r2_2": {
+              "default": "base",
+              "exceptions": {
+                "rich": "near4_1"
+              },
+              "why": "丰富情形下近距字对四次匹配出现胜例，但虚烦类失败提示仅作例外并待后续验证。"
+            },
+            "r2_3": {
+              "default": "base",
+              "exceptions": {
+                "rich": "cross_1"
+              },
+              "why": "丰富情形可探索近远比乘积校正，唯妊娠心烦失败说明须严守前五不亏准入。"
+            },
+            "r3_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "现有换位案例胜负混杂且无任一操作在前五两窗独立准入下稳定胜出，保留基础排序最稳。"
+            },
+            "r3_2": {
+              "default": "base",
+              "exceptions": {
+                "rich": "near4_1"
+              },
+              "why": "丰富情形下近距字对四次匹配出现胜例，但失败提示仅作例外并待后续验证。"
+            },
+            "r3_3": {
+              "default": "base",
+              "exceptions": {
+                "rich": "cross_1"
+              },
+              "why": "丰富情形可探索近远比乘积校正，唯失败案例说明须严守前五不亏准入。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 351,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 860,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 1435,
+              "valid": 3
+            }
+          ],
+          "state": "8562ea0a5f9b0cbee8eca70cf10e3f51fb4c6d4254381a23dd0d07ee6d734185"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    7
+                  ],
+                  "tail": [
+                    8,
+                    22
+                  ],
+                  "value": 142
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    27,
+                    14
+                  ],
+                  "tail": [
+                    0,
+                    15
+                  ],
+                  "value": 671
+                },
+                "r2_2": {
+                  "front": [
+                    10,
+                    3
+                  ],
+                  "tail": [
+                    7,
+                    7
+                  ],
+                  "value": 222
+                },
+                "r2_3": {
+                  "front": [
+                    13,
+                    10
+                  ],
+                  "tail": [
+                    -1,
+                    6
+                  ],
+                  "value": 373
+                }
+              }
+            },
+            {
+              "incumbent": "r2_1",
+              "selected": "r2_1",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_2": {
+                  "front": [
+                    -9,
+                    3
+                  ],
+                  "tail": [
+                    9,
+                    -19
+                  ],
+                  "value": -106
+                },
+                "r3_3": {
+                  "front": [
+                    -8,
+                    1
+                  ],
+                  "tail": [
+                    -2,
+                    -7
+                  ],
+                  "value": -121
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "cross_1",
+              "exceptions": {
+                "weak": "near4_1"
+              },
+              "why": "cross_1总前五净增最高且多窗前五为正，但weak窗前五为负，改用weak窗更优的near4_1。"
+            },
+            "r2_1": {
+              "default": "long3_1",
+              "exceptions": {},
+              "why": "long3_1累计综合净增最高且三窗前五均为正，前五总增50、前二十总增57，多窗一致性最强。"
+            },
+            "r2_2": {
+              "default": "long3_1",
+              "exceptions": {
+                "mid": "cross_1",
+                "weak": "long4_0"
+              },
+              "why": "long3_1在weak窗与mid窗前五非正，weak改用long4_0（+8）、mid改用cross_1（+4）可补齐两窗，且均不损rich前五。"
+            },
+            "r2_3": {
+              "default": "cross_1",
+              "exceptions": {
+                "mid": "long3_1",
+                "weak": "near4_1"
+              },
+              "why": "cross_1累计综合净增578，但weak窗前五为负；weak用near4_1、mid用long3_1，验证例外替换后是否稳定优于long3_1默认。"
+            },
+            "r3_1": {
+              "default": "long3_1",
+              "exceptions": {},
+              "why": "long3_1累计综合净增1435最高，三窗前五均为正（+14/+22/+18），前五总增84、前二十总增82，且两窗独立准入下每窗前五不亏、总前五提高，应整条保留。"
+            },
+            "r3_2": {
+              "default": "long3_1",
+              "exceptions": {
+                "mid": "cross_1",
+                "weak": "long4_0"
+              },
+              "why": "long3_1默认在weak窗前五仅+14、前二十-6，mid窗前五+22但weak较弱；weak改用long4_0可保前五+8且前二十+1，mid改用cross_1前五+7、前二十+10，均不损rich前五，验证例外是否稳定优于纯默认。"
+            },
+            "r3_3": {
+              "default": "cross_1",
+              "exceptions": {
+                "mid": "long3_1",
+                "weak": "near4_1"
+              },
+              "why": "挑战long3_1默认：cross_1在mid窗更强但weak窗前五为-6，weak用near4_1（前五+18）、mid用long3_1（前五+22）以检验分窗替换能否超过单一long3_1。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 351,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "long3_1",
+              "retained": true,
+              "utility": 860,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "long3_1",
+              "retained": true,
+              "utility": 1435,
+              "valid": 3
+            }
+          ],
+          "state": "6ce84f3b275368a4086dd8f64672c1dc4775e67de9a5f01545f0c455b5a5b7ea"
+        }
+      },
+      "repeat": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_2",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r1_2": {
+                  "front": [
+                    11,
+                    5
+                  ],
+                  "tail": [
+                    2,
+                    2
+                  ],
+                  "value": 260
+                },
+                "r1_3": {
+                  "front": [
+                    0,
+                    -4
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": -64
+                }
+              }
+            },
+            {
+              "incumbent": "r1_2",
+              "selected": "r1_2",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -16,
+                    -4
+                  ],
+                  "tail": [
+                    1,
+                    3
+                  ],
+                  "value": -316
+                },
+                "r2_2": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_3": {
+                  "front": [
+                    -16,
+                    -4
+                  ],
+                  "tail": [
+                    2,
+                    3
+                  ],
+                  "value": -315
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无两窗独立准入的正收益替换，保留原高阶投票最稳妥。"
+            },
+            "r1_2": {
+              "default": "base",
+              "exceptions": {
+                "few": "reset",
+                "one": "mask"
+              },
+              "why": "单方时屏蔽同文高阶投票、少方时停用高阶投票可减少同文标签过度自信。"
+            },
+            "r1_3": {
+              "default": "base",
+              "exceptions": {
+                "many": "blend"
+              },
+              "why": "多方情形用原投票与屏蔽版各半可兼顾高阶投票与去同文偏置。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无经前五每窗不亏且总前五提高验证的正收益替换，保留原高阶投票最稳妥。"
+            },
+            "r2_2": {
+              "default": "base",
+              "exceptions": {
+                "few": "reset",
+                "one": "mask"
+              },
+              "why": "单方时屏蔽同文高阶投票、少方时停用高阶投票可减少同文标签过度自信。"
+            },
+            "r2_3": {
+              "default": "base",
+              "exceptions": {
+                "many": "blend"
+              },
+              "why": "多方情形用原投票与屏蔽版各半可兼顾高阶投票与去同文偏置。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 296,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 602,
+              "valid": 3
+            }
+          ],
+          "state": "15e5b03cf7ea92cbd72a6496fdd034a1f713a3b55a6b1b90fb55bfb2d236ab0c"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    14,
+                    6
+                  ],
+                  "tail": [
+                    -3,
+                    2
+                  ],
+                  "value": 319
+                },
+                "r1_2": {
+                  "front": [
+                    15,
+                    2
+                  ],
+                  "tail": [
+                    5,
+                    1
+                  ],
+                  "value": 278
+                },
+                "r1_3": {
+                  "front": [
+                    13,
+                    6
+                  ],
+                  "tail": [
+                    0,
+                    2
+                  ],
+                  "value": 306
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    2,
+                    -4
+                  ],
+                  "tail": [
+                    1,
+                    2
+                  ],
+                  "value": -29
+                },
+                "r2_3": {
+                  "front": [
+                    0,
+                    -3
+                  ],
+                  "tail": [
+                    0,
+                    2
+                  ],
+                  "value": -46
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "prior",
+              "exceptions": {
+                "few": "reset"
+              },
+              "why": "prior总前五与累计综合净增最高，但few情形其前五为1弱于reset的0且前二十为-1；保留reset处理该例外。"
+            },
+            "r1_2": {
+              "default": "prior",
+              "exceptions": {
+                "many": "half"
+              },
+              "why": "many情形prior前二十为-2，half前二十为2且前五不亏，故少数多张方情形改用half。"
+            },
+            "r1_3": {
+              "default": "prior",
+              "exceptions": {},
+              "why": "继续检验prior跨窗稳健性：其many前二十为-2，若后续不能改善则考虑减信同文标签。"
+            },
+            "r2_1": {
+              "default": "prior",
+              "exceptions": {
+                "few": "reset"
+              },
+              "why": "prior累计综合净增最高且总前五最强，但few情形reset前五更优、前二十不亏，保留例外。"
+            },
+            "r2_2": {
+              "default": "prior",
+              "exceptions": {
+                "few": "reset",
+                "many": "repeat"
+              },
+              "why": "many情形prior前二十为负而repeat前二十为正且前五不亏，故在few例外外增加many例外。"
+            },
+            "r2_3": {
+              "default": "repeat",
+              "exceptions": {
+                "one": "prior"
+              },
+              "why": "检验repeat的跨窗稳健性：其总前五与多窗前二十更均衡，但one情形prior前五明显更强，故仅在该情形保留prior。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "prior",
+              "retained": true,
+              "utility": 296,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "prior",
+              "retained": false,
+              "utility": 602,
+              "valid": 3
+            }
+          ],
+          "state": "a660de50d8efc322b792805890a7cb8c3c9fd21f83c743d85699de44ad330713"
+        }
+      }
+    },
+    "42": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    -29,
+                    -9
+                  ],
+                  "tail": [
+                    -27,
+                    7
+                  ],
+                  "value": -628
+                },
+                "r1_2": {
+                  "front": [
+                    -19,
+                    -5
+                  ],
+                  "tail": [
+                    -17,
+                    2
+                  ],
+                  "value": -399
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "r2_3",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -9,
+                    -19
+                  ],
+                  "tail": [
+                    -21,
+                    -17
+                  ],
+                  "value": -486
+                },
+                "r2_2": {
+                  "front": [
+                    -6,
+                    -10
+                  ],
+                  "tail": [
+                    -12,
+                    -17
+                  ],
+                  "value": -285
+                },
+                "r2_3": {
+                  "front": [
+                    12,
+                    10
+                  ],
+                  "tail": [
+                    0,
+                    2
+                  ],
+                  "value": 354
+                }
+              }
+            },
+            {
+              "incumbent": "r2_3",
+              "selected": "r2_3",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    -10,
+                    -20
+                  ],
+                  "tail": [
+                    -25,
+                    -39
+                  ],
+                  "value": -544
+                },
+                "r3_2": {
+                  "front": [
+                    -5,
+                    -23
+                  ],
+                  "tail": [
+                    -23,
+                    -38
+                  ],
+                  "value": -509
+                },
+                "r3_3": {
+                  "front": [
+                    -32,
+                    -29
+                  ],
+                  "tail": [
+                    -31,
+                    -44
+                  ],
+                  "value": -1051
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "span6_0",
+              "exceptions": {},
+              "why": "本轮仅span6_0有胜例且无失败记录，前五净增优先，先保留这条已验证的排序操作。"
+            },
+            "r1_2": {
+              "default": "span6_0",
+              "exceptions": {
+                "rich": "long4_0"
+              },
+              "why": "span6_0的胜例出现在稀少远距匹配情形，丰富情形可观察long4_0的历史胜例，但需后续两窗独立准入检验。"
+            },
+            "r2_1": {
+              "default": "span6_0",
+              "exceptions": {},
+              "why": "span6_0在风热感冒长文本前五命中胜例且无本窗失败记录，继续作为默认操作观察两窗独立准入。"
+            },
+            "r2_2": {
+              "default": "span6_0",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "span6_0在短气虚头痛前五全失，丰富情形改用有长文本胜例的long3_1，但需两窗独立准入检验其不亏。"
+            },
+            "r2_3": {
+              "default": "cross_1",
+              "exceptions": {},
+              "why": "cross_1在前五胜例命中而短文本失败，可探索其能否在长文本前五与总前五上稳定优于span6_0。"
+            },
+            "r3_1": {
+              "default": "span6_0",
+              "exceptions": {
+                "rich": "long4_0"
+              },
+              "why": "span6_0已有前五胜例可复用，rich情形用long4_0替换后需继续检验前五每窗不亏且总前五提高。"
+            },
+            "r3_2": {
+              "default": "span6_0",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "span6_0在短气虚头痛前五全失，rich改用有历史胜例的long3_1，但需两窗独立准入检验其不亏。"
+            },
+            "r3_3": {
+              "default": "span4_0",
+              "exceptions": {},
+              "why": "span4_0在肾亏腰痛前五胜案例中命中且无同窗失败，探索其作为默认能否在后续两窗前五不亏并提高总前五。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 515,
+              "valid": 2
+            },
+            {
+              "default": false,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 1199,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "long4_1",
+              "retained": false,
+              "utility": 1621,
+              "valid": 3
+            }
+          ],
+          "state": "4884b8d31af0114814162194d1d7be1adbceeb87e77c1ee0825c346c679cb358"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    9,
+                    29
+                  ],
+                  "tail": [
+                    1,
+                    26
+                  ],
+                  "value": 635
+                },
+                "r1_2": {
+                  "front": [
+                    10,
+                    27
+                  ],
+                  "tail": [
+                    14,
+                    25
+                  ],
+                  "value": 631
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    1,
+                    3
+                  ],
+                  "tail": [
+                    -5,
+                    5
+                  ],
+                  "value": 64
+                },
+                "r2_2": {
+                  "front": [
+                    -5,
+                    7
+                  ],
+                  "tail": [
+                    11,
+                    5
+                  ],
+                  "value": 48
+                },
+                "r2_3": {
+                  "front": [
+                    -10,
+                    1
+                  ],
+                  "tail": [
+                    -18,
+                    6
+                  ],
+                  "value": -156
+                }
+              }
+            },
+            {
+              "incumbent": "r2_1",
+              "selected": "r3_1",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    12,
+                    6
+                  ],
+                  "tail": [
+                    -3,
+                    12
+                  ],
+                  "value": 297
+                },
+                "r3_2": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_3": {
+                  "front": [
+                    -9,
+                    7
+                  ],
+                  "tail": [
+                    -21,
+                    -13
+                  ],
+                  "value": -66
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "cross_1",
+              "exceptions": {},
+              "why": "cross_1在整体累计综合净增及前五、前二十两窗均最高，作为默认最值得复用。"
+            },
+            "r1_2": {
+              "default": "long4_0",
+              "exceptions": {},
+              "why": "long4_0总前五净增接近cross_1且前五更均衡，可作为挑战默认的备选操作。"
+            },
+            "r2_1": {
+              "default": "cross_1",
+              "exceptions": {
+                "weak": "long3_0"
+              },
+              "why": "cross_1在mid与rich累计及前二十占优，但weak前五为负；long3_0在weak前五净增约10且总前五高，可作少数例外。"
+            },
+            "r2_2": {
+              "default": "long3_1",
+              "exceptions": {
+                "weak": "long4_0"
+              },
+              "why": "long3_1的总前五1199最高且各窗总前五较均衡；weak前五仅5，改用weak前五10的long4_0。"
+            },
+            "r2_3": {
+              "default": "near4_1",
+              "exceptions": {
+                "mid": "cross_1"
+              },
+              "why": "near4_1前五累计最高达19，但mid前五仍负22，故mid例外用cross_1，检验前五优先能否改善现有默认。"
+            },
+            "r3_1": {
+              "default": "long4_1",
+              "exceptions": {
+                "weak": "long4_0"
+              },
+              "why": "long4_1累计综合净增1621为可选操作最高，总前五79为最高，且前五各窗29、2、36、16、16仅一窗近零；weak为整体最弱窗，long4_0的weak累计前五1高于long4_1的-13并保非负。"
+            },
+            "r3_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "weak": "long3_0"
+              },
+              "why": "cross_1在整体累计综合1504及前二十合计84上高于long4_1，但weak前五-18为负，改用weak前五-8且总前五-8的long3_0作少数例外，符合前五优先和总前五不降。"
+            },
+            "r3_3": {
+              "default": "near4_1",
+              "exceptions": {
+                "mid": "cross_1"
+              },
+              "why": "near4_1总前五19最高但mid前五-22为负，mid改用前五10的cross_1，检验前五优先规则能否在实测中继续压过综合净增。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": true,
+              "utility": 515,
+              "valid": 2
+            },
+            {
+              "default": true,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 1199,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "long4_1",
+              "retained": false,
+              "utility": 1621,
+              "valid": 3
+            }
+          ],
+          "state": "c427cf6adafd23571acec64ec08e4207130d76314b69924d11a28a8b5d4662ab"
+        }
+      },
+      "repeat": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    -4,
+                    3
+                  ],
+                  "tail": [
+                    7,
+                    -2
+                  ],
+                  "value": -11
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -2,
+                    10
+                  ],
+                  "tail": [
+                    13,
+                    10
+                  ],
+                  "value": 151
+                },
+                "r2_2": {
+                  "front": [
+                    -2,
+                    8
+                  ],
+                  "tail": [
+                    17,
+                    9
+                  ],
+                  "value": 122
+                },
+                "r2_3": {
+                  "front": [
+                    -2,
+                    8
+                  ],
+                  "tail": [
+                    13,
+                    10
+                  ],
+                  "value": 119
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {
+                "one": "prior"
+              },
+              "why": "多数或复杂情形保持高阶投票，单一情形改用先验加强，但需用前五每窗不亏且总前五提高的后续准入验证后再整条替换。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {
+                "one": "prior"
+              },
+              "why": "多数或复杂情形保持高阶投票；仅单一情形在后续复核若满足前五每窗不亏且总前五提高时，将现任默认整条替换为 prior，否则仍保留 base。"
+            },
+            "r2_2": {
+              "default": "base",
+              "exceptions": {
+                "many": "soft",
+                "one": "prior"
+              },
+              "why": "从前五与多窗一致性看，同一主治在单张放 prior、四张以上试 soft 更稳；但任何例外都需以后两窗独立准入验证前五每窗不亏且总前五提高方可整条替换。"
+            },
+            "r2_3": {
+              "default": "base",
+              "exceptions": {
+                "few": "mask",
+                "one": "prior"
+              },
+              "why": "挑战已沿用经验：三张时改试 mask 而非继续 base，并仅在后续两窗独立准入显示前五每窗不亏且总前五提高时整条替换。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 366,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "mask",
+              "retained": false,
+              "utility": 473,
+              "valid": 3
+            }
+          ],
+          "state": "28983834990a5a87bfb3e29e5aa0ebd6c6a99cdd66f3f32ba57f139cde071789"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    -3,
+                    3
+                  ],
+                  "tail": [
+                    -1,
+                    -4
+                  ],
+                  "value": -5
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "r2_2",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -1,
+                    8
+                  ],
+                  "tail": [
+                    7,
+                    6
+                  ],
+                  "value": 125
+                },
+                "r2_2": {
+                  "front": [
+                    1,
+                    13
+                  ],
+                  "tail": [
+                    8,
+                    7
+                  ],
+                  "value": 239
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "prior",
+              "exceptions": {},
+              "why": "prior累计综合净增最高，前五各窗均正且one/few/many一致不亏，优先复用之。"
+            },
+            "r2_1": {
+              "default": "mask",
+              "exceptions": {},
+              "why": "mask累计综合净增最高，前五各窗均正且one/few/many前五不亏，优先整条替换prior。"
+            },
+            "r2_2": {
+              "default": "soft",
+              "exceptions": {},
+              "why": "soft综合净增接近mask且many前五更高，但few前五为负，仅作探索不替换。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "prior",
+              "retained": true,
+              "utility": 366,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "mask",
+              "retained": true,
+              "utility": 473,
+              "valid": 2
+            }
+          ],
+          "state": "f75d5fb5cf30d5bc87f786b903ae42c4f62b9901b13c00a81784ab6ba9c75222"
+        }
+      }
+    },
+    "777": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_3",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r1_2": {
+                  "front": [
+                    -11,
+                    -14
+                  ],
+                  "tail": [
+                    -21,
+                    -34
+                  ],
+                  "value": -455
+                },
+                "r1_3": {
+                  "front": [
+                    22,
+                    25
+                  ],
+                  "tail": [
+                    21,
+                    7
+                  ],
+                  "value": 780
+                }
+              }
+            },
+            {
+              "incumbent": "r1_3",
+              "selected": "r1_3",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -25,
+                    -3
+                  ],
+                  "tail": [
+                    -22,
+                    -23
+                  ],
+                  "value": -493
+                },
+                "r2_2": {
+                  "front": [
+                    -43,
+                    -32
+                  ],
+                  "tail": [
+                    -32,
+                    -39
+                  ],
+                  "value": -1271
+                },
+                "r2_3": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "r1_3",
+              "selected": "r1_3",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    -25,
+                    -22
+                  ],
+                  "tail": [
+                    -6,
+                    -19
+                  ],
+                  "value": -777
+                },
+                "r3_2": {
+                  "front": [
+                    -30,
+                    -21
+                  ],
+                  "tail": [
+                    -24,
+                    -28
+                  ],
+                  "value": -868
+                },
+                "r3_3": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "首轮无可验证正收益，保留基础排序避免无证据整条替换。"
+            },
+            "r1_2": {
+              "default": "span6_0",
+              "exceptions": {
+                "weak": "base"
+              },
+              "why": "span6_0仅在同病例胜出且失败案例提示它在短弱文本易误配，先按弱远距情形保留例外。"
+            },
+            "r1_3": {
+              "default": "cross_0",
+              "exceptions": {
+                "weak": "base"
+              },
+              "why": "cross_0在同病例有胜绩但另一短病例失败，需检验其是否只在非弱远距情形成立。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "首轮无任何候选同时满足前五每窗不亏且总前五提高，保留基础排序。"
+            },
+            "r2_2": {
+              "default": "span6_0",
+              "exceptions": {
+                "weak": "base"
+              },
+              "why": "span6_0在弱远距稀少时易因短前缀误配而失手，非弱远距仍可沿用。"
+            },
+            "r2_3": {
+              "default": "cross_0",
+              "exceptions": {
+                "weak": "base"
+              },
+              "why": "cross_0在弱远距病例失败、非弱远距病例胜出，用weak例外保留检验其条件收益。"
+            },
+            "r3_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "没有候选同时满足前五每窗不亏且总前五提高，保留基础排序最稳。"
+            },
+            "r3_2": {
+              "default": "base",
+              "exceptions": {
+                "weak": "span6_0"
+              },
+              "why": "span6_0在弱远距情形有胜例但非弱病例失败，需检验其是否仅在weak成立。"
+            },
+            "r3_3": {
+              "default": "cross_0",
+              "exceptions": {
+                "weak": "base"
+              },
+              "why": "cross_0在非弱远距病例有胜绩而weak失败，用weak例外检验其条件收益。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "long4_0",
+              "retained": false,
+              "utility": 742,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "long4_0",
+              "retained": false,
+              "utility": 1616,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 2397,
+              "valid": 3
+            }
+          ],
+          "state": "5c18721089bd96f5dff814bc393a40e82f75452f6eb91a8fe42bd10cba488295"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_2",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    35,
+                    18
+                  ],
+                  "tail": [
+                    22,
+                    4
+                  ],
+                  "value": 874
+                },
+                "r1_2": {
+                  "front": [
+                    36,
+                    18
+                  ],
+                  "tail": [
+                    21,
+                    4
+                  ],
+                  "value": 889
+                }
+              }
+            },
+            {
+              "incumbent": "r1_2",
+              "selected": "r2_2",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    8,
+                    2
+                  ],
+                  "tail": [
+                    18,
+                    7
+                  ],
+                  "value": 185
+                },
+                "r2_3": {
+                  "front": [
+                    -3,
+                    0
+                  ],
+                  "tail": [
+                    6,
+                    -7
+                  ],
+                  "value": -49
+                }
+              }
+            },
+            {
+              "incumbent": "r2_2",
+              "selected": "r3_3",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    -3,
+                    0
+                  ],
+                  "tail": [
+                    -11,
+                    -5
+                  ],
+                  "value": -64
+                },
+                "r3_2": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_3": {
+                  "front": [
+                    3,
+                    7
+                  ],
+                  "tail": [
+                    -16,
+                    -4
+                  ],
+                  "value": 140
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "long4_0",
+              "exceptions": {},
+              "why": "long4_0在综合净增、前五净增和多窗前二十净增上均居前，且三个情形的累计前五均为正，最值得整体复用。"
+            },
+            "r1_2": {
+              "default": "long4_0",
+              "exceptions": {
+                "weak": "cross_0"
+              },
+              "why": "weak情形下cross_0的累计前五净增高于long4_0，且前二十也不亏，可作为有限例外。"
+            },
+            "r2_1": {
+              "default": "long4_0",
+              "exceptions": {
+                "weak": "cross_0"
+              },
+              "why": "long4_0在综合净增、前五净增和三窗累计前五上均领先，weak用cross_0可在前五和累计前五上小幅增益且前二十不亏。"
+            },
+            "r2_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "rich": "long4_0",
+                "weak": "cross_0"
+              },
+              "why": "cross_1综合净增最高且三窗前五均为正，weak用cross_0可保前五不亏并提高累计前五，rich用long4_0可避免前二十转负。"
+            },
+            "r2_3": {
+              "default": "near3_1",
+              "exceptions": {
+                "mid": "long4_0",
+                "weak": "cross_0"
+              },
+              "why": "near3_1是前五三窗全正且总前五最高的非长期操作，weak用cross_0保前五，mid用long4_0保前二十明显正收益。"
+            },
+            "r3_1": {
+              "default": "long4_0",
+              "exceptions": {
+                "weak": "cross_0"
+              },
+              "why": "long4_0在综合净增、前五净增和三窗累计前五上均领先，weak用cross_0可在前五和累计前五上增益且前二十不亏。"
+            },
+            "r3_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "rich": "long4_0",
+                "weak": "cross_0"
+              },
+              "why": "cross_1综合净增最高且三窗前五均为正，weak用cross_0保前五并提高累计前五，rich用long4_0避免前二十转负。"
+            },
+            "r3_3": {
+              "default": "near3_1",
+              "exceptions": {
+                "mid": "long4_0",
+                "weak": "cross_0"
+              },
+              "why": "near3_1是前五三窗全正且总前五最高的非长期操作，weak用cross_0保前五，mid用long4_0保前二十明显正收益。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "long4_0",
+              "retained": true,
+              "utility": 742,
+              "valid": 2
+            },
+            {
+              "default": true,
+              "leader": "long4_0",
+              "retained": false,
+              "utility": 1616,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 2397,
+              "valid": 3
+            }
+          ],
+          "state": "ab1f62363187095635d6c6de9bdad049bab08923b800d4f66cc1d91feee3b649"
+        }
+      },
+      "repeat": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    7,
+                    18
+                  ],
+                  "tail": [
+                    11,
+                    23
+                  ],
+                  "value": 434
+                },
+                "r1_2": {
+                  "front": [
+                    7,
+                    14
+                  ],
+                  "tail": [
+                    15,
+                    11
+                  ],
+                  "value": 362
+                },
+                "r1_3": {
+                  "front": [
+                    1,
+                    16
+                  ],
+                  "tail": [
+                    14,
+                    12
+                  ],
+                  "value": 298
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    -2,
+                    -2
+                  ],
+                  "tail": [
+                    -10,
+                    -5
+                  ],
+                  "value": -79
+                },
+                "r2_3": {
+                  "front": [
+                    -4,
+                    -4
+                  ],
+                  "tail": [
+                    -8,
+                    0
+                  ],
+                  "value": -136
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "mask",
+              "exceptions": {
+                "many": "base"
+              },
+              "why": "mask在单张和两三张方时减少同文高阶投票的过度自信，能挽回部分漏项；四张以上方时同文证据更可靠，保留base可避免mask在多项证据下误伤。"
+            },
+            "r1_2": {
+              "default": "mask",
+              "exceptions": {
+                "one": "half"
+              },
+              "why": "单张方时mask虽能减少同文误屏蔽，但half对原投票减半更温和，可检验其是否比mask更少丢失正确项。"
+            },
+            "r1_3": {
+              "default": "blend",
+              "exceptions": {},
+              "why": "探索blend各半原投票与屏蔽版，检验其能否在mask的收益与base的稳健之间取得更好平衡，尤其观察前五净增是否稳定为正。"
+            },
+            "r2_1": {
+              "default": "mask",
+              "exceptions": {
+                "many": "base"
+              },
+              "why": "mask在单张和两三张方时减少同文高阶投票的过度自信，四张以上方时同文证据更可靠，保留base可避免误伤。"
+            },
+            "r2_2": {
+              "default": "mask",
+              "exceptions": {
+                "many": "base",
+                "one": "half"
+              },
+              "why": "单张方时half对原投票减半更温和，可减少mask的误屏蔽；四张以上方时同文证据更可靠，保留base。"
+            },
+            "r2_3": {
+              "default": "blend",
+              "exceptions": {},
+              "why": "探索blend各半原投票与屏蔽版，检验其能否在mask的收益与base的稳健之间取得更好平衡。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "blend",
+              "retained": true,
+              "utility": 114,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "repeat",
+              "retained": false,
+              "utility": 489,
+              "valid": 3
+            }
+          ],
+          "state": "243a5c98f13ce40d96300c4bf70dad451aa2bf8a6881460d6c3fd0f0ed426864"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    1,
+                    16
+                  ],
+                  "tail": [
+                    14,
+                    12
+                  ],
+                  "value": 298
+                },
+                "r1_2": {
+                  "front": [
+                    0,
+                    10
+                  ],
+                  "tail": [
+                    18,
+                    27
+                  ],
+                  "value": 205
+                },
+                "r1_3": {
+                  "front": [
+                    2,
+                    12
+                  ],
+                  "tail": [
+                    11,
+                    8
+                  ],
+                  "value": 243
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    5,
+                    7
+                  ],
+                  "tail": [
+                    9,
+                    0
+                  ],
+                  "value": 201
+                },
+                "r2_2": {
+                  "front": [
+                    9,
+                    -8
+                  ],
+                  "tail": [
+                    12,
+                    3
+                  ],
+                  "value": 31
+                },
+                "r2_3": {
+                  "front": [
+                    6,
+                    -7
+                  ],
+                  "tail": [
+                    7,
+                    -7
+                  ],
+                  "value": -16
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "blend",
+              "exceptions": {},
+              "why": "blend 前五净增最高（7）且累计综合净增最高（114），各情形前五不亏（7/0/0），可作为默认操作。"
+            },
+            "r1_2": {
+              "default": "blend",
+              "exceptions": {
+                "one": "prior"
+              },
+              "why": "one 情形中 prior 的前五净增（6）接近 blend（7）且前二十更高（7），作为唯一有证据的例外可测试。"
+            },
+            "r1_3": {
+              "default": "half",
+              "exceptions": {},
+              "why": "half 与 blend 同属原投票减半思路但更保守，前五净增 6 且 few 前五 0、many 前五 0，可检验是否比 blend 更稳。"
+            },
+            "r2_1": {
+              "default": "blend",
+              "exceptions": {
+                "one": "prior"
+              },
+              "why": "blend前五各窗不亏且综合净增最高，one中prior前五持平而前二十更优，作为单一例外待验。"
+            },
+            "r2_2": {
+              "default": "repeat",
+              "exceptions": {},
+              "why": "repeat前五总净增28且累计综合净增489为最高，各窗前五不亏，但少数窗先前二十为负需下轮复核。"
+            },
+            "r2_3": {
+              "default": "reset",
+              "exceptions": {},
+              "why": "reset前五总净增21且many窗表现突出，作为替代路径检验是否比mask/blend更稳。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "blend",
+              "retained": true,
+              "utility": 114,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "repeat",
+              "retained": true,
+              "utility": 489,
+              "valid": 3
+            }
+          ],
+          "state": "e2be4163d1a28bd8e5c86d1c6c0f99d9145b83f6aa4b10bcb9f2be39bc3dbd21"
+        }
+      }
+    },
+    "fresh": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r1_2": {
+                  "front": [
+                    50,
+                    -21
+                  ],
+                  "tail": [
+                    19,
+                    -53
+                  ],
+                  "value": 430
+                },
+                "r1_3": {
+                  "front": [
+                    10,
+                    -23
+                  ],
+                  "tail": [
+                    21,
+                    26
+                  ],
+                  "value": -161
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -64,
+                    -20
+                  ],
+                  "tail": [
+                    -91,
+                    -49
+                  ],
+                  "value": -1484
+                },
+                "r2_2": {
+                  "front": [
+                    -27,
+                    7
+                  ],
+                  "tail": [
+                    1,
+                    8
+                  ],
+                  "value": -311
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_2": {
+                  "front": [
+                    -21,
+                    22
+                  ],
+                  "tail": [
+                    -54,
+                    -5
+                  ],
+                  "value": -43
+                },
+                "r3_3": {
+                  "front": [
+                    -37,
+                    -12
+                  ],
+                  "tail": [
+                    -18,
+                    -6
+                  ],
+                  "value": -808
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "首轮无累计实测优势可据，保留基础排序以免把个案波动固化为默认。"
+            },
+            "r1_2": {
+              "default": "span4_0",
+              "exceptions": {
+                "mid": "long3_1",
+                "weak": "span4_0"
+              },
+              "why": "span4_0有一胜一负且胜例前五全改善，long3_1亦有一胜一负；因证据尚不足以整条替换，仅在对应情形做有限试探并待复测检验。"
+            },
+            "r1_3": {
+              "default": "near1_1",
+              "exceptions": {},
+              "why": "选择近距字对并恢复背景，探索与长距/连续短语不同的匹配信号是否在前五上更稳。"
+            },
+            "r2_1": {
+              "default": "span4_0",
+              "exceptions": {},
+              "why": "span4_0在胜例前五全改善、败例仅前二十受损，较long3_1/long4_1的前五不稳更符合前五优先。"
+            },
+            "r2_2": {
+              "default": "near1_1",
+              "exceptions": {},
+              "why": "近距字对加背景恢复是与连续短语、远距字对不同的信号，需两窗独立准入复测其前五是否不亏且总前五提高。"
+            },
+            "r3_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "现有换位展示仅见单例胜负，尚无技能在两窗独立准入下同时满足前五不亏且总前五提高，先保留基础排序。"
+            },
+            "r3_2": {
+              "default": "span4_0",
+              "exceptions": {
+                "mid": "long3_1"
+              },
+              "why": "span4_0在胜例前五全改善而败例前五受损，mid情形long3_1亦有一胜一负，仅作有边界的例外试探。"
+            },
+            "r3_3": {
+              "default": "near1_1",
+              "exceptions": {},
+              "why": "近距字对加背景恢复提供与连续短语、远距字对不同的匹配信号，需继续检验其前五是否不亏且总前五提高。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "long4_1",
+              "retained": false,
+              "utility": 1283,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 2186,
+              "valid": 2
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 2995,
+              "valid": 3
+            }
+          ],
+          "state": "f4494d2917e5cb58c35337261bf59c5f3849d6eb9bf6e5219518ffa9921b5765"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    45,
+                    1
+                  ],
+                  "tail": [
+                    48,
+                    27
+                  ],
+                  "value": 811
+                },
+                "r1_2": {
+                  "front": [
+                    50,
+                    -13
+                  ],
+                  "tail": [
+                    50,
+                    10
+                  ],
+                  "value": 652
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_3",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    -7,
+                    3
+                  ],
+                  "tail": [
+                    3,
+                    -6
+                  ],
+                  "value": -67
+                },
+                "r2_3": {
+                  "front": [
+                    2,
+                    2
+                  ],
+                  "tail": [
+                    1,
+                    1
+                  ],
+                  "value": 66
+                }
+              }
+            },
+            {
+              "incumbent": "r2_3",
+              "selected": "r3_3",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    3,
+                    0
+                  ],
+                  "tail": [
+                    -2,
+                    8
+                  ],
+                  "value": 54
+                },
+                "r3_2": {
+                  "front": [
+                    1,
+                    -9
+                  ],
+                  "tail": [
+                    2,
+                    12
+                  ],
+                  "value": -114
+                },
+                "r3_3": {
+                  "front": [
+                    6,
+                    2
+                  ],
+                  "tail": [
+                    -1,
+                    16
+                  ],
+                  "value": 143
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "long4_1",
+              "exceptions": {},
+              "why": "long4_1累计综合净增最高且三窗总前五均为正，独立准入下优先复用。"
+            },
+            "r1_2": {
+              "default": "long4_1",
+              "exceptions": {
+                "rich": "long4_0",
+                "weak": "long3_1"
+              },
+              "why": "weak窗long4_1前五仅2而long3_1为0/4略胜？需可检验：例外应以每窗前五不亏且总前五更高为准，weak窗long4_1前五为2、long3_1为0，long4_1已不亏；rich窗long4_1为46、long3_1为36，long4_1更高。故不设例外，保留long4_1。"
+            },
+            "r2_1": {
+              "default": "long4_1",
+              "exceptions": {},
+              "why": "long4_1累计综合净增2094且三窗总前五均正，前二十亦多为正，独立准入下优先整条复用。"
+            },
+            "r2_2": {
+              "default": "long4_1",
+              "exceptions": {
+                "rich": "long4_0",
+                "weak": "long3_1"
+              },
+              "why": "weak窗long3_1总前五52高于long4_1的45且前二十62高于48，rich窗long4_0前五34、前二十34低于long4_1的45/48故rich不改；可检验：例外只应在每窗前五不亏且总前五提高时保留。"
+            },
+            "r2_3": {
+              "default": "long4_1",
+              "exceptions": {
+                "weak": "long3_1"
+              },
+              "why": "挑战上一轮例外，仅weak保留long3_1；rich因long4_1前五45、前二十48均高于long4_0的34/34，不设例外。"
+            },
+            "r3_1": {
+              "default": "long4_1",
+              "exceptions": {},
+              "why": "long4_1累计综合净增2617且三窗总前五均为正（76、45、1），前二十亦多为正，独立准入下优先整条复用。"
+            },
+            "r3_2": {
+              "default": "long4_1",
+              "exceptions": {
+                "mid": "cross_1",
+                "weak": "long3_1"
+              },
+              "why": "按每窗前五不亏且总前五更高：weak窗long3_1前五93高于long4_1的76，mid窗cross_1前五123高于long4_1的96，rich窗long4_1前五46、前二十62高于cross_1的46/66仅持平故不改。"
+            },
+            "r3_3": {
+              "default": "cross_1",
+              "exceptions": {
+                "weak": "long3_1"
+              },
+              "why": "挑战上一轮默认，cross_1累计综合净增2995最高且mid、rich前五均不亏于long4_1，仅weak因long3_1前五93高于65而保留例外。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "long4_1",
+              "retained": true,
+              "utility": 1283,
+              "valid": 2
+            },
+            {
+              "default": false,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 2186,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 2995,
+              "valid": 3
+            }
+          ],
+          "state": "65487de42c4fcacade3f9be471b78b564026601cda4bf284f5406fc43486535a"
+        }
+      }
+    },
+    "grouped": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    3,
+                    18
+                  ],
+                  "tail": [
+                    14,
+                    8
+                  ],
+                  "value": 358
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r2_3",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    -6,
+                    -5
+                  ],
+                  "tail": [
+                    -10,
+                    -1
+                  ],
+                  "value": -187
+                },
+                "r2_3": {
+                  "front": [
+                    9,
+                    6
+                  ],
+                  "tail": [
+                    -4,
+                    28
+                  ],
+                  "value": 264
+                }
+              }
+            },
+            {
+              "incumbent": "r2_3",
+              "selected": "r2_3",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    -12,
+                    -25
+                  ],
+                  "tail": [
+                    -21,
+                    -31
+                  ],
+                  "value": -644
+                },
+                "r3_2": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "前五每窗不亏且总前五提高，优先按远距匹配丰富程度区分近距与长距技能。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "远距匹配丰富的病例中长距技能或可增益，但需在前五每窗不亏时才采用。"
+            },
+            "r2_2": {
+              "default": "base",
+              "exceptions": {},
+              "why": "长距与交叉技能在胜例提升但败例亦伤前五，缺少稳定例证时维持基础排序。"
+            },
+            "r2_3": {
+              "default": "cross_1",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "探索以近远距乘积替代基础排序，并在丰富情形回退至已验证的长距技能。"
+            },
+            "r3_1": {
+              "default": "base",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "保留已验证的丰富远距匹配例外，其他情形先维持基础排序。"
+            },
+            "r3_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "rich": "long3_1"
+              },
+              "why": "探索以近远距乘积替代基础排序，但若败例前五持续受损则回退基础排序。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 705,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1945,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "long3_1",
+              "retained": false,
+              "utility": 2391,
+              "valid": 2
+            }
+          ],
+          "state": "19fc204c475753f4a4654690886a59180d6dbf77a431e9ad3ac3bf16525b62dd"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_3",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    1,
+                    30
+                  ],
+                  "tail": [
+                    47,
+                    15
+                  ],
+                  "value": 558
+                },
+                "r1_2": {
+                  "front": [
+                    17,
+                    33
+                  ],
+                  "tail": [
+                    37,
+                    31
+                  ],
+                  "value": 868
+                },
+                "r1_3": {
+                  "front": [
+                    35,
+                    38
+                  ],
+                  "tail": [
+                    32,
+                    40
+                  ],
+                  "value": 1240
+                }
+              }
+            },
+            {
+              "incumbent": "r1_3",
+              "selected": "r2_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    5,
+                    13
+                  ],
+                  "tail": [
+                    9,
+                    -6
+                  ],
+                  "value": 291
+                },
+                "r2_2": {
+                  "front": [
+                    0,
+                    1
+                  ],
+                  "tail": [
+                    5,
+                    4
+                  ],
+                  "value": 25
+                },
+                "r2_3": {
+                  "front": [
+                    -13,
+                    -20
+                  ],
+                  "tail": [
+                    -6,
+                    -25
+                  ],
+                  "value": -559
+                }
+              }
+            },
+            {
+              "incumbent": "r2_1",
+              "selected": "r2_1",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r3_2": {
+                  "front": [
+                    4,
+                    -6
+                  ],
+                  "tail": [
+                    13,
+                    17
+                  ],
+                  "value": -2
+                },
+                "r3_3": {
+                  "front": [
+                    7,
+                    -39
+                  ],
+                  "tail": [
+                    -15,
+                    -19
+                  ],
+                  "value": -546
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "near4_1",
+              "exceptions": {},
+              "why": "near4_1在综合、前五及前二十均强，且三个情形的前五合计均不亏，需后续实测检验其weak情形前二十略负是否重要。"
+            },
+            "r1_2": {
+              "default": "long3_1",
+              "exceptions": {
+                "weak": "near4_1"
+              },
+              "why": "long3_1综合与前五也高，但weak前五为-1，故仅对weak改用near4_1以守住每窗前五不亏。"
+            },
+            "r1_3": {
+              "default": "cross_1",
+              "exceptions": {},
+              "why": "cross_1综合最高且rich前二十突出，但mid前五弱于long3_1，需验证其多窗一致性是否可复现。"
+            },
+            "r2_1": {
+              "default": "long3_1",
+              "exceptions": {},
+              "why": "long3_1在综合、前五与前二十均高且三窗前五合计不亏，累计前五每窗不亏，适合作为可复用默认。"
+            },
+            "r2_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "weak": "long3_1"
+              },
+              "why": "cross_1累计综合净增最高，但weak前五仅持平，改weak用long3_1可兼顾前五不亏。"
+            },
+            "r2_3": {
+              "default": "near3_1",
+              "exceptions": {},
+              "why": "near3_1综合与前五较强且rich前二十突出，作为挑战现有long/cross路线的替代操作待后续实测验证。"
+            },
+            "r3_1": {
+              "default": "long3_1",
+              "exceptions": {},
+              "why": "long3_1在综合、前五和前二十均强且三情形前五合计不亏，作为默认最稳。"
+            },
+            "r3_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "weak": "long3_1"
+              },
+              "why": "cross_1累计综合最高但weak前五仅持平，weak改用long3_1可守住每窗前五不亏。"
+            },
+            "r3_3": {
+              "default": "near6_1",
+              "exceptions": {},
+              "why": "near6_1综合、前五和前二十均高且三情形前五合计不亏，作为挑战long/cross路线的替代操作待验证。"
+            }
+          },
+          "retention": [
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": true,
+              "utility": 705,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1945,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "long3_1",
+              "retained": true,
+              "utility": 2391,
+              "valid": 3
+            }
+          ],
+          "state": "edcdefc6532ea7e47f5c5508f25afecda99cb3e6d5a20b7dfec08ee28eff8700"
+        }
+      }
+    },
+    "sdpr": {
+      "read": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    -5,
+                    -9
+                  ],
+                  "tail": [
+                    -14,
+                    -25
+                  ],
+                  "value": -263
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -17,
+                    2
+                  ],
+                  "tail": [
+                    -27,
+                    -33
+                  ],
+                  "value": -300
+                },
+                "r2_2": {
+                  "front": [
+                    -16,
+                    2
+                  ],
+                  "tail": [
+                    -18,
+                    -10
+                  ],
+                  "value": -252
+                },
+                "r2_3": {
+                  "front": [
+                    -6,
+                    9
+                  ],
+                  "tail": [
+                    -11,
+                    1
+                  ],
+                  "value": 38
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    -28,
+                    -7
+                  ],
+                  "tail": [
+                    0,
+                    1
+                  ],
+                  "value": -559
+                },
+                "r3_2": {
+                  "front": [
+                    -31,
+                    -11
+                  ],
+                  "tail": [
+                    5,
+                    27
+                  ],
+                  "value": -640
+                },
+                "r3_3": {
+                  "front": [
+                    -25,
+                    -1
+                  ],
+                  "tail": [
+                    11,
+                    23
+                  ],
+                  "value": -382
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "span4_0",
+              "exceptions": {},
+              "why": "首轮无实测净增数据，span4_0在换位胜例中能命中多处相关药味且败例代价小，先作为可复用的默认排序。"
+            },
+            "r2_1": {
+              "default": "span4_0",
+              "exceptions": {},
+              "why": "首轮无实测净增数据，span4_0在换位胜例中能命中多处相关药味且败例代价小，先作为可复用的默认排序。"
+            },
+            "r2_2": {
+              "default": "span4_0",
+              "exceptions": {
+                "rich": "cross_1",
+                "weak": "cross_1"
+              },
+              "why": "本轮无新实测净增数据；cross_1在胜例中命中三处相关药味且败例仅损失两位换入，但只有稀疏散在病例与丰富病例显示优势，故仅作稀疏散在与丰富情形的例外。"
+            },
+            "r2_3": {
+              "default": "near2_1",
+              "exceptions": {
+                "rich": "span4_1",
+                "weak": "span2_1"
+              },
+              "why": "挑战span4_0的整条默认地位：近距匹配加部分背景补偿可能兼顾前五精确命中与前二十覆盖，但需待两窗独立准入数据检验，暂不替换现任。"
+            },
+            "r3_1": {
+              "default": "span4_0",
+              "exceptions": {
+                "rich": "cross_1",
+                "weak": "cross_1"
+              },
+              "why": "span4_0在多处相关药味命中时稳定，稀疏与丰富情形可用近远距乘积的cross_1补足分散匹配而不牺牲前五。"
+            },
+            "r3_2": {
+              "default": "near2_1",
+              "exceptions": {
+                "rich": "span4_1",
+                "weak": "span2_1"
+              },
+              "why": "近距加部分背景补偿在密集匹配病例可能同时提高前五与前二十，但需两窗独立准入且前五每窗不亏才可整条替换。"
+            },
+            "r3_3": {
+              "default": "cross_0",
+              "exceptions": {
+                "rich": "span4_0",
+                "weak": "span6_0"
+              },
+              "why": "检验cross_0是否比现例外更适配稀疏长距匹配，并以span6_0/span4_0保留局部短语的高精度命中。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "long3_0",
+              "retained": false,
+              "utility": 545,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "cross_0",
+              "retained": false,
+              "utility": 965,
+              "valid": 3
+            },
+            {
+              "default": false,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1189,
+              "valid": 3
+            }
+          ],
+          "state": "0e2bfa71165a39d03fed6944f18116cc787f00352909500b891324b35864c599"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    10,
+                    7
+                  ],
+                  "tail": [
+                    23,
+                    11
+                  ],
+                  "value": 306
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    -7,
+                    21
+                  ],
+                  "tail": [
+                    -2,
+                    8
+                  ],
+                  "value": 230
+                },
+                "r2_2": {
+                  "front": [
+                    -13,
+                    13
+                  ],
+                  "tail": [
+                    -9,
+                    7
+                  ],
+                  "value": -2
+                },
+                "r2_3": {
+                  "front": [
+                    -4,
+                    19
+                  ],
+                  "tail": [
+                    -6,
+                    2
+                  ],
+                  "value": 236
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r3_2",
+              "trials": {
+                "r3_1": {
+                  "front": [
+                    9,
+                    12
+                  ],
+                  "tail": [
+                    0,
+                    17
+                  ],
+                  "value": 353
+                },
+                "r3_2": {
+                  "front": [
+                    9,
+                    15
+                  ],
+                  "tail": [
+                    -1,
+                    10
+                  ],
+                  "value": 393
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "long2_1",
+              "exceptions": {},
+              "why": "在全体与各窗综合净增均领先，前五每窗不亏且总前五提高，可作为稳定默认。"
+            },
+            "r2_1": {
+              "default": "long4_1",
+              "exceptions": {},
+              "why": "long4_1在前五每窗不亏、总前五提高，且累计综合净增高，可整条替换现任；其前二十与多窗一致性也优于long3_1。"
+            },
+            "r2_2": {
+              "default": "long4_1",
+              "exceptions": {
+                "mid": "near4_1",
+                "weak": "near3_1"
+              },
+              "why": "weak与mid下前五、前二十及分情形净增显示near系更优，而rich下long4_1前五总高且多窗不亏。"
+            },
+            "r2_3": {
+              "default": "cross_0",
+              "exceptions": {
+                "mid": "cross_0",
+                "weak": "long4_1"
+              },
+              "why": "cross_0累计综合净增最高且前五总提升，但weak下long4_1前五更高，mid仍可尝试cross_0。"
+            },
+            "r3_1": {
+              "default": "long4_1",
+              "exceptions": {
+                "mid": "cross_1",
+                "weak": "near3_1"
+              },
+              "why": "前五每窗不亏且总前五提高时，按累计综合净增替换；long4_1为稳定默认，但weak下near3_1前五更好，mid下cross_1综合净增最高。"
+            },
+            "r3_2": {
+              "default": "cross_1",
+              "exceptions": {
+                "mid": "cross_1",
+                "weak": "near3_1"
+              },
+              "why": "cross_1综合净增最高且前五总提升，挑战long4_1默认；weak下near3_1更稳。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "long3_0",
+              "retained": false,
+              "utility": 545,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "cross_0",
+              "retained": false,
+              "utility": 965,
+              "valid": 3
+            },
+            {
+              "default": true,
+              "leader": "cross_1",
+              "retained": false,
+              "utility": 1189,
+              "valid": 2
+            }
+          ],
+          "state": "f47757e8605a330b65b342e393ac66c2c6246dea45698e41b7c1fef3f0ac3db2"
+        }
+      },
+      "repeat": {
+        "examples": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "base",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                }
+              }
+            },
+            {
+              "incumbent": "base",
+              "selected": "r2_2",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    16,
+                    16
+                  ],
+                  "tail": [
+                    6,
+                    12
+                  ],
+                  "value": 530
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "首轮无分情形净增证据时保留原高阶投票，避免无依据替换。"
+            },
+            "r2_1": {
+              "default": "base",
+              "exceptions": {},
+              "why": "尚无按窗独立准入的正收益技能可整条替换现任高阶投票。"
+            },
+            "r2_2": {
+              "default": "mask",
+              "exceptions": {},
+              "why": "可检验mask是否仅屏蔽同文高阶投票而保留其收益且避免全停投票。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 338,
+              "valid": 1
+            },
+            {
+              "default": false,
+              "leader": "repeat",
+              "retained": false,
+              "utility": 1007,
+              "valid": 2
+            }
+          ],
+          "state": "36aae3b957da8d1fd2c4bd4dc58eba67ce0460c1252fe2698d3bb6f75b714040"
+        },
+        "table": {
+          "decisions": [
+            {
+              "incumbent": "base",
+              "selected": "r1_1",
+              "trials": {
+                "r1_1": {
+                  "front": [
+                    15,
+                    25
+                  ],
+                  "tail": [
+                    13,
+                    -1
+                  ],
+                  "value": 652
+                }
+              }
+            },
+            {
+              "incumbent": "r1_1",
+              "selected": "r1_1",
+              "trials": {
+                "r2_1": {
+                  "front": [
+                    0,
+                    0
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 0
+                },
+                "r2_2": {
+                  "front": [
+                    -2,
+                    12
+                  ],
+                  "tail": [
+                    0,
+                    0
+                  ],
+                  "value": 160
+                },
+                "r2_3": {
+                  "front": [
+                    -7,
+                    2
+                  ],
+                  "tail": [
+                    4,
+                    -2
+                  ],
+                  "value": -78
+                }
+              }
+            }
+          ],
+          "offer": "r1_1",
+          "programs": {
+            "base": {
+              "default": "base",
+              "exceptions": {},
+              "why": "probe"
+            },
+            "r1_1": {
+              "default": "mask",
+              "exceptions": {},
+              "why": "mask在多数窗的前五净增为正且累计综合净增较高，适合作为默认；现有数据不足以支持稳定例外。"
+            },
+            "r2_1": {
+              "default": "mask",
+              "exceptions": {},
+              "why": "mask在one和few窗的前五净增为正且累计综合净增较高，保留为默认。"
+            },
+            "r2_2": {
+              "default": "prior",
+              "exceptions": {},
+              "why": "prior较mask在few窗前五净增更高且前二十不降，整体前五更稳，可替换晋升。"
+            },
+            "r2_3": {
+              "default": "repeat",
+              "exceptions": {
+                "many": "soft"
+              },
+              "why": "repeat总体前五最强，但many窗前五略优于soft仍为负，尝试用soft修正many。"
+            }
+          },
+          "retention": [
+            {
+              "default": false,
+              "leader": "prior",
+              "retained": false,
+              "utility": 338,
+              "valid": 1
+            },
+            {
+              "default": true,
+              "leader": "repeat",
+              "retained": false,
+              "utility": 1007,
+              "valid": 3
+            }
+          ],
+          "state": "b4fd4ff7e8fc15da4849f79a2d3aeaed6c1c7d49edfbacc95ebd02b8e8729b2c"
+        }
+      }
+    }
+  }
+}

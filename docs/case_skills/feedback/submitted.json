@@ -1,0 +1,85 @@
+{
+  "lock": "e4f48351d0212abae71a4b2b06c619954dacf5cb3d0fc3323f84f711f37b9e3a",
+  "studies": {
+    "1234": {
+      "plan": "b047c2bd21fe2c81bbd78056f65f0651073b93a0e8ca992b54c2e0ff9b918303",
+      "rankings": {
+        "agent": "f4a90d7e581d4fd519dbd1d80e8e8cb1781fb332e55d0f20f02228b4bbbc72d5",
+        "examples": "385394f93a21077577f2dba905c13733f26f741808793662dadc26acbc5256b4",
+        "grid": "d0ce8c68634fdc87822935e44a0c340c10abf4247d7dcb85fcc1c65aaa999d60",
+        "hidden": "a880ea46dd5e4b8010a6e2cb887f35d2dc0ea767b4006ec3c771e321651457c2",
+        "table": "1919d2ff4312f4864dfe1e5ae581ae9e44c8ff50ce1ee26125b2d335c878be9f"
+      }
+    },
+    "2024": {
+      "plan": "820cffd92ac5b5184e61fbf9dcfd943fdb68ce4e580084f024e283eeb98d9df8",
+      "rankings": {
+        "agent": "f596e00320cb534056c4b055b19bb4644875e748346b0228d60ce92e3e7e1fec",
+        "examples": "7f6e362eff9a0cc696497d3e25bb569bf0bab48fb5bfc0333748379322b5c5c3",
+        "grid": "52c231a6f8707faf01cdfb1612cb7a908d890a72a92f063e65b010a918a75fa0",
+        "hidden": "79d680a9156939bd5e5f5f1d8d7e12325d0a103d7fcd742e359c8f8d3a1d2a92",
+        "table": "08aa864fce7214d001348108f620f1e2df0122d1db7c4ad87cfad92517d17ef8"
+      }
+    },
+    "3407": {
+      "plan": "4e395a785172b8c1595dbf825567a35f893e37f87cfa83324301183f437c04f4",
+      "rankings": {
+        "agent": "42aa0f8e48dc6d895b8b486bbd302d6cfbbff60f318b5f9d77a14c9fedad5d43",
+        "examples": "a91c56b1956b15f3531d3612ee461b85166c8a74043dec1fff5a8d02fec886c2",
+        "grid": "4d22a9b6dd8593c665dcc12f8ce67574cd9054b9f465fca607e9f9d0bc1d1345",
+        "hidden": "3c3598ba4568bbc1975d0ee6d3dfbcdc5dd553e43b7c6cb121eb5c7b3a364fe5",
+        "table": "e2a1d930f20e3a23c8832b324686567803d38c488d50d10f1c9d1e85ecaaf1e9"
+      }
+    },
+    "42": {
+      "plan": "d15435ef4acca9b1ff51bd8360372d43214828e2a0e77c6496861f6370df24c7",
+      "rankings": {
+        "agent": "22190dde663653f84d9a18b679f457ae74480af7a11c48a600ee303ed923068b",
+        "examples": "a5564f7f4e880b7b89ce7be8242b5b2392644154c215e4a0fdfdd457a69a1c39",
+        "grid": "6700dc8ec3e8d6fbcceecc568a7e8dc45394a60757dc13722da4531eb29b9075",
+        "hidden": "52b3effb501c2e2dfc44633cc3d3b7c918097d3c8c18d049e4659983b41b6d03",
+        "table": "a61c70d5599c75d7d250d1f8a761beba754278d8cb7c8dde5afe932248328b48"
+      }
+    },
+    "777": {
+      "plan": "4764b09646019d760063e95e4e8ecef6d3b940a5d862267af09b0965ea67a1e6",
+      "rankings": {
+        "agent": "da87dce6757797c110eaf9805048d2ed5be0cb6f85d2a2d472de32fd53db50fb",
+        "examples": "ee9733c5b288ff1dd55f0f83035ab2198b489639be07507f058c72a7c72aeff6",
+        "grid": "da87dce6757797c110eaf9805048d2ed5be0cb6f85d2a2d472de32fd53db50fb",
+        "hidden": "76a1cb64b16ec08ed5515934005d55eaa359387aa7cb98928f034c610354d4ba",
+        "table": "d0b0e5e93306776e816ea53615a1367fd5430d971baaa935b523aa185e4b3d2d"
+      }
+    },
+    "fresh": {
+      "plan": "fcdd478cbd83736a710516afb35df4b27b368113e869d4ae1972ef415307fc45",
+      "rankings": {
+        "agent": "b8180b740582a0546c5a2cbda732d369c7998114f4bb7b95ac845713683ad9f7",
+        "examples": "ddd16738c45ba9c63ff72a784e296190fa5a0dd3884b58bb431dd6ab7a51fba5",
+        "grid": "b3b220c41bad4fb8ac964909fb5ce511574382de7e2da6e7ce6791a56b0ce451",
+        "hidden": "ddd16738c45ba9c63ff72a784e296190fa5a0dd3884b58bb431dd6ab7a51fba5",
+        "table": "b8180b740582a0546c5a2cbda732d369c7998114f4bb7b95ac845713683ad9f7"
+      }
+    },
+    "grouped": {
+      "plan": "2e3c22536b9751eb7a25670e24aeb93c648bff0827e900a6335e4b3e08ba2ec8",
+      "rankings": {
+        "agent": "4a711ed180698ab74901f649a2b1115722acfbc8e5121d722d19ee2398fa6bfb",
+        "examples": "4f83a24ec48c268d025fac34a1f59e919138e9bb683c3c80dac96d1bf26c816a",
+        "grid": "b4f43d337c4ba7789aa6c9503e49add8c0fd3737253798a8d9875a7cea273f7f",
+        "hidden": "28ee7ad4cc89dca3bfed3cb86aff6536efa5bf1390d29da7e933f180f30c059c",
+        "table": "b4f43d337c4ba7789aa6c9503e49add8c0fd3737253798a8d9875a7cea273f7f"
+      }
+    },
+    "sdpr": {
+      "plan": "ae6a0ad29c7046aebc671f11f05aa9ef97c83866287c7d5880519a67a61f36d2",
+      "rankings": {
+        "agent": "124750214ac5b4d7fdafd2a362e5893d8c80c200c0729fd722887c2f224f9c9e",
+        "examples": "aebe8366b12960a95731072e52e70e7f4f851cfd2f851dd4b7e3560d8e07fb8d",
+        "grid": "bdeab6800c63eca086a922dba0151f99a82043badb019680fb42ab2107a44983",
+        "hidden": "5ec4991527befd27e7661e60cfe6c983c466faba5c34bf583059bcaa8657bde9",
+        "table": "97ed931a31afe24eba590498fd29fa1ff322ec70e90337598b3eb3624aa7aefa"
+      }
+    }
+  }
+}

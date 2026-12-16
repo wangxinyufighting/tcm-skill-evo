@@ -1,0 +1,1446 @@
+{
+  "01241613d5a7698bea77ef0b9c738287bef5adea1cedb49ce0f6945cc21df86e": {
+    "skills": [
+      {
+        "default": "blend",
+        "exceptions": {
+          "one": "prior"
+        },
+        "why": "blend前五各窗不亏且综合净增最高，one中prior前五持平而前二十更优，作为单一例外待验。"
+      },
+      {
+        "default": "repeat",
+        "exceptions": {},
+        "why": "repeat前五总净增28且累计综合净增489为最高，各窗前五不亏，但少数窗先前二十为负需下轮复核。"
+      },
+      {
+        "default": "reset",
+        "exceptions": {},
+        "why": "reset前五总净增21且many窗表现突出，作为替代路径检验是否比mask/blend更稳。"
+      }
+    ]
+  },
+  "020ab86823142a69ae2ae36348b66c23e764b06e8bac07276a30d492c81125cd": {
+    "skills": [
+      {
+        "default": "long2_1",
+        "exceptions": {},
+        "why": "在全体与各窗综合净增均领先，前五每窗不亏且总前五提高，可作为稳定默认。"
+      }
+    ]
+  },
+  "043f7735a56e97d2176bd622b6420d9b5979a62605d57b960d66ed47115c043f": {
+    "skills": [
+      {
+        "default": "span4_0",
+        "exceptions": {},
+        "why": "span4_0在胜例前五全改善、败例仅前二十受损，较long3_1/long4_1的前五不稳更符合前五优先。"
+      },
+      {
+        "default": "span4_0",
+        "exceptions": {
+          "mid": "long3_1",
+          "rich": "long3_1",
+          "weak": "span4_0"
+        },
+        "why": "long3_1与long4_1胜例同向且败例前五全损，暂限证据对应的中等/丰富远距情形，其余保留span4_0。"
+      },
+      {
+        "default": "near1_1",
+        "exceptions": {},
+        "why": "近距字对加背景恢复是与连续短语、远距字对不同的信号，需两窗独立准入复测其前五是否不亏且总前五提高。"
+      }
+    ]
+  },
+  "06a7c39758dc288a7802157efac1e5d7cafc6af1214fc22f1d18e2d492a96c16": {
+    "skills": [
+      {
+        "default": "prior",
+        "exceptions": {
+          "few": "reset"
+        },
+        "why": "prior总前五与累计综合净增最高，但few情形其前五为1弱于reset的0且前二十为-1；保留reset处理该例外。"
+      },
+      {
+        "default": "prior",
+        "exceptions": {
+          "many": "half"
+        },
+        "why": "many情形prior前二十为-2，half前二十为2且前五不亏，故少数多张方情形改用half。"
+      },
+      {
+        "default": "prior",
+        "exceptions": {},
+        "why": "继续检验prior跨窗稳健性：其many前二十为-2，若后续不能改善则考虑减信同文标签。"
+      }
+    ]
+  },
+  "077a549027fcc6429c8fa55c0c28f160b0df5f64eaebe430d139ed896f256a4a": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "现有换位案例胜负混杂且无任一操作在前五两窗独立准入下稳定胜出，保留基础排序最稳。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "near4_1"
+        },
+        "why": "丰富情形下近距字对四次匹配出现胜例，但虚烦类失败提示仅作例外并待后续验证。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "cross_1"
+        },
+        "why": "丰富情形可探索近远比乘积校正，唯妊娠心烦失败说明须严守前五不亏准入。"
+      }
+    ]
+  },
+  "081b067fb4b7cb494ca6c3cf092a8e2f2d51e300e5a501289b745abe76e72569": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "base"
+        },
+        "why": "mask在单张和两三张方时减少同文高阶投票的过度自信，能挽回部分漏项；四张以上方时同文证据更可靠，保留base可避免mask在多项证据下误伤。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {
+          "one": "half"
+        },
+        "why": "单张方时mask虽能减少同文误屏蔽，但half对原投票减半更温和，可检验其是否比mask更少丢失正确项。"
+      },
+      {
+        "default": "blend",
+        "exceptions": {},
+        "why": "探索blend各半原投票与屏蔽版，检验其能否在mask的收益与base的稳健之间取得更好平衡，尤其观察前五净增是否稳定为正。"
+      }
+    ]
+  },
+  "089355499b9dab39476b0a8716531157a37974c65c49c48b26406959e4aa33fa": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "long4_1"
+        },
+        "why": "cross_1总净增最高且三窗前五全正；mid首窗虽低于long4_1，但其余窗前五不亏，long4_1在weak首窗和rich前五偏弱。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "long4_1",
+          "rich": "long3_1"
+        },
+        "why": "cross_1为两窗准入后最强候选；mid改用long4_1首窗更高，rich改用long3_1可补cross_1首窗缺口且三窗前五均正。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "rich": "long3_1",
+          "weak": "cross_1"
+        },
+        "why": "检验连续长距匹配能否替代cross：long4_1总净增第二且三窗前五全正，但weak和rich首窗均低于cross_1与long3_1。"
+      }
+    ]
+  },
+  "089b89f6e9e25678659a66868f6b597cec192a64cf85abc49174cb6102ff0269": {
+    "skills": [
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "mid": "cross_1",
+          "weak": "near3_1"
+        },
+        "why": "前五每窗不亏且总前五提高时，按累计综合净增替换；long4_1为稳定默认，但weak下near3_1前五更好，mid下cross_1综合净增最高。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "mid": "cross_1",
+          "weak": "near3_1"
+        },
+        "why": "失败与胜例提示不能只看综合净增，须检查前五每窗不亏；weak与mid的例外仍保留。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "cross_1",
+          "weak": "near3_1"
+        },
+        "why": "cross_1综合净增最高且前五总提升，挑战long4_1默认；weak下near3_1更稳。"
+      }
+    ]
+  },
+  "09cdb35ef0ed3210c8110c5fbe2de24cadaa19a134e9dec38080296cdb0a590f": {
+    "skills": [
+      {
+        "default": "long4_1",
+        "exceptions": {},
+        "why": "long4_1累计综合净增2094且三窗总前五均正，前二十亦多为正，独立准入下优先整条复用。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "rich": "long4_0",
+          "weak": "long3_1"
+        },
+        "why": "weak窗long3_1总前五52高于long4_1的45且前二十62高于48，rich窗long4_0前五34、前二十34低于long4_1的45/48故rich不改；可检验：例外只应在每窗前五不亏且总前五提高时保留。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "weak": "long3_1"
+        },
+        "why": "挑战上一轮例外，仅weak保留long3_1；rich因long4_1前五45、前二十48均高于long4_0的34/34，不设例外。"
+      }
+    ]
+  },
+  "104151ed644f6535938ca1db943b3a93163fd824a6ff0119fa86ce56860e4d66": {
+    "skills": [
+      {
+        "default": "blend",
+        "exceptions": {},
+        "why": "blend 前五净增最高（7）且累计综合净增最高（114），各情形前五不亏（7/0/0），可作为默认操作。"
+      },
+      {
+        "default": "blend",
+        "exceptions": {
+          "one": "prior"
+        },
+        "why": "one 情形中 prior 的前五净增（6）接近 blend（7）且前二十更高（7），作为唯一有证据的例外可测试。"
+      },
+      {
+        "default": "half",
+        "exceptions": {},
+        "why": "half 与 blend 同属原投票减半思路但更保守，前五净增 6 且 few 前五 0、many 前五 0，可检验是否比 blend 更稳。"
+      }
+    ]
+  },
+  "12f5544ceebc66babb3407485975cecc481f126c503042c709393421dca23902": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "mask在三种情形的前五净增均为正且累计前五最高之一，前二十也总体为正，最值得作为默认复用。"
+      }
+    ]
+  },
+  "13681d221c8afc1c021c2e61280473868f6f47b03576d02e30d2a243d7316b5d": {
+    "skills": [
+      {
+        "default": "reset",
+        "exceptions": {},
+        "why": "reset在三窗前五均不亏且合计前五增40，累计综合净增667仅次于被两窗独立准入淘汰的prior，前二十也全正，适合作为可复用的默认。"
+      },
+      {
+        "default": "reset",
+        "exceptions": {
+          "one": "mask"
+        },
+        "why": "mask在one窗前五增15、前二十9且前五不亏，而reset在one仅增14但前二十更稳；few和many保持reset，因mask在few前五亏2且many前五仅增2。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {
+          "few": "reset"
+        },
+        "why": "mask三窗前五合计31高于reset的40以下测试需谨慎，而few窗mask前五亏2，故few例外回reset以检验前五优先准入。"
+      }
+    ]
+  },
+  "146d4615921c205692d720b1db33eb8ac1c807230ccf8badf49ea3f98692032a": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {
+          "one": "prior"
+        },
+        "why": "暂无实测操作表，沿用mask为默认并在one情形试prior，待两窗独立准入再决定是否整条替换。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "mask",
+          "one": "prior"
+        },
+        "why": "保留mask默认与one例外，不新增无证据例外，先用后续实测验证前五每窗不亏且总前五提高才替换。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "挑战当前mask/prior经验，改用base作为无例外默认，检验高阶投票在三种情形下是否前五更稳且总前五不低。"
+      }
+    ]
+  },
+  "1558a701c52187e5d5867ea79f9b3e7016fe8e6786f8f6c2794d07cb1584b4e8": {
+    "skills": [
+      {
+        "default": "long4_0",
+        "exceptions": {
+          "weak": "cross_0"
+        },
+        "why": "long4_0在综合净增、前五净增和三窗累计前五上均领先，weak用cross_0可在前五和累计前五上增益且前二十不亏。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "rich": "long4_0",
+          "weak": "cross_0"
+        },
+        "why": "cross_1综合净增最高且三窗前五均为正，weak用cross_0保前五并提高累计前五，rich用long4_0避免前二十转负。"
+      },
+      {
+        "default": "near3_1",
+        "exceptions": {
+          "mid": "long4_0",
+          "weak": "cross_0"
+        },
+        "why": "near3_1是前五三窗全正且总前五最高的非长期操作，weak用cross_0保前五，mid用long4_0保前二十明显正收益。"
+      }
+    ]
+  },
+  "1a328dd766f9563de8e8670adcb1c954c22b5c6b6a71c2b09c33d9085cfeeada": {
+    "skills": [
+      {
+        "default": "long3_1",
+        "exceptions": {},
+        "why": "long3_1累计综合净增最高且三窗前五均为正，前五总增50、前二十总增57，多窗一致性最强。"
+      },
+      {
+        "default": "long3_1",
+        "exceptions": {
+          "mid": "cross_1",
+          "weak": "long4_0"
+        },
+        "why": "long3_1在weak窗与mid窗前五非正，weak改用long4_0（+8）、mid改用cross_1（+4）可补齐两窗，且均不损rich前五。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "long3_1",
+          "weak": "near4_1"
+        },
+        "why": "cross_1累计综合净增578，但weak窗前五为负；weak用near4_1、mid用long3_1，验证例外替换后是否稳定优于long3_1默认。"
+      }
+    ]
+  },
+  "1a98ecd300bdb7d5a57b532d476fc548440c7ca14144e49b906d27910f636a3a": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无按窗独立准入的正收益技能可整条替换现任高阶投票。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "换位案例不足以把plus、prior或repeat定为稳定的按情形例外。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "可检验mask是否仅屏蔽同文高阶投票而保留其收益且避免全停投票。"
+      }
+    ]
+  },
+  "23e73b033b9b597d5d00b83cd1d024596404bcc51290b655ca8e1dd6e4ad6b69": {
+    "skills": [
+      {
+        "default": "long4_0",
+        "exceptions": {
+          "weak": "cross_0"
+        },
+        "why": "long4_0在综合净增、前五净增和三窗累计前五上均领先，weak用cross_0可在前五和累计前五上小幅增益且前二十不亏。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "rich": "long4_0",
+          "weak": "cross_0"
+        },
+        "why": "cross_1综合净增最高且三窗前五均为正，weak用cross_0可保前五不亏并提高累计前五，rich用long4_0可避免前二十转负。"
+      },
+      {
+        "default": "near3_1",
+        "exceptions": {
+          "mid": "long4_0",
+          "weak": "cross_0"
+        },
+        "why": "near3_1是前五三窗全正且总前五最高的非长期操作，weak用cross_0保前五，mid用long4_0保前二十明显正收益。"
+      }
+    ]
+  },
+  "24076e6e37881558bf8afaf8ce4e489a2966b77b39c4331fe626b498425e9bc6": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无实测行显示任一技能在三个情形的前五总净增与多窗一致性上稳定优于base，故首轮不更换默认操作。"
+      }
+    ]
+  },
+  "2cb88c4963c58f62cf9df80bb3b9e8ecbd6fe3ea954effcb33e18ea0054e7d11": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "首轮无分情形净增证据时保留原高阶投票，避免无依据替换。"
+      }
+    ]
+  },
+  "2ec193e1aa07f1473cf33885e06942148bbc334d70330838679966425baa44fa": {
+    "skills": [
+      {
+        "default": "span4_0",
+        "exceptions": {
+          "rich": "cross_1",
+          "weak": "cross_1"
+        },
+        "why": "span4_0在多处相关药味命中时稳定，稀疏与丰富情形可用近远距乘积的cross_1补足分散匹配而不牺牲前五。"
+      },
+      {
+        "default": "near2_1",
+        "exceptions": {
+          "rich": "span4_1",
+          "weak": "span2_1"
+        },
+        "why": "近距加部分背景补偿在密集匹配病例可能同时提高前五与前二十，但需两窗独立准入且前五每窗不亏才可整条替换。"
+      },
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "rich": "span4_0",
+          "weak": "span6_0"
+        },
+        "why": "检验cross_0是否比现例外更适配稀疏长距匹配，并以span6_0/span4_0保留局部短语的高精度命中。"
+      }
+    ]
+  },
+  "33d45db40cc3b4606fcd3149dc6afec9feb0ab8205dd0f678bcef074414c1f14": {
+    "skills": [
+      {
+        "default": "prior",
+        "exceptions": {
+          "few": "reset"
+        },
+        "why": "prior累计综合净增最高且总前五最强，但few情形reset前五更优、前二十不亏，保留例外。"
+      },
+      {
+        "default": "prior",
+        "exceptions": {
+          "few": "reset",
+          "many": "repeat"
+        },
+        "why": "many情形prior前二十为负而repeat前二十为正且前五不亏，故在few例外外增加many例外。"
+      },
+      {
+        "default": "repeat",
+        "exceptions": {
+          "one": "prior"
+        },
+        "why": "检验repeat的跨窗稳健性：其总前五与多窗前二十更均衡，但one情形prior前五明显更强，故仅在该情形保留prior。"
+      }
+    ]
+  },
+  "3f2f6042092377fe0c680c6e4da3f3cd93961d3a7228a16e8010f38473aefd4a": {
+    "skills": [
+      {
+        "default": "span6_0",
+        "exceptions": {},
+        "why": "span6_0在风热感冒长文本前五命中胜例且无本窗失败记录，继续作为默认操作观察两窗独立准入。"
+      },
+      {
+        "default": "span6_0",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "span6_0在短气虚头痛前五全失，丰富情形改用有长文本胜例的long3_1，但需两窗独立准入检验其不亏。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "cross_1在前五胜例命中而短文本失败，可探索其能否在长文本前五与总前五上稳定优于span6_0。"
+      }
+    ]
+  },
+  "46002ae68b66c148bb7c5d351c9cd160523790903030c8532f847653ce6c6a34": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "cross_1累计综合净增最高且三窗前五均正，作为默认最稳。"
+      },
+      {
+        "default": "long3_1",
+        "exceptions": {
+          "weak": "near4_1"
+        },
+        "why": "按前五每窗不亏且总前五提高的标准，long3_1前五三窗均正且总前五最高，weak中near4_1前五更高可作例外。"
+      },
+      {
+        "default": "near4_1",
+        "exceptions": {
+          "weak": "long3_1"
+        },
+        "why": "检验更重近距匹配的近4_1是否在weak反超long3_1、同时mid/rich前五保持不亏。"
+      }
+    ]
+  },
+  "4a1f55f3d8ea153e6f010c8f1616a6e49e768860f68e2eaf07faf3925aed5375": {
+    "skills": [
+      {
+        "default": "span4_0",
+        "exceptions": {},
+        "why": "首轮无实测净增数据，span4_0在换位胜例中能命中多处相关药味且败例代价小，先作为可复用的默认排序。"
+      }
+    ]
+  },
+  "4caa6d1dcc7fa895656cade4cbcefe8ddef9648aa0378ce94b8686a6c6b88480": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "cross_1累计综合净增最高且总前五、总前二十均为正，作为默认操作最值得复用。"
+      }
+    ]
+  },
+  "4cfc93867d4cd9d26f85b4cf184b87089e4b1494c382da85d8c85efa59ff31b7": {
+    "skills": [
+      {
+        "default": "span6_0",
+        "exceptions": {
+          "rich": "long4_0"
+        },
+        "why": "span6_0已有前五胜例可复用，rich情形用long4_0替换后需继续检验前五每窗不亏且总前五提高。"
+      },
+      {
+        "default": "span6_0",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "span6_0在短气虚头痛前五全失，rich改用有历史胜例的long3_1，但需两窗独立准入检验其不亏。"
+      },
+      {
+        "default": "span4_0",
+        "exceptions": {},
+        "why": "span4_0在肾亏腰痛前五胜案例中命中且无同窗失败，探索其作为默认能否在后续两窗前五不亏并提高总前五。"
+      }
+    ]
+  },
+  "53ff00f83addce9f8afed8095e3317da1f0ad02a10a97100e49ca02263c79792": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无任何技能同时满足每窗前五不亏且总前五提高的两窗独立准入，故保留原高阶投票作为默认。"
+      }
+    ]
+  },
+  "5757e25814298e556ccf40ec37dba6717772632f0181fb2b5224bf2408add96d": {
+    "skills": [
+      {
+        "default": "prior",
+        "exceptions": {},
+        "why": "prior在累计综合净增与总前五上最高，且仅在few窗前二十略有回撤，需后续用例外检验其多窗一致性。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "mask在总前五与累计前五净增上均高且多窗前五不亏，虽前二十无增益，仍可作为前五优先的稳健备选。"
+      },
+      {
+        "default": "reset",
+        "exceptions": {},
+        "why": "reset累计综合净增次于prior与mask，但前二十净增为正且三窗前五仅few小亏，可检验停用高阶投票在多数方情形的稳健性。"
+      }
+    ]
+  },
+  "57b5d071f9ae4543d72b057d68f23154ff02d134a6bbff05106a337b8083cd72": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "cross_1在整体累计综合净增及前五、前二十两窗均最高，作为默认最值得复用。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "现有候选均未同时满足前五每窗不亏且总前五提高，故保留现任默认，不设例外。"
+      },
+      {
+        "default": "long4_0",
+        "exceptions": {},
+        "why": "long4_0总前五净增接近cross_1且前五更均衡，可作为挑战默认的备选操作。"
+      }
+    ]
+  },
+  "5df3e597a07cc233828bd8e83632de70229adee4926c58cc0a4403dc183b1c11": {
+    "skills": [
+      {
+        "default": "long4_1",
+        "exceptions": {},
+        "why": "long4_1累计综合净增最高且三窗总前五均为正，独立准入下优先复用。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "rich": "long4_0",
+          "weak": "long3_1"
+        },
+        "why": "weak窗long4_1前五仅2而long3_1为0/4略胜？需可检验：例外应以每窗前五不亏且总前五更高为准，weak窗long4_1前五为2、long3_1为0，long4_1已不亏；rich窗long4_1为46、long3_1为36，long4_1更高。故不设例外，保留long4_1。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "rich": "long4_0",
+          "weak": "long3_1"
+        },
+        "why": "挑战自身：按独立准入逐窗比较，long4_1在weak前五2、mid28、rich46均不亏；long3_1为0/31/36，总前五76高于long4_1的76？待验；rich窗long4_0前五45低于long4_1。"
+      }
+    ]
+  },
+  "5ff5519e0655944524f8f7c39b36c5de05f4a81d4e86ba6af2231a7d824b7106": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无经前五每窗不亏且总前五提高验证的正收益替换，保留原高阶投票最稳妥。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "few": "reset",
+          "one": "mask"
+        },
+        "why": "单方时屏蔽同文高阶投票、少方时停用高阶投票可减少同文标签过度自信。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "many": "blend"
+        },
+        "why": "多方情形用原投票与屏蔽版各半可兼顾高阶投票与去同文偏置。"
+      }
+    ]
+  },
+  "60f89a9be7ecd98db83944988b238b4b32bbaf5278b513235b4688dbfaafdff9": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "保留已验证的丰富远距匹配例外，其他情形先维持基础排序。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "cross_1与long3_1在痰火烦躁败例中均误换入冰片、牛黄，丰富情形外的例外缺乏稳定前五证据。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "探索以近远距乘积替代基础排序，但若败例前五持续受损则回退基础排序。"
+      }
+    ]
+  },
+  "62749d15e7873951a166f76456da04fd9bd2a514a430b3c021baa20bc92db278": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无实测行显示任一技能在三个情形的前五总净增与多窗一致性上稳定优于base，故保留基础排序。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "本轮病例胜负混杂，未显示某技能在weak/mid/rich中稳定满足前五每窗不亏且总前五提高，故不设例外。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "挑战经验仍缺跨情形多窗一致的净增证据，暂不探索替换，继续保留base。"
+      }
+    ]
+  },
+  "62ef3bb37ec7a1b86adb412c987220474b0ef1ba9a917616d74bffbdfebe4e89": {
+    "skills": [
+      {
+        "default": "long3_1",
+        "exceptions": {},
+        "why": "long3_1累计综合净增1435最高，三窗前五均为正（+14/+22/+18），前五总增84、前二十总增82，且两窗独立准入下每窗前五不亏、总前五提高，应整条保留。"
+      },
+      {
+        "default": "long3_1",
+        "exceptions": {
+          "mid": "cross_1",
+          "weak": "long4_0"
+        },
+        "why": "long3_1默认在weak窗前五仅+14、前二十-6，mid窗前五+22但weak较弱；weak改用long4_0可保前五+8且前二十+1，mid改用cross_1前五+7、前二十+10，均不损rich前五，验证例外是否稳定优于纯默认。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "long3_1",
+          "weak": "near4_1"
+        },
+        "why": "挑战long3_1默认：cross_1在mid窗更强但weak窗前五为-6，weak用near4_1（前五+18）、mid用long3_1（前五+22）以检验分窗替换能否超过单一long3_1。"
+      }
+    ]
+  },
+  "6714a1e4c8b4af322bbdd30eb05bf689e13f4a4d1f2a96f4b9e699aebcebadd7": {
+    "skills": [
+      {
+        "default": "prior",
+        "exceptions": {},
+        "why": "prior累计综合净增最高，前五各窗均正且one/few/many一致不亏，优先复用之。"
+      }
+    ]
+  },
+  "68dea6b19a35d294135867e24135e2fe0233a2f09b633697dd7a0b87e908e8dd": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无任何操作满足前五每窗不亏且总前五提高的两窗独立准入，继续保留基础排序。"
+      }
+    ]
+  },
+  "6f4da33d63fd30603adb6544c59978586be3befb7a078652ad79c542fd1c104f": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "首轮无任何候选同时满足前五每窗不亏且总前五提高，保留基础排序。"
+      },
+      {
+        "default": "span6_0",
+        "exceptions": {
+          "weak": "base"
+        },
+        "why": "span6_0在弱远距稀少时易因短前缀误配而失手，非弱远距仍可沿用。"
+      },
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "weak": "base"
+        },
+        "why": "cross_0在弱远距病例失败、非弱远距病例胜出，用weak例外保留检验其条件收益。"
+      }
+    ]
+  },
+  "7059e8ae750d1fa00ef61a5c376bc0d60fbdd4228188430405468291bc021244": {
+    "skills": [
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "mid": "long1_1",
+          "rich": "cross_1"
+        },
+        "why": "cross_0在总前五、总前二十和三窗累计均正且为首选，但weak首窗不如cross_1，mid首窗不如long1_1，rich前二十不如cross_1。"
+      },
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "mid": "long1_1",
+          "weak": "cross_1"
+        },
+        "why": "按前五每窗不亏门槛，cross_0在weak首窗与cross_1持平但前二十更高，mid首窗低于long1_1，rich两窗均不劣于cross_1。"
+      },
+      {
+        "default": "long1_1",
+        "exceptions": {
+          "mid": "cross_0",
+          "rich": "cross_1"
+        },
+        "why": "long1_1多窗前五较稳且总收益正，cross_0总收益更高，rich下cross_1前二十更强。"
+      }
+    ]
+  },
+  "77c475b63ae5a354d5938ef30f85d8a1fe805b2efaab021b05dcb8dee70f3157": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "weak": "long3_0"
+        },
+        "why": "cross_1在mid与rich累计及前二十占优，但weak前五为负；long3_0在weak前五净增约10且总前五高，可作少数例外。"
+      },
+      {
+        "default": "long3_1",
+        "exceptions": {
+          "weak": "long4_0"
+        },
+        "why": "long3_1的总前五1199最高且各窗总前五较均衡；weak前五仅5，改用weak前五10的long4_0。"
+      },
+      {
+        "default": "near4_1",
+        "exceptions": {
+          "mid": "cross_1"
+        },
+        "why": "near4_1前五累计最高达19，但mid前五仍负22，故mid例外用cross_1，检验前五优先能否改善现有默认。"
+      }
+    ]
+  },
+  "84a6f98730691fa676f38a93ca23ecfc43a03bc6f72e8db04852e5fab2478bfd": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "现有换位展示仅见单例胜负，尚无技能在两窗独立准入下同时满足前五不亏且总前五提高，先保留基础排序。"
+      },
+      {
+        "default": "span4_0",
+        "exceptions": {
+          "mid": "long3_1"
+        },
+        "why": "span4_0在胜例前五全改善而败例前五受损，mid情形long3_1亦有一胜一负，仅作有边界的例外试探。"
+      },
+      {
+        "default": "near1_1",
+        "exceptions": {},
+        "why": "近距字对加背景恢复提供与连续短语、远距字对不同的匹配信号，需继续检验其前五是否不亏且总前五提高。"
+      }
+    ]
+  },
+  "8adabcb94e9a776dc379ec03e57b54dd0adf1824e5a6481b9723aad261ba27a9": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "mask在one和few窗的前五净增为正且累计综合净增较高，保留为默认。"
+      },
+      {
+        "default": "prior",
+        "exceptions": {},
+        "why": "prior较mask在few窗前五净增更高且前二十不降，整体前五更稳，可替换晋升。"
+      },
+      {
+        "default": "repeat",
+        "exceptions": {
+          "many": "soft"
+        },
+        "why": "repeat总体前五最强，但many窗前五略优于soft仍为负，尝试用soft修正many。"
+      }
+    ]
+  },
+  "8cde22166ed8e723abfe17d92980e837242c9b28a9883ebb91bb84dc0944867d": {
+    "skills": [
+      {
+        "default": "near4_1",
+        "exceptions": {},
+        "why": "near4_1在综合、前五及前二十均强，且三个情形的前五合计均不亏，需后续实测检验其weak情形前二十略负是否重要。"
+      },
+      {
+        "default": "long3_1",
+        "exceptions": {
+          "weak": "near4_1"
+        },
+        "why": "long3_1综合与前五也高，但weak前五为-1，故仅对weak改用near4_1以守住每窗前五不亏。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "cross_1综合最高且rich前二十突出，但mid前五弱于long3_1，需验证其多窗一致性是否可复现。"
+      }
+    ]
+  },
+  "907d42f64ae93c0043edfc8c1e89d09f87bef166d20998fc6e032b9700864c1c": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "mask在多数窗的前五净增为正且累计综合净增较高，适合作为默认；现有数据不足以支持稳定例外。"
+      }
+    ]
+  },
+  "928f100f07296d8c961fc1de886c4fb1a8a2c660c21cff449177ae3129d20891": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "没有候选同时满足前五每窗不亏且总前五提高，保留基础排序最稳。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "weak": "span6_0"
+        },
+        "why": "span6_0在弱远距情形有胜例但非弱病例失败，需检验其是否仅在weak成立。"
+      },
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "weak": "base"
+        },
+        "why": "cross_0在非弱远距病例有胜绩而weak失败，用weak例外检验其条件收益。"
+      }
+    ]
+  },
+  "94a8a607b94b4aa8a7770b6bb23f92deb3710471fcf6bdefd29d42b1ddf62cb4": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无两窗独立准入的正收益操作，先保留基础排序，避免仅凭零散换位案例过拟合。"
+      }
+    ]
+  },
+  "9838c8eebbbdf26a9a6b0ac05de5cb21a4159b3ac7898627c5649c09c21c7756": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "前五每窗不亏且总前五提高，优先按远距匹配丰富程度区分近距与长距技能。"
+      }
+    ]
+  },
+  "9bccbd3afff354f6cb2ba90cae8f01c0f7064d232b7d06eb594462e3205cb3cc": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "base"
+        },
+        "why": "mask在单张和两三张方时减少同文高阶投票的过度自信，四张以上方时同文证据更可靠，保留base可避免误伤。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "base",
+          "one": "half"
+        },
+        "why": "单张方时half对原投票减半更温和，可减少mask的误屏蔽；四张以上方时同文证据更可靠，保留base。"
+      },
+      {
+        "default": "blend",
+        "exceptions": {},
+        "why": "探索blend各半原投票与屏蔽版，检验其能否在mask的收益与base的稳健之间取得更好平衡。"
+      }
+    ]
+  },
+  "9f70c208c252830a2fa972e11ae5c7fb6e517dcbaa7da232b5bf59396560ff75": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "首轮无可验证正收益，保留基础排序避免无证据整条替换。"
+      },
+      {
+        "default": "span6_0",
+        "exceptions": {
+          "weak": "base"
+        },
+        "why": "span6_0仅在同病例胜出且失败案例提示它在短弱文本易误配，先按弱远距情形保留例外。"
+      },
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "weak": "base"
+        },
+        "why": "cross_0在同病例有胜绩但另一短病例失败，需检验其是否只在非弱远距情形成立。"
+      }
+    ]
+  },
+  "a75bc6d7c1c3d32bc400879137b596e5c80f5821cd7e03e2f81a368d4992b06b": {
+    "skills": [
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "weak": "long4_0"
+        },
+        "why": "long4_1累计综合净增1621为可选操作最高，总前五79为最高，且前五各窗29、2、36、16、16仅一窗近零；weak为整体最弱窗，long4_0的weak累计前五1高于long4_1的-13并保非负。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "weak": "long3_0"
+        },
+        "why": "cross_1在整体累计综合1504及前二十合计84上高于long4_1，但weak前五-18为负，改用weak前五-8且总前五-8的long3_0作少数例外，符合前五优先和总前五不降。"
+      },
+      {
+        "default": "near4_1",
+        "exceptions": {
+          "mid": "cross_1"
+        },
+        "why": "near4_1总前五19最高但mid前五-22为负，mid改用前五10的cross_1，检验前五优先规则能否在实测中继续压过综合净增。"
+      }
+    ]
+  },
+  "ab92d1136aa27f98686a492670194cced9a2409929afa972553ed98853528600": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "weak": "near4_1"
+        },
+        "why": "cross_1总前五净增最高且多窗前五为正，但weak窗前五为负，改用weak窗更优的near4_1。"
+      }
+    ]
+  },
+  "b09eaeb02464331da5fc0705f5a6879f9f652b80922f70b85b5e8e573989becf": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {
+          "one": "prior"
+        },
+        "why": "多数或复杂情形保持高阶投票；仅单一情形在后续复核若满足前五每窗不亏且总前五提高时，将现任默认整条替换为 prior，否则仍保留 base。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "many": "soft",
+          "one": "prior"
+        },
+        "why": "从前五与多窗一致性看，同一主治在单张放 prior、四张以上试 soft 更稳；但任何例外都需以后两窗独立准入验证前五每窗不亏且总前五提高方可整条替换。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "few": "mask",
+          "one": "prior"
+        },
+        "why": "挑战已沿用经验：三张时改试 mask 而非继续 base，并仅在后续两窗独立准入显示前五每窗不亏且总前五提高时整条替换。"
+      }
+    ]
+  },
+  "b447a494a7b9e284a0e8ac08b91a351396a7ed618928c1f01f95fb9b69e54c2d": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {
+          "one": "prior"
+        },
+        "why": "多数或复杂情形保持高阶投票，单一情形改用先验加强，但需用前五每窗不亏且总前五提高的后续准入验证后再整条替换。"
+      }
+    ]
+  },
+  "b54d5a13cd3fd297d58bad58742d2ecee345cfae0246b60ac87495feebb9c310": {
+    "skills": [
+      {
+        "default": "long4_0",
+        "exceptions": {},
+        "why": "long4_0在综合净增、前五净增和多窗前二十净增上均居前，且三个情形的累计前五均为正，最值得整体复用。"
+      },
+      {
+        "default": "long4_0",
+        "exceptions": {
+          "weak": "cross_0"
+        },
+        "why": "weak情形下cross_0的累计前五净增高于long4_0，且前二十也不亏，可作为有限例外。"
+      },
+      {
+        "default": "long4_0",
+        "exceptions": {
+          "weak": "cross_0"
+        },
+        "why": "暂不挑战现有经验；在仅允许两个例外且weak外各情形long4_0领先的情况下，保留当前默认与唯一例外。"
+      }
+    ]
+  },
+  "b5d49e28b15d4b5b71ed9bd4672f28156ff056c081b37cf07f5462477e756be2": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "现有换位案例胜负混杂且无任一操作在前五两窗独立准入下稳定胜出，保留基础排序最稳。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "near4_1"
+        },
+        "why": "丰富情形下近距字对四次匹配出现胜例，但失败提示仅作例外并待后续验证。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "cross_1"
+        },
+        "why": "丰富情形可探索近远比乘积校正，唯失败案例说明须严守前五不亏准入。"
+      }
+    ]
+  },
+  "c0e14dd7886143957ca526b3ca35646ad527b603b4c82fb9139088700ce9a748": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "reset"
+        },
+        "why": "mask在one和few的前五每窗不亏且前二十总体不亏，many的前二十出现负值，改由reset兜底且reset在many三窗均为正。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "reset"
+        },
+        "why": "在many中mask前二十为负而reset各项为正，说明同文高阶屏蔽在四张以上不同方时可能损失稳健性。"
+      },
+      {
+        "default": "repeat",
+        "exceptions": {
+          "many": "reset"
+        },
+        "why": "repeat前五累计净增16高于mask的13，且one和few前五均不亏，但many前二十转负，仍需reset兜底。"
+      }
+    ]
+  },
+  "c19d9d1d966aee67eacdbc358b5aab4a7cb3f271474b3e856c43a48ae8161656": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "mask累计综合净增最高，前五各窗均正且one/few/many前五不亏，优先整条替换prior。"
+      },
+      {
+        "default": "mask",
+        "exceptions": {},
+        "why": "前轮prior在many前二十转负且本轮候选无更优例外，保留mask可维持多窗稳定。"
+      },
+      {
+        "default": "soft",
+        "exceptions": {},
+        "why": "soft综合净增接近mask且many前五更高，但few前五为负，仅作探索不替换。"
+      }
+    ]
+  },
+  "c204ecb383406ebd1f1d4cc00d249fe4f450987f604016fddbdef200ec4701bf": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无任何技能同时满足两窗独立准入（每窗前五不亏且总前五提高），故继续保留原高阶投票作为默认。"
+      }
+    ]
+  },
+  "c23f9f867ad7cfc7cd9c550ef5c8071f13854dfeb1c099c2a2f2582c124bf78b": {
+    "skills": [
+      {
+        "default": "long4_1",
+        "exceptions": {},
+        "why": "long4_1累计综合净增2617且三窗总前五均为正（76、45、1），前二十亦多为正，独立准入下优先整条复用。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "mid": "cross_1",
+          "weak": "long3_1"
+        },
+        "why": "按每窗前五不亏且总前五更高：weak窗long3_1前五93高于long4_1的76，mid窗cross_1前五123高于long4_1的96，rich窗long4_1前五46、前二十62高于cross_1的46/66仅持平故不改。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "weak": "long3_1"
+        },
+        "why": "挑战上一轮默认，cross_1累计综合净增2995最高且mid、rich前五均不亏于long4_1，仅weak因long3_1前五93高于65而保留例外。"
+      }
+    ]
+  },
+  "c81948798b38923be11acd982321492ec6f8f9145fe5115a0efdce07f2783b25": {
+    "skills": [
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "long3_1"
+        },
+        "why": "cross_1总净增最高且三窗前五全正，但mid首窗略低于long3_1，weak与rich两窗均不劣。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "mid": "long3_1"
+        },
+        "why": "按前五每窗不亏门槛，cross_1在weak与rich胜出，mid仅首窗落后long3_1，保留一个例外。"
+      },
+      {
+        "default": "near6_1",
+        "exceptions": {
+          "mid": "cross_1"
+        },
+        "why": "检验近距补偿是否能在weak与rich替代cross：near6_1前五总高且三窗均正，但mid累计及首窗明显低于cross_1。"
+      }
+    ]
+  },
+  "cf77a950c1c16a72b87b51f8a4a7261424240a093cd8b2a75a7f2fd477c1f61f": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无操作同时满足前五每窗不亏且总前五提高的两窗独立准入，保留基础排序以避免由零散换位案例过拟合。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "span4_0与cross虽有胜例但同有败例，未形成两窗独立准入的正收益证据，继续保留基础排序。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "挑战现有经验：无操作能稳定同时改善前五与多窗一致性，故仍不替换基础排序。"
+      }
+    ]
+  },
+  "d1f0778edee2ea3847f7fc664da60ce0e14a4434d7e949ea67b491b91a2329de": {
+    "skills": [
+      {
+        "default": "span6_0",
+        "exceptions": {},
+        "why": "本轮仅span6_0有胜例且无失败记录，前五净增优先，先保留这条已验证的排序操作。"
+      },
+      {
+        "default": "span6_0",
+        "exceptions": {
+          "rich": "long4_0"
+        },
+        "why": "span6_0的胜例出现在稀少远距匹配情形，丰富情形可观察long4_0的历史胜例，但需后续两窗独立准入检验。"
+      },
+      {
+        "default": "span6_0",
+        "exceptions": {},
+        "why": "暂挑战候选交叉加权：cross_1有胜也有败，暂不纳入例外，继续检验span6_0在各窗的稳定性。"
+      }
+    ]
+  },
+  "dd1ec4b100b3a9346ce385d8f721013dbe83baa9b082c2116f183149ce597ede": {
+    "skills": [
+      {
+        "default": "long3_1",
+        "exceptions": {},
+        "why": "long3_1在综合、前五与前二十均高且三窗前五合计不亏，累计前五每窗不亏，适合作为可复用默认。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "weak": "long3_1"
+        },
+        "why": "cross_1累计综合净增最高，但weak前五仅持平，改weak用long3_1可兼顾前五不亏。"
+      },
+      {
+        "default": "near3_1",
+        "exceptions": {},
+        "why": "near3_1综合与前五较强且rich前二十突出，作为挑战现有long/cross路线的替代操作待后续实测验证。"
+      }
+    ]
+  },
+  "dd2860afe47a84a4d940be7c52a93ebf47628cd5bbc698044f7c0d2fbd14b7a1": {
+    "skills": [
+      {
+        "default": "long3_1",
+        "exceptions": {
+          "weak": "near4_1"
+        },
+        "why": "long3_1前五三窗均不亏且总前五最高，weak中near4_1前五净增更高，作为例外保留。"
+      },
+      {
+        "default": "near4_1",
+        "exceptions": {
+          "weak": "long3_1"
+        },
+        "why": "near4_1在weak前五净增42显著优于long3_1的39，而long3_1在mid/rich前五更稳。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {},
+        "why": "cross_1累计综合净增最高且前五每窗均正，可检验其长期复利是否优于更保守的long3_1。"
+      }
+    ]
+  },
+  "e2017e1173e398aa3a986e9cccb119fcfd0455ce5a481199edeed99c27843bbd": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "远距匹配丰富的病例中长距技能或可增益，但需在前五每窗不亏时才采用。"
+      },
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "长距与交叉技能在胜例提升但败例亦伤前五，缺少稳定例证时维持基础排序。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "rich": "long3_1"
+        },
+        "why": "探索以近远距乘积替代基础排序，并在丰富情形回退至已验证的长距技能。"
+      }
+    ]
+  },
+  "e513c5a1b6b31ecd60c23268df2a4d7f84005349305479a5c4fd709b1f95b5af": {
+    "skills": [
+      {
+        "default": "span4_0",
+        "exceptions": {},
+        "why": "首轮无实测净增数据，span4_0在换位胜例中能命中多处相关药味且败例代价小，先作为可复用的默认排序。"
+      },
+      {
+        "default": "span4_0",
+        "exceptions": {
+          "rich": "cross_1",
+          "weak": "cross_1"
+        },
+        "why": "本轮无新实测净增数据；cross_1在胜例中命中三处相关药味且败例仅损失两位换入，但只有稀疏散在病例与丰富病例显示优势，故仅作稀疏散在与丰富情形的例外。"
+      },
+      {
+        "default": "near2_1",
+        "exceptions": {
+          "rich": "span4_1",
+          "weak": "span2_1"
+        },
+        "why": "挑战span4_0的整条默认地位：近距匹配加部分背景补偿可能兼顾前五精确命中与前二十覆盖，但需待两窗独立准入数据检验，暂不替换现任。"
+      }
+    ]
+  },
+  "ea0e6ba99b9e652ac5e8b9b15ad7ef8493b28b50a23e2c1a68b692521e673644": {
+    "skills": [
+      {
+        "default": "long4_1",
+        "exceptions": {},
+        "why": "long4_1在前五每窗不亏、总前五提高，且累计综合净增高，可整条替换现任；其前二十与多窗一致性也优于long3_1。"
+      },
+      {
+        "default": "long4_1",
+        "exceptions": {
+          "mid": "near4_1",
+          "weak": "near3_1"
+        },
+        "why": "weak与mid下前五、前二十及分情形净增显示near系更优，而rich下long4_1前五总高且多窗不亏。"
+      },
+      {
+        "default": "cross_0",
+        "exceptions": {
+          "mid": "cross_0",
+          "weak": "long4_1"
+        },
+        "why": "cross_0累计综合净增最高且前五总提升，但weak下long4_1前五更高，mid仍可尝试cross_0。"
+      }
+    ]
+  },
+  "eedda097c7ca9e305e817d90e67d9bca18a35718118b22d49663f040a9dbf69d": {
+    "skills": [
+      {
+        "default": "mask",
+        "exceptions": {
+          "many": "mask",
+          "one": "prior"
+        },
+        "why": "首轮无实测操作表，仅凭换位案例可见mask对重症咳嗽有胜有败、prior在重症胜但久咳失败，暂以mask为默认并仅在one情形试prior。"
+      }
+    ]
+  },
+  "f128cb57bc3871745e3c725593586df8f816cb5daec14fc2ec340d4fba04534b": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无实测行显示任一技能在三个情形的前五总净增与多窗一致性上稳定优于base，故保留基础排序。"
+      }
+    ]
+  },
+  "f33ee3ab97b44ae6be8191f939087ca22e7dc896d053bd3aaee14046d6f470a8": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "现有换位案例中胜负混杂，尚无可跨窗复用的正收益操作，保留基础排序最稳。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "near4_1"
+        },
+        "why": "丰富情形下近距字对四次匹配有胜例，但仅作为例外待验证。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "rich": "cross_1"
+        },
+        "why": "丰富情形可探索近远距乘积校正，但虚烦类失败提示需严格准入。"
+      }
+    ]
+  },
+  "f765778253f886fbe2185fb8c4d8bd906042f22b5058458fa45e9ad2d8e0cf74": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "首轮无累计实测优势可据，保留基础排序以免把个案波动固化为默认。"
+      },
+      {
+        "default": "span4_0",
+        "exceptions": {
+          "mid": "long3_1",
+          "weak": "span4_0"
+        },
+        "why": "span4_0有一胜一负且胜例前五全改善，long3_1亦有一胜一负；因证据尚不足以整条替换，仅在对应情形做有限试探并待复测检验。"
+      },
+      {
+        "default": "near1_1",
+        "exceptions": {},
+        "why": "选择近距字对并恢复背景，探索与长距/连续短语不同的匹配信号是否在前五上更稳。"
+      }
+    ]
+  },
+  "fb36c9d02941bc5989e38625da563052e39495490eb5cd7b928c07789c952d0f": {
+    "skills": [
+      {
+        "default": "long3_1",
+        "exceptions": {},
+        "why": "long3_1在综合、前五和前二十均强且三情形前五合计不亏，作为默认最稳。"
+      },
+      {
+        "default": "cross_1",
+        "exceptions": {
+          "weak": "long3_1"
+        },
+        "why": "cross_1累计综合最高但weak前五仅持平，weak改用long3_1可守住每窗前五不亏。"
+      },
+      {
+        "default": "near6_1",
+        "exceptions": {},
+        "why": "near6_1综合、前五和前二十均高且三情形前五合计不亏，作为挑战long/cross路线的替代操作待验证。"
+      }
+    ]
+  },
+  "ff2aef0fc0359f84428aaf2662b3c25db20b9d138cef344d92c8d5916ea4fb59": {
+    "skills": [
+      {
+        "default": "base",
+        "exceptions": {},
+        "why": "尚无两窗独立准入的正收益替换，保留原高阶投票最稳妥。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "few": "reset",
+          "one": "mask"
+        },
+        "why": "单方时屏蔽同文高阶投票、少方时停用高阶投票可减少同文标签过度自信。"
+      },
+      {
+        "default": "base",
+        "exceptions": {
+          "many": "blend"
+        },
+        "why": "多方情形用原投票与屏蔽版各半可兼顾高阶投票与去同文偏置。"
+      }
+    ]
+  }
+}
