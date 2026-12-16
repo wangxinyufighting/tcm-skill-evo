@@ -25,13 +25,17 @@ def main():
     variant.add_argument("--revised", action="store_true")
     variant.add_argument("--gated", action="store_true")
     variant.add_argument("--center", action="store_true")
+    variant.add_argument("--errors", action="store_true")
+    variant.add_argument("--repair", action="store_true")
+    variant.add_argument("--transfer", action="store_true")
     p.add_argument("--cache", type=Path)
     args = p.parse_args()
     rows = load(args.data, "train", args.texts)
     llm = magpie(args.cache or args.out / "cache.sqlite", args.workers)
     try:
         run(rows, args.out, llm, seed=args.seed, size=args.size, drafts=args.drafts,
-            stop=args.stop, revised=args.revised, gated=args.gated, center=args.center)
+            stop=args.stop, revised=args.revised, gated=args.gated, center=args.center, errors=args.errors,
+            repair=args.repair, transfer=args.transfer)
         print(llm.usage_snapshot())
     finally:
         llm.close()

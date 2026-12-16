@@ -56,7 +56,7 @@ def compare(rows, rankings, audit, train, primary, repeats):
                "multi": [i for i, c in enumerate(rows) if len(c.cues) > 1]}
     metrics, paired = {}, {}
     for name, rank in rankings.items():
-        scores = metric_rows(rows, rank, head=head)
+        scores = metric_rows(rows, rank, head=head, extended=True)
         metrics[name] = {sub: average([scores[i] for i in ids]) for sub, ids in subsets.items() if ids}
         paired[name] = np.array([[score[k] for k in ENDPOINTS] for score in scores])
     keys = [c.group for c in rows]
@@ -79,7 +79,8 @@ def report(summary):
              "| 方法 | 逐行 P@5 | 逐行 P@20 | SDPR P@5 | SDPR P@20 | 尾部 P@5 | 未见原文 P@5 | 逐行 P@5 差值与区间 |",
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for name, metrics in summary["metrics"].items():
-        values = [metrics["all"][k] for k in ENDPOINTS] + [metrics["novel_text"]["row_p5"]]
+        columns = ("row_p5", "row_p20", "sdpr_p5", "sdpr_p20", "row_tail5")
+        values = [metrics["all"][k] for k in columns] + [metrics["novel_text"]["row_p5"]]
         diff = "—"
         if name != primary:
             result = summary["differences"][name]["row_p5"]

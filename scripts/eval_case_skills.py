@@ -9,6 +9,7 @@ import _bootstrap  # noqa: F401
 
 from tcm_evo.caseskills.agent import MODEL
 from tcm_evo.caseskills.benchmark import DEFAULT_DATA, load, publish
+from tcm_evo.caseskills.counterexample import Counterexamples, learn
 from tcm_evo.caseskills.evolve import settings, stream_order, windows
 from tcm_evo.caseskills.program import Notebook
 from tcm_evo.caseskills.revision import apply_rules
@@ -28,10 +29,11 @@ def replay(train, folder):
     state = read_json(folder / "state.json")
     cfg = state["config"]
     if cfg != settings(train, cfg["seed"], cfg["cold"], cfg["size"], cfg["drafts"],
-                       cfg["protocol"] == 2, cfg["protocol"] >= 3, cfg["protocol"] == 4):
+                       cfg["protocol"] == 2, cfg["protocol"] >= 3, cfg["protocol"] >= 4,
+                       cfg["protocol"] == 5, cfg["protocol"] >= 6, cfg["protocol"] == 7):
         raise ValueError("different training inputs or protocol")
     groups = stream_order(train, cfg["seed"])
-    book = Notebook(train[0].vocabulary)
+    book = (Counterexamples if cfg["protocol"] >= 5 else Notebook)(train[0].vocabulary)
     for i, (batch, item) in enumerate(zip(windows(groups, cfg["cold"], cfg["size"]), state["history"], strict=True)):
         artifact = read_json(folder / "rollouts" / f"{i:03d}.json")
         if (digest(artifact) != item["rollout"]
@@ -41,11 +43,16 @@ def replay(train, folder):
         if digest(reveals) != item["reveal"]:
             raise ValueError("training data mismatch")
         for c, (_, herbs) in zip(batch, reveals):
-            book.observe(c, herbs, revealed=True)
+            learn(book, c, herbs, artifact["arms"][0])
         if item["skill"]:
             if item["skill"] != artifact["candidates"][item["winner"]]:
                 raise ValueError("skill does not match the pre-reveal artifact")
-            yield item["step"], book, item["skill"], artifact.get("terminology", {})
+            skill = dict(item["skill"])
+            if item.get("repair"):
+                if item["repair"] not in artifact["repairs"]:
+                    raise ValueError("unverified repair skill")
+                skill["repair"] = item["repair"]
+            yield item["step"], book, skill, artifact.get("terminology", {})
 
 
 def paired_inputs(rows):
@@ -72,11 +79,16 @@ def freeze(book, skill, rows, drafts, arms, first=None, rules=None):
                 pred = book.execute(first, obs)
             elif arm == "no_edits":
                 pred = book.execute(skill, raw)
+            elif arm == "no_errors":
+                signals, d, r, cells = obs
+                neutral = dict(signals, M=signals["N"]*signals["U"], F=signals["N"]*signals["V"])
+                pred = book.execute(skill, (neutral, d, r, cells))
             elif arm == "keywords":
                 pred = book.execute(skill, book.evidence(row, text=False))
-            elif arm == "placebo":
+            elif arm in ("placebo", "same_pool"):
                 swapped = book.evidence(row, draft, placebo=perm[key])
-                pred = book.execute(skill, apply_rules(book, swapped, draft, rules))
+                pool = book.execute(skill, obs) if arm == "same_pool" else None
+                pred = book.execute(skill, apply_rules(book, swapped, draft, rules), restrict=pool)
             else:
                 raise ValueError(arm)
             rankings[arm][key] = pred
@@ -108,7 +120,9 @@ def main():
         if n == len(train):
             arms += ["first", "keywords", "placebo"]
             if drafts:
-                arms.append("memory")
+                arms.extend(["memory", "same_pool"])
+                if skill.get("errors") or skill.get("repair"):
+                    arms.append("no_errors")
                 if rules:
                     arms.append("no_edits")
         ranks = freeze(book, skill, rows, drafts, arms, first, rules)

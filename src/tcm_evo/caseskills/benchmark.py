@@ -72,15 +72,19 @@ def queries(rows):
     return {c.key: c.cues for c in rows}
 
 
-def metric_rows(rows, rankings, ks=(5, 10, 20), head=()):
+def metric_rows(rows, rankings, ks=(5, 10, 20), head=(), *, extended=False):
     """Report per-row and SDPR repeat=1 (choose the first max-hit reference at each K)."""
     groups = defaultdict(list)
     refs = []
     for case in rows:
-        gold = set(case.herbs)
+        labels = case.herbs
+        gold = (set(labels), labels)
         groups[case.group].append(gold)
         refs.append(gold)
     result = []
+    discounts = [1/math.log2(j+2) for j in range(20)]
+    if extended and max(ks) > len(discounts):
+        raise ValueError("the SDPR evaluation uses at most twenty ranks")
     for case, gold in zip(rows, refs):
         pred = rankings[case.key]
         if len(set(pred)) != len(pred):
@@ -89,13 +93,24 @@ def metric_rows(rows, rankings, ks=(5, 10, 20), head=()):
         for k in ks:
             top = set(pred[:k])
             # No empty reference in SDPR. Ties include the zero-hit case.
-            best = max(groups[case.group], key=lambda g: len(top & g))
-            for prefix, ref in (("row", gold), ("sdpr", best)):
+            best = max(groups[case.group], key=lambda g: len(top & g[0]))
+            for prefix, (ref, ordered) in (("row", gold), ("sdpr", best)):
                 hits = len(top & ref)
                 record[f"{prefix}_p{k}"] = hits / k
                 record[f"{prefix}_r{k}"] = hits / len(ref)
                 record[f"{prefix}_f{k}"] = 2 * hits / (k + len(ref))
-            record[f"row_tail{k}"] = len((top & gold).difference(head)) / k
+                if extended:
+                    dcg = math.fsum(discounts[j] for j, h in enumerate(pred[:k]) if h in ref)
+                    # The authors sort the relevance vector within the top 20 for IDCG.
+                    available = len(set(pred[:20]) & ref) if prefix == "sdpr" else len(ref)
+                    ideal = math.fsum(discounts[:min(k, available)])
+                    record[f"{prefix}_ndcg{k}"] = dcg/ideal if ideal else 0.
+                    if prefix == "sdpr":
+                        positions = {h: j for j, h in enumerate(pred[:k])}
+                        record[f"sdpr_rmrr{k}"] = math.fsum(
+                            1/(1+abs(j-positions[h])) for j, h in enumerate(ordered) if h in positions
+                        ) / len(ref)
+            record[f"row_tail{k}"] = len((top & gold[0]).difference(head)) / k
         result.append(record)
     return result
 

@@ -41,9 +41,9 @@ def graph(x, y):
 
 
 def control(args):
-    torch.manual_seed(1234)
+    torch.manual_seed(args.seed)
     torch.set_num_threads(args.threads)
-    rng = random.Random(1234)
+    rng = random.Random(args.seed)
     root = args.repo / "data/Herb"
     name = "smgcn_bce" if args.bce else "smgcn"
     train = load(root, "train")
@@ -94,7 +94,8 @@ def control(args):
             best, selected = metrics["sdpr_p5"], epoch
             torch.save(model.state_dict(), args.out / "best.tmp")
             os.replace(args.out / "best.tmp", args.out / f"best_{epoch}.pt")
-        save_json(args.out / "selection.json", {"epoch": selected, "history": history})
+        save_json(args.out / "selection.json", {"epoch": selected, "history": history, "seed": args.seed,
+                                               "bce": args.bce, "patience": args.patience})
         if epoch - selected >= 10 * args.patience:
             break
 
@@ -106,6 +107,7 @@ def main():
     p.add_argument("--epochs", type=int, default=2000)
     p.add_argument("--patience", type=int, default=5)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--seed", type=int, default=1234)
     p.add_argument("--test", action="store_true")
     p.add_argument("--bce", action="store_true", help="separate unweighted BCE-with-logits variant")
     args = p.parse_args()

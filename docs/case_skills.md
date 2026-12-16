@@ -9,6 +9,7 @@
 * [ExpeL](https://arxiv.org/abs/2308.10144) 从经验中抽取可复用的见解。[Voyager](https://arxiv.org/abs/2305.16291) 用程序保存技能并借助环境反馈迭代。这里同一主治可对应多方，单次命中很难像游戏任务完成那样证明规则有效。让每个新程序在未来一批未揭晓病例上与旧程序竞争。
 * [ACE](https://arxiv.org/abs/2510.04618) 研究长期上下文在反复改写中丢失细节的问题。保留程序版本、触发证据和新旧输出，还需要检查细节是否有用。[技能负迁移研究](https://arxiv.org/abs/2608.11888) 指出表面相关的技能也会误导执行。这里分别做错配、去掉草稿修正和单条修正前瞻对照。
 * [SMGCN](https://arxiv.org/abs/2002.08575) 建模症状和药物的多图联系。[SDPR](https://ieeexplore.ieee.org/abstract/document/10840223) 进一步建模证候与治法。要检验技能到底学到了什么，应同时对比症状图模型、原文检索、原文监督学习，以及输入相同但没有技能的智能体。
+* [ReasoningBank](https://arxiv.org/abs/2509.25140) 把成功和失败都作为学习来源。[GEPA](https://arxiv.org/abs/2507.19457) 用执行反馈改进候选程序与提示。这里有明确标签，能逐例计算在同一份草稿、同一主程序上开启一条规则会增加或损失多少命中。变化的主程序会让反例分布也变化，单窗口通过只能提供暂时依据。
 
 ## 先确定问题再计分
 
@@ -38,6 +39,18 @@ SDPR 不提供 PTM 原始行号。`scripts/align_sdpr.py` 在独立数据准备�
 4. V1 只学习排序程序。V2 加入草稿术语改写，允许智能体根据历史案例提议衰减或共享草稿信号。V3 前瞻比较同一程序单条开关改写，至少两次净命中为正的胜例且胜多于负才启用，并用全窗与有草稿子集按 3 比 1 评价程序。子集内逐行 P@5 和 P@20 权重为 4 比 1。V4 将每条线索的分数减去该药与线索独立时的程序输出，以检验重复计入背景概率是否损害效果。提示词也随轮次更新，各版之间不构成严格单因素消融。
 5. 冻结验证时 `agent` 和去技能对照共用原文 DeepSeek 的同一份预测。另报去掉草稿、只给程序症状词且无草稿、保留最终证据但换回最初的程序、打乱病例与证据簿查询的对应关系、禁用术语改写。打乱查询保留草稿和全局统计，会改变每例触发的药名分布，只能检验病例与证据的对应关系。
 
+### 从失败迁移
+
+进一步的 `same_pool` 先固定每例原前 20 名的无序集合，使用原草稿和另一例的主治证据对它重新排序。并列按固定词表处理。它保留候选生成阶段的真实线索，隔离排序阶段的线索作用。此对照的 P@20 应与原方案完全相同。
+
+在开发集上，V4 与文本逻辑回归的逐行 P@5 分别为 37.75% 与 38.50%。按清理后的主治字数分层，少于 9 字时为 33.93% 与 30.99%，40 字及以上时为 42.35% 与 44.22%。后者包含 204 行。V4 在高频 20 个标签之外的命中数除以总槽位为 10.67%，文本回归为 13.18%。这提示长描述的重叠片段可能反复强化高频药。开发时还试过非相邻字对、按长度和先验缩放，以及用历史漏报减误报。直接给 V4 的片段纠错项乘 0.15 在验证达到 38.64%，改到 0.4 跌到 36.57%。这些是研究者的探索性试验，用于设计提示和反例工具，不是智能体的成绩。开发集反复使用过，不能作为最终检验。
+
+* V5 在每个触发条件下记录原首选程序的前五漏报数 M 和误报数 F，以全部已揭晓行的对应率 U、V 为背景。自动对照在 M=NU、F=NV、C=NP 时的输出。漏报和误报始终对照**揭晓前**首选，避免用当窗胜者回填。智能体同时重写主排序与纠错。验证 P@5 为 35.89%，去掉草稿为 37.47%。把草稿强度、正文处理和纠错耦合在一起使归因困难。
+* V6 固定 V4 的主程序学习流程，另请同一个 DeepSeek 写加性纠错程序。每窗揭晓前，分别保存原首选和逐条加纠错后的完整排名。按逐行 P@5 与 P@20 的差值以 4 比 1 加权，乘以当窗行数累计。按累计量除以样本数加 4,096 的和，保留两条，允许模型每轮补充两条。至少检验两窗、胜多于负且累计正收益才可用。评估时 `no_errors` 将反例计数置为独立背景。如果程序还依赖其他特征，该对照未必等价于完全移除纠错，完全移除可对比 V4。
+* V7 进一步让模型读到每条纠错造成的换位胜、负、平局次数和一对真实反例，并明确区分表达式的变量作用域，提示尝试不同量级的调整。没有让智能体读取验证或测试标签。保留旧程序的确定性请求缓存，同一训练流避免再次请求相同草稿。
+
+完整比较表的 JSON 也包含作者版本的 NDCG 和 Rank-MRR。前者的理想顺序来自实际前 20 个预测的命中向量排序，后者依赖参考方中药物的原始顺序。常规逐行 NDCG 以参考方标签数与 K 的最小值作为理想命中数。注意两种 NDCG 的分母不同。
+
 ## 复现
 
 使用仓库根目录，另需 NumPy 2.x、支持安全加载和显式安全类路径的 PyTorch 版本。本机实验使用 CPU。受限环境下可先只跑离线测试。Magpie 客户端在建立连接时检查模型列表中的免费标记。试验数据库、原始文本、单例输出、外部项目与权重均留在忽略的目录中。
@@ -54,10 +67,15 @@ python scripts/sdpr_controls.py --out runs/exp/controls --texts runs/exp/inputs
 python scripts/sdpr_reference.py --out runs/exp/sdpr
 python scripts/smgcn_reference.py --out runs/exp/smgcn
 python scripts/smgcn_reference.py --out runs/exp/smgcn_bce --bce --threads 1
+python scripts/smgcn_reference.py --out runs/exp/smgcn42 --seed 42 --threads 1 --patience 30
+python scripts/audit_sdpr.py --out runs/exp/audit_sdpr.json
 python scripts/evolve_case_skills.py --out runs/exp/agent --texts runs/exp/inputs
 python scripts/evolve_case_skills.py --out runs/exp/revised_replay --texts runs/exp/inputs --revised --cache runs/exp/agent/cache.sqlite
 python scripts/evolve_case_skills.py --out runs/exp/gated --texts runs/exp/inputs --gated --cache runs/exp/agent/cache.sqlite
 python scripts/evolve_case_skills.py --out runs/exp/center --texts runs/exp/inputs --center --cache runs/exp/agent/cache.sqlite
+python scripts/evolve_case_skills.py --out runs/exp/errors --texts runs/exp/inputs --errors --cache runs/exp/agent/cache.sqlite
+python scripts/evolve_case_skills.py --out runs/exp/repair --texts runs/exp/inputs --repair --cache runs/exp/agent/cache.sqlite
+python scripts/evolve_case_skills.py --out runs/exp/transfer --texts runs/exp/inputs --transfer --cache runs/exp/agent/cache.sqlite
 python scripts/eval_case_skills.py --run runs/exp/agent --texts runs/exp/inputs --drafts runs/exp/text_llm/valid/bare/predictions.json --out runs/exp/v1 --curve
 python -m pytest -q tests
 ```
@@ -68,4 +86,5 @@ python -m pytest -q tests
 
 * SDPR 仓库只提供第一阶段序列化对象，缺少原始加载器要求的部分文件。直接从指定版本的对象读取第一阶段网络与图，第二阶段调用上游注意力、前向传播和多任务损失。比照作者脚本用 512 例抽样、步长 6、搜索上界 26、温度 0.3、学习率 0.00002。保留加载对象原有的损失分母 1,024。CPU 端缓存图、合并稀疏分块、只对不同的负例组合计算无填充注意力。训练种子 1,234。初始化与旧软件环境、浮点运算次序可能不同。按验证集 SDPR P@5 每 10 轮选点，连续 5 次未改善则停止，最多 2,000 轮。区别于作者脚本未实际启用的提前停止。报告本机复现，不将其称作论文原数值。
 * SMGCN 采用 SDPR 仓库的 PyTorch 类和 [原作参数](https://github.com/yuanyuansiyuan/ICDE-2020-SMGCN/blob/43f13083f8e38fbb6d169dc23de5f09af4de05f3/SMGCN.sh)，从当前训练集重建三张图。另列替换成二元交叉熵的稳定性对照。两种损失必须分开标注。
+* 在 S1 的五行训练样本上，对照上游代码，稀疏图加速前后输出完全一致，100 个负例分数最大绝对误差小于 0.000001。原检查点携带的症状药物图与仅由训练集重建的图一致，症状共现图和药物共现图分别有 82 和 426 个矩阵元素不同。无法仅凭差异断定原因。原始加权损失的 SMGCN 在种子 1234 上不稳定，加跑种子 42 并延长等待收敛的轮数，避免只与失败训练比较。
 * 原文检索按训练语料字符 1 到 3 元 TF-IDF 余弦相似度取前 8 例给同一 DeepSeek。ID 检索使用症状集合 Jaccard。另算相似度平方加权的 10 和 50 近邻投票，以及同一文本特征的逐药逻辑回归。检索和回归程序都不在主方法的调用路径上。

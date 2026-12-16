@@ -19,7 +19,7 @@ ACTIONS = set("PABXQWYJDR")
 
 
 @lru_cache(maxsize=256)
-def expression(source, signals):
+def expression(source, signals, errors=False):
     """Compile a small arithmetic tree to closures. No eval, calls to Python or indexing."""
     if not isinstance(source, str) or len(source) > 350:
         raise ValueError("invalid length")
@@ -30,7 +30,8 @@ def expression(source, signals):
     def parse(node):
         if isinstance(node, ast.Constant) and type(node.value) in (int, float) and abs(node.value) <= 10000:
             return lambda _: float(node.value)
-        if isinstance(node, ast.Name) and node.id in (SIGNALS if signals else ACTIONS):
+        available = SIGNALS | set("MFUV") if errors else SIGNALS
+        if isinstance(node, ast.Name) and node.id in (available if signals else ACTIONS):
             return operator.itemgetter(node.id)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             child = parse(node.operand)
@@ -48,7 +49,7 @@ def expression(source, signals):
     return parse(tree.body)
 
 
-def parse_skills(result):
+def parse_skills(result, *, errors=False, repair=False):
     valid = []
     if not result.ok or not isinstance(result.data.get("skills"), list):
         return valid
@@ -57,9 +58,11 @@ def parse_skills(result):
             card = {k: obj[k] for k in ("lesson", "evidence", "rank")}
             if not all(isinstance(s, str) and 0 < len(s) <= 350 for s in card.values()):
                 continue
-            expression(card["evidence"], True)
+            expression(card["evidence"], True, errors)
             expression(card["rank"], False)
-            if "C" not in card["evidence"] or not any(c in card["rank"] for c in "ABXQWY"):
+            if not any(c in card["evidence"] for c in ("MF" if repair else "C")):
+                continue
+            if not any(c in card["rank"] for c in "ABXQWY"):
                 continue
             valid.append(card)
         except (ValueError, TypeError, KeyError, SyntaxError, RecursionError):
@@ -137,17 +140,21 @@ class Notebook:
         return {"P": prior, "C": counts, "N": cols[:, 0:1], "L": cols[:, 1:2],
                 "K": cols[:, 2:3], "S": cols[:, 3:4]}, d, r, cells
 
-    def execute(self, skill, observation, *, use_draft=True):
+    def scores(self, skill, observation, *, use_draft=True):
         signals, d, r, _cells = observation
         prior = signals["P"]
         with np.errstate(all="ignore"):
-            fn = expression(skill["evidence"], True)
+            errors = skill.get("errors", False)
+            fn = expression(skill["evidence"], True, errors)
             e = np.broadcast_to(fn(signals), signals["C"].shape)
             if skill.get("center"):
                 # Null intervention: same support, type, length, and prior, zero association.
-                e = e - fn({**signals, "C": signals["N"] * prior})
+                null = {**signals, "C": signals["N"] * prior}
+                if errors:
+                    null.update(M=signals["N"] * signals["U"], F=signals["N"] * signals["V"])
+                e = e - fn(null)
             if not np.isfinite(e).all():
-                return []
+                return None
             joint = signals["S"].ravel() > 0
             kw = signals["K"].ravel() > 0
             text = ~(joint | kw)
@@ -157,6 +164,22 @@ class Notebook:
                    "J": float(signals["N"][joint].sum()),
                    "D": d if use_draft else 0., "R": r if use_draft else 0.}
             scores = np.broadcast_to(expression(skill["rank"], False)(env), prior.shape)
-            if not np.isfinite(scores).all() or scores.max() == scores.min():
-                return []
-            return [self.vocab[i] for i in np.argsort(-scores, kind="stable")[:20]]
+            if skill.get("repair"):
+                change = self.scores(skill["repair"], observation, use_draft=use_draft)
+                if change is None:
+                    return None
+                scores = scores + change
+            return scores if np.isfinite(scores).all() else None
+
+    def ranking(self, scores, restrict=None):
+        if scores is None or scores.max() == scores.min():
+            return []
+        order = np.argsort(-scores, kind="stable")
+        if restrict is not None:
+            # Fixed pool intervention. Break ties by vocabulary, never by the original rank.
+            pool = set(restrict)
+            return [self.vocab[i] for i in order if self.vocab[i] in pool][:20]
+        return [self.vocab[i] for i in order[:20]]
+
+    def execute(self, skill, observation, *, use_draft=True, restrict=None):
+        return self.ranking(self.scores(skill, observation, use_draft=use_draft), restrict)

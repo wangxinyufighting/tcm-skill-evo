@@ -9,7 +9,9 @@ from ..data.dataset import text_key
 from ..io import digest, directory_lock, read_json, save_json
 from .agent import MODEL, forecast, request
 from .benchmark import average, metric_rows
+from .counterexample import CORRECT, Counterexamples, breakdown, learn
 from .program import Notebook, parse_skills
+from .repair import REPAIR, TRANSFER, grade, prospective, revise
 from .revision import (
     COACH,
     CURATE,
@@ -79,22 +81,26 @@ def feedback(batch, rankings, book):
             "同症异方对照_命中数原文预测真值": examples}
 
 
-def propose(llm, packet, revised=False, gated=False, center=False):
+def propose(llm, packet, revised=False, gated=False, center=False, errors=False):
     prompt = TEACH + (PRACTICE if gated else COACH if revised else "")
-    result = request(llm, prompt + (NEUTRAL if center else ""), packet, "induce")
-    skills = parse_skills(result)
+    prompt += (NEUTRAL if center else "") + (CORRECT if errors else "")
+    result = request(llm, prompt, packet, "induce")
+    skills = parse_skills(result, errors=errors)
     if center:
         for skill in skills:
             skill["center"] = True
+            if errors:
+                skill["errors"] = True
     return skills, result.raw
 
 
-def roll(batch, book, candidates, llm, n_drafts, rules=None):
+def roll(batch, book, candidates, llm, n_drafts, rules=None, repairs=None):
     unique = {c.key: c for c in batch}
     items = list(unique.values())[:n_drafts]
     draft = llm.map(lambda c: forecast(llm, draft_question(c)), items)
     drafts = {c.key: pred for c, pred in zip(items, draft)}
     arms = [{} for _ in candidates] or [{}]
+    shadows = [{} for _ in repairs] if repairs else []
     for key, case in unique.items():
         if not candidates:
             arms[0][key] = drafts[key]
@@ -102,9 +108,15 @@ def roll(batch, book, candidates, llm, n_drafts, rules=None):
         obs = book.evidence(case, drafts.get(key, ()))
         if rules:
             obs = apply_rules(book, obs, drafts.get(key, ()), rules)
-        for skill, arm in zip(candidates, arms):
-            arm[key] = book.execute(skill, obs)
+        for j, (skill, arm) in enumerate(zip(candidates, arms)):
+            scores = book.scores(skill, obs)
+            arm[key] = book.ranking(scores)
+            if j == 0 and repairs:
+                for card, shadow in zip(repairs, shadows):
+                    extra = book.scores(card, obs)
+                    shadow[key] = book.ranking(scores + extra) if scores is not None and extra is not None else []
     return {"arms": arms, "drafts": drafts, "candidates": candidates,
+            **({"repairs": repairs, "shadows": shadows} if repairs is not None else {}),
             **({"terminology": dict(rules)} if rules is not None else {}),
             "plan": [{"cid": c.cid, "key": c.key} for c in batch]}
 
@@ -126,9 +138,13 @@ def judge(batch, arms, drafted=None):
     return (best if values[best] > values[0] + 0.001 else 0), scores
 
 
-def settings(rows, seed, cold, size, drafts, revised=False, gated=False, center=False):
-    protocol = 4 if center else 3 if gated else 2 if revised else 1
+def settings(rows, seed, cold, size, drafts, revised=False, gated=False, center=False,
+             errors=False, repair=False, transfer=False):
+    protocol = 7 if transfer else 6 if repair else 5 if errors else 4 if center else 3 if gated else 2 if revised else 1
     return {"protocol": protocol, "seed": seed, "cold": cold, "size": size, "drafts": drafts,
+            **({"transfer": digest(TRANSFER)} if transfer else {}),
+            **({"repair": digest(REPAIR)} if repair else {}),
+            **({"errors": digest(CORRECT)} if errors else {}),
             **({"center": digest(NEUTRAL)} if center else {}),
             **({"coach": digest([PRACTICE if gated else COACH, CURATE])} if revised or gated else {}),
             "model": MODEL, "prompt": digest(TEACH), "vocabulary": digest(rows[0].vocabulary),
@@ -136,12 +152,14 @@ def settings(rows, seed, cold, size, drafts, revised=False, gated=False, center=
 
 
 def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=None,
-        revised=False, gated=False, center=False):
+        revised=False, gated=False, center=False, errors=False, repair=False, transfer=False):
     groups = stream_order(rows, seed)
+    repair = repair or transfer
+    center = center or errors or repair
     gated = gated or center
-    config = settings(rows, seed, cold, size, drafts, revised, gated, center)
+    config = settings(rows, seed, cold, size, drafts, revised, gated, center, errors, repair, transfer)
     review = Review() if revised or gated else None
-    book = Notebook(rows[0].vocabulary)
+    book = (Counterexamples if errors or repair else Notebook)(rows[0].vocabulary)
     with directory_lock(out):
         path = out / "state.json"
         state = read_json(path) if path.exists() else {"config": config, "history": [], "next": []}
@@ -161,17 +179,21 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
             else:
                 candidates = state["next"]
                 active = live_rules(state) if gated else state.get("rules", {}) if revised else None
-                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch), active)
+                repairs = prospective(state) if repair and candidates else [] if repair else None
+                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch), active, repairs)
                 if gated:
                     rollouts["trials"] = trials(batch, book, rollouts, state.get("rules", {}))
                 save_json(rollout_path, rollouts)
                 winner, scores = judge(batch, rollouts["arms"], rollouts["drafts"] if gated else None)
+                if repair:
+                    paired = judge(batch, rollouts["arms"][:1] + rollouts["shadows"])[1]
+                    chosen = grade(state, repairs, paired, len(batch))
                 if gated:
                     assign(state, batch, rollouts["trials"])
             # The complete rollout is durable before scoring or updating evidence.
             revealed = [(c.cid, c.herbs) for c in batch]
             for c, (_, herbs) in zip(batch, revealed):
-                book.observe(c, herbs, revealed=True)
+                learn(book, c, herbs, rollouts["arms"][0])
             if review is not None:
                 review.observe(batch, rollouts["drafts"])
             if committed:
@@ -180,9 +202,12 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
                 continue
             incumbent = candidates[winner] if candidates else None
             packet = feedback(batch, rollouts["arms"][0], book)
+            if errors:
+                packet.update(breakdown(batch, rollouts["arms"][0], book))
             packet.update({"技能": candidates, "本轮未来检验": scores, "胜出序号从0起": winner})
             new, raw = [], ""
             log = {}
+            repair_log = {}
             if i + 1 < len(batches):
                 if review is not None:
                     rules = state.setdefault("rules", {})
@@ -194,11 +219,15 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
                         packet["有草稿子集成绩"] = judge(subset, rollouts["arms"])[1]
                         if center:
                             packet["草稿命中与落空对照"] = feedback(subset, rollouts["drafts"], book)
-                new, raw = propose(llm, packet, revised, gated, center)
+                new, raw = propose(llm, packet, revised, gated, center, errors)
+                if repair and (new or incumbent):
+                    repair_log = revise(state, llm, batch, rollouts, book, packet, paired, transfer)
             save_json(out / "reflections" / f"{i:03d}.json",
-                      {"observed": packet, "response": raw, "curation": log})
+                      {"observed": packet, "response": raw, "curation": log,
+                       **({"correction": repair_log} if repair else {})})
             state["next"] = ([incumbent] if incumbent else []) + new
             info = {"step": len(book.seen), "rollout": digest(rollouts), "reveal": digest(revealed),
+                    **({"repair": chosen, "paired": paired} if repair else {}),
                     "scores": scores, "winner": winner, "skill": incumbent, "proposed": len(new)}
             state["history"].append(info)
             save_json(path, state)
