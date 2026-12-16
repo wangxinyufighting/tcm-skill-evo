@@ -1,5 +1,7 @@
 # 从病例中学习的技能，究竟改变了什么
 
+**后续实验**　[按条件实际执行的反馈、七组对照与 SDPR 复算](interventions/README.md) · [主治分组与前五、补齐独立学习](motifs/README.md)
+
 **局部技能实验**　[五组 PTM 验证、SDPR 作者计分与后续改写的净收益](scoped/README.md)
 
 **后续实验证据**　[原文技能、SDPR 复算与 5,155 条独立留出](readings/README.md) · [HBA-Net 的五个 PTM 划分](hba/README.md)。以下保留早期实验记录。

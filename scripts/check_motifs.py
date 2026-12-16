@@ -10,6 +10,14 @@ from bench_motifs import ALL, DOCS, ROOT, control, decision
 from tcm_evo.io import atomic_text, read_json
 
 
+def install_record(src, path):
+    if path.exists():
+        if read_json(path) != read_json(src):
+            raise ValueError(f"conflicting record at {path}")
+    else:
+        atomic_text(path, src.read_text(encoding="utf8"))
+
+
 def audit(replay, docs, studies, restore=False):
     lock = read_json(docs / "lock.json")
     for study in studies:
@@ -19,17 +27,15 @@ def audit(replay, docs, studies, restore=False):
         if actual != {k: expected[k] for k in actual}:
             raise ValueError(f"changed training outcome for {study}")
         if restore:
-            # Only the policy states are needed for inference. Training rollouts stay in replay.
+            # The matched feedback study also checks the initial, unmodified prompt.
             if control(study, actual) != expected["fixed"]:
                 raise ValueError("different stationary comparison")
             for branch in ("shown", "hidden"):
                 path = ROOT / study / branch / "state.json"
                 src = folder / branch / "state.json"
-                if path.exists():
-                    if read_json(path) != read_json(src):
-                        raise ValueError(f"conflicting state at {path}")
-                else:
-                    atomic_text(path, src.read_text(encoding="utf8"))
+                install_record(src, path)
+            packet = "shown/feedback/00.json"
+            install_record(folder / packet, ROOT / study / packet)
         print("verified", study, expected["states"][0], flush=True)
 
 

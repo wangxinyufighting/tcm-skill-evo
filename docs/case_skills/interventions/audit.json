@@ -1,0 +1,63 @@
+{
+  "admissions": {
+    "accounting": {
+      "back": {
+        "equal_unit": 1,
+        "mean": 0.9626315789473684,
+        "n": 19
+      },
+      "front": {
+        "equal_unit": 3,
+        "mean": 0.6292857142857143,
+        "n": 14
+      }
+    },
+    "execution": {
+      "back": {
+        "equal_unit": 5,
+        "mean": 0.635,
+        "n": 20
+      },
+      "front": {
+        "equal_unit": 5,
+        "mean": 0.3092857142857143,
+        "n": 14
+      }
+    }
+  },
+  "first_window": {
+    "1234": "381699b5ae2a5efddd9e6a967bdd36409017f0725ba4b424f66ac332446e45c5",
+    "2024": "3949bee282b7a9351e54fd3548b204bb52c89fc9a463819f197e818c9cec557f",
+    "3407": "4b8cf0a6bc73fff84525e8fdc3662d54eef284783cd0d063f6ab8fce8b98e182",
+    "42": "86e61a1ad78bfb32d2ef2ceca90f09176a4ba297aee513acfd83278a174a2d99",
+    "777": "b6da2f6039c9a1571d2c607aac961ae6d374e5d9fa121db1155f5163b96e3b25",
+    "grouped": "8cc2c5f86c1f88fd2524f7f02e82af9d1afe431bc9398e8c1994997f3e6ac712",
+    "sdpr": "5b2313d00c48e03a242535d1c1afd3807ef3d9019ff8d6f3c97538131d2f23cc"
+  },
+  "initial_top5": {
+    "common": {
+      "false_positive": 13,
+      "n": 42,
+      "opposite": 13,
+      "positive": 37
+    },
+    "direct": {
+      "false_positive": 5,
+      "n": 42,
+      "opposite": 13,
+      "positive": 18
+    },
+    "indirect": {
+      "false_positive": 24,
+      "n": 42,
+      "opposite": 22,
+      "positive": 32
+    },
+    "rare": {
+      "false_positive": 7,
+      "n": 42,
+      "opposite": 6,
+      "positive": 8
+    }
+  }
+}

@@ -1,10 +1,18 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
-**局部技能实验**　[五组 PTM 验证、SDPR 作者计分与后续改写的净收益](docs/case_skills/scoped/README.md)
+## 从病例学习技能的研究记录
 
-**后续实验证据**　[原文技能、SDPR 复算与 5,155 条独立留出](docs/case_skills/readings/README.md) · [HBA-Net 的五个 PTM 划分](docs/case_skills/hba/README.md)。以下保留早期实验记录。
+冻结的免费 DeepSeek 在揭晓训练病例后写出可执行的阅读和排序技能。每次新提案先在未来病例上提交预测，再揭晓答案并检验是否晋升。按主治分组留出的 6,665 行上，最近一轮的逐行 P@5 为 37.41%，只保留首轮为 37.11%，训练内选择固定程序为 37.65%。这些结果可以比较技能成长和证据积累，尚不能证明全面 SOTA。
 
-**PTM 病例技能实验**　[研究结论与对照表](docs/case_skills/results.md) · [机制和文献](docs/case_skills.md) · [离线重放与实验命令](docs/case_skills/reproduce.md)。免费 DeepSeek 从原始主治和揭晓后的错误学习可执行技能，分别测量病例积累、反思与程序改写的作用。
+| 研究问题 | 数据和记录 |
+|---|---|
+| 条件单独执行的结果，能否改善模型反思？ | [七组配对实验、SDPR 复核与局限](docs/case_skills/interventions/README.md) · [离线重放](docs/case_skills/interventions/reproduce.md) |
+| 前五替换和后十五位补齐能否分别学习？ | [按主治分组的 PTM 留出实验](docs/case_skills/motifs/README.md) |
+| 什么时候调用一条技能才有用？ | [五组 PTM 验证和未触发时的反事实](docs/case_skills/scoped/README.md) |
+| 同症多参考和逐行评价为什么不同？ | [原文技能、SDPR 复算与 5,155 行词表外留出](docs/case_skills/readings/README.md) |
+| 全局替换技能的限制是什么？ | [HBA-Net 五个划分](docs/case_skills/hba/README.md) · [早期对照](docs/case_skills/results.md) · [机制和文献](docs/case_skills.md) · [初始复现步骤](docs/case_skills/reproduce.md) |
+
+## 历史版本
 
 **skill-library-v9.3**：[开方技能库（读题排序 → 按思路开 8 个方案 → 复盘写卡入库；种子卡 S0–S2；先在一个病类块上试跑）](docs/v9_skill_library.md)，入口 `scripts/make_block.py`、`scripts/run_skill_library.py`、`scripts/eval_skill_library.py`、`scripts/export_skill_review.py`。
 

@@ -64,7 +64,7 @@ python scripts/bench_motifs.py commit
 python scripts/eval_motifs.py
 ```
 
-restore 会重新计算训练内的固定对照，只把核对过的状态安装到推理目录。全部训练提交留在重放目录。实际在线运行需使用新的实验输出目录和本地代理。固定模型的不同请求可能得到不同结果。
+restore 会重新计算训练内的固定对照，把核对过的状态和匹配实验要验证的第一窗反馈安装到推理目录。全部训练提交留在重放目录。实际在线运行需使用新的实验输出目录和本地代理。固定模型的不同请求可能得到不同结果。
 
 ```powershell
 $report = "runs/exp/motifs/report"
