@@ -397,3 +397,95 @@ def test_swap_guards_and_transfer(tmp_path):
     assert left == right
     result = left["deployed"][a.key]
     assert result[4] == vocab[30] and set(result) == set(order)
+
+
+def test_extra_ptm_rejects_overlap_and_projects_known_vocabulary():
+    from extra_ptm import select
+
+    index = {(("咳",), ("甲",)): ["同文", "另文"],
+             (("咳",), ("甲", "罕")): ["标签投影碰撞"],
+             (("喘",), ("甲", "罕")): ["另文"],
+             (("喘",), ("乙", "罕")): ["独立主治"],
+             (("未",), ("乙", "罕")): ["其他"],
+             (("喘",), ("甲", "乙", "罕")): ["歧义一", "歧义二"]}
+    rows, counts = select(index, {(("咳",), ("甲",))}, ("咳", "喘"), ("甲", "乙"))
+    assert rows == [({"text": "独立主治", "cues": ["喘"]}, "1\t1")]
+    assert counts["shared_text"] == counts["projected_overlap"] == counts["unseen_symptom"] == 1
+    assert counts["ambiguous"] == 1 and counts["outside"] == 5
+
+
+def test_repeated_credit_excludes_own_support_and_future():
+    import numpy as np
+
+    from tcm_evo.caseskills import credit
+    from tcm_evo.caseskills.counterexample import Counterexamples
+
+    past = [replace(c, text="声" if i % 2 else "a") for i, c in enumerate(samples())]
+    book = Counterexamples(VOCAB)
+    for c in past:
+        book.observe(c, c.herbs, prediction=[], revealed=True)
+    # With one supported cue no other cue can explain its credit.
+    for _, _, levels in credit.evidence(past, book.seen, book.idx, chunk=3):
+        for x in levels[1:]:
+            np.testing.assert_allclose(x, levels[0], atol=1e-6)
+    with pytest.raises(ValueError):
+        list(credit.evidence(past[:-1], book.seen, book.idx))
+    with pytest.raises(ValueError):
+        list(credit.evidence([replace(c, split="test") for c in past], book.seen, book.idx))
+    with pytest.raises(ValueError):
+        credit.signals(book, past, past[:1], SKILL, {})
+    query = replace(past[1], cid="future", split="test")
+    card = {"lesson": "future", "rank": "P+B+X+Q+0.12*D"}
+    left = credit.plan(book, past, [query], SKILL, {}, [card])
+    right = credit.plan(book, past, [replace(query, target="7")], SKILL, {}, [card])
+    assert canonical_json(left) == canonical_json(right)
+    assert credit.parse(JSONResult({"skills": [card, {"rank": "X+Y", "lesson": "bad"}]})) == [card]
+
+
+def test_credit_guard_resume_and_counterfactual_prompts(tmp_path):
+    from tcm_evo.caseskills import credit
+    from tcm_evo.caseskills.evolve import stream_order, windows
+
+    class SimCredit(Sim):
+        def chat_json(self, messages, **kwargs):
+            if kwargs["task"] == "credit":
+                self.log.append(canonical_json(messages))
+                return JSONResult({"skills": [{"rank": "P+Q+.1*D", "lesson": "charge"}]})
+            return super().chat_json(messages, **kwargs)
+
+    original, dest = tmp_path / "original", tmp_path / "study"
+    rows = [Record(str(i), "train", ("词",), str(i % 2), VOCAB, f"片段{i}") for i in range(28)]
+    run(rows, original, Sim(), size=4, cold=4, practice=True)
+    chunks = list(windows(stream_order(rows, 42), 4, 4))
+    extra = {c.key: ["乙"] for batch in chunks[-2:] for c in batch}
+
+    class Guard:
+        def __init__(self, row):
+            self.row = row
+
+        def __getattr__(self, name):
+            if name == "herbs":
+                artifacts = [read_json(p) for p in (dest / "rollouts").glob("*.json")]
+                assert any(self.cid in {pair["cid"] for pair in a["plan"]} and
+                           all(self.key in arm for arm in a["arms"] + a["shadows"]) for a in artifacts)
+            return getattr(self.row, name)
+
+    cfg = {"size": 4, "cold": 4, "start": 1}
+    protected = [Guard(c) for c in rows]
+    client = SimCredit()
+    credit.run(protected, original, dest, client, extra, stop=3, **cfg)
+    resumed = credit.run(protected, original, dest, client, extra, **cfg)[0]
+    baseline = credit.run(rows, original, tmp_path / "clean", SimCredit(), extra, **cfg)[0]
+    assert baseline == resumed
+    assert read_json(dest / "rollouts/002.json")["shadows"]
+    altered = [replace(c, target="9") if c.cid == chunks[-1][0].cid else c for c in rows]
+    other, agent = tmp_path / "changed", SimCredit()
+    run(altered, other, Sim(), size=4, cold=4, practice=True)
+    credit.run(altered, other, tmp_path / "forward", agent, extra, **cfg)
+    assert client.log == agent.log
+    assert ((dest / "rollouts/006.json").read_bytes() ==
+            (tmp_path / "forward/rollouts/006.json").read_bytes())
+    with pytest.raises(ValueError):
+        credit.run(rows, original, dest, None, {}, replay=True, **cfg)
+    with pytest.raises(ValueError):
+        credit.run(rows+[replace(rows[0], split="valid")], original, dest, None, extra, **cfg)
