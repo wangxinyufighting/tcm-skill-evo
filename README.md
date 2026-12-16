@@ -2,10 +2,14 @@
 
 ## 从病例学习技能的研究记录
 
-冻结的免费 DeepSeek 在揭晓训练病例后写出可执行的阅读和排序技能。每次新提案先在未来病例上提交预测，再揭晓答案并检验是否晋升。按主治分组留出的 6,665 行上，最近一轮的逐行 P@5 为 37.41%，只保留首轮为 37.11%，训练内选择固定程序为 37.65%。这些结果可以比较技能成长和证据积累，尚不能证明全面 SOTA。
+冻结的免费 DeepSeek 在揭晓训练病例后写出可执行的阅读和排序技能。每次提案先在未来病例上提交预测，再揭晓答案并检验是否晋升。五个 PTM 划分上，完整反馈、隐藏反馈和自动选择固定操作的逐行 P@5 分别为 37.46%、36.92% 和 37.49%。SDPR 的 3,443 个测试行上，同一联合版的逐行和作者多参考 P@5 分别为 38.61% 和 67.98%。原文方法使用了额外的 PTM 主治信息，当前证据尚不足以宣称全面 SOTA。
 
 | 研究问题 | 数据和记录 |
 |---|---|
+| 智能体能否保留实测有效的操作，学会何时例外？ | [五组 PTM 与 SDPR 对照、区间和反例](docs/case_skills/procedure/README.md) · [离线重放](docs/case_skills/procedure/reproduce.md) |
+| 如何练习同一主治对应不同方的情形？ | [按完整方留出训练实例](docs/case_skills/repeat/README.md) |
+| 多条线索在一个病例中共同出现时，如何利用这种证据？ | [共同匹配的收益与同文偏差](docs/case_skills/moments/README.md) |
+| 组合多个技能后，训练收益能否保持？ | [新增主治分组与逐窗检验](docs/case_skills/compositions/README.md) |
 | 条件单独执行的结果，能否改善模型反思？ | [七组配对实验、SDPR 复核与局限](docs/case_skills/interventions/README.md) · [离线重放](docs/case_skills/interventions/reproduce.md) |
 | 前五替换和后十五位补齐能否分别学习？ | [按主治分组的 PTM 留出实验](docs/case_skills/motifs/README.md) |
 | 什么时候调用一条技能才有用？ | [五组 PTM 验证和未触发时的反事实](docs/case_skills/scoped/README.md) |
