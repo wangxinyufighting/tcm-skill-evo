@@ -1,0 +1,155 @@
+"""Predict, durably commit each window, reveal, then let DeepSeek revise its procedures."""
+from __future__ import annotations
+
+import random
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from ..data.dataset import text_key
+from ..io import digest, directory_lock, read_json, save_json
+from .agent import MODEL, forecast, request
+from .benchmark import average, metric_rows
+from .program import Notebook, parse_skills
+
+TEACH = """你是一个冻结权重的研究智能体。任务是从方书主治预测原始单味药标签的前20名，评价以逐例P@5为主，兼顾P@20和同症状多方中的最佳匹配。只研究数据，不给诊疗建议。你在连续病例流中先预测后看真值，现在根据本轮真实成败、漏药和前一轮技能的前瞻成绩，自主发现可迁移规律，编写3个不同的可执行排序技能来预测未来病例。不要背个案。尝试一个稳健修订、一个不同的归纳思路、一个能识别具体证候而非只靠常用药的思路。警惕仅靠词频、提示词、过度压制高频药、孤例过拟合。注意原始标签可能有嵌套词。
+你只有一个按已揭晓训练病例更新的证据簿，不能直接检索原病例。每个技能由一段经验教训和两条纯算术表达式组成，具体处理方式由你决定。
+第一步 evidence 对当前主治匹配的每条线索和每个候选药，算一个支持或反对的实数。可用变量：
+P=该药在所有已揭晓病例的比例(微量平滑)，N=该线索历史病例数(至少3)，C=其中含该药的病例数(可为0)，L=线索字数。K=是否症状关键词(0/1)，S=是否整个症状关键词组合(0/1)，K=S=0表示主治原文中的1至4字连续片段。长短片段会重叠。罕见短语要考虑样本量，关注相对背景的可靠增益。主治通常有几十个匹配片段。
+第二步 rank 对每种药算最终分数，越高越优先。可用变量：
+P同上，A=原文片段evidence之和，Q=原文片段evidence最大值(最低0)，W=匹配的原文片段数，B=关键词evidence之和，Y=匹配的关键词数，X=整组evidence，J=整组历史病例数。无匹配均为0。D=冻结模型在无经验时对该药的草稿分(第1名1，第20名0.05，未入榜0)，R=草稿名次倒数。大部分训练例无草稿(D=R=0)，在有和无草稿时都应有效。
+表达式只支持数字、上述对应步骤的大写变量、括号、+ - * / ** 以及函数 log(自然对数)、log1p、abs、tanh、sqrt、exp、min(两参数)、max(两参数)，必须防除零、非正对数和溢出。两步各不超过120字符。不能用比较、逻辑、赋值或其他语法，不得只依赖P或D。不输出推理过程。只返回JSON对象 {"skills":[{"lesson":"何时怎样调整及病例依据，限80字","evidence":"数学表达式","rank":"数学表达式"}]}。"""
+
+
+def draft_question(case):
+    return {"主治": case.text, "关键词": case.cues}
+
+
+def stream_order(rows, seed):
+    groups = defaultdict(list)
+    for row in rows:
+        if row.split != "train":
+            raise ValueError("validation and test are frozen")
+        groups[text_key(row.text) if row.text else row.key].append(row)
+    keys = sorted(groups)
+    random.Random(seed).shuffle(keys)
+    return [groups[k] for k in keys]
+
+
+def windows(groups, cold, size):
+    batch = []
+    for group in groups:
+        batch.extend(group)
+        if len(batch) >= cold:
+            yield batch
+            batch, cold = [], size
+    if batch:
+        yield batch
+
+
+def feedback(batch, rankings, book):
+    """Contrast wins and losses, including the same symptom in different contexts."""
+    groups, missed, wrong = defaultdict(list), Counter(), Counter()
+    for c in batch:
+        gold = c.herbs
+        rank = rankings[c.key][:5]
+        hits = len(set(rank) & set(gold))
+        missed.update(h for h in gold if h not in rank)
+        wrong.update(h for h in rank if h not in gold)
+        groups[c.group].append((hits, c.text[:100], rank, gold[:20]))
+    examples = []
+    for g in sorted(groups, key=lambda k: -len(groups[k])):
+        ordered = sorted(groups[g], key=lambda r: r[0])
+        examples.append([g, ordered[0], ordered[-1]])
+        if len(examples) == 6:
+            break
+    top = book.total.argsort()[::-1][:20]
+    return {"揭晓总例数": len(book.seen), "背景命中次数": [[book.vocab[i], int(book.total[i])] for i in top],
+            "本轮预测前五漏掉": missed.most_common(16), "误报": wrong.most_common(16),
+            "同症异方对照_命中数原文预测真值": examples}
+
+
+def propose(llm, packet):
+    result = request(llm, TEACH, packet, "induce")
+    return parse_skills(result), result.raw
+
+
+def roll(batch, book, candidates, llm, n_drafts):
+    unique = {c.key: c for c in batch}
+    items = list(unique.values())[:n_drafts]
+    draft = llm.map(lambda c: forecast(llm, draft_question(c)), items)
+    drafts = {c.key: pred for c, pred in zip(items, draft)}
+    arms = [{} for _ in candidates] or [{}]
+    for key, case in unique.items():
+        if not candidates:
+            arms[0][key] = drafts[key]
+            continue
+        obs = book.evidence(case, drafts.get(key, ()))
+        for skill, arm in zip(candidates, arms):
+            arm[key] = book.execute(skill, obs)
+    return {"arms": arms, "drafts": drafts, "candidates": candidates,
+            "plan": [{"cid": c.cid, "key": c.key} for c in batch]}
+
+
+def judge(batch, arms):
+    scores = []
+    for rankings in arms:
+        metrics = average(metric_rows(batch, rankings, ks=(5, 20)))
+        scores.append({k: round(metrics[k], 7) for k in ("row_p5", "row_p20", "sdpr_p5", "sdpr_p20")})
+    # Incumbent is arm zero. Require a margin on a fresh window to replace it.
+    values = [0.65 * s["row_p5"] + 0.20 * s["row_p20"] + 0.15 * s["sdpr_p5"] for s in scores]
+    best = max(range(len(values)), key=values.__getitem__)
+    return (best if values[best] > values[0] + 0.001 else 0), scores
+
+
+def settings(rows, seed, cold, size, drafts):
+    return {"protocol": 1, "seed": seed, "cold": cold, "size": size, "drafts": drafts,
+            "model": MODEL, "prompt": digest(TEACH), "vocabulary": digest(rows[0].vocabulary),
+            "inputs": digest([(c.cid, c.key) for c in rows])}
+
+
+def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=None):
+    groups = stream_order(rows, seed)
+    config = settings(rows, seed, cold, size, drafts)
+    book = Notebook(rows[0].vocabulary)
+    with directory_lock(out):
+        path = out / "state.json"
+        state = read_json(path) if path.exists() else {"config": config, "history": [], "next": []}
+        if state["config"] != config:
+            raise ValueError("different data or protocol on resume")
+        batches = list(windows(groups, cold, size))
+        for i, batch in enumerate(batches):
+            if stop is not None and i >= stop:
+                break
+            committed = i < len(state["history"])
+            rollout_path = out / "rollouts" / f"{i:03d}.json"
+            if committed:
+                info = state["history"][i]
+                if digest(read_json(rollout_path)) != info["rollout"]:
+                    raise ValueError("modified rollout on resume")
+            else:
+                candidates = state["next"]
+                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch))
+                save_json(rollout_path, rollouts)
+                winner, scores = judge(batch, rollouts["arms"])
+            # First access to labels is after the complete rollout is durable.
+            revealed = [(c.cid, c.herbs) for c in batch]
+            for c, (_, herbs) in zip(batch, revealed):
+                book.observe(c, herbs, revealed=True)
+            if committed:
+                if digest(revealed) != info["reveal"]:
+                    raise ValueError("changed training labels on resume")
+                continue
+            incumbent = candidates[winner] if candidates else None
+            packet = feedback(batch, rollouts["arms"][0], book)
+            packet.update({"技能": candidates, "本轮未来检验": scores, "胜出序号从0起": winner})
+            new, raw = [], ""
+            if i + 1 < len(batches):
+                new, raw = propose(llm, packet)
+            save_json(out / "reflections" / f"{i:03d}.json", {"observed": packet, "response": raw})
+            state["next"] = ([incumbent] if incumbent else []) + new
+            info = {"step": len(book.seen), "rollout": digest(rollouts), "reveal": digest(revealed),
+                    "scores": scores, "winner": winner, "skill": incumbent, "proposed": len(new)}
+            state["history"].append(info)
+            save_json(path, state)
+            print(i, info["step"], "winner", winner, scores[winner], "proposed", len(new), incumbent, flush=True)
+    return state, book
