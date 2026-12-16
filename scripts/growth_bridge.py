@@ -1,6 +1,9 @@
 """Count promotion gains again on the first window that had no say in that promotion."""
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+
 import _bootstrap  # noqa: F401
 from hba_cases import freeze
 from order_bridge import DOCS, FOLDS, ORDERS, PAPER, ROOT, RUN, bridge
@@ -53,6 +56,9 @@ def summarize(records):
 
 
 def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--order-run", type=Path, default=RUN, help="Verified original or replayed order runs")
+    args = p.parse_args()
     first = read_json(DOCS / "lock.json")
     other = read_json(PAPER / "lock.json")
     if (digest(first) != other["source"] or digest(first) != read_json(DOCS / "audit.json")["lock"]
@@ -63,7 +69,7 @@ def main():
         for domain in ("read", "repeat"):
             for channel in bridge.CHANNELS:
                 for name in ("initial", *ORDERS):
-                    path = ROOT if name == "initial" else RUN / name
+                    path = ROOT if name == "initial" else args.order_run / name
                     source = (first["studies"][study][domain] if name == "initial"
                               else other["studies"][study][domain][name])
                     record = assess(path / study / domain / channel, source[channel])

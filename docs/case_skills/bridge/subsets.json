@@ -1,0 +1,18 @@
+{
+  "script": "cbe9690659e734e408718916bc83096609863dc7adf684abfb83c72ab1b452ed",
+  "sets": {
+    "clean_novel": {
+      "members": "b7624d45ef86848d5d3c31d04c5d56939a9413923e8a604ef2455b7bbb061eeb",
+      "n": 2945
+    },
+    "many_refs": {
+      "members": "2c23fe61dcaf49e9b56b80f441a399088d5070898c4c4625c0617a7c92f5fb75",
+      "n": 1959
+    },
+    "one_ref": {
+      "members": "3f4523539ff891ec9312b76aeda12993a37dcaacd5c18b59eced88458114ba0e",
+      "n": 776
+    }
+  },
+  "submission": "5692c6d80b219cd41cacc9a3952fff4b8a61d00eb9913328cab00079e4d87a06"
+}
