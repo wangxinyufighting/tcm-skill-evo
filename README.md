@@ -16,6 +16,8 @@
 
 ![分离病例反馈和增加历史病例的收益](docs/case_skills/portability/feedback.png)
 
+在仓库根目录执行 `python scripts/check_case_reports.py`，只需 Python 标准库。它检查六轮提交间的源文件与排名摘要、沿用对照、测试目标摘要、五组均值及主要配对差，并打印核心表格。该检查只读仓库记录。要从病例重算排名和置信区间，按下表各实验的复现说明准备公开数据及原始运行产物。
+
 | 研究问题 | 数据和记录 |
 |---|---|
 | 学到的技能能否直接迁移到没有命中症状词的主治？ | [冻结技能，用两批训练历史预测同样的 5,155 行](docs/case_skills/portability/README.md) |
