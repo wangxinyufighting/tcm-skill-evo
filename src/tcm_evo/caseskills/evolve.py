@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..data.dataset import text_key
 from ..io import digest, directory_lock, read_json, save_json
-from .agent import MODEL, forecast, request
+from .agent import MODEL, checkpoint, forecast, request
 from .benchmark import average, metric_rows
 from .counterexample import CORRECT, Counterexamples, breakdown, learn
 from .practice import PRACTISE, refine
@@ -247,6 +247,6 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
                     **({"repair": chosen, "paired": paired} if repair else {}),
                     "scores": scores, "winner": winner, "skill": incumbent, "proposed": len(new)}
             state["history"].append(info)
-            save_json(path, state)
+            checkpoint(path, state)
             print(i, info["step"], "winner", winner, scores[winner], "proposed", len(new), incumbent, flush=True)
     return state, book

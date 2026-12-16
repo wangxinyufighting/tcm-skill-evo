@@ -17,9 +17,21 @@ def request_key(messages, task, sample_key, temperature):
                    "sample_key": sample_key, "task": task})
 
 
-def compact(cache: Path, out: Path):
+def compact(cache: Path, out: Path, *additional: Path):
     """Export only parsed, schema-checked generated text from a dedicated experiment cache."""
-    schema = {"skills": {"lesson", "evidence", "rank", "center", "errors"},
+    responses = {}
+    for path in (cache, *additional):
+        for key, value in contents(path).items():
+            if key in responses and responses[key] != value:
+                raise ValueError("conflicting model replies")
+            responses[key] = value
+    lines = [json.dumps(k, ensure_ascii=False) + ":" +
+             json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for k, v in sorted(responses.items())]
+    atomic_text(out, "{\n" + ",\n".join(lines) + "\n}\n")
+
+
+def contents(cache):
+    schema = {"skills": {"lesson", "evidence", "rank", "center", "errors", "brief", "rich", "cut", "text", "draft"},
               "rules": {"when", "why", "keep", "also"}}
     db = sqlite3.connect(cache.resolve().as_uri() + "?mode=ro", uri=True)
     try:
@@ -37,14 +49,17 @@ def compact(cache: Path, out: Path):
             else:
                 valid = category in schema and all(isinstance(r, dict) and r.keys() <= schema[category]
                                                     for r in items)
+                for r in items if valid and category == "skills" else []:
+                    for branch in ("brief", "rich"):
+                        if branch in r and (not isinstance(r[branch], dict) or set(r[branch]) != {
+                                "source", "power", "gain", "smooth", "linear", "reciprocal"}):
+                            valid = False
             if not valid:
                 raise ValueError(f"unexpected generated content in {key}")
             responses[key] = fields
     finally:
         db.close()
-    lines = [json.dumps(k, ensure_ascii=False) + ":" +
-             json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for k, v in responses.items()]
-    atomic_text(out, "{\n" + ",\n".join(lines) + "\n}\n")
+    return responses
 
 
 class Replay:

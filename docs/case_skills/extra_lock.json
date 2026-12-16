@@ -1,0 +1,122 @@
+{
+  "agent": "credit",
+  "arms": [
+    "credit",
+    "V8",
+    "V8-no-edits",
+    "DeepSeek",
+    "RAG",
+    "LR",
+    "text_knn10",
+    "text_knn50",
+    "SDPR-S2",
+    "raw_only",
+    "no_draft",
+    "first",
+    "fixed"
+  ],
+  "base": "8519a1b801fb99eb8f6dc6ee837d3e0ddb129efc721a3fba60ed7de72d761772",
+  "bootstrap": 10000,
+  "data": {
+    "counts": {
+      "ambiguous": 38,
+      "distinct_text": 1943,
+      "excluded_labels": 3401,
+      "kept": 1956,
+      "known_labels": 18244,
+      "not_partial": 35,
+      "outside": 2654,
+      "projected_overlap": 25,
+      "shared_text": 259,
+      "unseen_symptom": 341
+    },
+    "official": "e1e989f4cfbad53cc06d7fadc0a5e4907bb28a542bc9b00fdc73216de34227f4",
+    "sha256": {
+      "herb_mapping.txt": "2f557d0f435a9412e319b15af372043f8109fced14850315a3023c8a828b1fd9",
+      "herbs_contains.txt": "34916f76bdec5722bf58ad2b4140a0a8a2cd763af68ef7ad39af17fe1efa6477",
+      "pre_herbs.txt": "b36d812ecc1a1016d9acd49cfb54ed60d11b88e0af356374e9c2bf22fe62e2d9",
+      "pre_symptoms.txt": "634163e043c49eb3cbac8cc5df9b5ed368bc54701c7c3ce29088e75ac9d38f8e",
+      "prescriptions.txt": "601683370e04ea9a7d17804c041f3e8c58f9bd7be1bf1eeb970adec00dd4484a",
+      "sym_mapping.txt": "c729a3ed0ee699c0240053880b3cf1c55d574c4ff11601cfe6b4273e9380c319",
+      "symptom_contains.txt": "2271b2253cad73475f88603ead2388ae3d93c32b9fbde16d55db9c943d557a6f",
+      "test_id.txt": "a488b74e4096c7b54cd62ca9dc9aedaebe7954dc0ae71342dac7952434146191",
+      "train_id.txt": "8ea6094312f063da2b978d13db8197bdf4a86b4bd310bded3480d2803b3cab07",
+      "valid_id.txt": "376afcc1c71b84e6cdb8a89036d52811c4d7bee48ba264debac0f28382b1c33c"
+    },
+    "signal": "e0ccdac9720e5c2d11d07daab0deb7f6db6105f6aa5638d880d5387088d76651",
+    "test": {
+      "ambiguous": [],
+      "seen_text": []
+    }
+  },
+  "development": {
+    "credit": {
+      "row_p5": 0.37624784853700516,
+      "state": "f54e6774876f00d7ccef0cf00750e8761ebc19716bb1244c10a069289e85f0c4",
+      "summary": "78dc70aa0963849b3fecda67f10936b10bef4e2638039f6d4d4e1acb55063a0d"
+    },
+    "routed": {
+      "row_p5": 0.393631669535284,
+      "state": "a4b07bdc8645a5053c04376031a937d8e2647701a35d7834521e7a2e344ed87f",
+      "summary": "1b93885532b27f6565eca3a328c68674416408e7dc9b0d486d6a510d9e69dc96"
+    },
+    "separate": {
+      "row_p5": 0.382960413080895,
+      "state": "f469e015249e314ac7b0abc58b6ab825e1b76412a81fa99f861e6cadb9f1bb0e",
+      "summary": "e522c0e0fcfdaafd3619d326753a856f8d94c2bf3e08c31e2e3c253d13e2a200"
+    }
+  },
+  "fallback": "V8-no-edits if no skill passed the two-window gate",
+  "first": {
+    "brief": {
+      "gain": 1.25,
+      "linear": 0.08,
+      "power": 0.2,
+      "reciprocal": 0.06,
+      "smooth": 0.04,
+      "source": "Q"
+    },
+    "cut": 32,
+    "rich": {
+      "gain": 1.45,
+      "linear": 0.03,
+      "power": 0.25,
+      "reciprocal": 0.03,
+      "smooth": 0.05,
+      "source": "Q"
+    }
+  },
+  "interface": "routed",
+  "official": "e5e6c37070a0d55e9dae92c063f2321af9e9613ba395877b9242d46b4fdbf995",
+  "primary": "row_p5",
+  "reuse": "One exploratory application to the already inspected SDPR split, never for selection",
+  "sdpr_epoch": 90,
+  "selected": {
+    "lesson": "本轮Q证据在长描述病例中能有效拆开相互覆盖片段，减少同一事实重复计票；短句病例证据少，需保留中等草稿名次信号以免只靠原文波动。",
+    "rank": {
+      "brief": {
+        "gain": 1.25,
+        "linear": 0.08,
+        "power": 0.2,
+        "reciprocal": 0.06,
+        "smooth": 0.04,
+        "source": "Q"
+      },
+      "cut": 32,
+      "rich": {
+        "gain": 1.45,
+        "linear": 0.03,
+        "power": 0.25,
+        "reciprocal": 0.03,
+        "smooth": 0.05,
+        "source": "Q"
+      }
+    }
+  },
+  "selection": "Highest validation row P@5 of the three follow-ups in order of introduction",
+  "state": "a4b07bdc8645a5053c04376031a937d8e2647701a35d7834521e7a2e344ed87f",
+  "static": {
+    "rank": "P+1.2*Q*(0.13/(P+0.03))**0.32+0.09*D+0.035*R"
+  },
+  "trial": "PTM unused signatures, known vocabulary only"
+}

@@ -101,9 +101,11 @@ def test_resume_and_disk_guard(tmp_path, variant):
     with pytest.raises(LLMTransportError):
         run(cases, out, Sim(True), size=4, cold=4, **variant)
     assert not (out / "state.json").exists()
-    run(cases, out, Sim(), size=4, cold=4, stop=2, **variant)
-    resumed, a = run(cases, out, Sim(), size=4, cold=4, **variant)
-    clean, b = run(samples(), tmp_path / "clean", Sim(), size=4, cold=4, **variant)
+    client, reference = Sim(), Sim()
+    run(cases, out, client, size=4, cold=4, stop=2, **variant)
+    resumed, a = run(cases, out, client, size=4, cold=4, **variant)
+    clean, b = run(samples(), tmp_path / "clean", reference, size=4, cold=4, **variant)
+    assert client.log == reference.log
     assert resumed == clean
     assert (out / "state.json").read_bytes() == (tmp_path / "clean/state.json").read_bytes()
     assert a.support == b.support
@@ -442,7 +444,8 @@ def test_repeated_credit_excludes_own_support_and_future():
     assert credit.parse(JSONResult({"skills": [card, {"rank": "X+Y", "lesson": "bad"}]})) == [card]
 
 
-def test_credit_guard_resume_and_counterfactual_prompts(tmp_path):
+@pytest.mark.parametrize("mode", ["plain", "separate", "routed"])
+def test_credit_guard_resume_and_counterfactual_prompts(tmp_path, mode):
     from tcm_evo.caseskills import credit
     from tcm_evo.caseskills.evolve import stream_order, windows
 
@@ -450,7 +453,10 @@ def test_credit_guard_resume_and_counterfactual_prompts(tmp_path):
         def chat_json(self, messages, **kwargs):
             if kwargs["task"] == "credit":
                 self.log.append(canonical_json(messages))
-                return JSONResult({"skills": [{"rank": "P+Q+.1*D", "lesson": "charge"}]})
+                spec = {"source": "Q", "gain": 1, "power": 0, "smooth": .03, "linear": .1, "reciprocal": 0}
+                return JSONResult({"skills": [{"rank": "P+Q+.1*D", "lesson": "charge",
+                                               "text": "Q", "draft": ".1*D", "cut": 4,
+                                               "brief": spec, "rich": {**spec, "source": "B"}}]})
             return super().chat_json(messages, **kwargs)
 
     original, dest = tmp_path / "original", tmp_path / "study"
@@ -470,7 +476,7 @@ def test_credit_guard_resume_and_counterfactual_prompts(tmp_path):
                            all(self.key in arm for arm in a["arms"] + a["shadows"]) for a in artifacts)
             return getattr(self.row, name)
 
-    cfg = {"size": 4, "cold": 4, "start": 1}
+    cfg = {"size": 4, "cold": 4, "start": 1, "separate": mode == "separate", "routed": mode == "routed"}
     protected = [Guard(c) for c in rows]
     client = SimCredit()
     credit.run(protected, original, dest, client, extra, stop=3, **cfg)
@@ -489,3 +495,35 @@ def test_credit_guard_resume_and_counterfactual_prompts(tmp_path):
         credit.run(rows, original, dest, None, {}, replay=True, **cfg)
     with pytest.raises(ValueError):
         credit.run(rows+[replace(rows[0], split="valid")], original, dest, None, extra, **cfg)
+
+
+def test_credit_signed_support_and_routing_boundaries():
+    import numpy as np
+
+    from tcm_evo.caseskills.credit import route, routed_cards, separate_cards
+
+    spec = {"source": "Q", "gain": 1, "power": 0, "smooth": .1, "linear": .1, "reciprocal": 0}
+    obj = {"lesson": "test", "brief": spec, "rich": {**spec, "source": "J"}, "cut": 10}
+    reply = JSONResult({"skills": [obj, {**obj, "cut": False}, {**obj, "brief": {**spec, "power": 7}}]})
+    assert len(routed_cards(reply)) == 1
+    env = {"W": np.array([[10], [11]]), "P": .2, "Q": -.1, "J": .3, "D": 1., "R": .2}
+    np.testing.assert_allclose(route(routed_cards(reply)[0]["rank"], env), [[.2], [.4]])
+    valid = {"lesson": "ok", "text": "Q", "draft": "Q+R+D*0.5"}
+    cards = separate_cards(JSONResult({"skills": [valid, {**valid, "draft": "J+D"},
+                                                  {**valid, "text": "D+Q"}]}))
+    assert len(cards) == 1
+    assert expression(cards[0]["rank"], False)({**env, "D": 0, "R": 0}) == pytest.approx(.1)
+
+
+def test_clashing_training_replies_rejected(tmp_path):
+    import sqlite3
+
+    from tcm_evo.caseskills.replay import compact
+
+    for n in (1, 2):
+        with sqlite3.connect(tmp_path / f"c{n}") as con:
+            con.execute("CREATE TABLE responses (key TEXT, value TEXT)")
+            con.execute("INSERT INTO responses VALUES (?,?)", ("key", canonical_json(
+                JSONResult({"rank": [str(n)]}).to_dict())))
+    with pytest.raises(ValueError, match="conflicting"):
+        compact(tmp_path / "c1", tmp_path / "out", tmp_path / "c2")

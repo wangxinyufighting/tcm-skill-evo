@@ -14,6 +14,7 @@ from tcm_evo.caseskills.agent import MODEL, forecast, magpie
 from tcm_evo.caseskills.benchmark import DEFAULT_DATA, load, publish
 from tcm_evo.caseskills.contrast import run
 from tcm_evo.caseskills.evolve import draft_question, stream_order, windows
+from tcm_evo.caseskills.replay import Replay
 from tcm_evo.caseskills.revision import apply_rules
 from tcm_evo.io import atomic_text, digest, directory_lock, read_json, save_json
 
@@ -29,9 +30,9 @@ def partition(rows, *, cut=10, size=2048, cold=64):
     return past, future
 
 
-def drafts(rows, root, workers):
+def drafts(rows, root, workers, replay=None):
     queries = {c.key: c for c in rows}
-    client = magpie(root / "cache.sqlite", workers)
+    client = Replay(replay) if replay else magpie(root / "cache.sqlite", workers)
     answers = {}
     try:
         keys = list(queries)
@@ -151,7 +152,10 @@ def main():
     p.add_argument("--texts", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--replay", type=Path, help="only for the complete, frozen training drafts")
     args = p.parse_args()
+    if args.replay and args.job != "drafts":
+        p.error("--replay is for drafts only")
     past, future = partition(load(args.data, "train", args.texts))
     print("past", len(past), "future", len(future), "unique", len({c.key for c in future}), flush=True)
     if args.job in {"freeze", "evaluate"}:
@@ -180,7 +184,7 @@ def main():
         return
     with directory_lock(args.out / args.job):
         if args.job == "drafts":
-            drafts(future, args.out, args.workers)
+            drafts(future, args.out, args.workers, args.replay)
         elif args.job == "lr":
             control(past, future, args.out)
         else:

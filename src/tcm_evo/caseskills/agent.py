@@ -6,6 +6,7 @@ import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
+from ..io import atomic_text
 from ..llm.client import LLMClient
 
 URL = "http://127.0.0.1:3425/v1"
@@ -23,6 +24,11 @@ def magpie(cache: Path, workers=4, effort="none") -> LLMClient:
                           reasoning_effort=effort, input_cost_per_million=0,
                           output_cost_per_million=0, strip_fences=True)
     return LLMClient(cfg, cache)
+
+
+def checkpoint(path: Path, state: dict):
+    """Keep insertion order for future prompt JSON. Protocol digests remain canonical."""
+    atomic_text(path, json.dumps(state, ensure_ascii=False, allow_nan=False, indent=2)+"\n")
 
 
 def request(client, role, data, task):

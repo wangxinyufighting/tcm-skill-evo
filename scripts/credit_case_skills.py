@@ -16,6 +16,26 @@ from tcm_evo.caseskills.benchmark import DEFAULT_DATA, load, publish
 from tcm_evo.caseskills.replay import Replay
 from tcm_evo.io import digest, directory_lock, read_json, save_json
 
+# Fixed development probe with the same evidence operator. Never offered to the agent.
+STATIC = {"rank": "P+1.2*Q*(0.13/(P+0.03))**0.32+0.09*D+0.035*R"}
+INTERFACES = ("credit", "separate", "routed")
+
+
+def select(exp, report):
+    candidates = {}
+    for key in INTERFACES:
+        history = read_json(exp / key / "state.json")
+        obj = read_json(report / f"{key}_valid/comparison.json")
+        prediction = exp / key / "valid/credit/predictions.json"
+        fingerprint = digest(history)
+        if (obj["split"] != "valid" or obj["n"]["all"] != 1162
+                or obj["sha256"]["credit"] != hashlib.sha256(prediction.read_bytes()).hexdigest()
+                or read_json(prediction)["metadata"]["credit"] != fingerprint):
+            raise ValueError("validation mismatch")
+        candidates[key] = {"state": fingerprint, "row_p5": obj["metrics"]["credit"]["all"]["row_p5"],
+                           "summary": digest(obj)}
+    return max(candidates, key=lambda k: candidates[k]["row_p5"]), candidates
+
 
 def controls(train, rows, root):
     from sdpr_controls import knn, regression
@@ -69,7 +89,7 @@ def locked(exp, state, report):
             "selected": state["history"][-1]["selected"], "state": digest(state),
             "first": state["proposed"][0], "base": digest(source), "data": audit,
             "arms": ["credit", "V8", "V8-no-edits", "DeepSeek", "RAG", "LR", "text_knn10", "text_knn50",
-                     "SDPR-S2", "raw_only", "no_draft", "first"],
+                     "SDPR-S2", "raw_only", "no_draft", "first", "fixed"], "static": STATIC,
             "sdpr_epoch": read_json(exp / "sdpr/selection.json")["epoch"]}
 
 
@@ -78,6 +98,7 @@ def forecast(state, book, past, inherited, rows, drafts, rules):
     reference = freeze(book, inherited, rows, drafts, ["agent", "no_edits"], rules=rules)
     ranks = {"V8": reference["agent"], "V8-no-edits": reference["no_edits"]}
     terms = credit.signals(book, past, queries, inherited, drafts)
+    ranks["fixed"] = credit.rank(book, STATIC, terms, queries, drafts)
     selected = state["history"][-1]["selected"]
     first = {"rank": state["proposed"][0]}
     ranks["first"] = credit.rank(book, first, terms, queries, drafts)
@@ -95,14 +116,24 @@ def forecast(state, book, past, inherited, rows, drafts, rules):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("job", choices=["learn", "valid", "lock", "controls", "sdpr", "extra"])
+    p.add_argument("job", choices=["learn", "valid", "lock", "controls", "sdpr", "extra", "exploratory"])
     p.add_argument("--exp", type=Path, default=Path("runs/exp"))
     p.add_argument("--report", type=Path, default=Path("docs/case_skills"))
     p.add_argument("--replay", type=Path)
     p.add_argument("--out", type=Path)
+    interface = p.add_mutually_exclusive_group()
+    interface.add_argument("--separate", action="store_true")
+    interface.add_argument("--routed", action="store_true")
     args = p.parse_args()
     exp, report = args.exp, args.report
-    extra, source, out = exp / "extra", exp / "practice", args.out or exp / "credit"
+    variant = "routed" if args.routed else "separate" if args.separate else "credit"
+    final = args.job in {"lock", "extra", "exploratory"}
+    if final:
+        if args.out or args.routed or args.separate:
+            p.error("the final follow-up uses the validation selection")
+        variant, candidates = select(exp, report)
+    separate, routed = variant == "separate", variant == "routed"
+    extra, source, out = exp / "extra", exp / "practice", args.out or exp / variant
     if args.job == "sdpr":
         return sdpr(exp, extra)
     train = load(DEFAULT_DATA, "train", exp / "inputs")
@@ -112,24 +143,38 @@ def main():
     if args.job == "learn":
         client = Replay(args.replay) if args.replay else magpie(out / "cache.sqlite", 1)
         try:
-            credit.run(train, source, out, client, study)
+            credit.run(train, source, out, client, study, separate=separate, routed=routed)
         finally:
             client.close()
         return
-    state, book, past, inherited = credit.run(train, source, out, None, study, replay=True)
+    state, book, past, inherited = credit.run(train, source, out, None, study, replay=True, separate=separate, routed=routed)
     settings = locked(exp, state, report)
-    if args.job in {"lock", "extra"}:
+    if final:
+        settings.update(interface=variant, development=candidates,
+                        selection="Highest validation row P@5 of the three follow-ups in order of introduction",
+                        reuse="One exploratory application to the already inspected SDPR split, never for selection",
+                        official=digest(read_json(report / "selection.json")))
+        if settings["state"] != candidates[variant]["state"]:
+            raise ValueError("selected state mismatch")
         lock = report / "extra_lock.json"
         if args.job == "lock" and not lock.exists():
             save_json(lock, settings)
         if read_json(lock) != settings:
             raise ValueError("changed frozen protocol")
         if args.job == "lock":
-            save_json(report / "credit_growth.json", state)
+            for key in INTERFACES:
+                save_json(report / f"{key}_growth.json", read_json(exp / key / "state.json"))
             return
     dev = args.job == "valid"
-    split, texts, data = ("valid", exp / "inputs", DEFAULT_DATA) if dev else ("test", extra / "inputs", extra / "data")
-    raw = (exp / "text_llm" if dev else extra / "drafts") / split
+    original = args.job == "exploratory"
+    split = "valid" if dev else "test"
+    texts, data = (exp / "inputs", DEFAULT_DATA) if dev or original else (extra / "inputs", extra / "data")
+    raw = (exp / "text_llm" if dev else exp / "text_holdout" if original else extra / "drafts") / split
+    if original:
+        lock = read_json(report / "selection.json")
+        if (digest(read_json(raw / "bare/predictions.json")) != lock["test_bare_sha256"]
+                or digest(read_json(texts / "test.json")) != lock["signal_sha256"]["test"]):
+            raise ValueError("changed original inputs or drafts")
     rows = load(data, split, texts)
     drafts = draft_input(raw / "bare/predictions.json", rows)
     rules = read_json(exp / "v8/valid/summary.json")["rules"]
@@ -142,19 +187,20 @@ def main():
             path = out / args.job / name
             publish(path, rows, rank, score=False, credit=digest(state), arm=name)
             arms[name] = path / "predictions.json"
-        controls_root = exp / "controls/valid" if dev else extra
+        controls_root = exp / "controls" / split if dev or original else extra
         arms["DeepSeek"] = raw / "bare/predictions.json"
         arms["RAG"] = raw / "rag/predictions.json"
-        arms["LR"] = controls_root / ("text_lr" if dev else "LR") / "predictions.json"
+        arms["LR"] = controls_root / ("text_lr" if dev or original else "LR") / "predictions.json"
         for name in ("text_knn10", "text_knn50"):
             arms[name] = controls_root / name / "predictions.json"
         epoch = settings["sdpr_epoch"]
-        arms["SDPR-S2"] = ((exp / "sdpr/valid" / f"s2_{epoch}") if dev else extra / "SDPR-S2") / "predictions.json"
+        sdpr_path = exp / "sdpr/valid" / f"s2_{epoch}" if dev else exp / "sdpr/test/s2" if original else extra / "SDPR-S2"
+        arms["SDPR-S2"] = sdpr_path / "predictions.json"
         if read_json(arms["SDPR-S2"])["metadata"]["epoch"] != epoch or set(arms) != set(settings["arms"]):
             raise ValueError("missing or different controls")
-        if dev and rankings["V8"] != read_json(exp / "v8/valid/agent/predictions.json")["rankings"]:
+        if (dev or original) and rankings["V8"] != read_json(exp / "v8" / split / "agent/predictions.json")["rankings"]:
             raise ValueError("validation reference differs")
-        dest = report / ("credit_valid" if dev else "extra_ptm")
+        dest = report / (f"{variant}_valid" if dev else "exploratory" if original else "extra_ptm")
         compare_files(data, texts, split, arms, "credit", settings["bootstrap"], dest)
         print((dest / "comparison.md").read_text(encoding="utf8"))
 

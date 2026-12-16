@@ -1,0 +1,290 @@
+{
+  "config": {
+    "cold": 64,
+    "drafts": "3a1835eff72f6515276aac6af8ef063e13f14a99639191c42eda492f42e57e2d",
+    "input": "1cf136ad9250d7360a670c3ccb667d57735cb835f8fda013bcb5b0d03d1c1a76",
+    "prompt": "5d4c11d73c4b09561c907264b726a33f527c4d5fbc20eb8b8c6b9c64d852a411",
+    "protocol": 1,
+    "seed": 42,
+    "size": 2048,
+    "start": 6,
+    "vocab": "39071fa5b8e12d006a1b5b6a1d8480f16e744195c84b4a2f6fc592f2a77bc4a2"
+  },
+  "history": [
+    {
+      "reveal": "7cf31be3c028a69d4c9becf9082f627aa3024a670cdb30b4887f6baa0a5afb05",
+      "rollout": "d6b572c163366e0b50e9065771f0edd86d07b3cee1b42f75017e38907e7096b0",
+      "scores": [
+        {
+          "row_p20": 0.15,
+          "row_p5": 0.259375,
+          "sdpr_p20": 0.1679688,
+          "sdpr_p5": 0.2875
+        }
+      ],
+      "selected": null,
+      "source": "10082203cea1c0a34bef4f35bcfcc448cdda4a88fbb6f6a709cc9d505ca16b8a",
+      "step": 64
+    },
+    {
+      "reveal": "deccd10862c2fcc2d3e13ce3d93ddfd51b90b172d04912e303aac7702fb16f70",
+      "rollout": "712c396d2849f189a3585933f79c2dadf4c27e945bbe6be778a33425bc0c24ed",
+      "scores": [
+        {
+          "row_p20": 0.0996826,
+          "row_p5": 0.1754883,
+          "sdpr_p20": 0.2129883,
+          "sdpr_p5": 0.4113281
+        }
+      ],
+      "selected": null,
+      "source": "abf7cd51749377420e60349a4d532c26f6bce167e04f71446b61af397d71c896",
+      "step": 2112
+    },
+    {
+      "reveal": "ba8058b396da4adf15cdb1b6a9d79b87c04b90b0791f2e8f33e3f8de696406ba",
+      "rollout": "53da407098c8f7c8f9f4b7c93bb87ad49f29372b55e6581ae5f9d4172bcbe149",
+      "scores": [
+        {
+          "row_p20": 0.1702148,
+          "row_p5": 0.3022461,
+          "sdpr_p20": 0.3214111,
+          "sdpr_p5": 0.6089844
+        }
+      ],
+      "selected": null,
+      "source": "2c404bf427381be71e1154def82e574d269a45966a6c1ce481c9137b926f92a0",
+      "step": 4160
+    },
+    {
+      "reveal": "c9bff548733454839a6b0e11ed446aa41bc47c180bed0d69a29b3dd3f9d2d60f",
+      "rollout": "9b4774dd663926574bcc4cee53a2f691fd6087e1519edc05515338b64c2d9ebc",
+      "scores": [
+        {
+          "row_p20": 0.1800049,
+          "row_p5": 0.309668,
+          "sdpr_p20": 0.3178955,
+          "sdpr_p5": 0.5821289
+        }
+      ],
+      "selected": null,
+      "source": "9cd1ae584ee16a0f7f4553c176ef1886fed0dc0526d5960a14607c157dda6304",
+      "step": 6208
+    },
+    {
+      "reveal": "59bd6686dcd67919e31e3efd9e978c257a352f548450d1344b7a8e8112bdad22",
+      "rollout": "68e4d40046e8c5df8753340faf8da7558d2d25f53f37feadd3c9785dfb948572",
+      "scores": [
+        {
+          "row_p20": 0.1876953,
+          "row_p5": 0.3337891,
+          "sdpr_p20": 0.3442871,
+          "sdpr_p5": 0.6300781
+        }
+      ],
+      "selected": null,
+      "source": "88daa87574e25d69fb06bfc2ae9025b859b85e6c206a31258de94346a3d755c7",
+      "step": 8256
+    },
+    {
+      "reveal": "80e34dcb86666fbc760433a96b5204f3a588d6d50d97aba6f016fa90472bdb5e",
+      "rollout": "c212a0704494ffe23c60f9c0024fb17720342d662085f9053464849eb862fe54",
+      "scores": [
+        {
+          "row_p20": 0.1912598,
+          "row_p5": 0.3311523,
+          "sdpr_p20": 0.3372314,
+          "sdpr_p5": 0.6042969
+        }
+      ],
+      "selected": null,
+      "source": "9ed153b79fa13e85601dcbb4f368ce1fbebf48ada23c995c94af64ea8d18a8d5",
+      "step": 10304
+    },
+    {
+      "reveal": "f692c133e75c28f522ec47411fdf006b14b1c92bc05b0ade588ed925c0da2376",
+      "rollout": "62dbe0a3bd952609edbc1ecb130b50a3b5afa72faffab555ebe85f159f738314",
+      "scores": [
+        {
+          "row_p20": 0.1804199,
+          "row_p5": 0.309375,
+          "sdpr_p20": 0.3296875,
+          "sdpr_p5": 0.6085938
+        }
+      ],
+      "selected": null,
+      "source": "9988ac4c8c460b2a8f7d741e0ae912733a5a3a405a44a964cef7c3847386ee96",
+      "step": 12352
+    },
+    {
+      "reveal": "97905ef3f3697bf924790c64167bab4ae07045978617515e7b0f7510e2e9aca3",
+      "rollout": "14a21658918ff2430c31d95814cfa9dec042060f5a5660daefb2c055087bc042",
+      "scores": [
+        {
+          "row_p20": 0.1919189,
+          "row_p5": 0.3360352,
+          "sdpr_p20": 0.3286133,
+          "sdpr_p5": 0.6147461
+        }
+      ],
+      "selected": null,
+      "source": "7ea465492807eef10d3c81bb076a0c68c7f77401a58779f04410f1b42cbc5a0c",
+      "step": 14400
+    },
+    {
+      "reveal": "e6835b8bac67eeaf0777af080f6711a9eb7fdd6f5dc4ef1c1c04595d3a78d386",
+      "rollout": "31c4427712a1005c2537834c00450ff71f6fdc3fb5ca1357dfb343d3928ce7cc",
+      "scores": [
+        {
+          "row_p20": 0.1918701,
+          "row_p5": 0.3469727,
+          "sdpr_p20": 0.3325928,
+          "sdpr_p5": 0.6235352
+        }
+      ],
+      "selected": null,
+      "source": "8cd50e5c5f31536e8aa1437bdffd34a92dc4ffdf1303027e012fcbb385bddee2",
+      "step": 16448
+    },
+    {
+      "reveal": "fec7eb5b76e53beffefbbd83f31e1867e306d3a3c27c11ea5be311431c1e88d0",
+      "rollout": "812e6f38b16874b434d6760e62090cc936ee99bb97a3a08a2c9636f73865d175",
+      "scores": [
+        {
+          "row_p20": 0.1985352,
+          "row_p5": 0.3470703,
+          "sdpr_p20": 0.3369629,
+          "sdpr_p5": 0.6208008
+        },
+        {
+          "row_p20": 0.2009766,
+          "row_p5": 0.3573242,
+          "sdpr_p20": 0.3165039,
+          "sdpr_p5": 0.5960937
+        },
+        {
+          "row_p20": 0.1970459,
+          "row_p5": 0.3454102,
+          "sdpr_p20": 0.3065186,
+          "sdpr_p5": 0.5759766
+        },
+        {
+          "row_p20": 0.2000732,
+          "row_p5": 0.355957,
+          "sdpr_p20": 0.3178467,
+          "sdpr_p5": 0.5952148
+        }
+      ],
+      "selected": null,
+      "source": "2c79e7bf4071147e57c0c3436c424cee1fdf137fd5cd199519f777927fe5c546",
+      "step": 18496
+    },
+    {
+      "reveal": "c71adadaca7541a70a06d6fed6ae744d2bee92651dd9e17efb1868e808e8dbb6",
+      "rollout": "e6b66f65a8fae16ced80013bdf9d5d4e2ec05a2b9e5a29802bae7434f98ff4db",
+      "scores": [
+        {
+          "row_p20": 0.2051514,
+          "row_p5": 0.3650391,
+          "sdpr_p20": 0.3414795,
+          "sdpr_p5": 0.6162109
+        },
+        {
+          "row_p20": 0.203418,
+          "row_p5": 0.3613281,
+          "sdpr_p20": 0.3299072,
+          "sdpr_p5": 0.5817383
+        },
+        {
+          "row_p20": 0.1538574,
+          "row_p5": 0.2773438,
+          "sdpr_p20": 0.2729004,
+          "sdpr_p5": 0.5001953
+        },
+        {
+          "row_p20": 0.2039551,
+          "row_p5": 0.3645508,
+          "sdpr_p20": 0.3296631,
+          "sdpr_p5": 0.5851563
+        },
+        {
+          "row_p20": 0.2053711,
+          "row_p5": 0.3662109,
+          "sdpr_p20": 0.3293213,
+          "sdpr_p5": 0.5839844
+        },
+        {
+          "row_p20": 0.2063477,
+          "row_p5": 0.368457,
+          "sdpr_p20": 0.333667,
+          "sdpr_p5": 0.5986328
+        }
+      ],
+      "selected": null,
+      "source": "ffdfc2767940d5e472d4547b36741273e00d0bd4a50504d2b864a4c0f985265f",
+      "step": 20544
+    },
+    {
+      "reveal": "eded082b4a8c1d2e0317f2ec6c42a5b965dd9f4bf420c1e6690a3b73a6800cc9",
+      "rollout": "99d187fadcb7706d8f3817041aee0750aac4e199a8e8c42a1451f2f391a2cc3c",
+      "scores": [
+        {
+          "row_p20": 0.1999587,
+          "row_p5": 0.3636664,
+          "sdpr_p20": 0.3220892,
+          "sdpr_p5": 0.6029727
+        },
+        {
+          "row_p20": 0.1995871,
+          "row_p5": 0.3537572,
+          "sdpr_p20": 0.3121387,
+          "sdpr_p5": 0.5585467
+        },
+        {
+          "row_p20": 0.2017754,
+          "row_p5": 0.3651528,
+          "sdpr_p20": 0.3151941,
+          "sdpr_p5": 0.5800165
+        }
+      ],
+      "selected": {
+        "lesson": "短句或片段少时三次核算更可信，长病例则草稿分歧需降权；以W削弱重复核算并保留Q负证据，草稿额外项只依赖D、R、Q和P，避免把原文增量再叠加给草稿。",
+        "rank": "P+(A + (B + 0.6*X + 1.15*Q)/(1 + 0.06*W))+((D*(1 - 0.08*min(W,8)) + 0.45*R*Q*log1p(1/P)/(3 + 0.1*W))-(0*(1 - 0.08*min(W,8)) + 0.45*0*Q*log1p(1/P)/(3 + 0.1*W)))"
+      },
+      "source": "97698652331cb9222e881b5ef67d6fa90bcd2e4f0e073b29fc68430998bee2e7",
+      "step": 21755
+    }
+  ],
+  "proposed": [
+    "P+(A + 0.8*B + 0.4*X + 1.2*Q)+((D + 0.35*R - 0.15*D*R)-(0 + 0.35*0 - 0.15*0*0))",
+    "P+(A + (B + X + Q) / ((P + 0.03)**0.25))+((D + 0.4*R*log1p(Q) - 0.1*D)-(0 + 0.4*0*log1p(Q) - 0.1*0))",
+    "P+(A + B + 0.5*X + 1.5*Q/(1 + 0.1*W))+((D + R*tanh(Q + 0.2) - 0.05*W*D)-(0 + 0*tanh(Q + 0.2) - 0.05*W*0))",
+    "P+(A + 0.7*B + 0.5*X + 1.3*Q)+((D + 0.35*R*tanh(1.5*Q + 0.05))-(0 + 0.35*0*tanh(1.5*Q + 0.05)))",
+    "P+(A + (0.25*B + 0.55*X + 1.2*Q)/((P + 0.035)**0.22))+((D + 0.4*R*Q/((P + 0.08)**0.15))-(0 + 0.4*0*Q/((P + 0.08)**0.15)))",
+    "P+(A + (B + 0.6*X + 1.15*Q)/(1 + 0.06*W))+((D*(1 - 0.08*min(W,8)) + 0.45*R*Q*log1p(1/P)/(3 + 0.1*W))-(0*(1 - 0.08*min(W,8)) + 0.45*0*Q*log1p(1/P)/(3 + 0.1*W)))"
+  ],
+  "repairs": [
+    {
+      "losses": 0,
+      "n": 3259,
+      "net": 7.969920899999951,
+      "skill": {
+        "lesson": "短句或片段少时三次核算更可信，长病例则草稿分歧需降权；以W削弱重复核算并保留Q负证据，草稿额外项只依赖D、R、Q和P，避免把原文增量再叠加给草稿。",
+        "rank": "P+(A + (B + 0.6*X + 1.15*Q)/(1 + 0.06*W))+((D*(1 - 0.08*min(W,8)) + 0.45*R*Q*log1p(1/P)/(3 + 0.1*W))-(0*(1 - 0.08*min(W,8)) + 0.45*0*Q*log1p(1/P)/(3 + 0.1*W)))"
+      },
+      "windows": 2,
+      "wins": 2
+    },
+    {
+      "losses": 2,
+      "n": 5307,
+      "net": 1.3198496799999262,
+      "skill": {
+        "lesson": "三次核算中Q已扣除前两轮重叠贡献，直接使用Q并保留负号，可避免对成串片段重复奖励，同时不压低常用药的背景支持。",
+        "rank": "P+(A + 0.8*B + 0.4*X + 1.2*Q)+((D + 0.35*R - 0.15*D*R)-(0 + 0.35*0 - 0.15*0*0))"
+      },
+      "windows": 3,
+      "wins": 1
+    }
+  ]
+}

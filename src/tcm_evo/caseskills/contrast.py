@@ -8,7 +8,7 @@ import numpy as np
 
 from ..data.dataset import text_key
 from ..io import digest, directory_lock, read_json, save_json
-from .agent import request
+from .agent import checkpoint, request
 from .counterexample import Counterexamples, breakdown, learn
 from .evolve import feedback, judge, windows
 from .program import parse_skills, triggers
@@ -172,7 +172,7 @@ def run(prefix, source, out, llm, *, cold=64, size=2048, start=4, stop=None, rep
                                                              "net": 0., "n": 0})
             state["history"].append({"step": len(past), "rollout": digest(artifact), "source": digest(original),
                                      "reveal": digest(revealed), "selected": chosen, "scores": scores})
-            save_json(path, state)
+            checkpoint(path, state)
             print(i, len(past), chosen, [s["row_p5"] for s in scores], flush=True)
     if stop is None and len(past) != len(prefix):
         raise ValueError("incomplete training prefix")

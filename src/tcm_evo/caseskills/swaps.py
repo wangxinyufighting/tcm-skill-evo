@@ -6,7 +6,7 @@ from itertools import groupby
 
 from ..data.dataset import text_key
 from ..io import digest, directory_lock, read_json, save_json
-from .agent import request
+from .agent import checkpoint, request
 from .evolve import windows
 
 SELECT = """你是方书数据的标签排序智能体。第六到十名的中频标签可能被高频标签挤出前五。根据过去真实病例上的换位胜负，从给定表中归纳最多八条可迁移的具体换位技能。只研究古籍标注，不给临床建议。每例只允许换出第五名。触发条件为候选原排名范围、候选药名、额外限制类别与限制值。限制包括第五名身份、关键词、前三名中含某个搭配，或无额外限制。多次胜可能来自同一背景词，注意与更广的条件的成功率比较。对每条记录附有一次成功或失败时的主治摘要、调入和调出标签。优先有明确解释和跨病例支持的模式，避免把频次本身当理由。下一批病例会单独检验每条。表格依次为序号、触发条件、胜、负、平、实例。只输出JSON对象 {"skills":[{"id":1,"lesson":"一句可复用的判断原则"}]}。"""
@@ -137,6 +137,6 @@ def run(past, source, out, llm, *, stop=None, cold=64, size=2048, start=3, repla
                 save_json(out / "reflections" / f"{i:03d}.json", propose(llm, observed, state["rules"]))
             state["history"].append({"rollout": digest(pred), "source": digest(artifact), "gold": gold,
                                      "proposed": len(state["rules"]), "active": len(active(state["rules"]))})
-            save_json(path, state)
+            checkpoint(path, state)
             print(i, len(state["rules"]), len(active(state["rules"])), flush=True)
     return state, {h for h, _ in freq.most_common(20)}
