@@ -1,0 +1,417 @@
+{
+  "fresh": {
+    "all": {
+      "new": {
+        "hits": {
+          "agent": 12939,
+          "all_mid": 12927,
+          "base": 12548,
+          "grid": 12981,
+          "hidden": 12899
+        },
+        "n": 6728,
+        "net_over_base": {
+          "agent": 391,
+          "all_mid": 379,
+          "base": 0,
+          "grid": 433,
+          "hidden": 351
+        }
+      }
+    },
+    "mid": {
+      "new": {
+        "hits": {
+          "agent": 6309,
+          "all_mid": 6309,
+          "base": 6150,
+          "grid": 6357,
+          "hidden": 6305
+        },
+        "n": 3245,
+        "net_over_base": {
+          "agent": 159,
+          "all_mid": 159,
+          "base": 0,
+          "grid": 207,
+          "hidden": 155
+        }
+      }
+    },
+    "rich": {
+      "new": {
+        "hits": {
+          "agent": 5267,
+          "all_mid": 5252,
+          "base": 5048,
+          "grid": 5256,
+          "hidden": 5230
+        },
+        "n": 2406,
+        "net_over_base": {
+          "agent": 219,
+          "all_mid": 204,
+          "base": 0,
+          "grid": 208,
+          "hidden": 182
+        }
+      }
+    },
+    "weak": {
+      "new": {
+        "hits": {
+          "agent": 1363,
+          "all_mid": 1366,
+          "base": 1350,
+          "grid": 1368,
+          "hidden": 1364
+        },
+        "n": 1077,
+        "net_over_base": {
+          "agent": 13,
+          "all_mid": 16,
+          "base": 0,
+          "grid": 18,
+          "hidden": 14
+        }
+      }
+    }
+  },
+  "grouped": {
+    "all": {
+      "new": {
+        "hits": {
+          "agent": 12913,
+          "all_mid": 12900,
+          "base": 12544,
+          "grid": 12889,
+          "hidden": 12881
+        },
+        "n": 6665,
+        "net_over_base": {
+          "agent": 369,
+          "all_mid": 356,
+          "base": 0,
+          "grid": 345,
+          "hidden": 337
+        }
+      }
+    },
+    "mid": {
+      "new": {
+        "hits": {
+          "agent": 6202,
+          "all_mid": 6202,
+          "base": 6011,
+          "grid": 6189,
+          "hidden": 6160
+        },
+        "n": 3177,
+        "net_over_base": {
+          "agent": 191,
+          "all_mid": 191,
+          "base": 0,
+          "grid": 178,
+          "hidden": 149
+        }
+      }
+    },
+    "rich": {
+      "new": {
+        "hits": {
+          "agent": 5071,
+          "all_mid": 5055,
+          "base": 4892,
+          "grid": 5060,
+          "hidden": 5067
+        },
+        "n": 2224,
+        "net_over_base": {
+          "agent": 179,
+          "all_mid": 163,
+          "base": 0,
+          "grid": 168,
+          "hidden": 175
+        }
+      }
+    },
+    "weak": {
+      "new": {
+        "hits": {
+          "agent": 1640,
+          "all_mid": 1643,
+          "base": 1641,
+          "grid": 1640,
+          "hidden": 1654
+        },
+        "n": 1264,
+        "net_over_base": {
+          "agent": -1,
+          "all_mid": 2,
+          "base": 0,
+          "grid": -1,
+          "hidden": 13
+        }
+      }
+    }
+  },
+  "hba": {
+    "all": {
+      "new": {
+        "hits": {
+          "agent": 57977,
+          "all_mid": 58064,
+          "base": 57290,
+          "grid": 58191,
+          "hidden": 58043
+        },
+        "n": 29739,
+        "net_over_base": {
+          "agent": 687,
+          "all_mid": 774,
+          "base": 0,
+          "grid": 901,
+          "hidden": 753
+        }
+      },
+      "other_set": {
+        "hits": {
+          "agent": 4853,
+          "all_mid": 4878,
+          "base": 5092,
+          "grid": 4847,
+          "hidden": 4908
+        },
+        "n": 4026,
+        "net_over_base": {
+          "agent": -239,
+          "all_mid": -214,
+          "base": 0,
+          "grid": -245,
+          "hidden": -184
+        }
+      }
+    },
+    "mid": {
+      "new": {
+        "hits": {
+          "agent": 32544,
+          "all_mid": 32544,
+          "base": 32045,
+          "grid": 32660,
+          "hidden": 32592
+        },
+        "n": 16582,
+        "net_over_base": {
+          "agent": 499,
+          "all_mid": 499,
+          "base": 0,
+          "grid": 615,
+          "hidden": 547
+        }
+      }
+    },
+    "rich": {
+      "new": {
+        "hits": {
+          "agent": 18129,
+          "all_mid": 18186,
+          "base": 17962,
+          "grid": 18215,
+          "hidden": 18151
+        },
+        "n": 8406,
+        "net_over_base": {
+          "agent": 167,
+          "all_mid": 224,
+          "base": 0,
+          "grid": 253,
+          "hidden": 189
+        }
+      },
+      "other_set": {
+        "hits": {
+          "agent": 2311,
+          "all_mid": 2339,
+          "base": 2529,
+          "grid": 2313,
+          "hidden": 2329
+        },
+        "n": 1745,
+        "net_over_base": {
+          "agent": -218,
+          "all_mid": -190,
+          "base": 0,
+          "grid": -216,
+          "hidden": -200
+        }
+      }
+    },
+    "weak": {
+      "new": {
+        "hits": {
+          "agent": 7304,
+          "all_mid": 7334,
+          "base": 7283,
+          "grid": 7316,
+          "hidden": 7300
+        },
+        "n": 4751,
+        "net_over_base": {
+          "agent": 21,
+          "all_mid": 51,
+          "base": 0,
+          "grid": 33,
+          "hidden": 17
+        }
+      },
+      "other_set": {
+        "hits": {
+          "agent": 2542,
+          "all_mid": 2539,
+          "base": 2563,
+          "grid": 2534,
+          "hidden": 2579
+        },
+        "n": 2281,
+        "net_over_base": {
+          "agent": -21,
+          "all_mid": -24,
+          "base": 0,
+          "grid": -29,
+          "hidden": 16
+        }
+      }
+    }
+  },
+  "scores": "24a783765a76892b7a5b4165d0654ed1a01165b6142fe614f0502daa5cbc18ea",
+  "sdpr": {
+    "all": {
+      "new": {
+        "hits": {
+          "agent": 6117,
+          "all_mid": 6122,
+          "base": 5995,
+          "grid": 6143,
+          "hidden": 6118
+        },
+        "n": 2968,
+        "net_over_base": {
+          "agent": 122,
+          "all_mid": 127,
+          "base": 0,
+          "grid": 148,
+          "hidden": 123
+        }
+      },
+      "other_set": {
+        "hits": {
+          "agent": 602,
+          "all_mid": 601,
+          "base": 653,
+          "grid": 609,
+          "hidden": 599
+        },
+        "n": 475,
+        "net_over_base": {
+          "agent": -51,
+          "all_mid": -52,
+          "base": 0,
+          "grid": -44,
+          "hidden": -54
+        }
+      }
+    },
+    "mid": {
+      "new": {
+        "hits": {
+          "agent": 3296,
+          "all_mid": 3296,
+          "base": 3225,
+          "grid": 3295,
+          "hidden": 3272
+        },
+        "n": 1598,
+        "net_over_base": {
+          "agent": 71,
+          "all_mid": 71,
+          "base": 0,
+          "grid": 70,
+          "hidden": 47
+        }
+      }
+    },
+    "rich": {
+      "new": {
+        "hits": {
+          "agent": 2158,
+          "all_mid": 2161,
+          "base": 2105,
+          "grid": 2180,
+          "hidden": 2178
+        },
+        "n": 953,
+        "net_over_base": {
+          "agent": 53,
+          "all_mid": 56,
+          "base": 0,
+          "grid": 75,
+          "hidden": 73
+        }
+      },
+      "other_set": {
+        "hits": {
+          "agent": 293,
+          "all_mid": 296,
+          "base": 352,
+          "grid": 301,
+          "hidden": 298
+        },
+        "n": 237,
+        "net_over_base": {
+          "agent": -59,
+          "all_mid": -56,
+          "base": 0,
+          "grid": -51,
+          "hidden": -54
+        }
+      }
+    },
+    "weak": {
+      "new": {
+        "hits": {
+          "agent": 663,
+          "all_mid": 665,
+          "base": 665,
+          "grid": 668,
+          "hidden": 668
+        },
+        "n": 417,
+        "net_over_base": {
+          "agent": -2,
+          "all_mid": 0,
+          "base": 0,
+          "grid": 3,
+          "hidden": 3
+        }
+      },
+      "other_set": {
+        "hits": {
+          "agent": 309,
+          "all_mid": 305,
+          "base": 301,
+          "grid": 308,
+          "hidden": 301
+        },
+        "n": 238,
+        "net_over_base": {
+          "agent": 8,
+          "all_mid": 4,
+          "base": 0,
+          "grid": 7,
+          "hidden": 0
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from bench_moments import check, vote
+from moment_sensitivity import subsets
 from test_case_readings import Checked
 from test_case_scoped import data
 
@@ -122,3 +123,16 @@ def test_branch_execution_and_untrusted_instructions(tmp_path):
     assert (ids[-1] == -1).all() and (vote(bank)[-1] == -1).all()
     assert all(len(set(v)) == 20 and set(v) <= set(src)
                for v, src in zip(ids[:-1], bank["id"][:-1], strict=True))
+
+
+def test_novelty_filters_do_not_require_targets(tmp_path):
+    past, rows, _, _ = data(tmp_path)
+    txt = ("气短", past[0].text, "标签1", "无力", "陌生", past[0].text+"外")
+    blind = [replace(r, split="test", target="", text=t) for r, t in zip(rows[:6], txt, strict=True)]
+    blind[4] = replace(blind[4], cues=("new",))
+    flags = subsets(past, blind, {blind[3].cid})
+    assert flags["clean"].tolist() == [True, False, False, False, True, True]
+    assert flags["unseen_symptoms"].tolist() == [False, False, False, False, True, False]
+    assert flags["distant"].tolist() == [True, False, False, False, True, False]
+    with pytest.raises(ValueError):
+        subsets(past, [past[0]], set())
