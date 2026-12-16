@@ -1,0 +1,3455 @@
+{
+  "08a8ade1c371e5a0dc5117729686d2d85efd46095be0a0a2b245f1c246c67b8d": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "length_mid"
+          },
+          {
+            "use": "positive2",
+            "when": "length_low"
+          }
+        ],
+        "why": "首轮证据显示长窗近邻上下文在短原文中易被误导，而中等原文对连续字串最敏感；低长度时改用正向证据均值以压低噪声。"
+      },
+      {
+        "default": "mean3",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "三证据均值在中等及高支持区较稳，但低支持且可跨历史迁移时连续字串更有效，高支持时新增证据易饱和，停用以防负迁移。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_low"
+          },
+          {
+            "use": "half5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "连续字串在证据平衡中等时领先；平衡偏低时改用上下文以利用辅助背景，平衡偏高时改用半窗以限制证据重叠。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "mean3",
+            "when": "length_low"
+          },
+          {
+            "use": "half5",
+            "when": "length_high"
+          }
+        ],
+        "why": "正向证据均值可抑制负背景，但低长度时三证据均值更抗噪，高长度时半窗能避免长串跨度过大。"
+      }
+    ]
+  },
+  "090286102f9f4f1d2a3dc8105eaca100acb47c892fb17bcce98485159e728ee2": {
+    "skills": [
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_high"
+          },
+          {
+            "use": "gap1",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "统一采用中等强度的正部均值，在首窗的前五和前二十都取得稳定净增；高主任务支持度时正部可能被背景拉低，改用近距有序字对；平衡居中时整体证据弱，改用更轻的gap1以减少误导。"
+      },
+      {
+        "default": "mean4",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_low"
+          },
+          {
+            "use": "gap2",
+            "when": "length_low"
+          }
+        ],
+        "why": "证据充足时三项均值更稳健；低支持度时正部强度更直接；短文窗口里近距有序字对更贴合局部共现，避免均值被负片段拖累。"
+      },
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "balance_low"
+          },
+          {
+            "use": "half4",
+            "when": "balance_high"
+          }
+        ],
+        "why": "中等正部作为保守默认；主证据明显弱于辅助时加强正部以抵抗辅助背景；主证据明显强时改用前后半字串，降低同词重复带来的过拟合。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "length_mid"
+          },
+          {
+            "use": "positive4",
+            "when": "support_mid"
+          }
+        ],
+        "why": "挑战已有假设：先保留原排序，仅在中等长度或中等支持度的窗口启用正部证据；若这两类窗口不能持续净增，就说明默认证据并非处处有效。"
+      }
+    ]
+  },
+  "0e66b422d8be9c065072814ab9b99979ac4c624180d671c3aa811525989e0bb2": {
+    "skills": [
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_mid"
+          },
+          {
+            "use": "gap5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "第二轮实测中context4在整体、高支持与中高平衡区均领先，作为统一默认最稳；中同文支持区context5略优，中等长度窗口则gap5更强。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "balance_high"
+          },
+          {
+            "use": "context5",
+            "when": "length_low"
+          }
+        ],
+        "why": "低平衡与短文本中context3的前五净增较高，但高平衡窗口context4明显更强；短文本仍可用context5保持逐窗命中。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "support_mid"
+          },
+          {
+            "use": "mean1",
+            "when": "balance_low"
+          }
+        ],
+        "why": "挑战context5全面主导：在低支持和高平衡区它仍强，低平衡时均值证据更抗误导；中支持区context4已反超，可作为修正。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "support_high"
+          },
+          {
+            "use": "gap5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "保留上轮入选的挑战教训：高支持时上下文会饱和，换context3；中等长度时连续字串gap5有独立增益，但需后续病例验证是否稳定。"
+      }
+    ]
+  },
+  "0f7cee488e8c55f7c2feacd7563e18efe2cf4d743f48b01aeb368b4f243fa9bb": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "positive2",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context2在整体、前五、累计及support_low/mid、balance_low中均领先，作为统一默认；support_high下context2转为负收益而gap1相对最佳，balance_high下positive2领先且context2较弱，按条件切换证据。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "positive4",
+            "when": "length_low"
+          },
+          {
+            "use": "gap1",
+            "when": "length_mid"
+          }
+        ],
+        "why": "length_low中positive4的前五和累计均优于context2；length_mid中gap1领先且context2较弱；length_high仍由context2领先，故仅在低、中长度切换。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "span4",
+            "when": "support_low"
+          },
+          {
+            "use": "gap1",
+            "when": "support_high"
+          }
+        ],
+        "why": "span1整体稳定正收益且逐窗不弱；support_low下span4前五领先，support_high下span1转负而gap1最佳，按支持度切换以挑战context默认。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_low"
+          },
+          {
+            "use": "gap1",
+            "when": "support_high"
+          }
+        ],
+        "why": "positive2在balance_high和整体前二十较强，但balance_low落后于context2，support_high下转负；用条件例外保留其高平衡优势并避开弱区。"
+      }
+    ]
+  },
+  "115c4b98978c4fb8731e1696f9a9f3c5acf4270b3214b64089b175781b731371": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "span2",
+            "when": "support_mid"
+          },
+          {
+            "use": "half2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "context5整体前五20、前二十6且逐窗稳定领先；在support_mid中span2前五2略高；在balance_low中half2前五6优于context5的4。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [],
+        "why": "context4整体前五16、前二十7，长中段前五10，作为较稳的统一备选，暂无条件例外。"
+      },
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          }
+        ],
+        "why": "positive4整体前五15、前二十5且各长度段非负；但support_low中context5前五15明显更高，故低同文异史时改用context5。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "挑战context5的统一次优假设：balance_high时gap5前五13领先，但其前二十为-9，因此只在证据强度比很高时冒险切换，后续需检验是否被该负收益误导。"
+      }
+    ]
+  },
+  "14b52543bc0aea69d57524842035b15965c63caae3319f53e1291f12b4431332": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_low"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "尚无实测成绩，先以停用为基线；低支持时辅助历史少，尝试较强正向证据，低平衡时尝试均值证据，后续用逐窗净增检验是否被误导。"
+      },
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_high"
+          },
+          {
+            "use": "gap3",
+            "when": "length_high"
+          }
+        ],
+        "why": "假设短连续片段是较稳的默认证据；高支持时主任务自身证据较多，改用较短正向强度，长文时改用近距有序字对以抵抗跨窗背景。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_high"
+          },
+          {
+            "use": "half5",
+            "when": "support_low"
+          }
+        ],
+        "why": "假设均值证据能平衡三类读法；高平衡时加入辅助背景的上下文操作可能更有效，低支持时用前后半分开以削弱辅助历史片段重叠。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "length_low"
+          },
+          {
+            "use": "gap4",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "挑战已有假设：先以弱正向默认保守，短文改用较长连续字串，中平衡改用较长有序字对；若前五净命中不升则撤回这些加强。"
+      }
+    ]
+  },
+  "14cf2e551bd83b82b8e0ffa5e83d0c103c6b48b8fbf7917a32bb81924b79a08e": {
+    "skills": [
+      {
+        "default": "positive5",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "正部均值在整体与低平衡/低中长度窗最稳；高支持窗字对较弱，改用gap2；平衡中段整体转负，停用以避免误伤。"
+      },
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "positive4整体前五强且前二十正，可作挑战统一操作；低支持窗让位positive5，平衡中段停用，检验其是否优于默认。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "gap2在低支持、低长度及宽松条件前五好，作为弱主证据统一项；平衡中段停用，测试字对在短原文的补充价值。"
+      },
+      {
+        "default": "positive5",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "context4",
+            "when": "length_high"
+          }
+        ],
+        "why": "优先保住低平衡与低中长度的强项；高支持停用，长原文改用context4，检验弱背景加分能否补长文短板。"
+      }
+    ]
+  },
+  "1bec843d6e9aedfeb5a770e2767bf1267e178302366a127eef547dae056e7d38": {
+    "skills": [
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "support_high"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "span5整体前五18、前二十17且高平衡领先；但高支持时context3更强，低长度时context4领先，需例外覆盖。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "support_high"
+          },
+          {
+            "use": "span5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "context5在高平衡和低支持仍强，但高支持中context3更优、长度中段span5领先；保留context5作高平衡下的统一主操作。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "support_high"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "context4整体前五18、前二十21，且低长度条件领先；挑战上轮入选方案，若高支持被context3反超则只在高支持换证据，低长度继续加强context4。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "balance_high"
+          },
+          {
+            "use": "context3",
+            "when": "support_high"
+          }
+        ],
+        "why": "context2在平衡中段条件领先且整体正收益；高平衡时span5显著更强，高支持时context3更强，作为对统一span5的对照提案。"
+      }
+    ]
+  },
+  "1f5178188d47ccad87e14c690a3f2aafe9810db55103ee8932aff0f7315b8041": {
+    "skills": [
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "balance_low"
+          },
+          {
+            "use": "half2",
+            "when": "support_mid"
+          }
+        ],
+        "why": "span5整体前五和前二十综合领先且三窗较均衡，适合作为统一基线；低平衡层positive3前五、前二十均高，中支持层half2是本层领先，作为条件性加强。"
+      },
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "length_mid"
+          }
+        ],
+        "why": "positive4在低长度层前五和前二十领先且整体较稳；中长度层context4领先，低长度层以外先保留统一操作以检验positive4的跨层稳定性。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "mean3",
+            "when": "support_high"
+          },
+          {
+            "use": "positive4",
+            "when": "length_low"
+          }
+        ],
+        "why": "context4在中长度层领先且前二十较稳；高支持层mean3逐窗更均衡，低长度层positive4领先，形成按支持与长度的条件替换。"
+      },
+      {
+        "default": "mean4",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "以mean4挑战context4统一操作：整体前二十较稳但前五较低，高平衡层span5前五突出但前二十回撤，保留为挑战性假设，待后续窗口检验。"
+      }
+    ]
+  },
+  "23b5c4d3705353a48397e4f83d155e3419cfe4297284372b0b363afdf65753a7": {
+    "skills": [
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_low"
+          },
+          {
+            "use": "gap2",
+            "when": "length_low"
+          }
+        ],
+        "why": "近距有序字对在跨窗中提供较稳基线；支持低时主任务信号稀疏，辅助背景率易放大伪片段重叠，停用可避免被误导；原文过短时字对覆盖不足，升到2补偿。若后续支持低窗口停用反而少中，或短文本升2无益，则该经验需修订。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_mid"
+          },
+          {
+            "use": "keep",
+            "when": "length_high"
+          }
+        ],
+        "why": "挑战首轮统一最轻强度的假设：中等支持时信号足以支撑gap2争取前五，支持低仍回退到gap1以防背景放大；长文里近距字对贡献稀释，先停用以免辅助背景误导。若中等支持窗口净命中不增或长文停用变差，则应反驳该假设。"
+      },
+      {
+        "default": "half1",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "前后半分读可减轻单侧片段主导；支持高时证据较足，升到2争取前五；证据强度远超辅助均值时可能由少数长片段带动，保持keep以检验过拟合。若高支持或高平衡窗口反而下降，则应修订。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_mid"
+          },
+          {
+            "use": "context1",
+            "when": "support_low"
+          }
+        ],
+        "why": "只用正部可减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率保留弱证据。若低支持窗口中context1仍被辅助背景误导，或中等支持升2不增，则改为停用或回退。"
+      }
+    ]
+  },
+  "297b1fe7e6d8883d29b63f0a12b18acf49a12c31c142af458c86aa0cf866e903": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [],
+        "why": "第二轮仍无逐窗成绩，保留不增加支持分的统一基线，避免把未经检验的强度或条件收益当成稳定经验。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_low"
+          }
+        ],
+        "why": "正部均值只放大正向证据，但同历史方少或主证据相对辅助偏弱时，正部也可能来自背景片段；先在这两类条件下停用，其余条件检验其是否稳定提高前五并兼顾前二十。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_low"
+          }
+        ],
+        "why": "弱均值若在支持或平衡低时被辅助背景拖累，应停用；本轮保留与正部均值相近的对照，用于区分背景均值本身与正部截断的贡献。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "length_high"
+          },
+          {
+            "use": "keep",
+            "when": "length_low"
+          }
+        ],
+        "why": "连续片段在长原文中易受重叠和背景率影响，改用弱近距有序字对；短原文中片段可能过短而不稳定，先停用，中长原文检验弱连续片段。"
+      }
+    ]
+  },
+  "31dbc6da81500970d231349f21cb59de70a6d09bd001cbb2c084f4a5bca2627d": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "gap2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context2在整体前二十、低支撑、低平衡均领先；高支撑时正项大幅缩水而gap1仍小幅正收益，中等平衡时gap2更稳，说明强背景会削弱上下文项。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "length_high"
+          },
+          {
+            "use": "positive4",
+            "when": "length_low"
+          }
+        ],
+        "why": "span1整体逐窗前五稳定；长文本时context3前五更优，短文本时positive4最佳，提示长串证据需按长度让位。"
+      },
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_mid"
+          }
+        ],
+        "why": "context1保留为统一备选，前三窗不亏；中等支撑下context2的前五与前二十综合更强，且逐窗无大幅回撤。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "length_mid"
+          },
+          {
+            "use": "context2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "挑战均值型假设：gap1在中等长度最领先而前二十一般，低平衡时context2全面更强；用条件切换替代单一大串证据。"
+      }
+    ]
+  },
+  "3a101b8abb819ecab034c11485948cf016737bbb421f489a3abcaa918e6a59d0": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "half3",
+            "when": "balance_high"
+          }
+        ],
+        "why": "窗口整体与低支持、低平衡层均支持context2，保留为统一主干；高支持层gap1领先但前二十为负，高平衡层样本少且half3领先，先作局部例外并继续观察。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          }
+        ],
+        "why": "positive2在整体前五与前二十均高于keep且逐窗较稳；仅在support_high改用该层领先的gap1，检验其前五优势能否转化为逐窗稳定，而非叠加背景。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "length_low"
+          },
+          {
+            "use": "half3",
+            "when": "balance_high"
+          }
+        ],
+        "why": "gap1在中等支持、中等长度与中等平衡层领先，但低长度层context5明显更强、高平衡层half3更强；用例外限制其短文本与高平衡时的误配。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "support_mid"
+          },
+          {
+            "use": "gap1",
+            "when": "length_mid"
+          }
+        ],
+        "why": "以mean2挑战context系主干；它在整体和低支持层稳健，但support_mid由context1领先、length_mid由gap1领先，检验均值证据在中等分层是否需要换证据。"
+      }
+    ]
+  },
+  "3e019e404d6ab5b471a7d34160ad02bd906122d6ee4de0edf7798bf4e12efc1a": {
+    "skills": [
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive2整体前二十171最高且五窗均为正，前五108亦高，是当前最稳的统一操作；support_high全条件近负值，停用可避误导；length_low中positive3前五39、前二十43高于positive2的25/23，局部增强。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "balance_high"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "context2整体前五107、前二十164，balance_low达106/125且逐窗与positive2同向；support_high停用；balance_high中gap1前五11、前二十-6而context2仅6，作为高压条件下更换证据的检验。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "length_low"
+          },
+          {
+            "use": "context2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "span1在balance_mid前五28为条件领先、support_high为0仍最优之一，但整体前五91低于positive2；length_low换positive3、balance_low换context2。此提案挑战positive2统一假设，若后续不利则放弃。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "mean3",
+            "when": "length_low"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "mean2整体前五108、前二十144，balance_low106与context2并列；保留length_low换mean3与support_high停用；此技能作为mean系挑战统一positive2，检验均值证据在高压条件下是否应停用。"
+      }
+    ]
+  },
+  "3eb1ebad65ac1b9de6a4682ffd00bfbce851a1b4efabaca388ea61e531bc375c": {
+    "skills": [
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context1整体前五与累计前二十均优于keep；低支撑时span1更稳，高平衡时辅助证据反而误导，应停用。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "length_mid"
+          },
+          {
+            "use": "context1",
+            "when": "support_mid"
+          }
+        ],
+        "why": "span1整体前五最佳；但中等长度与中等支撑下context1略优，说明长串证据在中等病例易受背景干扰。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "balance_low"
+          },
+          {
+            "use": "span1",
+            "when": "length_high"
+          }
+        ],
+        "why": "mean1在整体累计前二十与高支撑下较稳；低平衡和高长度时span1的前五更强，提示均值证据需与长串证据分工。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "mean1",
+            "when": "support_high"
+          }
+        ],
+        "why": "context3在低长度和中等平衡下领先，适合作为短文本候选；高支撑时mean1更稳，避免上下文项重复计数。"
+      }
+    ]
+  },
+  "477a9bf6df6a407b60a4385d6c3d9ba18e4dbedab5ab4da584f74becc704d6cf": {
+    "skills": [
+      {
+        "default": "span3",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "length_mid"
+          }
+        ],
+        "why": "首轮仅见span3在前五为+3且前二十为-22，属于逐行优先但兼顾不足；support_high与length_mid各操作普遍不优，先在这些条件停用，待后续窗口检验。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "span1整体前五+2、前二十0，且在balance_low领先；但support_high时所有正收益都消失，先用该条件例外避免误伤。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "length_mid"
+          }
+        ],
+        "why": "context2在support_low领先且整体前五+1、前二十+13，适合作为中低支持下的统一加强证据；但support_high和length_mid整体偏弱，先停用。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "balance_low"
+          },
+          {
+            "use": "context2",
+            "when": "support_low"
+          }
+        ],
+        "why": "挑战已有假设：多数操作在support_mid、balance_mid和length_mid被keep击败，说明默认不加分可能更稳；仅在balance_low与support_low保留已见领先的span1和context2。"
+      }
+    ]
+  },
+  "48c2fc2299858a4600d35b24381e20b8ca201601d8771bc06da02077f6e16a50": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_high"
+          },
+          {
+            "use": "half1",
+            "when": "length_high"
+          }
+        ],
+        "why": "统一采用context2可稳定提升前五与前二十；高支持时维持context2，长文本时改用half1以避免低强度证据被稀释。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "mean4",
+            "when": "balance_high"
+          }
+        ],
+        "why": "positive2在多数分层的前五和前二十均较稳；高平衡层样本少且context类偏弱，改用mean4作小范围保护。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_low"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "gap1在中等支持、中等长度和中等平衡层领先；低支持改用half2、短文本改用context4，避免有序字对在短文中受背景干扰。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "mean4",
+            "when": "balance_high"
+          },
+          {
+            "use": "half1",
+            "when": "length_high"
+          }
+        ],
+        "why": "以mean2挑战context系假设：它在中等支持与平衡层较稳，但对高平衡和高长度层改用更保守的mean4或half1。"
+      }
+    ]
+  },
+  "4c38b8d864c7b7639acadfa29987ba122acdef2f435034d035b874cbd316208f": {
+    "skills": [
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "support_mid"
+          },
+          {
+            "use": "gap4",
+            "when": "length_low"
+          }
+        ],
+        "why": "span5仍是整体前五最稳的统一操作；逐窗看，支持中等时gap5前五与逐窗均明显更强，低长度时gap4条件前五略高且前二十更好，故用两条例外替换。若后续窗口这两条件不再占优，应撤销对应例外。"
+      },
+      {
+        "default": "half3",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "support_mid"
+          }
+        ],
+        "why": "half3整体前五和前二十都较稳，作为统一操作替代span5；支持中等时gap5实测领先，保留例外。此前half2在低支持、高支持有局部优势，但整体前二十落后，故不作为默认。若后续窗口half3不再稳定，则回退span5。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_high"
+          },
+          {
+            "use": "gap4",
+            "when": "length_low"
+          }
+        ],
+        "why": "挑战现有假设：平衡中等时mean1条件前五和前二十领先，说明分段字串证据在证据强度中等时可能优于纯span；平衡高时context5更强，低长度时gap4更强。若后续窗口mean1被反驳，则撤销挑战并回归span5。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "half3",
+            "when": "support_low"
+          },
+          {
+            "use": "span4",
+            "when": "length_mid"
+          }
+        ],
+        "why": "保留r1_2的context5局部经验并扩大为默认来检验证据均值加背景是否更稳；低支持时half3条件实测最好，中等长度时span4前五略高。若后续窗口context5整体净命中不增，则降回span5并只保留经过验证的条件例外。"
+      }
+    ]
+  },
+  "4d391e0d1ed2ac572fa8cb70b05b3c7c2d4fb7f8faf223cf852f724623db4bb1": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_mid"
+          },
+          {
+            "use": "gap1",
+            "when": "support_high"
+          }
+        ],
+        "why": "context2在低支撑、低平衡及整体前二十仍稳；中等支撑时gap2前五与逐窗更优，高支撑时正项缩水而gap1更稳，保留统一上下文证据但按支撑切换。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          },
+          {
+            "use": "positive4",
+            "when": "length_low"
+          }
+        ],
+        "why": "mean1在低平衡和低长度领先；中等平衡下多数操作转为负收益，停用更稳，低长度时positive4前五更优，说明均值证据易受中等背景干扰。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "length_high"
+          },
+          {
+            "use": "half2",
+            "when": "balance_high"
+          }
+        ],
+        "why": "span1逐窗前五不亏且整体稳定；长文本时context2领先，高平衡时half2前五与逐窗更好，提示长串证据需按长度和平衡让位。"
+      },
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_mid"
+          },
+          {
+            "use": "gap1",
+            "when": "length_mid"
+          }
+        ],
+        "why": "挑战统一上下文假设：context1在低支撑尚可，但中等支撑和中等长度时gap1的前五与前二十明显更强；中等背景应改用近距有序证据而非大串或上下文。"
+      }
+    ]
+  },
+  "4e55db47f2360c422f4cd640a2a24122075cfc99895869916b923d262935f615": {
+    "skills": [
+      {
+        "default": "context1",
+        "exceptions": [],
+        "why": "整体与逐窗均显示context1在多数条件下为稳定正收益，尤其前五与累计净命中兼顾，先作为统一默认操作。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_high"
+          },
+          {
+            "use": "context1",
+            "when": "support_high"
+          }
+        ],
+        "why": "span1在balance_low、length_high和整体表现强，但在balance_high转负；support_high也不占优，改用context1或停用以避免强支持被误导。"
+      },
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "length_mid"
+          },
+          {
+            "use": "mean1",
+            "when": "support_high"
+          }
+        ],
+        "why": "context1在length_mid前五无增且累计仅正，span1在长中段更稳；support_high下mean1领先且context1较弱，尝试按支持度切换证据。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "balance_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "mean1整体前五与累计均正但低于context1；在balance_low改span1可强化局部命中，在balance_high停用以免高平衡区负收益。"
+      }
+    ]
+  },
+  "511819e02fa704cb418765b1cc8ffd26df0541f2f23c6d4fafe04f460c554fc2": {
+    "skills": [
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "support_mid"
+          },
+          {
+            "use": "span4",
+            "when": "length_mid"
+          }
+        ],
+        "why": "gap2整体前五23、前二十36，且逐窗为正；但支持度中段gap5更强，长度中段span4前五最高，按条件换用。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_high"
+          },
+          {
+            "use": "mean5",
+            "when": "balance_low"
+          }
+        ],
+        "why": "mean1在平衡中段领先且整体前五19、前二十28；高平衡段由context5承接，低平衡段由mean5承接，避免统一证据在极端平衡比下被误导。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_high"
+          },
+          {
+            "use": "span5",
+            "when": "length_high"
+          }
+        ],
+        "why": "context2整体前五21、前二十31且三窗稳定；支持度高时half2更稳，长度高时span5仍为最佳且保留前二十非负，用于修正上一轮高长度全停用的假设。"
+      },
+      {
+        "default": "positive5",
+        "exceptions": [
+          {
+            "use": "half3",
+            "when": "support_low"
+          },
+          {
+            "use": "mean1",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "positive5整体前五26但前二十仅1且后窗转负，不能作为无条件统一操作；低支持度改half3，平衡中段改mean1，挑战上一轮仅按高长度停用的做法。"
+      }
+    ]
+  },
+  "527a23247066680693e8afad12874e77f21090e7b7287a1ad51c5867d5500b4b": {
+    "skills": [
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_low"
+          },
+          {
+            "use": "gap2",
+            "when": "length_low"
+          }
+        ],
+        "why": "沿用首轮最稳的统一近距有序字对基线；支持低时主任务信号稀疏，辅助背景率可能把伪片段重叠放大，停用更稳；原文过短时字对覆盖不足，升到2补偿。该经验可被后续窗口中支持低或短文本的失败反驳。"
+      },
+      {
+        "default": "half1",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "前后半分读能减轻单侧片段主导；支持高时证据较足，升到2争取前五；证据强度远高于辅助均值时可能是少数长片段带动，保持keep以检验过拟合。若高支持或高平衡窗口反而下降，则应修订。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "length_high"
+          }
+        ],
+        "why": "挑战首轮统一最轻强度的假设：中等信号下gap2可能比gap1更利于前五，而支持低时回退到gap1降低背景放大；长文里近距字对贡献稀释，先停用避免辅助背景误导。该假设可由中等支持窗口的净命中直接反驳。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_mid"
+          },
+          {
+            "use": "context1",
+            "when": "support_low"
+          }
+        ],
+        "why": "保留首轮正部优先的思路；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改用上下文背景率保留弱证据。若低支持窗口中context1仍被辅助背景误导，则改为keep或gap1。"
+      }
+    ]
+  },
+  "529cfad2fa513cefa3bfadd1d422596cc039ae3c9b70df0a01baf1a299b3ee2c": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "support_mid"
+          },
+          {
+            "use": "span4",
+            "when": "support_high"
+          }
+        ],
+        "why": "低同文支持时上下文证据最强，逐窗前五与累计均领先；中高支持区上下文易受辅助背景牵制，改用较短片段或均值更稳。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_high"
+          },
+          {
+            "use": "gap3",
+            "when": "length_mid"
+          }
+        ],
+        "why": "低平衡或短文本中均值证据较抗噪声；高平衡时上下文仍能加分，中等长度则连续字串命中更集中。"
+      },
+      {
+        "default": "span4",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "support_mid"
+          },
+          {
+            "use": "mean1",
+            "when": "length_low"
+          }
+        ],
+        "why": "span4在平衡中段最突出，但短文本易被片段误伤；中等同文支持时span5可减少单字片段波动。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          },
+          {
+            "use": "span4",
+            "when": "support_high"
+          }
+        ],
+        "why": "挑战上下文主导假设：它在低支持成立，但高支持窗口会饱和或受背景率惩罚，需换成较短片段验证。"
+      }
+    ]
+  },
+  "5309ffa6bd92bf6ee069cb731ff939660bc6cf97446e0b1b0e76fb1de5ae11db": {
+    "skills": [
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          }
+        ],
+        "why": "沿用首轮入选的positive4统一操作：整体前五35、前二十24，且在低同文异史时context5前五35领先，故保留低支持切换。"
+      },
+      {
+        "default": "span4",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "balance_low"
+          }
+        ],
+        "why": "span4整体前五40、前二十18且逐窗前五稳定；balance_low中positive3前五15、前二十16更均衡，作为该条件例外。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_mid"
+          },
+          {
+            "use": "positive3",
+            "when": "balance_low"
+          }
+        ],
+        "why": "context5整体前五42但前二十仅10且后窗前五下降，只作为强前五基线；support_mid中half2前五3领先，balance_low中positive3更均衡。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "half5",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "挑战高证据强度比偏好：balance_high时span5前五30但前二十-5，balance_mid时half5前五11且前二十6；以平衡段替代冒险，需后续窗口反驳。"
+      }
+    ]
+  },
+  "55d9fd795b49a5d1d4683a77b1eca88f2602d4a8bdee125f8d828827a8164cb7": {
+    "skills": [
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "gap1",
+            "when": "balance_high"
+          }
+        ],
+        "why": "三窗后positive3仍是整体最稳的统一操作（前五90、前二十113），保留为默认；但高支持度和极高平衡时positive3领先度明显下降，而gap1在这两类窗口仍为正且更抗辅助背景，故改用gap1。"
+      },
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive4整体前五79、前二十106，且各窗均未大负，适合作为稳健备选；高支持度时其正部转弱，改用该条件下实测领先的gap1；短文窗口positive3领先且更少负窗，借其补足。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "gap1",
+            "when": "length_high"
+          }
+        ],
+        "why": "context3整体前二十131为最高，支持中等与平衡偏低时领先，说明均值加辅助背景在证据中等时更稳；但高支持度或长文时背景放大导致失真，改用近距有序字对gap1。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "positive4",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "挑战统一正部与gap1：gap2在中等长度窗口显著领先（前五71），但高平衡时仅小正且波动大，保留原排序以减少误导；低支持度时gap2接近零，改用该条件下领先的positive4。"
+      }
+    ]
+  },
+  "5d6c0c7b39d5d832b1e43359251f41b3d8c7d61ec81cb4c8cd56b3c2a2453b0b": {
+    "skills": [
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "整体与前二十均以span1最稳，逐窗同为9/12；support_high和balance_mid中span1仅0分且其余操作普遍为负，先停用以防误导。"
+      },
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "length_low"
+          },
+          {
+            "use": "context1",
+            "when": "support_low"
+          }
+        ],
+        "why": "span2在整体前五9、前二十12，但length_low的span2仅2而positive3为11；support_low中context1为18，适合作为局部替换。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "mean2整体前五12、前二十14，balance_low达23；但在support_high和balance_mid为负，停用优于继续加证。"
+      },
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "context1整体前五13、前二十7，support_high为1而多数操作负值；balance_mid同样只到0，作为挑战span1的替代路线需在这两类条件下停用。"
+      }
+    ]
+  },
+  "6db50b1efb2c8f777200f75c86c94fa2c8564238a09b71e953d216580cd9619c": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_low"
+          },
+          {
+            "use": "span2",
+            "when": "support_high"
+          }
+        ],
+        "why": "在缺少历史成绩时，先以keep为统一基线；低支持时只采用已扣除背景的弱正向均值，高支持时才启用连续字串匹配，以免把辅助背景当作证据。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "balance_low"
+          },
+          {
+            "use": "span2",
+            "when": "length_high"
+          }
+        ],
+        "why": "均值证据在多数条件下应比单一字串稳健；若主证据相对辅助偏弱，则改用正向均值，若原文较长，则改用连续字串以避免长文本稀释。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_mid"
+          },
+          {
+            "use": "half1",
+            "when": "length_low"
+          }
+        ],
+        "why": "辅助背景可校正片段重叠，但中等支持时更应依赖正向均值；短文本中前后半窗口过窄，宜保留最低强度操作。"
+      },
+      {
+        "default": "gap3",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "balance_high"
+          },
+          {
+            "use": "keep",
+            "when": "support_low"
+          }
+        ],
+        "why": "近距有序字对适合中等强度证据；主证据明显强于辅助时可加强为连续字串，而低支持时宁可停用，等待后续窗口验证是否会被背景误导。"
+      }
+    ]
+  },
+  "74d2342c578087694c840228f6027bf0b012405cc5caad1ac36209835325dccc": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "balance_high"
+          },
+          {
+            "use": "span2",
+            "when": "support_high"
+          }
+        ],
+        "why": "context5在整体、低支持及多长度层最稳；高平衡层gap5前五更高但前二十明显回撤，先作挑战性加强；高支持层span2前五和前二十均优于context5。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "低平衡层half2的前五和前二十都高于context5，提示主证据相对辅助偏弱时应换用半窗字串证据。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context4整体前五略低于context5但前二十更稳；高平衡层尝试gap5以检验是否应强化近距有序字对。"
+      },
+      {
+        "default": "mean5",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "length_low"
+          },
+          {
+            "use": "span2",
+            "when": "support_high"
+          }
+        ],
+        "why": "以均值证据作统一基线挑战context5的稳定性；低长度层和高支持层分别改用该条件下实测领先操作。"
+      }
+    ]
+  },
+  "76429d6382523a639a2b6e44e00867c1954b51bc50c7a4552274f3a9339e966c": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "half2",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context2整体前五104、前二十206均为最高且稳定；support_high下转弱而gap1领先，balance_high下half2前五领先且context2弱，用条件例外保留默认的普适性。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_low"
+          },
+          {
+            "use": "gap1",
+            "when": "length_mid"
+          }
+        ],
+        "why": "positive2在整体前五103、前二十200仅次于context2，且在balance_high和length_low表现好；balance_low中context2领先，length_mid中gap1前五62领先于positive2的49，按条件切换。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "mean1",
+            "when": "support_low"
+          },
+          {
+            "use": "context2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "gap1整体前五98、前二十164，在support_mid、support_high、length_mid均为最佳，可挑战context默认；support_low下mean1前五43领先，balance_low下context2前五95远超gap1，局部切换。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_mid"
+          },
+          {
+            "use": "context2",
+            "when": "length_high"
+          }
+        ],
+        "why": "mean1在support_low、balance_mid、length_low均前五最佳，整体前五97、前二十144；support_mid下gap2领先且mean1负，length_high下context2领先且mean1弱，按条件更换证据。"
+      }
+    ]
+  },
+  "834300cb6169b6c5d9a7d6c73ae46cb003c397df1f354f164613994906680872": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          },
+          {
+            "use": "mean5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "整体与逐条件中context5最稳：前五累计+9、前二十+4；但balance_mid为负时它被误导，改用keep；length_mid多证据均值更强，改用mean5。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context4在多数窗口提供次强支持，但在高支持条件下context3略优；balance_mid下context类操作整体为负，应停用。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "mean5",
+            "when": "length_mid"
+          },
+          {
+            "use": "keep",
+            "when": "support_low"
+          }
+        ],
+        "why": "support_high下context3达到+4，说明支持证据需要随同文历史数量加强；length_mid下改用mean5；support_low下背景不足，停用更稳。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_high"
+          },
+          {
+            "use": "mean5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "挑战假设：context类在balance_mid和support_low会误导，故默认停用；只有balance_high和length_mid条件允许重新启用强证据。"
+      }
+    ]
+  },
+  "85f72012df79b0af40ad436b5e270058b65c81400d5d792de8b4aa50f7c183c0": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_mid"
+          },
+          {
+            "use": "half5",
+            "when": "length_high"
+          }
+        ],
+        "why": "统一用context5利用上下文背景，整体前五13、前二十4；支持度中段改用context2因实测前五4且领先，长度高段用half5因仅3例且小幅领先，均待后续检验。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "span2",
+            "when": "support_mid"
+          }
+        ],
+        "why": "span5在支持度低与平衡中高段稳定领先，但支持度中段仅1，改span2以争取该段，需观察是否牺牲中段前二十。"
+      },
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_low"
+          }
+        ],
+        "why": "positive3整体前五10但前二十-3，短块正向证据对逐行命中更稳；平衡低段样本少且近零，先停用以免负迁移。"
+      },
+      {
+        "default": "half5",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "length_low"
+          },
+          {
+            "use": "span5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "half5整体前五11，但低长度段接近0而positive2领先，中长度段span5领先，按长度切换以挑战统一上下文策略。"
+      }
+    ]
+  },
+  "869ec84533076da5e81c1441b24c8815ae07fa96ef643c5b21ce8e5de25cb6e5": {
+    "skills": [
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_low"
+          }
+        ],
+        "why": "span1仍是整体前五+43、前二十+66的稳健操作，且r1_2已入选；当前split显示support_high和balance_high不宜默认加强，但support_low下context2仍以+64领先，保留该低支持例外，待下一窗检验。"
+      },
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "length_mid"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "span2整体前五+59、前二十+56，逐行命中优于span1；但length_mid下context3以+61领先，support_high整体多数操作为负且span2仅-3，暂在这些条件停用。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "length_mid"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context2整体前五+64、前二十+113，在support_mid与balance_mid领先；length_mid改由context3，balance_high所有操作皆不优于keep，先停用。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_low"
+          },
+          {
+            "use": "context2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "挑战统一加分假设：balance_high与support_high的整体收益转负，说明高支持、高平衡时默认停用更稳；仅保留support_low下gap2领先和balance_mid下context2小幅领先的条件例外。"
+      }
+    ]
+  },
+  "8962bad4e3606e7a0397954b195005429471ce984871f0a83121e00a1574b4c6": {
+    "skills": [
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_mid"
+          },
+          {
+            "use": "context2",
+            "when": "support_high"
+          }
+        ],
+        "why": "统一操作span2在整体前五和前二十都较稳；当主任务原文远距字对匹配量中等时，近距有序字对gap1的净命中最高；匹配量高时，上下文证据context2领先，说明高支持度下应改用更广的上下文而非继续强化span2。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_low"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive2整体前五和前二十均衡；支持量低时，前后半分开的字串half2在低支持窗口更少被辅助背景误导；原文长度短时，context4的前五和逐窗记录最好，说明短文本需要换用上下文类证据。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_low"
+          },
+          {
+            "use": "context2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "gap1在中等支持、中等长度和中等平衡度下领先，但支持量低或主证据相对辅助均值弱时，context2更稳；这挑战“gap1普适”的假设：只有背景匹配充分时，近距字对才值得优先。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "mean4",
+            "when": "balance_high"
+          },
+          {
+            "use": "half1",
+            "when": "length_high"
+          }
+        ],
+        "why": "context4在短文本和整体前二十有优势；但主证据相对辅助均值很强时，mean4虽样本少却前五净增领先，说明强主证据下不宜被辅助背景牵制；长文本时half1领先，提示长文应拆前后半以减少远距噪声。"
+      }
+    ]
+  },
+  "8a16b7a46c5c2c3e93ef79d7966f88773fd3e7942bca2a8383767c079211b5cc": {
+    "skills": [
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "gap1",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "positive3整体前五90、前二十113且五窗全正，优于positive5的42/81；高支持窗与平衡中段gap1分别以26与25领先，故切换。若新窗中positive3在高支持转负或gap1在平衡中段失守，则修订例外。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "support_low"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "gap2整体前五93最强但前二十仅15，length_mid窗71领先；低支持与低长度窗positive3分别以24/73和27/27占先。若低支持或短原文窗positive3不再领先则改回。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "context3整体前五81、前二十131，中支持窗73/88与中长度窗54领先，可补前二十；高支持窗改gap1、低长度窗改positive3避开长尾。若中支持或中长度新窗context3落后则撤销。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "balance_mid"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "挑战positive系：context4整体前五76、前二十87，长原文窗16领先；平衡中段由gap1保底，高支持停用避免负窗。若长文或高支持新窗继续落后则停用该挑战。"
+      }
+    ]
+  },
+  "8be60be0909c14b3e39c06d884816f48e53949d5d974d376d763173de4560786": {
+    "skills": [
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "positive1",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "首轮唯一入选的组合证明中等正部在多数窗口稳健；三窗实测显示支持度偏高时正部转弱而gap1仍为正，说明高支持度下应改用近距有序字对；平衡居中时gap1仅小正，降为更轻的正部以减少误导。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "support_high"
+          },
+          {
+            "use": "positive4",
+            "when": "balance_high"
+          }
+        ],
+        "why": "条件实测中context4在支持中等、平衡偏低、长度高时都领先，均值加辅助背景比纯正部更稳；但高支持度下context4为负而正部仍正，应退回正部；平衡极高样本少且整体负，采用正部避免背景放大。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "half3",
+            "when": "length_low"
+          },
+          {
+            "use": "positive4",
+            "when": "support_low"
+          }
+        ],
+        "why": "中等长度窗口gap2在三窗均领先，保留为统一操作；短文窗口gap2为负而half3曾领先，故短文改用前后半字串；低支持度时gap2接近零，改用正部更直接。"
+      },
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "挑战首轮假设：positive4整体虽好，但在平衡居中与极高时领先度仅小正或负，说明这些窗口正部证据容易被辅助背景误导；先在这些条件下保留原排序，检验是否比强行加分更少损失。"
+      }
+    ]
+  },
+  "8e29dca6c6432a97fe6caea3d2a478125539032dbeea5b37c78a77e99184cdd5": {
+    "skills": [
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_low"
+          },
+          {
+            "use": "gap2",
+            "when": "length_low"
+          }
+        ],
+        "why": "近距有序字对跨窗更稳，先用最轻强度建立统一基线；支持低时主任务信号稀疏，辅助历史背景率易放大伪片段重叠，停用以免被误导；原文过短时把强度升到2补偿字对覆盖不足。"
+      },
+      {
+        "default": "half1",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "正文前后半分读可减轻单侧片段主导；支持高时信号更足，升到2争取前五；证据强度远超辅助均值时可能由少数长片段带动，保持keep验证是否过拟合。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "span2",
+            "when": "length_high"
+          },
+          {
+            "use": "gap1",
+            "when": "balance_low"
+          }
+        ],
+        "why": "连续字串对短文本更敏感；长文单串覆盖不足，升到2；证据强度接近辅助均值时连续串易与辅助历史重叠，改用近距字对降低背景影响。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_mid"
+          },
+          {
+            "use": "context1",
+            "when": "support_low"
+          }
+        ],
+        "why": "只用正部减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率以保留弱证据。"
+      }
+    ]
+  },
+  "911653f6f51106a91915dd2a4af2744868388098b2c75a8d4d4ff3c897a52181": {
+    "skills": [
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "context3",
+            "when": "support_mid"
+          },
+          {
+            "use": "context5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "context4在前五与前二十综合最强，且前三窗逐窗前五不低；但支持中段context3更稳，中等长度窗口context5优于context4，保留条件替换。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "balance_high"
+          },
+          {
+            "use": "mean5",
+            "when": "support_mid"
+          }
+        ],
+        "why": "context3在支持高与低长度最突出；证据强度高时context4更抗干扰，支持中段改用mean5以避免辅助背景污染。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "support_mid"
+          },
+          {
+            "use": "mean1",
+            "when": "balance_low"
+          }
+        ],
+        "why": "context5整体前五最高但逐窗波动大，支持中段让给context4；证据强度低时辅助背景少，mean1更稳。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          },
+          {
+            "use": "mean5",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "挑战统一context假设：低支持时context5仍有高收益，证据均衡段mean5更优；mean1本身在低证据强度窗口稳定，其余窗口允许被条件替换以检验是否应停用。"
+      }
+    ]
+  },
+  "977567b15069c85ebdba6f7f09c3f5a67d20cfe369d4906be148272912523cd0": {
+    "skills": [
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          },
+          {
+            "use": "span5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "context4整体前五+18、前二十+21，跨窗较稳（5/0/13）；balance_mid下context类为负，停用；length_mid下span5实测前五+10、前二十+11且逐窗为6/1/3，比context4的3/1/1更符合长文中的连续证据。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "length_low"
+          },
+          {
+            "use": "keep",
+            "when": "support_mid"
+          }
+        ],
+        "why": "span5整体前五+19、前二十+23，高balance与中length均领先；但length_low下span5仅+4而context4+11，短文本连续片段噪声大，改回上下文；support_mid下span5为-1且context5仅+2，证据稀疏时停用。"
+      },
+      {
+        "default": "span4",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_mid"
+          },
+          {
+            "use": "context3",
+            "when": "support_high"
+          }
+        ],
+        "why": "span4整体前五+16、前二十+14，次于span5但可用于挑战统一操作；balance_mid下context2领先+4，说明中等强度比时弱上下文比强片段更少误伤；support_high下context3前五+15且逐窗4/3/8，优于span4的9/7/9在二十名表现。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "balance_high"
+          },
+          {
+            "use": "context3",
+            "when": "support_high"
+          }
+        ],
+        "why": "挑战r1_4：默认停用只保留实测稳的区间；r1_4整体前五+8但逐窗5/3不敌span5的6/11；高balance下span5+22、高support下context3+15，只有这两类条件连续证据足以抵消中等与低支持窗口的负收益。"
+      }
+    ]
+  },
+  "9e4f53dc5460a39d1cea293190010b9c0b508ec5fe70f07175debbae93b7f789": {
+    "skills": [
+      {
+        "default": "positive5",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "首轮中平衡中段下正部均值整体转负，停用可避开误伤；其余区间positive5仍是最稳的统一正部证据，后续看新窗是否推翻。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "gap1在高支持与平衡中段的前五净增均为正且优于空缺，作为字对证据的加强项挑战positive5；平衡中段仍停用以防已知弱区。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context4在低平衡与长原文领先且前二十好，作为背景补充型统一项；高支持窗字对更可靠，切换保护高支持，平衡中段停用。"
+      },
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "positive3整体前五与前二十均强，挑战positive5的统一地位；只在低支持窗保留同项以检验其对弱主证据的补充，平衡中段停用避免负窗。"
+      }
+    ]
+  },
+  "9e8b199944388a1ea2e150d0b422936ce04e8a48826171adeb2465c9f9ce39c2": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "gap4",
+            "when": "length_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "逐窗结果中context5在低支持、低长度、高平衡等条件领先，但在高长度被gap4反超，balanced_mid整体无正收益，先以context5为主、对高长度和平衡中段例外处理。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "gap4",
+            "when": "length_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context3在高支持子表领先，作为context5的对照；若其优势仅来自高支持而非长度/平衡条件，应在高长度改用gap4、在平衡中段停用。"
+      },
+      {
+        "default": "context4",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context4整体正收益，但条件实测提示其收益偏支持中段；低支持时改用context5，平衡中段无稳定收益则停用。"
+      },
+      {
+        "default": "mean5",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_high"
+          },
+          {
+            "use": "context5",
+            "when": "length_low"
+          }
+        ],
+        "why": "mean5在长度中段领先，但整体强度弱于context5；若高平衡或低长度下context5明显更强，则用例外覆盖，否则保留mean5作为均值证据候选。"
+      }
+    ]
+  },
+  "9eca1612a87fe6ce17dc3665031582bed6c0a451a1acad8def9d8a369f2dcea2": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_low"
+          },
+          {
+            "use": "span3",
+            "when": "length_high"
+          }
+        ],
+        "why": "整体多数强证据操作负收益，默认停用；低支持时span1前五为正且领先，提示弱主证据下短连续字串可提供独立线索；高长度时span3前五为正且领先，提示长原文中中等长度连续字串更稳。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "keep",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context2整体前五和净增均为正，且低支持条件领先；但高支持和中等平衡条件下keep领先、context2为负，故这些条件下停用，检验其是否只在中低支持时有效。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "support_mid"
+          },
+          {
+            "use": "span2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "span1整体前五为正，低支持与低平衡下表现较好；支持中等时context1领先，低平衡时span2略优于span1，尝试按支持与平衡切换短连续证据强度。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "gap1",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive2整体前二十净增为正，适合作为兼顾前二十的候选；高支持时整体领先为keep，短长度下gap1为正，故在这些条件下停用以挑战其普遍性。"
+      }
+    ]
+  },
+  "a2e1472b9001fd384ea924a6527a249e25cafe8c19e415cf1a6101d2e7f93606": {
+    "skills": [
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "half3",
+            "when": "balance_high"
+          },
+          {
+            "use": "gap1",
+            "when": "length_mid"
+          }
+        ],
+        "why": "positive2在整体前五和前二十均领先且逐窗为正；强主证据时half3在平衡高条件小幅领先，中等长度时gap1仍最稳。条件收益不能与统一操作叠加，因此仅在例外中替换。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "support_mid"
+          },
+          {
+            "use": "gap1",
+            "when": "length_mid"
+          }
+        ],
+        "why": "context2在低平衡和整体前五/前二十强，但支持量中等时context1更优，中等长度时gap1领先；这反驳了context2无条件优先的假设。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "support_high"
+          },
+          {
+            "use": "context5",
+            "when": "length_low"
+          }
+        ],
+        "why": "span1整体前五和前二十较稳，但高支持量时gap1领先，短文本时context5领先，说明span1并非所有支持度和长度都最佳。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_low"
+          },
+          {
+            "use": "context2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "保留上一轮入选的gap1技能并挑战其普适性：gap1在中等支持和中等长度较强，但支持量低或主证据相对辅助弱时context2更稳；若后续窗口继续显示低支持条件下context2占优则保留，否则应删除该例外。"
+      }
+    ]
+  },
+  "a97e86b7f9541fd29f1e0797624959cf929ab67fb6a0129b9716f81dd0d65343": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_low"
+          },
+          {
+            "use": "gap2",
+            "when": "length_mid"
+          }
+        ],
+        "why": "context2整体前五+121、前二十+186，在support_mid与balance_mid逐窗稳定领先；support_low与length_mid下gap2的前五与前二十均更强，保留这两条例外，待下一窗验证。"
+      },
+      {
+        "default": "positive5",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "length_mid"
+          },
+          {
+            "use": "context3",
+            "when": "support_high"
+          }
+        ],
+        "why": "positive5整体前五+106、前二十+86，逐窗前五较稳，适合作为统一加强；但length_mid下gap2前五+107、support_high下多数操作转负而context3略正，改用条件例外。"
+      },
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "length_mid"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "span2整体前五+101、前二十+103，前两窗表现稳定；但length_mid下gap2领先且span2仅+58，support_high整体收益接近零或负，先在该条件停用。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_low"
+          },
+          {
+            "use": "context2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "挑战统一加分假设：balance_high下所有操作前五接近零或负，说明高平衡时应停用；仅在support_low保留gap2领先，在balance_mid保留context2的稳定领先。"
+      }
+    ]
+  },
+  "ac721f7d9880a144e545fd39716de1c0b4bfef6619c0f4347776fe05d437bf1e": {
+    "skills": [
+      {
+        "default": "positive4",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive4整体前五53、前二十71，逐窗为-21/41/33，虽首窗负但后两窗强；高支持全操作多为负，故停用；短长度下context4领先且为正，尝试用长上下文短字串替代。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "balance_high"
+          },
+          {
+            "use": "positive4",
+            "when": "support_low"
+          }
+        ],
+        "why": "context2整体前五64、前二十113，逐窗1/39/24，稳定兼顾前五和前二十；高平衡时keep领先且其他操作普遍负，停用；低支持时positive4明显领先，切换更强正部证据。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_high"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "gap2整体前五58、前二十72，逐窗-11/35/34，低平衡条件领先；但高支持普遍负，短长度下context4更优，故在这两类条件下替换，检验其是否仅在中低支持和中长原文有效。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "context4",
+            "when": "length_low"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "context3整体前五66、前二十93，逐窗-1/49/18，中长长度条件下领先；短长度时context4领先，高支持时停用，挑战其是否只在中等及以上长度且非高支持时有效。"
+      }
+    ]
+  },
+  "af39f79c29712b7d61b456940d6c8d91a6cc8c0dc482045bb801242cb8b954fb": {
+    "skills": [
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "mean3",
+            "when": "length_low"
+          },
+          {
+            "use": "keep",
+            "when": "support_high"
+          }
+        ],
+        "why": "第二轮整体前五净命中mean2为12、前二十14，平衡低端最强；但support_high所有操作接近负值，停用可避免误导，length_low则mean3前五22远高于mean2的14。"
+      },
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "balance_mid"
+          },
+          {
+            "use": "span1",
+            "when": "support_high"
+          }
+        ],
+        "why": "span2整体前五净命中与span1并列最高，且前二十50略逊span1的65；support_high和balance_mid中span1分别8与14而span2仅-12与11，条件替换可保留局部收益。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "positive3",
+            "when": "length_low"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "span1在support_high和balance_mid稳定领先，逐窗前五为19/25/0；但length_low仅5而positive3为19，balance_low中mean2为56高于span1的37，说明它并非全程统一最优。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          },
+          {
+            "use": "gap1",
+            "when": "length_high"
+          }
+        ],
+        "why": "positive2整体前二十93为最高且各窗都有正贡献，是前二十导向的挑战；support_low中context5达40，length_high中gap1为7且leader，局部替换可检验是否能改善前五。"
+      }
+    ]
+  },
+  "b14547ad823a1be85d36f33e0837a7ffe41e74e0c13de3f3f712981305a7cf36": {
+    "skills": [
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_low"
+          },
+          {
+            "use": "span2",
+            "when": "support_high"
+          }
+        ],
+        "why": "positive2整体前五108、前二十171，且三窗为正，继续作为统一默认。低支持时context2条件实测前五84、前二十85，显著高于positive2在该条件的55，故换context2；高支持时多数操作为负，span2仍为-20且前二十25，较positive2的-24和14更抗背景，保留正部证据但改用span2证据。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "balance_mid"
+          },
+          {
+            "use": "context3",
+            "when": "length_high"
+          }
+        ],
+        "why": "span1在balance_mid条件实测前五28、前二十25为当窗领先，三窗逐窗较稳；挑战其统一性：平衡中等时positive2前五3、前二十3且整体更强，说明低边际条件下应改正部；长文本时context3条件前五33、前二十17领先，span1仅22和23，长文本应换上下文证据。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "context2整体前五107、前二十164，balance_low条件前五106、前二十125为最高之一，作为统一候选。balance_low下mean2前五106、前二十62，前五持平而前二十更稳；短文本下positive3前五39、前二十43领先context2的18和24，短文本应提高正部强度。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "span2",
+            "when": "support_mid"
+          },
+          {
+            "use": "span2",
+            "when": "length_mid"
+          }
+        ],
+        "why": "mean2整体前五108、前二十144，但support_mid和length_mid两个大条件下均非领先；support_mid中span2前五74、前二十74领先mean2的55和78，length_mid中span2前五66、前二十58领先mean2的56和78，说明中等支持及中等长度时有序字对span2比均值更抗辅助背景。"
+      }
+    ]
+  },
+  "b152a8434426cf271a202b4c32ccc8a6847fcc9555683c0cdecca3fc20b21cbf": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_high"
+          },
+          {
+            "use": "span2",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context2在整体、低支持、低平衡、低长度、中长度等层前五与前二十领先且逐窗较稳，保留为统一主干；高支持层gap2前五领先但前二十仅+2，需继续观察能否转正，高平衡层span2样本少且前二十仅+5，暂作局部例外。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "positive2整体前五(94)与前二十(219)均高于keep且逐窗净命中全为正，是稳定次选；低平衡层context2明显更强且逐窗较稳，改用context2避免positive截断丢失低平衡时的上下文信息。"
+      },
+      {
+        "default": "gap1",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "length_low"
+          },
+          {
+            "use": "gap2",
+            "when": "support_high"
+          }
+        ],
+        "why": "gap1在中等支持、中等长度和中等平衡层领先；但低长度层gap2前五(52)与前二十(44)均高于gap1，高支持层gap2前五(32)亦领先，改用gap2限制近距字对在短文本与高支持时的误配，并检验其前二十能否改善。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "support_mid"
+          },
+          {
+            "use": "context2",
+            "when": "length_mid"
+          }
+        ],
+        "why": "以mean2挑战context系主干：它在低平衡与低支持较稳，但support_mid由context1领先(52,94)且逐窗较稳，length_mid由context2领先(58,126)，检验均值证据在中等分层是否应换回上下文证据。"
+      }
+    ]
+  },
+  "b4d061e7230b81995c780e8b228cb1d6981eff8e3da067c88dfa551e16d4d1b3": {
+    "skills": [
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "half2",
+            "when": "support_high"
+          },
+          {
+            "use": "half4",
+            "when": "length_high"
+          }
+        ],
+        "why": "首轮整体span5前五净命中最高，作为统一操作；高同文历史支持时half2更强，原文很长时half4略优。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_mid"
+          },
+          {
+            "use": "half2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "span5整体稳健；支持中等时context5条件实测领先，证据相对强度中等时half2领先，作为局部替换。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "half3",
+            "when": "balance_low"
+          },
+          {
+            "use": "context5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "检验平衡维度是否会误导span5：证据强度低时half3略优，强度高时context5领先；若后续窗口反驳则撤销。"
+      },
+      {
+        "default": "half2",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "support_low"
+          }
+        ],
+        "why": "挑战span5：half2在低长度和支持高条件领先且整体前二十更好，但支持低时span5明显更强，保留一个例外。"
+      }
+    ]
+  },
+  "b9d866c5c1b927eeb479d3686ae6614a025429db582479bb3ecb656a67c196ab": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_low"
+          },
+          {
+            "use": "span2",
+            "when": "support_high"
+          }
+        ],
+        "why": "保留保守统一基线：低支持时仅用扣背景后的弱正向证据，高支持时才用连续字串；若后续窗口显示前五净命中不增，应视为背景支持不足以支撑该例外。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "balance_high"
+          },
+          {
+            "use": "keep",
+            "when": "support_low"
+          }
+        ],
+        "why": "在缺少逐窗档案时，以扣背景的正向证据作统一操作；只有主证据显著强于辅助时才改用更完整的均值证据，低支持时停用，避免把辅助背景误当命中。若实测被后续窗口反驳，则改用keep或降低强度。"
+      },
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "length_high"
+          },
+          {
+            "use": "positive1",
+            "when": "support_low"
+          }
+        ],
+        "why": "连续字串通常比近距字对更能保留有序局部信息；长文本可能稀释其收益，故转均值，低支持时降为最低强度正向证据。若高支持仍被辅助片段重叠误导，则应停用连续字串。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_mid"
+          },
+          {
+            "use": "half1",
+            "when": "length_low"
+          }
+        ],
+        "why": "挑战此前偏好连续字串和正向均值的假设：中等支持时直接加强正向均值，短文本用前后半分离以避免窗口过窄；若长文本或高支持窗口显示均值反而稀释，应换回span2或keep。"
+      }
+    ]
+  },
+  "c3f2fea0db9d01352a8a7e03e113b30bdca916381a5f2f515b99a2f133bb9503": {
+    "skills": [
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "length_high"
+          },
+          {
+            "use": "context5",
+            "when": "support_mid"
+          }
+        ],
+        "why": "首窗中span5前五净命中最高且前二十也为正；但长度高分段整体转负，宜停用，支持度中段可由context5补充。"
+      },
+      {
+        "default": "half2",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "half2在支持度高、平衡中、长度低及短文本样例中稳定命中，但平衡高段转弱，改由context5承接。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "half3",
+            "when": "balance_low"
+          },
+          {
+            "use": "half2",
+            "when": "length_low"
+          }
+        ],
+        "why": "context5在平衡高段和支持中段领先，但低平衡和短文本被half类操作超越；用条件例外保留其长文本优势。"
+      },
+      {
+        "default": "positive5",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "length_high"
+          }
+        ],
+        "why": "positive5整体前五净命中较高但前二十偏弱；高长度段多数操作转负，先停用并挑战“强操作在长文本仍有效”的假设。"
+      }
+    ]
+  },
+  "c407633aeeff70a5cd711b8511ea19df069befa437360e7c267cb7cd4564cb9e": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "positive4",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_high"
+          }
+        ],
+        "why": "context2在两轮逐窗中保持前五和前二十正收益，且支持中等和平衡中等条件领先；低支持时positive4领先，高平衡时整体接近零且keep更稳，故只在非高平衡使用，低支持改用更强正部证据。"
+      },
+      {
+        "default": "context3",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "support_high"
+          },
+          {
+            "use": "context4",
+            "when": "length_low"
+          }
+        ],
+        "why": "context3整体前五与前二十均高于context2的早期版本，支持高时逐窗仍正且context1在该条件更稳；低长度时context4领先，故以context4替代，保留context3在其余长度和支持条件下的长上下文覆盖。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_high"
+          },
+          {
+            "use": "half1",
+            "when": "balance_high"
+          }
+        ],
+        "why": "gap2在低平衡和中长长度条件领先且逐窗后段强，但高支持时正收益弱且span1更稳定，高平衡时half1领先；用这两条例外限制其在高支持和高平衡下的使用，检验其是否只在中低支持与中低平衡有效。"
+      },
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "positive4",
+            "when": "support_low"
+          },
+          {
+            "use": "context1",
+            "when": "length_high"
+          }
+        ],
+        "why": "positive3整体前五117、前二十167，逐窗后三窗均正，作为挑战context2统一证据的候选；低支持时positive4更高，长原文时context1更稳，故在这些条件替换，检验正部证据是否在低支持和长原文受限。"
+      }
+    ]
+  },
+  "c42f48155b8f483d8aa3a288f619903a36131458ee8242a1e698c85084399f84": {
+    "skills": [
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_high"
+          },
+          {
+            "use": "positive2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context2在整体前五和前二十均领先且各窗为正，在低支持、低平衡、中等长度条件也领先；高支持时gap2的前五净增最高，中等平衡时positive2最高，说明高支持或中等平衡应换用局部证据。若后续窗口高支持或中等平衡下例外不占优则删去。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_low"
+          },
+          {
+            "use": "gap2",
+            "when": "support_high"
+          }
+        ],
+        "why": "positive2整体前五94、前二十219且逐窗全正，是稳定统一操作；低支持时context2更强，高支持时gap2更强。挑战点：若高支持窗口gap2不再领先，则仅保留低支持例外。"
+      },
+      {
+        "default": "gap2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_low"
+          },
+          {
+            "use": "context2",
+            "when": "length_mid"
+          }
+        ],
+        "why": "gap2在低长度和高支持条件前五领先，但低平衡和中等长度时context2明显更强，反驳gap2普适。若后续窗口低平衡或中等长度下gap2反超，则删除对应例外。"
+      },
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "gap2",
+            "when": "support_high"
+          },
+          {
+            "use": "gap2",
+            "when": "length_low"
+          }
+        ],
+        "why": "context1在中等支持、长文本前五领先，且整体前五83、前二十148；但高支持和短文本时gap2前五最高，说明应换用局部字对证据。若后续窗口高支持或短文本下context1反超，则删除该例外。"
+      }
+    ]
+  },
+  "c8cf3babbf244128f568ad3d1ebcb2f406b4cd8eb98d0c553cd66e2f9578c974": {
+    "skills": [
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "length_low"
+          },
+          {
+            "use": "span5",
+            "when": "length_mid"
+          }
+        ],
+        "why": "mean2整体前五24、前二十19，逐窗5/10/9，平衡中段14领先且支持度高段11领先，较上一轮统一context5更稳；低长度段positive2前五15领先，中长度段span5前五20领先，按长度切换并待下一轮检验。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "span2",
+            "when": "support_mid"
+          }
+        ],
+        "why": "span5整体前五21但前二十-3，低支持度23与平衡高段17领先，中支持度仅-6改span2争取该段；中长度段span5前五20仍强，保留长度正迁移假设。"
+      },
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_low"
+          },
+          {
+            "use": "positive2",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive3整体前五14、前二十23，短块正向证据保留；低支持度段为9而positive2为15，低长度段positive3为-1而positive2为15，改用positive2争取逐行命中。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "support_mid"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "context5整体前五26最强但中间窗口仅2，支持度中段仅5改context2；平衡中段context5为10而mean2为14，改用mean2挑战统一上下文背景假设，同时保留高支持度与平衡高段优势。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "length_high"
+          }
+        ],
+        "why": "上一轮长度高段改half5的提案未晋升，且length_high中context5前五8领先而half5为7；其余条件先停用避免gap类负迁移，仅在高长度保留上下文背景。"
+      }
+    ]
+  },
+  "ca535886e0894f9c64c1d08fef6e1186dc4c11cd1823f449d2e14dedd344ab68": {
+    "skills": [
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "context1",
+            "when": "support_high"
+          },
+          {
+            "use": "span1",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "整体与前五证据支持span1在多数条件领先，但support_high下span1近零，context1仍为正，故在高支持时改用context1；balance_mid下span1为零而mean等负，保留span1以避免负增益。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "balance_low下mean2前五23且前二十8，是实测最强组合；length_low下positive3前五11且前二十11，优于mean2，故在该条件换证据。"
+      },
+      {
+        "default": "positive3",
+        "exceptions": [
+          {
+            "use": "context5",
+            "when": "support_low"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "positive3在length_low稳定，但在support_low和balance_low被context5、mean2明显压过；按条件改用当窗领先操作，检验低支持与低平衡是否为稳定例外。"
+      },
+      {
+        "default": "context1",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_mid"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "context1在support_high仍为正且整体前五13，但support_mid下span1领先、balance_low下mean2领先；本提案挑战context1的统一性，观察其是否只适合高支持与短文本。"
+      }
+    ]
+  },
+  "d332bd4dfe80bb5b4ff1f05698a4be1f6ee3b39b88ffa48544c695a9c5f1eff4": {
+    "skills": [
+      {
+        "default": "span2",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_low"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "先以较稳的短连续片段为默认；低支持时辅助历史少，尝试较强正向证据，低平衡时尝试均值证据，后续看逐窗前五净增是否被辅助背景误导。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_high"
+          },
+          {
+            "use": "gap3",
+            "when": "length_high"
+          }
+        ],
+        "why": "挑战前轮统一操作假设：停用为保守基线；高支持时主任务自身证据多，改用较短正向强度，长文时改用近距有序字对，若不能提高逐窗前五则撤回加强。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "context2",
+            "when": "balance_high"
+          },
+          {
+            "use": "half5",
+            "when": "support_low"
+          }
+        ],
+        "why": "假设均值证据能平衡三类读法；高平衡时辅助背景可加入上下文操作，低支持时用前后半分开削弱辅助片段重叠，后续检验是否只是条件性收益。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "length_low"
+          },
+          {
+            "use": "gap4",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "以弱正向默认保守；短文改用较长连续字串，中平衡改用较长有序字对，作为可被逐窗净增反驳的加强假设。"
+      }
+    ]
+  },
+  "e2b455b7c914f3a035c99a25790e7759dd2df9f35f7a4814034d8de32f55be7f": {
+    "skills": [
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "首轮context5整体前五与前二十均领先，且高平衡与低长度下仍强；但平衡中等时mean2的前五和前二十更高，故仅在该条件改用均值以减少上下文被辅助背景误导。"
+      },
+      {
+        "default": "span5",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "length_low"
+          },
+          {
+            "use": "context3",
+            "when": "support_low"
+          }
+        ],
+        "why": "连续字串在中等长度领先，但低长度下span5明显为负而positive2领先；低支持时上下文比纯字串更稳，故保留字串默认并做两处替换。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "support_high"
+          }
+        ],
+        "why": "正向证据均值在低长度和整体前五有效，但在高支持区饱和；高支持时三证据均值前五和前二十更优，因此仅高支持时改用mean2。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "half5",
+            "when": "length_high"
+          },
+          {
+            "use": "half3",
+            "when": "balance_low"
+          }
+        ],
+        "why": "挑战假设：低长度下正向均值仍领先，不再回退到三证据均值；但高长度时半窗优于正向均值，平衡极低时half3是该区领先，故改为半窗例外。"
+      }
+    ]
+  },
+  "ebac83abf30d6f444bb37ff46d451ec6354247dfc78a722bb42eed599863697c": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [],
+        "why": "尚无逐窗成绩，先用不增加支持分的统一操作作为基线，避免在未验证时放大任一片段证据。"
+      },
+      {
+        "default": "positive1",
+        "exceptions": [],
+        "why": "首轮只提出弱强度正部均值，优先检验正证据是否比背景片段更可靠；若后续窗口不增前五或前二十，则撤销。"
+      },
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "keep",
+            "when": "support_low"
+          },
+          {
+            "use": "keep",
+            "when": "balance_low"
+          }
+        ],
+        "why": "主任务同历史方少或主证据相对辅助偏弱时，均值可能被背景拖累，先停用；在其余条件保留弱均值作为统一候选。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "gap1",
+            "when": "length_high"
+          }
+        ],
+        "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+      }
+    ]
+  },
+  "f65517e8ffa90f5820f839833534cc70e50c118b4bc39c5f5f46c8675457cf2e": {
+    "skills": [
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "support_low"
+          },
+          {
+            "use": "span2",
+            "when": "support_high"
+          }
+        ],
+        "why": "上一轮以keep为统一基线；在无逐窗成绩前，先检验保守基线是否能在低支持时避免背景误导、在高支持时捕捉连续证据。"
+      },
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "positive2",
+            "when": "balance_low"
+          },
+          {
+            "use": "span2",
+            "when": "length_high"
+          }
+        ],
+        "why": "继续检验均值证据作为统一操作；保留偏弱主证据时转正向均值、长文本时转连续字串的假设，等待窗口结果反驳。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "positive5",
+            "when": "support_mid"
+          },
+          {
+            "use": "half1",
+            "when": "length_low"
+          }
+        ],
+        "why": "检验辅助背景校正是否稳健；若中等支持仍被背景放大，则改为正向均值，短文本则减弱前后半分离证据。"
+      },
+      {
+        "default": "gap3",
+        "exceptions": [
+          {
+            "use": "span5",
+            "when": "balance_high"
+          },
+          {
+            "use": "keep",
+            "when": "support_low"
+          }
+        ],
+        "why": "以近距有序字对挑战统一均值假设；高主证据强度时改用更强连续字串，低支持时停用，验证未命中历史时是否更少被误导。"
+      }
+    ]
+  },
+  "f86ce189766bb50472264c374bccf7d0c8c61d13f7a4e3d6aea90ac35f1ab21d": {
+    "skills": [
+      {
+        "default": "mean1",
+        "exceptions": [
+          {
+            "use": "span4",
+            "when": "length_low"
+          },
+          {
+            "use": "keep",
+            "when": "support_mid"
+          }
+        ],
+        "why": "整体mean1前五净命中最高且前二十稳定；但低长度窗口span4更稳，支持中段易受辅助背景干扰，改为停用以减少误排。"
+      },
+      {
+        "default": "span4",
+        "exceptions": [
+          {
+            "use": "mean1",
+            "when": "length_low"
+          },
+          {
+            "use": "context5",
+            "when": "balance_high"
+          }
+        ],
+        "why": "span4在中间长度与中等支持时较稳；低长度让给mean1，高证据强度时context5更优。"
+      },
+      {
+        "default": "context5",
+        "exceptions": [
+          {
+            "use": "mean1",
+            "when": "length_low"
+          }
+        ],
+        "why": "context5在高支持与高证据强度窗口有正收益；低长度窗口易被辅助背景误导，改用mean1。"
+      },
+      {
+        "default": "keep",
+        "exceptions": [
+          {
+            "use": "gap5",
+            "when": "length_mid"
+          },
+          {
+            "use": "span4",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "挑战统一默认：多数窗口稳健操作已由其他技能覆盖，keep可避免负分；中间长度用gap5、证据均衡段用span4捕捉局部收益，待后续窗口检验。"
+      }
+    ]
+  },
+  "fe8f265271844782671f35b221ad3fc8334bc52da46babe6659f7ca9c983e709": {
+    "skills": [
+      {
+        "default": "mean2",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_high"
+          },
+          {
+            "use": "context5",
+            "when": "support_low"
+          }
+        ],
+        "why": "mean2整体前五53、前二十77，且balance_low前五56为最高，作为统一默认最稳。support_high下mean2前五仅-12而span1为8且前二十14，说明高支持时均值证据被背景抵消，应改用span1；support_low下context5前五40、前二十16领先，低支持时上下文证据更可靠。"
+      },
+      {
+        "default": "positive2",
+        "exceptions": [
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          },
+          {
+            "use": "positive3",
+            "when": "length_low"
+          }
+        ],
+        "why": "positive2整体前五51、前二十93为最高，三窗为11、20、20，稳定且前二十最强。balance_low下mean2前五56明显高于positive2的50，应换mean2；length_low下positive3前五19、前二十19优于positive2的15，短文本时正部强度需提高。"
+      },
+      {
+        "default": "span1",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_high"
+          },
+          {
+            "use": "span1",
+            "when": "balance_mid"
+          }
+        ],
+        "why": "span1整体前五44、前二十65，但support_high下仅8、balance_mid下14，虽为当窗领先却绝对弱；保留span1而非换入负值操作，检验弱条件是否应停用而非更换证据。"
+      },
+      {
+        "default": "context2",
+        "exceptions": [
+          {
+            "use": "span1",
+            "when": "support_high"
+          },
+          {
+            "use": "mean2",
+            "when": "balance_low"
+          }
+        ],
+        "why": "context2整体前五42、前二十86，support_mid下前五35为当窗领先且三窗为9、16、10；挑战其统一性，高支持换span1、低平衡换mean2，观察context2是否只在中等支持稳定。"
+      }
+    ]
+  }
+}

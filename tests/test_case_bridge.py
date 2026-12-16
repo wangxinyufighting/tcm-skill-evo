@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from bench_order_bridge import PRESENTATIONS, combined_outputs
 from bridge_inputs import isolate
 from learn_bridge import active, inherited, mem
+from order_bridge import ORDERS, Display, reorder
 from test_case_readings import Checked
 from test_case_repeat import example_bank
 from test_case_scoped import examples
@@ -126,3 +128,43 @@ def test_parent_uses_only_previous_decisions():
         expected = repeat_rules.rank(raw, card)
         actual = slot_edits.sort_ids(raw, inherited(raw, "repeat", mem.default(name)))
         assert np.array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("order", ORDERS)
+def test_display_changes_no_action_credit_and_is_replayable(order, tmp_path):
+    _, rows, bank = example("read")
+    normal = Voice()
+    expected = b.run(rows, bank, tmp_path / "orig", normal, domain="read")
+    spy = Voice()
+    actual = b.run(rows, bank, tmp_path / "ordered", Display(spy, order), domain="read")
+    assert actual == expected
+    for before, after in zip(normal.calls, spy.calls, strict=True):
+        one, two = [json.loads(msgs[-1]["content"]) for msgs in (before, after)]
+        assert two == reorder(one, order)
+        assert one["操作顺序"] != two["操作顺序"]
+        assert before[0] == after[0] and one["整体"] == two["整体"]
+        def credits(packet, band):
+            return dict(zip(packet["操作顺序"], packet["条件实测"][band]["前五"], strict=True))
+        for key in one["条件实测"]:
+            assert credits(one, key) == credits(two, key)
+    with pytest.raises(ValueError):
+        reorder(one, "unseen")
+
+
+def test_display_average_preserves_which_rows_were_edited():
+    _, _, bank = example("read")
+    bank["invalid"][0] = True
+    original = bank["score"].copy()
+    def entry(policy):
+        def saved(card):
+            return {"rules": {"r": card}, "offer": "r", "decisions": [{"selected": "r"}]}
+        return {"shown": saved(policy), "hidden": saved(b.base()), "grid": b.base(), "partition": b.base()}
+    one = dict(b.base(), exceptions=[{"when": "support_high", "use": "mean3"}])
+    entries = dict(zip(PRESENTATIONS, [entry(one), entry(b.base("mean3")), entry(b.base())], strict=True))
+    out = combined_outputs("read", bank, entries)
+    masks, signals = b.conditions(bank, "read"), b.signals(bank)
+    assert np.array_equal(out["average_hidden"], b.rank(bank, 0))
+    expect = b.rank(bank, signals["mean"]*np.where(masks["support_high"][:, None], 1., .5))
+    assert np.array_equal(out["average_agent"], expect)
+    assert np.array_equal(original, bank["score"])
+    assert all((v[0] == -1).all() for v in out.values())

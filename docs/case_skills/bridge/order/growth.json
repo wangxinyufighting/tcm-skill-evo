@@ -1,0 +1,2751 @@
+{
+  "lock": "07468d568f6b8d4067e2f09abd5ac0a4f2156a925376a79f66503bd2e0aea17f",
+  "records": [
+    {
+      "changes": [
+        {
+          "decision": [
+            44,
+            33
+          ],
+          "decision_n": 1032,
+          "next": [
+            34,
+            17
+          ],
+          "next_n": 516,
+          "round": 1
+        },
+        {
+          "decision": [
+            17,
+            33
+          ],
+          "decision_n": 1032,
+          "next": [
+            2,
+            10
+          ],
+          "next_n": 516,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 516,
+      "order": "initial",
+      "state": "995adc5809b65992c0ae6fb4dbc2dfab2c6945cb1024a97f6a7b15cbe176db55",
+      "study": "42",
+      "versus_first": [
+        2,
+        10
+      ],
+      "versus_keep": [
+        25,
+        22
+      ],
+      "versus_past_grid": [
+        4,
+        10
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            26,
+            52
+          ],
+          "decision_n": 1032,
+          "next": [
+            21,
+            27
+          ],
+          "next_n": 516,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 516,
+      "order": "reverse",
+      "state": "cc6b8813204667934bd49cda647a99df566ffe067a21eac6b2d53ff6d7000ca4",
+      "study": "42",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        17,
+        -2
+      ],
+      "versus_past_grid": [
+        -4,
+        -14
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            30,
+            65
+          ],
+          "decision_n": 1032,
+          "next": [
+            19,
+            35
+          ],
+          "next_n": 516,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 516,
+      "order": "shuffle",
+      "state": "edc9bed113efe0411b5736d297a55eee80ddeaf5a66d6e45454275443c2b3e59",
+      "study": "42",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        11,
+        3
+      ],
+      "versus_past_grid": [
+        -10,
+        -9
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            39,
+            26
+          ],
+          "decision_n": 1032,
+          "next": [
+            11,
+            17
+          ],
+          "next_n": 516,
+          "round": 1
+        },
+        {
+          "decision": [
+            1,
+            7
+          ],
+          "decision_n": 1032,
+          "next": [
+            0,
+            -16
+          ],
+          "next_n": 516,
+          "round": 2
+        },
+        {
+          "decision": [
+            19,
+            41
+          ],
+          "decision_n": 1032,
+          "next": [
+            3,
+            -1
+          ],
+          "next_n": 516,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 516,
+      "order": "initial",
+      "state": "1aa793e1d89b67bdc4533760ed15f04ac33efcfc37fc51798b17be2ca91312a2",
+      "study": "42",
+      "versus_first": [
+        -3,
+        -4
+      ],
+      "versus_keep": [
+        15,
+        9
+      ],
+      "versus_past_grid": [
+        -6,
+        -3
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            49,
+            5
+          ],
+          "decision_n": 1032,
+          "next": [
+            18,
+            5
+          ],
+          "next_n": 516,
+          "round": 1
+        },
+        {
+          "decision": [
+            8,
+            11
+          ],
+          "decision_n": 1032,
+          "next": [
+            2,
+            33
+          ],
+          "next_n": 516,
+          "round": 2
+        },
+        {
+          "decision": [
+            26,
+            45
+          ],
+          "decision_n": 1032,
+          "next": [
+            6,
+            39
+          ],
+          "next_n": 516,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 516,
+      "order": "reverse",
+      "state": "f160ab6031263d2bea60ed92858a4b05317f291c18df66a52fcb6e9fa310a51c",
+      "study": "42",
+      "versus_first": [
+        14,
+        32
+      ],
+      "versus_keep": [
+        34,
+        28
+      ],
+      "versus_past_grid": [
+        13,
+        16
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            32,
+            30
+          ],
+          "decision_n": 1032,
+          "next": [
+            20,
+            21
+          ],
+          "next_n": 516,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 516,
+      "order": "shuffle",
+      "state": "4343ed7cfa652c6cc054a404dbbc8dbd512bf8b731eefdcaf82c0144b17cb2d4",
+      "study": "42",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        31,
+        22
+      ],
+      "versus_past_grid": [
+        10,
+        10
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            5,
+            -2
+          ],
+          "decision_n": 302,
+          "next": [
+            12,
+            11
+          ],
+          "next_n": 151,
+          "round": 1
+        },
+        {
+          "decision": [
+            7,
+            16
+          ],
+          "decision_n": 301,
+          "next": [
+            -5,
+            6
+          ],
+          "next_n": 150,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 150,
+      "order": "initial",
+      "state": "542e5aa8c902bd17a27a26470cd07b5ba36209efea3a7c4f8a010fb494424f8c",
+      "study": "42",
+      "versus_first": [
+        -5,
+        6
+      ],
+      "versus_keep": [
+        20,
+        8
+      ],
+      "versus_past_grid": [
+        -9,
+        -7
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            9,
+            -2
+          ],
+          "decision_n": 302,
+          "next": [
+            12,
+            10
+          ],
+          "next_n": 151,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 150,
+      "order": "reverse",
+      "state": "b6b25f5ea70612db231db09fa87f9fbfaff41d87b19985d00b1897be912da549",
+      "study": "42",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        19,
+        -2
+      ],
+      "versus_past_grid": [
+        -10,
+        -17
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            12,
+            31
+          ],
+          "decision_n": 301,
+          "next": [
+            22,
+            2
+          ],
+          "next_n": 150,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 150,
+      "order": "shuffle",
+      "state": "bc1fb4aba3370a0867d4acb1206c1d18f99546754cc5a908b0a5b4bdc35820db",
+      "study": "42",
+      "versus_first": [
+        22,
+        2
+      ],
+      "versus_keep": [
+        22,
+        2
+      ],
+      "versus_past_grid": [
+        -7,
+        -13
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            11,
+            6
+          ],
+          "decision_n": 302,
+          "next": [
+            8,
+            2
+          ],
+          "next_n": 151,
+          "round": 1
+        },
+        {
+          "decision": [
+            3,
+            14
+          ],
+          "decision_n": 301,
+          "next": [
+            4,
+            -1
+          ],
+          "next_n": 150,
+          "round": 2
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 150,
+      "order": "initial",
+      "state": "e4b73ca434af88cfbe46eec261243fd030eb23073de4b091844853cc27d9bc7f",
+      "study": "42",
+      "versus_first": [
+        4,
+        -1
+      ],
+      "versus_keep": [
+        14,
+        10
+      ],
+      "versus_past_grid": [
+        -15,
+        -5
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            9,
+            19
+          ],
+          "decision_n": 302,
+          "next": [
+            3,
+            5
+          ],
+          "next_n": 151,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 150,
+      "order": "reverse",
+      "state": "9f8f11b65779e7815175f36a33a4be3c762ae06f6ac11d16ac7a8fceabe20e2f",
+      "study": "42",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        9,
+        4
+      ],
+      "versus_past_grid": [
+        -20,
+        -11
+      ]
+    },
+    {
+      "changes": [],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 150,
+      "order": "shuffle",
+      "state": "bb1545b04e47effdd7149fbc5d9683d0df7c91002c1fb61daa12f99deb6bc847",
+      "study": "42",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        0,
+        0
+      ],
+      "versus_past_grid": [
+        -29,
+        -15
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            63,
+            70
+          ],
+          "decision_n": 1024,
+          "next": [
+            17,
+            51
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            33,
+            -7
+          ],
+          "decision_n": 1024,
+          "next": [
+            -7,
+            -1
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            15,
+            -13
+          ],
+          "decision_n": 1024,
+          "next": [
+            -7,
+            6
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "fdcc993b270d17644e5e275051eab84be0ebb3d939209ee3d0691fbad81c58ff",
+      "study": "3407",
+      "versus_first": [
+        -3,
+        -2
+      ],
+      "versus_keep": [
+        8,
+        41
+      ],
+      "versus_past_grid": [
+        -8,
+        2
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            62,
+            78
+          ],
+          "decision_n": 1024,
+          "next": [
+            6,
+            51
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            39,
+            0
+          ],
+          "decision_n": 1024,
+          "next": [
+            2,
+            -3
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            20,
+            13
+          ],
+          "decision_n": 1024,
+          "next": [
+            14,
+            3
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "3e35faee4a416ec040531acd995a84f4e596acb83b34be9d40b2e8581440a7f8",
+      "study": "3407",
+      "versus_first": [
+        0,
+        1
+      ],
+      "versus_keep": [
+        18,
+        38
+      ],
+      "versus_past_grid": [
+        2,
+        -1
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            38,
+            53
+          ],
+          "decision_n": 1024,
+          "next": [
+            17,
+            26
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            41,
+            26
+          ],
+          "decision_n": 1024,
+          "next": [
+            12,
+            -3
+          ],
+          "next_n": 512,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "11acd23236e76ba630b878cc8c2156cdbb5d088e617c31a8068725fd8cf2c93c",
+      "study": "3407",
+      "versus_first": [
+        15,
+        6
+      ],
+      "versus_keep": [
+        28,
+        43
+      ],
+      "versus_past_grid": [
+        12,
+        4
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            43,
+            77
+          ],
+          "decision_n": 1024,
+          "next": [
+            19,
+            39
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            1,
+            -3
+          ],
+          "decision_n": 1024,
+          "next": [
+            -2,
+            0
+          ],
+          "next_n": 512,
+          "round": 2
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "58d5525c0f76feab98c60c9bfa018afa71a4a69ca8de26d021d31b4030de04d5",
+      "study": "3407",
+      "versus_first": [
+        -3,
+        0
+      ],
+      "versus_keep": [
+        11,
+        40
+      ],
+      "versus_past_grid": [
+        -5,
+        1
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            54,
+            78
+          ],
+          "decision_n": 1024,
+          "next": [
+            25,
+            32
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            6,
+            -3
+          ],
+          "decision_n": 1024,
+          "next": [
+            -13,
+            14
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            19,
+            -14
+          ],
+          "decision_n": 1024,
+          "next": [
+            -12,
+            25
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "79f91b51505e5b3eec622db628989bb1957649537e3e4b871a2fdabcf37489c7",
+      "study": "3407",
+      "versus_first": [
+        -7,
+        0
+      ],
+      "versus_keep": [
+        16,
+        47
+      ],
+      "versus_past_grid": [
+        0,
+        8
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            61,
+            75
+          ],
+          "decision_n": 1024,
+          "next": [
+            16,
+            53
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            20,
+            7
+          ],
+          "decision_n": 1024,
+          "next": [
+            -3,
+            -21
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "d5e5b00148cc41053b1cdc48eca87d66c9e865b46d0a8f0d31ba8b7598312e30",
+      "study": "3407",
+      "versus_first": [
+        -3,
+        -21
+      ],
+      "versus_keep": [
+        12,
+        40
+      ],
+      "versus_past_grid": [
+        -4,
+        1
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            26,
+            7
+          ],
+          "decision_n": 313,
+          "next": [
+            5,
+            -2
+          ],
+          "next_n": 156,
+          "round": 1
+        },
+        {
+          "decision": [
+            4,
+            -1
+          ],
+          "decision_n": 312,
+          "next": [
+            1,
+            -7
+          ],
+          "next_n": 156,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 156,
+      "order": "initial",
+      "state": "03f3815aa2eca15ea666e8774cdd69c32edb5ceba7fe7f939e8cf6d0aa5c1fe6",
+      "study": "3407",
+      "versus_first": [
+        1,
+        -7
+      ],
+      "versus_keep": [
+        -4,
+        -11
+      ],
+      "versus_past_grid": [
+        -1,
+        0
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            23,
+            8
+          ],
+          "decision_n": 313,
+          "next": [
+            8,
+            2
+          ],
+          "next_n": 156,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 156,
+      "order": "reverse",
+      "state": "670d78166b01fdba394db16d4fc76b268813bbee5e99409393cc8b8c3b62f4d1",
+      "study": "3407",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        -3,
+        -7
+      ],
+      "versus_past_grid": [
+        0,
+        4
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            30,
+            9
+          ],
+          "decision_n": 313,
+          "next": [
+            9,
+            -4
+          ],
+          "next_n": 156,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 156,
+      "order": "shuffle",
+      "state": "7e80370bf537b8febf7b87ec1239772963b9da417a2cb6cf1190348b9fda2a25",
+      "study": "3407",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        -6,
+        -6
+      ],
+      "versus_past_grid": [
+        -3,
+        5
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            9,
+            14
+          ],
+          "decision_n": 313,
+          "next": [
+            10,
+            -1
+          ],
+          "next_n": 156,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 156,
+      "order": "initial",
+      "state": "5ab98d6fd41597c06a57b82c1d4f71d1c55ac50e96164ed7bbb7fc8d47034297",
+      "study": "3407",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        1,
+        -2
+      ],
+      "versus_past_grid": [
+        4,
+        9
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            9,
+            5
+          ],
+          "decision_n": 313,
+          "next": [
+            7,
+            -4
+          ],
+          "next_n": 156,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 156,
+      "order": "reverse",
+      "state": "1793f99c1300fee8e709454718ac5c7e1cf814da10c200f0c108def5d8ad39f8",
+      "study": "3407",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        2,
+        -3
+      ],
+      "versus_past_grid": [
+        5,
+        8
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            20,
+            21
+          ],
+          "decision_n": 313,
+          "next": [
+            6,
+            -3
+          ],
+          "next_n": 156,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 156,
+      "order": "shuffle",
+      "state": "cf1a48269c501dfc3d3bb9a2afc87dd460e033a5338894f3d4519cfd6535cfa7",
+      "study": "3407",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        -2,
+        -9
+      ],
+      "versus_past_grid": [
+        1,
+        2
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            27,
+            67
+          ],
+          "decision_n": 1024,
+          "next": [
+            31,
+            47
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            31,
+            6
+          ],
+          "decision_n": 1024,
+          "next": [
+            14,
+            -3
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            3,
+            -8
+          ],
+          "decision_n": 1024,
+          "next": [
+            1,
+            -1
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "d77ee6cae6b0de8cd0caa5243270de3a11ed953d5e49882c10d73ca83515cdd6",
+      "study": "1234",
+      "versus_first": [
+        6,
+        -3
+      ],
+      "versus_keep": [
+        36,
+        36
+      ],
+      "versus_past_grid": [
+        -15,
+        3
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            32,
+            60
+          ],
+          "decision_n": 1024,
+          "next": [
+            25,
+            37
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            20,
+            2
+          ],
+          "decision_n": 1024,
+          "next": [
+            12,
+            4
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            15,
+            3
+          ],
+          "decision_n": 1024,
+          "next": [
+            4,
+            2
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "e3d0c642f8225271a5891e552efa4ce0b516fa53d710ba7a36b0e0669ee78f0f",
+      "study": "1234",
+      "versus_first": [
+        23,
+        1
+      ],
+      "versus_keep": [
+        47,
+        40
+      ],
+      "versus_past_grid": [
+        -4,
+        7
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            41,
+            79
+          ],
+          "decision_n": 1024,
+          "next": [
+            34,
+            48
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            8,
+            -19
+          ],
+          "decision_n": 1024,
+          "next": [
+            20,
+            8
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "64465608159b4737517406f61c7d9665e5bcf465031e71cc9ccdfd37a5d2fc9d",
+      "study": "1234",
+      "versus_first": [
+        20,
+        8
+      ],
+      "versus_keep": [
+        50,
+        39
+      ],
+      "versus_past_grid": [
+        -1,
+        6
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            24,
+            42
+          ],
+          "decision_n": 1024,
+          "next": [
+            21,
+            21
+          ],
+          "next_n": 512,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "a4eb1a0d210556ec32dc7e7b02ad8a559b76dba61af69006632dca82f7f3eab3",
+      "study": "1234",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        22,
+        21
+      ],
+      "versus_past_grid": [
+        -29,
+        -12
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            27,
+            75
+          ],
+          "decision_n": 1024,
+          "next": [
+            32,
+            39
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            7,
+            -1
+          ],
+          "decision_n": 1024,
+          "next": [
+            -12,
+            -20
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            5,
+            -23
+          ],
+          "decision_n": 1024,
+          "next": [
+            -8,
+            -8
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "d000bfebe01f6fd8c42260460a29f51e4c9a7513b455b374bfd26d3da2948ddb",
+      "study": "1234",
+      "versus_first": [
+        -30,
+        -15
+      ],
+      "versus_keep": [
+        3,
+        20
+      ],
+      "versus_past_grid": [
+        -48,
+        -13
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            24,
+            91
+          ],
+          "decision_n": 1024,
+          "next": [
+            33,
+            58
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            1,
+            17
+          ],
+          "decision_n": 1024,
+          "next": [
+            3,
+            -2
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "896f8117611204b2f99c2bb345c8e6b742363f1fb8de68819f6ce6dd19919101",
+      "study": "1234",
+      "versus_first": [
+        3,
+        -2
+      ],
+      "versus_keep": [
+        42,
+        32
+      ],
+      "versus_past_grid": [
+        -9,
+        -1
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            20,
+            12
+          ],
+          "decision_n": 309,
+          "next": [
+            17,
+            19
+          ],
+          "next_n": 154,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 154,
+      "order": "initial",
+      "state": "211eb773c6e36a029a155a33f8b791c3b6916f7914a8a5e2a41b94d7aaaac63a",
+      "study": "1234",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        11,
+        4
+      ],
+      "versus_past_grid": [
+        3,
+        3
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            21,
+            11
+          ],
+          "decision_n": 309,
+          "next": [
+            20,
+            19
+          ],
+          "next_n": 154,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 154,
+      "order": "reverse",
+      "state": "aae5c1b63b06102c11e3b9685f56cd78b481c17627abebc180b6647a7647d2d5",
+      "study": "1234",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        9,
+        3
+      ],
+      "versus_past_grid": [
+        1,
+        2
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            11,
+            14
+          ],
+          "decision_n": 309,
+          "next": [
+            13,
+            17
+          ],
+          "next_n": 154,
+          "round": 1
+        },
+        {
+          "decision": [
+            11,
+            2
+          ],
+          "decision_n": 308,
+          "next": [
+            9,
+            -7
+          ],
+          "next_n": 154,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 154,
+      "order": "shuffle",
+      "state": "f27e433166370e2fe6458294d0443f4c07390177b686d2da2caed0acfda0487f",
+      "study": "1234",
+      "versus_first": [
+        9,
+        -7
+      ],
+      "versus_keep": [
+        11,
+        0
+      ],
+      "versus_past_grid": [
+        3,
+        -1
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            10,
+            -1
+          ],
+          "decision_n": 309,
+          "next": [
+            17,
+            8
+          ],
+          "next_n": 154,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 154,
+      "order": "initial",
+      "state": "29c7885047ea654b5f36de5276d9473acf2c9a4115d210e366863fd72c548153",
+      "study": "1234",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        5,
+        -6
+      ],
+      "versus_past_grid": [
+        -3,
+        -7
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            6,
+            -1
+          ],
+          "decision_n": 309,
+          "next": [
+            11,
+            10
+          ],
+          "next_n": 154,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 154,
+      "order": "reverse",
+      "state": "9d45400f77fcf82d61973a0364e8492c7603691d2dfd8f82ff478f7bf7e5c01d",
+      "study": "1234",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        4,
+        2
+      ],
+      "versus_past_grid": [
+        -4,
+        1
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            10,
+            10
+          ],
+          "decision_n": 309,
+          "next": [
+            12,
+            14
+          ],
+          "next_n": 154,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 154,
+      "order": "shuffle",
+      "state": "030a10b89074ef56bb7213e4fb42e04789536291971a57e6e7d3c493fb043431",
+      "study": "1234",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        6,
+        6
+      ],
+      "versus_past_grid": [
+        -2,
+        5
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            54,
+            74
+          ],
+          "decision_n": 1024,
+          "next": [
+            4,
+            37
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            3,
+            -5
+          ],
+          "decision_n": 1024,
+          "next": [
+            -6,
+            -15
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            19,
+            -15
+          ],
+          "decision_n": 1024,
+          "next": [
+            -7,
+            -2
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "5d3ed87375da74603b64c80ebf3bb38cf11cea45d59dde832a334f77b2554b6a",
+      "study": "2024",
+      "versus_first": [
+        -2,
+        -6
+      ],
+      "versus_keep": [
+        9,
+        21
+      ],
+      "versus_past_grid": [
+        -19,
+        -17
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            47,
+            65
+          ],
+          "decision_n": 1024,
+          "next": [
+            -3,
+            28
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            17,
+            24
+          ],
+          "decision_n": 1024,
+          "next": [
+            -12,
+            -4
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            20,
+            -21
+          ],
+          "decision_n": 1024,
+          "next": [
+            -14,
+            -2
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "4aaf9f2930fde7cd887108dd2f7434997b70bb8c876285edeb46ca64c01c70dd",
+      "study": "2024",
+      "versus_first": [
+        -7,
+        19
+      ],
+      "versus_keep": [
+        6,
+        35
+      ],
+      "versus_past_grid": [
+        -22,
+        -3
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            85,
+            102
+          ],
+          "decision_n": 1024,
+          "next": [
+            -3,
+            42
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            17,
+            -16
+          ],
+          "decision_n": 1024,
+          "next": [
+            12,
+            4
+          ],
+          "next_n": 512,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "0b798bb32eef811cddadebd528114fbb2b3f4d22693056c464e058953e8dadee",
+      "study": "2024",
+      "versus_first": [
+        0,
+        -23
+      ],
+      "versus_keep": [
+        16,
+        13
+      ],
+      "versus_past_grid": [
+        -12,
+        -25
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            52,
+            52
+          ],
+          "decision_n": 1024,
+          "next": [
+            -4,
+            24
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            4,
+            -4
+          ],
+          "decision_n": 1024,
+          "next": [
+            1,
+            -3
+          ],
+          "next_n": 512,
+          "round": 2
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "55e33304df8072bc49c3b2d95311688b2876a43529bad8952ee0289e2f400d04",
+      "study": "2024",
+      "versus_first": [
+        -4,
+        7
+      ],
+      "versus_keep": [
+        4,
+        30
+      ],
+      "versus_past_grid": [
+        -24,
+        -8
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            72,
+            81
+          ],
+          "decision_n": 1024,
+          "next": [
+            4,
+            30
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            21,
+            10
+          ],
+          "decision_n": 1024,
+          "next": [
+            -16,
+            -3
+          ],
+          "next_n": 512,
+          "round": 2
+        },
+        {
+          "decision": [
+            41,
+            -11
+          ],
+          "decision_n": 1024,
+          "next": [
+            -24,
+            -17
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "ff3c1bd9fd8bf6e086067e574ddf45288457e5c3dd4e2fa7b0f3d2ec8fe41b37",
+      "study": "2024",
+      "versus_first": [
+        -17,
+        -16
+      ],
+      "versus_keep": [
+        0,
+        17
+      ],
+      "versus_past_grid": [
+        -28,
+        -21
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            74,
+            81
+          ],
+          "decision_n": 1024,
+          "next": [
+            -5,
+            28
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            12,
+            -34
+          ],
+          "decision_n": 1024,
+          "next": [
+            -2,
+            -22
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "9a22fab874ef21bb4fced5bd2bbab37e416451dd33690b0d966ac052d5dcaae4",
+      "study": "2024",
+      "versus_first": [
+        -2,
+        -22
+      ],
+      "versus_keep": [
+        6,
+        21
+      ],
+      "versus_past_grid": [
+        -22,
+        -17
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            22,
+            21
+          ],
+          "decision_n": 302,
+          "next": [
+            18,
+            0
+          ],
+          "next_n": 151,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 150,
+      "order": "initial",
+      "state": "dada72fd8d9eec7fcd680d2f525b4d2e748e3f7273b59f9f8a09c3ec0d2b3b49",
+      "study": "2024",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        -3,
+        -1
+      ],
+      "versus_past_grid": [
+        2,
+        0
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            25,
+            23
+          ],
+          "decision_n": 302,
+          "next": [
+            20,
+            1
+          ],
+          "next_n": 151,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 150,
+      "order": "reverse",
+      "state": "58eaa235d69594c042e6fece360f363fcab5a0702408adabefd2b7ade75f36e1",
+      "study": "2024",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        -1,
+        -3
+      ],
+      "versus_past_grid": [
+        4,
+        -2
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            23,
+            18
+          ],
+          "decision_n": 302,
+          "next": [
+            18,
+            1
+          ],
+          "next_n": 151,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 150,
+      "order": "shuffle",
+      "state": "8bfd99122d5c2d10520fd1b700e03d87915e69e06c2dc561b99a391618add436",
+      "study": "2024",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        0,
+        1
+      ],
+      "versus_past_grid": [
+        5,
+        2
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            19,
+            23
+          ],
+          "decision_n": 302,
+          "next": [
+            15,
+            5
+          ],
+          "next_n": 151,
+          "round": 1
+        },
+        {
+          "decision": [
+            4,
+            8
+          ],
+          "decision_n": 301,
+          "next": [
+            1,
+            1
+          ],
+          "next_n": 150,
+          "round": 2
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 150,
+      "order": "initial",
+      "state": "a9b2e0afdf0396bf15058d73b5dd1e3b823cc70d9238e410cde435bdb2008ab1",
+      "study": "2024",
+      "versus_first": [
+        1,
+        1
+      ],
+      "versus_keep": [
+        -1,
+        4
+      ],
+      "versus_past_grid": [
+        4,
+        5
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            14,
+            14
+          ],
+          "decision_n": 302,
+          "next": [
+            10,
+            1
+          ],
+          "next_n": 151,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 150,
+      "order": "reverse",
+      "state": "f48068a4eded3452ada0d7ea97f7c39510091566d7fbc646a9163a1f8697e3d3",
+      "study": "2024",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        0,
+        4
+      ],
+      "versus_past_grid": [
+        5,
+        5
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            22,
+            18
+          ],
+          "decision_n": 302,
+          "next": [
+            12,
+            -1
+          ],
+          "next_n": 151,
+          "round": 1
+        },
+        {
+          "decision": [
+            3,
+            7
+          ],
+          "decision_n": 301,
+          "next": [
+            -2,
+            3
+          ],
+          "next_n": 150,
+          "round": 2
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 150,
+      "order": "shuffle",
+      "state": "53323bf2b3349313c3dd0d21800b7dcfd9c6d22cafbbd99da01b674d2db96732",
+      "study": "2024",
+      "versus_first": [
+        -2,
+        3
+      ],
+      "versus_keep": [
+        -2,
+        2
+      ],
+      "versus_past_grid": [
+        3,
+        3
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            45,
+            51
+          ],
+          "decision_n": 1024,
+          "next": [
+            27,
+            26
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            11,
+            4
+          ],
+          "decision_n": 1024,
+          "next": [
+            4,
+            -2
+          ],
+          "next_n": 512,
+          "round": 3
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "fc054814ee7f75d51243d7268cceee3c1cf1590547ed233e49ba63ed5ed4290a",
+      "study": "777",
+      "versus_first": [
+        4,
+        -2
+      ],
+      "versus_keep": [
+        17,
+        24
+      ],
+      "versus_past_grid": [
+        -5,
+        6
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            40,
+            60
+          ],
+          "decision_n": 1024,
+          "next": [
+            26,
+            4
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            3,
+            5
+          ],
+          "decision_n": 1024,
+          "next": [
+            0,
+            3
+          ],
+          "next_n": 512,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "ec9d4cebf3f1d24abf2a792f5733388c5bc3bccd804aeeec517a9f2252ce0213",
+      "study": "777",
+      "versus_first": [
+        0,
+        -4
+      ],
+      "versus_keep": [
+        15,
+        25
+      ],
+      "versus_past_grid": [
+        -7,
+        7
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            44,
+            33
+          ],
+          "decision_n": 1024,
+          "next": [
+            18,
+            26
+          ],
+          "next_n": 512,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "64e4dd538e643566c5732d53b23c3eb6cf2d9e6ed0b0da9ee6d759932a102f18",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        6,
+        14
+      ],
+      "versus_past_grid": [
+        -16,
+        -4
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            27,
+            46
+          ],
+          "decision_n": 1024,
+          "next": [
+            21,
+            29
+          ],
+          "next_n": 512,
+          "round": 1
+        },
+        {
+          "decision": [
+            1,
+            3
+          ],
+          "decision_n": 1024,
+          "next": [
+            -2,
+            -1
+          ],
+          "next_n": 512,
+          "round": 2
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "initial",
+      "state": "82f6301a7adc7a4361b7dbe007bf74cc25d82d470bad41fb1c0a14e9e3e25119",
+      "study": "777",
+      "versus_first": [
+        2,
+        4
+      ],
+      "versus_keep": [
+        18,
+        22
+      ],
+      "versus_past_grid": [
+        -4,
+        4
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            37,
+            60
+          ],
+          "decision_n": 1024,
+          "next": [
+            21,
+            21
+          ],
+          "next_n": 512,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "reverse",
+      "state": "387867452d261c98680436375a6fd34b94b3b8fb858ba8978b68e63ad078c3f2",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        6,
+        18
+      ],
+      "versus_past_grid": [
+        -16,
+        0
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            40,
+            74
+          ],
+          "decision_n": 1024,
+          "next": [
+            25,
+            21
+          ],
+          "next_n": 512,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "read",
+      "n": 512,
+      "order": "shuffle",
+      "state": "118c9f977f80637da74734a767978c40f3df484945d06f4cbe7d63b0f22b4945",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        2,
+        26
+      ],
+      "versus_past_grid": [
+        -20,
+        8
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            27,
+            25
+          ],
+          "decision_n": 310,
+          "next": [
+            3,
+            6
+          ],
+          "next_n": 155,
+          "round": 1
+        },
+        {
+          "decision": [
+            10,
+            5
+          ],
+          "decision_n": 310,
+          "next": [
+            -1,
+            2
+          ],
+          "next_n": 154,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 154,
+      "order": "initial",
+      "state": "e95b211e85659b57fb5530d3f6f6a4931ee69d6054d02d0ee14a3a2046765dda",
+      "study": "777",
+      "versus_first": [
+        -1,
+        2
+      ],
+      "versus_keep": [
+        19,
+        23
+      ],
+      "versus_past_grid": [
+        0,
+        0
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            17,
+            16
+          ],
+          "decision_n": 310,
+          "next": [
+            5,
+            9
+          ],
+          "next_n": 155,
+          "round": 1
+        },
+        {
+          "decision": [
+            8,
+            -6
+          ],
+          "decision_n": 310,
+          "next": [
+            6,
+            6
+          ],
+          "next_n": 154,
+          "round": 2
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 154,
+      "order": "reverse",
+      "state": "fe547245535fc60bd7579c7925c4c826901d679f113284c6667e6ecedb185531",
+      "study": "777",
+      "versus_first": [
+        6,
+        6
+      ],
+      "versus_keep": [
+        19,
+        21
+      ],
+      "versus_past_grid": [
+        0,
+        -2
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            35,
+            25
+          ],
+          "decision_n": 310,
+          "next": [
+            11,
+            13
+          ],
+          "next_n": 155,
+          "round": 1
+        }
+      ],
+      "channel": "shown",
+      "domain": "repeat",
+      "n": 154,
+      "order": "shuffle",
+      "state": "b20876eec179c54da05ff3b9298a3cfca0936dc08e183068434faa7a3a27aa31",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        19,
+        16
+      ],
+      "versus_past_grid": [
+        0,
+        -7
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            19,
+            12
+          ],
+          "decision_n": 310,
+          "next": [
+            8,
+            11
+          ],
+          "next_n": 155,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 154,
+      "order": "initial",
+      "state": "6fbb745ebb81cac824f02aab8f656680a1e4ca4bd930efd7bc04f4fe13eef2ce",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        7,
+        18
+      ],
+      "versus_past_grid": [
+        -12,
+        -5
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            13,
+            4
+          ],
+          "decision_n": 310,
+          "next": [
+            1,
+            6
+          ],
+          "next_n": 155,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 154,
+      "order": "reverse",
+      "state": "7dba98bcbbc1c574b48474009856337ebbb7f26a97ae93a782c2dd7dcf75154f",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        6,
+        11
+      ],
+      "versus_past_grid": [
+        -13,
+        -12
+      ]
+    },
+    {
+      "changes": [
+        {
+          "decision": [
+            24,
+            12
+          ],
+          "decision_n": 310,
+          "next": [
+            11,
+            9
+          ],
+          "next_n": 155,
+          "round": 1
+        }
+      ],
+      "channel": "hidden",
+      "domain": "repeat",
+      "n": 154,
+      "order": "shuffle",
+      "state": "db932dfefb47c1327616bfa6aa7ef217cefe29e5270d317bd8d29d8d177d97d4",
+      "study": "777",
+      "versus_first": [
+        0,
+        0
+      ],
+      "versus_keep": [
+        12,
+        19
+      ],
+      "versus_past_grid": [
+        -7,
+        -4
+      ]
+    }
+  ],
+  "summary": {
+    "hidden_read": {
+      "decision": [
+        847,
+        941
+      ],
+      "decision_n": 31800,
+      "last_n": 7692,
+      "n_changes": 31,
+      "n_ties": 1,
+      "n_wins": 18,
+      "next": [
+        178,
+        435
+      ],
+      "next_n": 15900,
+      "versus_first": [
+        -50,
+        -37
+      ],
+      "versus_keep": [
+        222,
+        393
+      ],
+      "versus_past_grid": [
+        -192,
+        -27
+      ]
+    },
+    "hidden_repeat": {
+      "decision": [
+        205,
+        185
+      ],
+      "decision_n": 5209,
+      "last_n": 2292,
+      "n_changes": 17,
+      "n_ties": 0,
+      "n_wins": 16,
+      "next": [
+        134,
+        65
+      ],
+      "next_n": 2600,
+      "versus_first": [
+        3,
+        3
+      ],
+      "versus_keep": [
+        61,
+        60
+      ],
+      "versus_past_grid": [
+        -83,
+        -21
+      ]
+    },
+    "shown_read": {
+      "decision": [
+        1010,
+        954
+      ],
+      "decision_n": 33824,
+      "last_n": 7692,
+      "n_changes": 33,
+      "n_ties": 1,
+      "n_wins": 24,
+      "next": [
+        317,
+        506
+      ],
+      "next_n": 16912,
+      "versus_first": [
+        58,
+        5
+      ],
+      "versus_keep": [
+        309,
+        392
+      ],
+      "versus_past_grid": [
+        -105,
+        -28
+      ]
+    },
+    "shown_repeat": {
+      "decision": [
+        346,
+        232
+      ],
+      "decision_n": 6148,
+      "last_n": 2292,
+      "n_changes": 20,
+      "n_ties": 0,
+      "n_wins": 18,
+      "next": [
+        203,
+        104
+      ],
+      "next_n": 3068,
+      "versus_first": [
+        32,
+        2
+      ],
+      "versus_keep": [
+        132,
+        48
+      ],
+      "versus_past_grid": [
+        -12,
+        -33
+      ]
+    }
+  }
+}
