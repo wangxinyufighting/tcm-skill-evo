@@ -1,0 +1,769 @@
+{
+  "unmapped": {
+    "active": "v05",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          735,
+          1624,
+          1028
+        ],
+        "cases": 534,
+        "deployed": [
+          735,
+          1624,
+          1028
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          704,
+          1493,
+          937
+        ],
+        "cases": 534,
+        "deployed": [
+          704,
+          1493,
+          937
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          713,
+          1535,
+          904
+        ],
+        "cases": 533,
+        "deployed": [
+          713,
+          1535,
+          904
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          762,
+          1655,
+          976
+        ],
+        "cases": 533,
+        "deployed": [
+          893,
+          1927,
+          1104
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          742,
+          1694,
+          926
+        ],
+        "cases": 533,
+        "deployed": [
+          878,
+          1913,
+          1133
+        ],
+        "new": 0,
+        "selected": "v05"
+      },
+      {
+        "active": "v05",
+        "base": [
+          795,
+          1634,
+          1011
+        ],
+        "cases": 533,
+        "deployed": [
+          862,
+          1859,
+          1061
+        ],
+        "new": 0,
+        "selected": "v05"
+      }
+    ],
+    "online_delta_pp": [
+      2.0875,
+      1.1187,
+      2.4062
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.09,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.28,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "pooled_span与outside_gap分别在不同病例上命中：疥疮例pooled_span与pooled_half、v02均得+4，而小便不禁例pooled_half净增-3、v02在衄血例净增-2。合并前后半片段（pooled_half）与原文有序字对（outside_gap）可互补覆盖整体背景与无旧症状词细节，但需降低票权避免单读法压掉起点前五中的甘草、当归、茯苓等共有候选；R20上outside_span、pooled_span、outside_half均高于起点，支持低票组合。",
+      "power": 0.3,
+      "read": {
+        "outside_gap": 1,
+        "outside_span": 1,
+        "pooled_half": 2,
+        "pooled_span": 2
+      }
+    },
+    "state": "ea5d5768ae7ebaff06bce161f321242b4d0d6e1dfaf7578151da242d71f3e6a7",
+    "valid_proposals": 11
+  },
+  "unmapped/rotation2": {
+    "active": "v07",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          713,
+          1535,
+          904
+        ],
+        "cases": 533,
+        "deployed": [
+          713,
+          1535,
+          904
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          762,
+          1655,
+          976
+        ],
+        "cases": 533,
+        "deployed": [
+          762,
+          1655,
+          976
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          742,
+          1694,
+          926
+        ],
+        "cases": 533,
+        "deployed": [
+          742,
+          1694,
+          926
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          795,
+          1634,
+          1011
+        ],
+        "cases": 533,
+        "deployed": [
+          866,
+          1853,
+          1066
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          735,
+          1624,
+          1028
+        ],
+        "cases": 534,
+        "deployed": [
+          823,
+          1838,
+          1106
+        ],
+        "new": 0,
+        "selected": "v05"
+      },
+      {
+        "active": "v05",
+        "base": [
+          704,
+          1493,
+          937
+        ],
+        "cases": 534,
+        "deployed": [
+          785,
+          1684,
+          1028
+        ],
+        "new": 0,
+        "selected": "v07"
+      }
+    ],
+    "online_delta_pp": [
+      1.5,
+      0.975,
+      1.4
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.06,
+      "first": 0.03,
+      "focus": "all",
+      "gain": 1.25,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "v05 在“小儿水肿”上漏掉甘遂、猪苓等利水专药，说明纯 span 读取过度依赖高频共现的甘草、茯苓、白术；将 v05 的 pooled_span/outside_span 打底保留，但加入 outside_half 与 pooled_half 作为低票补充，把 span 总票略降，可补足前半“小儿”与后半“水肿”分别提示的专药方向。事实依据：本次 v05 在“小儿水肿”净差 −3 且前五无甘遂、猪苓，而 pooled_half 的 R5/R20=31.89/17.78、outside_half 为 31.86/17.62，均高于起点；v06 虽 R20 略高但 R5 下降，故只调整读取组合，不沿用 v06 的票权。",
+      "power": 0.3,
+      "read": {
+        "outside_gap": 1,
+        "outside_half": 1,
+        "outside_span": 2,
+        "pooled_half": 2,
+        "pooled_span": 3
+      }
+    },
+    "state": "c06f95ba472eb6bbeb3afc0ae4bdfcc59a8b879380b09c14c89e58f71a93c04b",
+    "valid_proposals": 11
+  },
+  "unmapped/rotation4": {
+    "active": "v04",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          742,
+          1694,
+          926
+        ],
+        "cases": 533,
+        "deployed": [
+          742,
+          1694,
+          926
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          795,
+          1634,
+          1011
+        ],
+        "cases": 533,
+        "deployed": [
+          795,
+          1634,
+          1011
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          735,
+          1624,
+          1028
+        ],
+        "cases": 534,
+        "deployed": [
+          735,
+          1624,
+          1028
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          704,
+          1493,
+          937
+        ],
+        "cases": 534,
+        "deployed": [
+          789,
+          1674,
+          1025
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          713,
+          1535,
+          904
+        ],
+        "cases": 533,
+        "deployed": [
+          822,
+          1823,
+          1022
+        ],
+        "new": 0,
+        "selected": "v09"
+      },
+      {
+        "active": "v09",
+        "base": [
+          762,
+          1655,
+          976
+        ],
+        "cases": 533,
+        "deployed": [
+          880,
+          1932,
+          1068
+        ],
+        "new": 0,
+        "selected": "v04"
+      }
+    ],
+    "online_delta_pp": [
+      1.95,
+      1.1656,
+      1.8625
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.09,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.15,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "v03把技能限制在简述，导致长段和短段都退化，R5较start仅增0.04、M5反降1.24；同一批新例中v02为32.42/17.24/40.41而v03为29.87/16.06/36.70，说明先修正最伤的简述切分。故不再按cut分流，直接采用已验证的pooled_half与outside_gap互补结构，并以outside_span补足短段证据。",
+      "power": 0.3,
+      "read": {
+        "outside_gap": 7,
+        "outside_span": 3,
+        "pooled_half": 8
+      }
+    },
+    "state": "93436d588255d628e2baef1dc4108618bb0d13979c6722c5775dc2b768e47edc",
+    "valid_proposals": 11
+  },
+  "unmapped_masked": {
+    "active": "v02",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          735,
+          1624,
+          1028
+        ],
+        "cases": 534,
+        "deployed": [
+          735,
+          1624,
+          1028
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          704,
+          1493,
+          937
+        ],
+        "cases": 534,
+        "deployed": [
+          704,
+          1493,
+          937
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          713,
+          1535,
+          904
+        ],
+        "cases": 533,
+        "deployed": [
+          713,
+          1535,
+          904
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          762,
+          1655,
+          976
+        ],
+        "cases": 533,
+        "deployed": [
+          875,
+          1930,
+          1087
+        ],
+        "new": 1,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          742,
+          1694,
+          926
+        ],
+        "cases": 533,
+        "deployed": [
+          877,
+          1909,
+          1110
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          795,
+          1634,
+          1011
+        ],
+        "cases": 533,
+        "deployed": [
+          857,
+          1847,
+          1061
+        ],
+        "new": 0,
+        "selected": "v02"
+      }
+    ],
+    "online_delta_pp": [
+      1.9375,
+      1.0984,
+      2.1562
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.09,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.2,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "组合能互相补充的阅读方法：original 在旧症状表内记账，pooled 包含两本合并，两者对同例其他片段已解释贡献的残差取不同方向。探测条件给出的 9 种阅读方法没有逐项结果，因此只采用低风险等权组合而不放大任一来源；原文 outside 专门读取无症状词病例正文，本轮任务正是无症状词主治，故 outside_gap 与 outside_span 作为主要互补，pooled_half 作为跨前后半的弱补充。证据：任务明确禁用同症经验且当前输入为无症状词主治，起点程序 source=Q 未区分 outside，故以 outside 为主可避开 original 对旧症状表的依赖。",
+      "power": 0.3,
+      "read": {
+        "original_span": 2,
+        "outside_gap": 4,
+        "outside_span": 5,
+        "pooled_half": 3
+      }
+    },
+    "state": "d81fa33ed7840fcbe408b12159ec4adb14f59c2ba622c5152efd19eca473e4b5",
+    "valid_proposals": 7
+  },
+  "unmapped_masked/rotation2": {
+    "active": "v06",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          713,
+          1535,
+          904
+        ],
+        "cases": 533,
+        "deployed": [
+          713,
+          1535,
+          904
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          762,
+          1655,
+          976
+        ],
+        "cases": 533,
+        "deployed": [
+          762,
+          1655,
+          976
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          742,
+          1694,
+          926
+        ],
+        "cases": 533,
+        "deployed": [
+          742,
+          1694,
+          926
+        ],
+        "new": 1,
+        "selected": "v01"
+      },
+      {
+        "active": "v01",
+        "base": [
+          795,
+          1634,
+          1011
+        ],
+        "cases": 533,
+        "deployed": [
+          837,
+          1789,
+          1062
+        ],
+        "new": 3,
+        "selected": "v06"
+      },
+      {
+        "active": "v06",
+        "base": [
+          735,
+          1624,
+          1028
+        ],
+        "cases": 534,
+        "deployed": [
+          819,
+          1826,
+          1102
+        ],
+        "new": 0,
+        "selected": "v06"
+      },
+      {
+        "active": "v06",
+        "base": [
+          704,
+          1493,
+          937
+        ],
+        "cases": 534,
+        "deployed": [
+          773,
+          1671,
+          1012
+        ],
+        "new": 0,
+        "selected": "v06"
+      }
+    ],
+    "online_delta_pp": [
+      1.2188,
+      0.8359,
+      1.25
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.09,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.22,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "把“无旧症状词”的原文作为独立证据源：当主治中完全没有旧症状表内的症状词时，outside_span 与 outside_gap 只从表外原文读取增减量，避免 original/pooled 账本因症状词缺失而产生系统性低估；pooled_span 仅作低票补充以稳定历史背景。若原文中出现了症状词，则退回起点式全体读取，不再使用 outside 证据，因为此时表外证据与症状词证据可能重复计数。此程序推翻“所有病例都应按同一账本读取”的做法，并为 v01 的 outside_gap 提供 span 互补；本轮任务明确允许 outside 阅读方法且探测条件将 outside_gap 单列，支持其作为独立入口，但尚无后来批次结果，故为待检验程序。",
+      "power": 0.3,
+      "read": {
+        "outside_gap": 3,
+        "outside_span": 4,
+        "pooled_span": 1
+      }
+    },
+    "state": "d03fdf436866c47dfc9a65d778039acee9780d0f900c33243a7ebdcb7e5415d9",
+    "valid_proposals": 10
+  },
+  "unmapped_masked/rotation4": {
+    "active": "v09",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          742,
+          1694,
+          926
+        ],
+        "cases": 533,
+        "deployed": [
+          742,
+          1694,
+          926
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          795,
+          1634,
+          1011
+        ],
+        "cases": 533,
+        "deployed": [
+          795,
+          1634,
+          1011
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          735,
+          1624,
+          1028
+        ],
+        "cases": 534,
+        "deployed": [
+          735,
+          1624,
+          1028
+        ],
+        "new": 3,
+        "selected": "v01"
+      },
+      {
+        "active": "v01",
+        "base": [
+          704,
+          1493,
+          937
+        ],
+        "cases": 534,
+        "deployed": [
+          771,
+          1596,
+          1009
+        ],
+        "new": 0,
+        "selected": "v01"
+      },
+      {
+        "active": "v01",
+        "base": [
+          713,
+          1535,
+          904
+        ],
+        "cases": 533,
+        "deployed": [
+          817,
+          1742,
+          1015
+        ],
+        "new": 0,
+        "selected": "v09"
+      },
+      {
+        "active": "v09",
+        "base": [
+          762,
+          1655,
+          976
+        ],
+        "cases": 533,
+        "deployed": [
+          862,
+          1910,
+          1051
+        ],
+        "new": 0,
+        "selected": "v09"
+      }
+    ],
+    "online_delta_pp": [
+      1.6938,
+      0.8828,
+      1.6125
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.09,
+      "first": 0.03,
+      "focus": "all",
+      "gain": 1.22,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "寻找与 span/gap 不同的适用场景：主治没有旧症状词时，原文中表外文字占主导，应以 outside_span 与 outside_gap 为主，只用低票 pooled_gap 稳定历史背景；原始账本 evidence 容易因缺少症状词而低估。即使原文出现症状词，也不在原始账本和表外账本间按猜测切换，而用 outside_gap 作为主证据并保留 pooled_span 补充，减少重复计数风险。此程序把草稿线性名次权重提高到0.09、倒数名次降到0.03，偏重草稿正序信息以约束表外读取的波动。依据是 v01 与 v06 对 outside 入口的提案，及本轮原文方法单独列出；无后来批次结果，属于对不同账本适用条件的待检验解释。",
+      "power": 0.3,
+      "read": {
+        "outside_gap": 4,
+        "outside_span": 3,
+        "pooled_gap": 2,
+        "pooled_span": 2
+      }
+    },
+    "state": "b353a293cce6297a8704bf5f3e707a1588ff7c422cf28809d89ec3f9de65eef5",
+    "valid_proposals": 9
+  }
+}

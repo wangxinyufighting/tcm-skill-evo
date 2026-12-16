@@ -1,0 +1,351 @@
+{
+  "bare": {
+    "test": "5eb7daba3be20991fd014c54e550af3a5eb3f5b8ef5fdfd03ad4348c73d652c2",
+    "unmapped": "a4e548383323e7ce4e330cacc665235314c2f8e5541040e9313fdf6ccdfcdf37",
+    "valid": "f4d72955a292beae5235177a57a371899c25b2b0506a038e4fd1b501be6767db"
+  },
+  "bootstrap": 10000,
+  "code": {
+    "tcm_evo.caseskills.consensus": "15d1cc680fc188a66fc0f6ec7f86437c42192bd1150c9751651356e06d53ce15",
+    "tcm_evo.caseskills.reading_stream": "a94c3c012a5cfdb8c7906c0ddc10c5977fbb62b2cc3ffe0cebd5273527461011",
+    "tcm_evo.caseskills.readings": "d3f86820df738fb30a0b477bbec6d775c19c5e1034de0cc2cc11765aac01f494",
+    "tcm_evo.caseskills.recipes": "2406a6f09d993915bba46e3a90a885842bebff7934f11da9fed529f05b9b654c"
+  },
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "original": "240a4959a870c0e6f94a5d3eaa0366b69159ba264c20e538cd8e048fa5cdcab1",
+  "outside": "b8a796c394b42d455480f88e4d89c415f2b168dd2550311beeedbe60395e682b",
+  "primary": "reader, row P@5",
+  "programs": {
+    "unmapped": {
+      "first_adopted": {
+        "cut": 0,
+        "draft": 0.07,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.32,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "outside_gap在脑充血痿废例命中5个而pooled_half命中4个，却在产后疼痛例净增-4；outside_gap与pooled_half在脑充血例的前五同为没药/乳香/牛膝/赭石等但次序不同。两种读法互补：原文增减量负责无旧症状词片段的细节，合并前后半片段负责整体背景，组合时应限制票数防止短例被压。",
+        "power": 0.28,
+        "read": {
+          "outside_gap": 2,
+          "pooled_half": 2,
+          "pooled_span": 1
+        }
+      },
+      "first_proposal": {
+        "cut": 32,
+        "draft": 0.03,
+        "first": 0.03,
+        "focus": "rich",
+        "gain": 1.45,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "pooled_half在本次R5/R20均高于起点（31.6105/17.0037对27.5281/15.206），且两例逐行净增为+4/-3，说明合并记账的前后半片段能提高整体排序但会在短篇产后疼痛类上被同症候选挤出；先恢复母版的长篇优势，再以较低票数引入pooled_half，避免单读法主导。",
+        "power": 0.25,
+        "read": {
+          "original_span": 1,
+          "pooled_half": 3,
+          "pooled_span": 1
+        }
+      },
+      "masked": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "组合能互相补充的阅读方法：original 在旧症状表内记账，pooled 包含两本合并，两者对同例其他片段已解释贡献的残差取不同方向。探测条件给出的 9 种阅读方法没有逐项结果，因此只采用低风险等权组合而不放大任一来源；原文 outside 专门读取无症状词病例正文，本轮任务正是无症状词主治，故 outside_gap 与 outside_span 作为主要互补，pooled_half 作为跨前后半的弱补充。证据：任务明确禁用同症经验且当前输入为无症状词主治，起点程序 source=Q 未区分 outside，故以 outside 为主可避开 original 对旧症状表的依赖。",
+        "power": 0.3,
+        "read": {
+          "original_span": 2,
+          "outside_gap": 4,
+          "outside_span": 5,
+          "pooled_half": 3
+        }
+      },
+      "matched_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_span": 1,
+          "pooled_span": 1
+        }
+      },
+      "original_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_span": 1
+        }
+      },
+      "outside_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "outside_span": 1
+        }
+      },
+      "pool_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "pooled_span": 1
+        }
+      },
+      "reader": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.28,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "pooled_span与outside_gap分别在不同病例上命中：疥疮例pooled_span与pooled_half、v02均得+4，而小便不禁例pooled_half净增-3、v02在衄血例净增-2。合并前后半片段（pooled_half）与原文有序字对（outside_gap）可互补覆盖整体背景与无旧症状词细节，但需降低票权避免单读法压掉起点前五中的甘草、当归、茯苓等共有候选；R20上outside_span、pooled_span、outside_half均高于起点，支持低票组合。",
+        "power": 0.3,
+        "read": {
+          "outside_gap": 1,
+          "outside_span": 1,
+          "pooled_half": 2,
+          "pooled_span": 2
+        }
+      },
+      "rotation2": {
+        "cut": 0,
+        "draft": 0.06,
+        "first": 0.03,
+        "focus": "all",
+        "gain": 1.25,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "v05 在“小儿水肿”上漏掉甘遂、猪苓等利水专药，说明纯 span 读取过度依赖高频共现的甘草、茯苓、白术；将 v05 的 pooled_span/outside_span 打底保留，但加入 outside_half 与 pooled_half 作为低票补充，把 span 总票略降，可补足前半“小儿”与后半“水肿”分别提示的专药方向。事实依据：本次 v05 在“小儿水肿”净差 −3 且前五无甘遂、猪苓，而 pooled_half 的 R5/R20=31.89/17.78、outside_half 为 31.86/17.62，均高于起点；v06 虽 R20 略高但 R5 下降，故只调整读取组合，不沿用 v06 的票权。",
+        "power": 0.3,
+        "read": {
+          "outside_gap": 1,
+          "outside_half": 1,
+          "outside_span": 2,
+          "pooled_half": 2,
+          "pooled_span": 3
+        }
+      },
+      "rotation2_masked": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.22,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "把“无旧症状词”的原文作为独立证据源：当主治中完全没有旧症状表内的症状词时，outside_span 与 outside_gap 只从表外原文读取增减量，避免 original/pooled 账本因症状词缺失而产生系统性低估；pooled_span 仅作低票补充以稳定历史背景。若原文中出现了症状词，则退回起点式全体读取，不再使用 outside 证据，因为此时表外证据与症状词证据可能重复计数。此程序推翻“所有病例都应按同一账本读取”的做法，并为 v01 的 outside_gap 提供 span 互补；本轮任务明确允许 outside 阅读方法且探测条件将 outside_gap 单列，支持其作为独立入口，但尚无后来批次结果，故为待检验程序。",
+        "power": 0.3,
+        "read": {
+          "outside_gap": 3,
+          "outside_span": 4,
+          "pooled_span": 1
+        }
+      },
+      "rotation4": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.15,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "v03把技能限制在简述，导致长段和短段都退化，R5较start仅增0.04、M5反降1.24；同一批新例中v02为32.42/17.24/40.41而v03为29.87/16.06/36.70，说明先修正最伤的简述切分。故不再按cut分流，直接采用已验证的pooled_half与outside_gap互补结构，并以outside_span补足短段证据。",
+        "power": 0.3,
+        "read": {
+          "outside_gap": 7,
+          "outside_span": 3,
+          "pooled_half": 8
+        }
+      },
+      "rotation4_masked": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.03,
+        "focus": "all",
+        "gain": 1.22,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "寻找与 span/gap 不同的适用场景：主治没有旧症状词时，原文中表外文字占主导，应以 outside_span 与 outside_gap 为主，只用低票 pooled_gap 稳定历史背景；原始账本 evidence 容易因缺少症状词而低估。即使原文出现症状词，也不在原始账本和表外账本间按猜测切换，而用 outside_gap 作为主证据并保留 pooled_span 补充，减少重复计数风险。此程序把草稿线性名次权重提高到0.09、倒数名次降到0.03，偏重草稿正序信息以约束表外读取的波动。依据是 v01 与 v06 对 outside 入口的提案，及本轮原文方法单独列出；无后来批次结果，属于对不同账本适用条件的待检验解释。",
+        "power": 0.3,
+        "read": {
+          "outside_gap": 4,
+          "outside_span": 3,
+          "pooled_gap": 2,
+          "pooled_span": 2
+        }
+      },
+      "start": null,
+      "two_views": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_span": 1,
+          "pooled_gap": 1,
+          "pooled_span": 1
+        }
+      },
+      "uniform": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_half": 1,
+          "original_span": 1,
+          "outside_gap": 1,
+          "outside_half": 1,
+          "outside_span": 1,
+          "pooled_gap": 1,
+          "pooled_half": 1,
+          "pooled_span": 1
+        }
+      }
+    }
+  },
+  "queries": {
+    "test": "ae6a0ad29c7046aebc671f11f05aa9ef97c83866287c7d5880519a67a61f36d2",
+    "unmapped": "ce33d211fe590aaa93af979e0b5c1d263cee14084b582e33e0c2d8f15571dda5",
+    "valid": "904e85bf76f53f41e316ba9806b591b4fb12d7f06369119cea4024494b22bb8f"
+  },
+  "rule": {
+    "brief": {
+      "gain": 1.25,
+      "linear": 0.08,
+      "power": 0.2,
+      "reciprocal": 0.06,
+      "smooth": 0.04,
+      "source": "Q"
+    },
+    "cut": 32,
+    "rich": {
+      "gain": 1.45,
+      "linear": 0.03,
+      "power": 0.25,
+      "reciprocal": 0.03,
+      "smooth": 0.05,
+      "source": "Q"
+    }
+  },
+  "secondary": "joint for multiple references, one list for every K",
+  "states": {
+    "unmapped": {
+      "hidden": "d81fa33ed7840fcbe408b12159ec4adb14f59c2ba622c5152efd19eca473e4b5",
+      "rotation2": "c06f95ba472eb6bbeb3afc0ae4bdfcc59a8b879380b09c14c89e58f71a93c04b",
+      "rotation2_masked": "d03fdf436866c47dfc9a65d778039acee9780d0f900c33243a7ebdcb7e5415d9",
+      "rotation4": "93436d588255d628e2baef1dc4108618bb0d13979c6722c5775dc2b768e47edc",
+      "rotation4_masked": "b353a293cce6297a8704bf5f3e707a1588ff7c422cf28809d89ec3f9de65eef5",
+      "shown": "ea5d5768ae7ebaff06bce161f321242b4d0d6e1dfaf7578151da242d71f3e6a7"
+    }
+  },
+  "test_status": "SDPR previously inspected, unmapped untouched after partition",
+  "unmapped": {
+    "excluded": {
+      "duplicate": 6635,
+      "empty_text": 4,
+      "overlap": 3,
+      "recognized": 34833,
+      "unscorable": 3438
+    },
+    "groups": 43459,
+    "raw_lf": "601683370e04ea9a7d17804c041f3e8c58f9bd7be1bf1eeb970adec00dd4484a",
+    "symptoms": "3eee1d8edd84d9ee96f3c87b7ee69a8b032bce5a3af01b2459e28a5f1eb45e44",
+    "test": {
+      "groups": 4247,
+      "inputs": "3bbfca10153c812bead955b5e008d9c63dd9f2adbe625f7b319640966ef2283a",
+      "n": 5155,
+      "sha256": "fb0c0339d65c66c40c6da7225dbf8e3619d92d6c9ed7a89f7370526f97c0598b"
+    },
+    "train": {
+      "groups": 39212,
+      "inputs": "64c94c1ee40ef7ef7bee79c14bd65f653edbd2184b3ad77d9f9a3387ce52847b",
+      "n": 48266,
+      "sha256": "709c1dde27165c576e6c533b765051ab5901cb983f521e6cacd23c14e5da5570"
+    },
+    "vocabulary": "39071fa5b8e12d006a1b5b6a1d8480f16e744195c84b4a2f6fc592f2a77bc4a2",
+    "well_formed": 98334
+  },
+  "vocab": "39071fa5b8e12d006a1b5b6a1d8480f16e744195c84b4a2f6fc592f2a77bc4a2"
+}
