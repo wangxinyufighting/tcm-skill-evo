@@ -1,5 +1,7 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
+**局部技能实验**　[五组 PTM 验证、SDPR 作者计分与后续改写的净收益](docs/case_skills/scoped/README.md)
+
 **后续实验证据**　[原文技能、SDPR 复算与 5,155 条独立留出](docs/case_skills/readings/README.md) · [HBA-Net 的五个 PTM 划分](docs/case_skills/hba/README.md)。以下保留早期实验记录。
 
 **PTM 病例技能实验**　[研究结论与对照表](docs/case_skills/results.md) · [机制和文献](docs/case_skills.md) · [离线重放与实验命令](docs/case_skills/reproduce.md)。免费 DeepSeek 从原始主治和揭晓后的错误学习可执行技能，分别测量病例积累、反思与程序改写的作用。

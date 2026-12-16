@@ -1,5 +1,7 @@
 # 从病例反馈学习可执行技能
 
+**局部技能实验**　[五组 PTM 验证、SDPR 作者计分与后续改写的净收益](case_skills/scoped/README.md)
+
 **后续实验证据**　[原文技能、SDPR 复算与 5,155 条独立留出](case_skills/readings/README.md) · [HBA-Net 的五个 PTM 划分](case_skills/hba/README.md)。以下保留早期实验记录。
 
 [研究结论](case_skills/results.md) · [主实验测试表](case_skills/test/comparison.md) · [后续实验](case_skills/followup.md) · [反馈机制对照](case_skills/feedback.md) · [完整复现命令](case_skills/reproduce.md)

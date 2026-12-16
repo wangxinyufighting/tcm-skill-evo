@@ -1,5 +1,7 @@
 # 从病例中学习的技能，究竟改变了什么
 
+**局部技能实验**　[五组 PTM 验证、SDPR 作者计分与后续改写的净收益](scoped/README.md)
+
 **后续实验证据**　[原文技能、SDPR 复算与 5,155 条独立留出](readings/README.md) · [HBA-Net 的五个 PTM 划分](hba/README.md)。以下保留早期实验记录。
 
 **结论**　主实验中，带技能的 DeepSeek 在 3,443 例上比同原文的无技能智能体多命中 1,357 个前五位置，比病例 RAG 多 269 个，仍比文本逻辑回归少 158 个。[SDPR](https://ieeexplore.ieee.org/abstract/document/10840223) 等图模型只用症状 ID，原文方法还看到主治描述。后续改动缩小了与文本回归的差距，但尚不能证明稳定超过强静态对照或达到 SOTA。
