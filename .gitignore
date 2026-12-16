@@ -33,6 +33,7 @@ phase*.sh
 !tests/test_case_compositions.py
 !tests/test_case_moments.py
 !tests/test_case_repeat.py
+!tests/test_case_procedure.py
 !tests/tcm_evo/
 !tests/tcm_evo/*.py
 !src/tcm_evo/data/
