@@ -34,7 +34,8 @@ def row_scores(rows, rank, head):
             item.extend([n/k, n/len(y), 2*n/(k+len(y))])
         item.append(len((set(names[:5]) & y) - head)/5)
         result.append(item)
-    return np.asarray(result)
+    # Each K appends (P, R, F1). Consumers expect contiguous K columns for each metric.
+    return np.asarray(result).reshape(-1, 10)[:, [0, 3, 6, 1, 4, 7, 2, 5, 8, 9]]
 
 
 def local_effect(rows, forecasts, masks, values):

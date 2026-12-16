@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from eval_scoped import local_effect, row_scores
+from audit_scoped import recount, switching
+from eval_scoped import ROW, local_effect, row_scores
 from scoped_policy import decision, ids_to_names, predictions, transfer_scale
 from test_case_readings import Checked
 
@@ -154,6 +155,34 @@ def test_bounded_rules_and_invalid_rankings():
     assert ops.proposals(JSONResult({"skills": [one, dict(one, lesson="another")]}), True) == [one]
     _, hits = study.reveal(examples(1), {"failed": np.full((2, 20), -1, int)})
     assert not hits["failed"].any()
+
+
+def test_scoped_metrics_and_hit_columns():
+    # 2/6 hits by position five, then 4/6, then 5/6. Distinguish each P, R and F1.
+    row = replace(examples(1)[0], target="0 4 5 9 15 20")
+    rank = list(VOCAB[:20])
+    values = row_scores([row], {row.key: rank}, {VOCAB[0]})
+    observed = dict(zip(ROW, values[0], strict=True))
+    assert observed == pytest.approx({
+        "p5": 2/5, "r5": 2/6, "f5": 4/11, "p10": 4/10, "r10": 4/6, "f10": 8/16,
+        "p20": 5/20, "r20": 5/6, "f20": 10/26, "tail5": 1/5,
+    })
+    assert values[0, [0, 2]].tolist() == [2/5, 5/20]
+    crosscheck, hits = recount({row.key: rank}, [(row.key, set(row.herbs))], {VOCAB[0]})
+    assert observed == pytest.approx(crosscheck)
+    assert hits.tolist() == [[2, 5]]
+
+
+def test_activated_and_forced_edits_are_distinct():
+    active = np.array([True, True, False])
+    counts = {"first": np.array([[1, 2], [1, 3], [2, 5]]), "always": np.array([[2, 2], [0, 4], [0, 4]]),
+              "agent": np.array([[2, 2], [0, 4], [2, 5]])}
+    result = switching(counts, active)
+    assert result["5"]["inside"]["added_hits"] == result["5"]["inside"]["lost_hits"] == 1
+    assert result["5"]["outside"]["net_hits"] == -2
+    assert result["20"]["inside"]["net_hits"] == 1
+    with pytest.raises(ValueError):
+        switching(counts, ~active)
 
 
 def test_query_masks_and_stage_ablation_use_same_inputs(tmp_path):
