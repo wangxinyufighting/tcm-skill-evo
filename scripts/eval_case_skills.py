@@ -15,6 +15,13 @@ from tcm_evo.caseskills.program import Notebook
 from tcm_evo.caseskills.revision import apply_rules
 from tcm_evo.io import digest, read_json, save_json
 
+# Fixed statistical controls designed by the researcher. Never offered to the learner as arms.
+STATIC = {
+    "count": {"evidence": "C/N", "rank": "A/(W+1)"},
+    "smoothed": {"evidence": "(C-N*P)/(N+10)",
+                 "rank": "P+A/sqrt(W+2)+0.25*B/(1+Y)+0.25*X+0.10*D"},
+}
+
 
 def draft_input(path, rows):
     obj = read_json(path)
@@ -30,7 +37,7 @@ def replay(train, folder):
     cfg = state["config"]
     if cfg != settings(train, cfg["seed"], cfg["cold"], cfg["size"], cfg["drafts"],
                        cfg["protocol"] == 2, cfg["protocol"] >= 3, cfg["protocol"] >= 4,
-                       cfg["protocol"] == 5, cfg["protocol"] >= 6, cfg["protocol"] == 7):
+                       cfg["protocol"] == 5, cfg["protocol"] >= 6, cfg["protocol"] >= 7, cfg["protocol"] == 8):
         raise ValueError("different training inputs or protocol")
     groups = stream_order(train, cfg["seed"])
     book = (Counterexamples if cfg["protocol"] >= 5 else Notebook)(train[0].vocabulary)
@@ -52,6 +59,10 @@ def replay(train, folder):
                 if item["repair"] not in artifact["repairs"]:
                     raise ValueError("unverified repair skill")
                 skill["repair"] = item["repair"]
+            if item.get("practised"):
+                if item["practised"] not in artifact["practice"]:
+                    raise ValueError("unverified practised skill")
+                skill["repair"] = item["practised"]
             yield item["step"], book, skill, artifact.get("terminology", {})
 
 
@@ -71,8 +82,12 @@ def freeze(book, skill, rows, drafts, arms, first=None, rules=None):
         raw = book.evidence(row, draft)
         obs = apply_rules(book, raw, draft, rules)
         for arm in arms:
-            if drafts and not draft and arm not in ("memory", "keywords"):
+            if drafts and not draft and arm not in ("memory", "keywords", "count"):
                 pred = []
+            elif arm in STATIC:
+                pred = book.execute(STATIC[arm], raw)
+            elif arm == "no_repair":
+                pred = book.execute({k: v for k, v in skill.items() if k != "repair"}, obs)
             elif arm in ("agent", "memory"):
                 pred = book.execute(skill, obs, use_draft=arm == "agent")
             elif arm == "first":
@@ -103,11 +118,22 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--split", choices=["valid", "test"], default="valid")
     p.add_argument("--drafts", type=Path)
+    p.add_argument("--lock", type=Path, help="verify the frozen validation selection before scoring")
     p.add_argument("--curve", action="store_true")
     args = p.parse_args()
     if args.curve and args.split != "valid":
         p.error("growth curves use validation only")
     train, rows = [load(args.data, s, args.texts) for s in ("train", args.split)]
+    if args.lock:
+        locked = read_json(args.lock)
+        expected = locked["development"][locked["method"]]
+        if (args.split != "test" or not args.drafts
+                or digest(read_json(args.run / "state.json")) != expected["state_sha256"]
+                or digest(read_json(args.drafts)) != locked["test_bare_sha256"]
+                or read_json(args.texts / "audit.json")["sha256"] != locked["sources"]
+                or any(digest(read_json(args.texts / f"{s}.json")) != sha
+                       for s, sha in locked["signal_sha256"].items())):
+            raise ValueError("training, test inputs, or bare forecasts differ from the frozen selection")
     out = args.out / args.split
     drafts = draft_input(args.drafts, rows) if args.drafts else {}
     first = None
@@ -116,19 +142,26 @@ def main():
             first = skill
         if n != len(train) and not args.curve:
             continue
+        if args.lock and (skill != locked["library"]["program"] or rules != locked["library"]["rules"]):
+            raise ValueError("different frozen program or terminology")
         arms = ["agent"] if drafts else ["memory"]
         if n == len(train):
             arms += ["first", "keywords", "placebo"]
             if drafts:
-                arms.extend(["memory", "same_pool"])
+                arms.extend(["memory", "same_pool", *STATIC])
                 if skill.get("errors") or skill.get("repair"):
                     arms.append("no_errors")
+                if skill.get("repair"):
+                    arms.append("no_repair")
                 if rules:
                     arms.append("no_edits")
         ranks = freeze(book, skill, rows, drafts, arms, first, rules)
         for arm, predictions in ranks.items():
             name = arm if n == len(train) else f"{arm}_{n}"
-            publish(out / name, rows, predictions, step=n, procedure=first if arm == "first" else skill,
+            procedure = first if arm == "first" else STATIC.get(arm, skill)
+            if arm == "no_repair":
+                procedure = {k: v for k, v in skill.items() if k != "repair"}
+            publish(out / name, rows, predictions, step=n, procedure=procedure,
                     invalid=sum(not pred for pred in predictions.values()))
     if first is None or n != len(train):
         raise ValueError("no complete evolved library")

@@ -48,6 +48,9 @@ SDPR 不提供 PTM 原始行号。`scripts/align_sdpr.py` 在独立数据准备�
 * V5 在每个触发条件下记录原首选程序的前五漏报数 M 和误报数 F，以全部已揭晓行的对应率 U、V 为背景。自动对照在 M=NU、F=NV、C=NP 时的输出。漏报和误报始终对照**揭晓前**首选，避免用当窗胜者回填。智能体同时重写主排序与纠错。验证 P@5 为 35.89%，去掉草稿为 37.47%。把草稿强度、正文处理和纠错耦合在一起使归因困难。
 * V6 固定 V4 的主程序学习流程，另请同一个 DeepSeek 写加性纠错程序。每窗揭晓前，分别保存原首选和逐条加纠错后的完整排名。按逐行 P@5 与 P@20 的差值以 4 比 1 加权，乘以当窗行数累计。按累计量除以样本数加 4,096 的和，保留两条，允许模型每轮补充两条。至少检验两窗、胜多于负且累计正收益才可用。评估时 `no_errors` 将反例计数置为独立背景。如果程序还依赖其他特征，该对照未必等价于完全移除纠错，完全移除可对比 V4。
 * V7 进一步让模型读到每条纠错造成的换位胜、负、平局次数和一对真实反例，并明确区分表达式的变量作用域，提示尝试不同量级的调整。没有让智能体读取验证或测试标签。保留旧程序的确定性请求缓存，同一训练流避免再次请求相同草稿。
+* V8 在纠错通过至少两窗后，模型再练习修改原程序。反馈包括实际改动、成功和失败实例及配对得分。候选操作包括调整强度、简化为全文分支、区分长短文本和自主探索。针对开发时观察到的强度敏感性给了系数范围提示，因此并非完全无引导发现。V7 的一条说明把 L 误解为整篇长度，实际执行时 L 一直是片段长度，V8 显式指出这一点。采用新的纠错程序仍需再经过两窗相对于主程序的前瞻检验。它没有被要求在每窗都击败旧纠错，因此另报与前一版本的差值。程序表达式比生成的自然语言说明更适合核查。
+
+这里的 V1 到 V8 仅是本次病例实验的版本号，与仓库旧版协议编号无关。固定对照 `count` 取各原文线索经验率的均值排序，`smoothed` 使用研究者指定的回缩量 10、原文平方根折减、少量关键词、整组与草稿证据。两者使用相同的计数，不调用学习出的公式或术语改写。
 
 完整比较表的 JSON 也包含作者版本的 NDCG 和 Rank-MRR。前者的理想顺序来自实际前 20 个预测的命中向量排序，后者依赖参考方中药物的原始顺序。常规逐行 NDCG 以参考方标签数与 K 的最小值作为理想命中数。注意两种 NDCG 的分母不同。
 
@@ -76,11 +79,24 @@ python scripts/evolve_case_skills.py --out runs/exp/center --texts runs/exp/inpu
 python scripts/evolve_case_skills.py --out runs/exp/errors --texts runs/exp/inputs --errors --cache runs/exp/agent/cache.sqlite
 python scripts/evolve_case_skills.py --out runs/exp/repair --texts runs/exp/inputs --repair --cache runs/exp/agent/cache.sqlite
 python scripts/evolve_case_skills.py --out runs/exp/transfer --texts runs/exp/inputs --transfer --cache runs/exp/agent/cache.sqlite
+python scripts/evolve_case_skills.py --out runs/exp/practice --texts runs/exp/inputs --practice --cache runs/exp/agent/cache.sqlite
 python scripts/eval_case_skills.py --run runs/exp/agent --texts runs/exp/inputs --drafts runs/exp/text_llm/valid/bare/predictions.json --out runs/exp/v1 --curve
 python -m pytest -q tests
 ```
 
 其他版本评估时更换 `--run` 与 `--out`。冻结测试使用 `--split test`，去掉 `--curve`，并更换草稿路径。图模型选定检查点后用同命令加 `--test`。比较脚本接受 `--arm 名称=预测目录` 多次，目录内必须已有完整的 `predictions.json`。建议设置单线程 BLAS 以避免并行程序争用。
+
+### 离线复现与锁定
+
+训练阶段的 [结构化模型输出](case_skills/train_responses.json) 以原始请求的 SHA-256 为键，只含模型返回的排名、程序和术语改写。它不含参考方、模型请求正文或网络凭据。重放仍需按相同版本重新准备公开数据，每一轮重新构造输入、预测、揭晓并评分。任何请求变化都会中止。验证和测试比较还需要对应的无技能、RAG 和图模型预测，实时模型服务变化可能影响重跑。这些结果不能用于临床选药。
+
+```bash
+python scripts/evolve_case_skills.py --out runs/exp/replayed --texts runs/exp/inputs --practice --replay docs/case_skills/train_responses.json
+python scripts/eval_case_skills.py --run runs/exp/replayed --texts runs/exp/inputs --drafts runs/exp/text_llm/valid/bare/predictions.json --out runs/exp/v8 --curve
+python scripts/diagnose_case_skills.py --run runs/exp/replayed --texts runs/exp/inputs --eval runs/exp/v8 --out runs/exp/growth
+```
+
+原实验先用 `--predict-only` 生成冻结的无技能和 RAG 输出，再用 `scripts/lock_case_skills.py` 根据八个完整版本的逐行验证 P@5 选出主方法。并列取较早的版本。锁文件记录训练状态、输入、草稿和源数据摘要。评估带 `--lock` 会核对摘要、最终程序和术语表。对比报告另列未见原文、无歧义、正文未显式包含两字及以上词表药名及三者交集。词表子串检测可能把普通词误判为药名。
 
 ### 训练对照的复现差异
 

@@ -10,6 +10,7 @@ from ..io import digest, directory_lock, read_json, save_json
 from .agent import MODEL, forecast, request
 from .benchmark import average, metric_rows
 from .counterexample import CORRECT, Counterexamples, breakdown, learn
+from .practice import PRACTISE, refine
 from .program import Notebook, parse_skills
 from .repair import REPAIR, TRANSFER, grade, prospective, revise
 from .revision import (
@@ -94,13 +95,15 @@ def propose(llm, packet, revised=False, gated=False, center=False, errors=False)
     return skills, result.raw
 
 
-def roll(batch, book, candidates, llm, n_drafts, rules=None, repairs=None):
+def roll(batch, book, candidates, llm, n_drafts, rules=None, repairs=None, practice=None):
     unique = {c.key: c for c in batch}
     items = list(unique.values())[:n_drafts]
     draft = llm.map(lambda c: forecast(llm, draft_question(c)), items)
     drafts = {c.key: pred for c, pred in zip(items, draft)}
     arms = [{} for _ in candidates] or [{}]
-    shadows = [{} for _ in repairs] if repairs else []
+    changes = (repairs or []) + (practice or [])
+    shadows = [{} for _ in changes]
+    boundary = len(repairs or [])
     for key, case in unique.items():
         if not candidates:
             arms[0][key] = drafts[key]
@@ -111,12 +114,13 @@ def roll(batch, book, candidates, llm, n_drafts, rules=None, repairs=None):
         for j, (skill, arm) in enumerate(zip(candidates, arms)):
             scores = book.scores(skill, obs)
             arm[key] = book.ranking(scores)
-            if j == 0 and repairs:
-                for card, shadow in zip(repairs, shadows):
+            if j == 0 and changes:
+                for card, shadow in zip(changes, shadows):
                     extra = book.scores(card, obs)
                     shadow[key] = book.ranking(scores + extra) if scores is not None and extra is not None else []
     return {"arms": arms, "drafts": drafts, "candidates": candidates,
-            **({"repairs": repairs, "shadows": shadows} if repairs is not None else {}),
+            **({"repairs": repairs, "shadows": shadows[:boundary]} if repairs is not None else {}),
+            **({"practice": practice, "attempts": shadows[boundary:]} if practice is not None else {}),
             **({"terminology": dict(rules)} if rules is not None else {}),
             "plan": [{"cid": c.cid, "key": c.key} for c in batch]}
 
@@ -139,9 +143,11 @@ def judge(batch, arms, drafted=None):
 
 
 def settings(rows, seed, cold, size, drafts, revised=False, gated=False, center=False,
-             errors=False, repair=False, transfer=False):
-    protocol = 7 if transfer else 6 if repair else 5 if errors else 4 if center else 3 if gated else 2 if revised else 1
+             errors=False, repair=False, transfer=False, practice=False):
+    flags = (True, revised, gated, center, errors, repair, transfer, practice)
+    protocol = max(i for i, enabled in enumerate(flags, 1) if enabled)
     return {"protocol": protocol, "seed": seed, "cold": cold, "size": size, "drafts": drafts,
+            **({"practice": digest(PRACTISE)} if practice else {}),
             **({"transfer": digest(TRANSFER)} if transfer else {}),
             **({"repair": digest(REPAIR)} if repair else {}),
             **({"errors": digest(CORRECT)} if errors else {}),
@@ -152,12 +158,13 @@ def settings(rows, seed, cold, size, drafts, revised=False, gated=False, center=
 
 
 def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=None,
-        revised=False, gated=False, center=False, errors=False, repair=False, transfer=False):
+        revised=False, gated=False, center=False, errors=False, repair=False, transfer=False, practice=False):
     groups = stream_order(rows, seed)
+    transfer = transfer or practice
     repair = repair or transfer
     center = center or errors or repair
     gated = gated or center
-    config = settings(rows, seed, cold, size, drafts, revised, gated, center, errors, repair, transfer)
+    config = settings(rows, seed, cold, size, drafts, revised, gated, center, errors, repair, transfer, practice)
     review = Review() if revised or gated else None
     book = (Counterexamples if errors or repair else Notebook)(rows[0].vocabulary)
     with directory_lock(out):
@@ -179,8 +186,10 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
             else:
                 candidates = state["next"]
                 active = live_rules(state) if gated else state.get("rules", {}) if revised else None
-                repairs = prospective(state) if repair and candidates else [] if repair else None
-                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch), active, repairs)
+                repairs = prospective(state) if repair else None
+                edits = prospective(state.get("practice", {})) if practice else None
+                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch),
+                                active, repairs, edits)
                 if gated:
                     rollouts["trials"] = trials(batch, book, rollouts, state.get("rules", {}))
                 save_json(rollout_path, rollouts)
@@ -188,6 +197,9 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
                 if repair:
                     paired = judge(batch, rollouts["arms"][:1] + rollouts["shadows"])[1]
                     chosen = grade(state, repairs, paired, len(batch))
+                if practice:
+                    results = judge(batch, rollouts["arms"][:1] + rollouts["attempts"])[1]
+                    better = grade(state.setdefault("practice", {}), edits, results, len(batch))
                 if gated:
                     assign(state, batch, rollouts["trials"])
             # The complete rollout is durable before scoring or updating evidence.
@@ -208,6 +220,7 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
             new, raw = [], ""
             log = {}
             repair_log = {}
+            exercise = {}
             if i + 1 < len(batches):
                 if review is not None:
                     rules = state.setdefault("rules", {})
@@ -222,11 +235,15 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
                 new, raw = propose(llm, packet, revised, gated, center, errors)
                 if repair and (new or incumbent):
                     repair_log = revise(state, llm, batch, rollouts, book, packet, paired, transfer)
+                if practice:
+                    exercise = refine(state, llm, chosen, batch, rollouts, paired, results)
             save_json(out / "reflections" / f"{i:03d}.json",
                       {"observed": packet, "response": raw, "curation": log,
+                       **({"practice": exercise} if practice else {}),
                        **({"correction": repair_log} if repair else {})})
             state["next"] = ([incumbent] if incumbent else []) + new
             info = {"step": len(book.seen), "rollout": digest(rollouts), "reveal": digest(revealed),
+                    **({"practised": better, "results": results} if practice else {}),
                     **({"repair": chosen, "paired": paired} if repair else {}),
                     "scores": scores, "winner": winner, "skill": incumbent, "proposed": len(new)}
             state["history"].append(info)

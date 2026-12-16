@@ -1,0 +1,277 @@
+{
+  "config": {
+    "center": "1b4c8efa616c15d41d57ae30a53ff15857b31b3161cb2fcc2f3ecc4f4d58f8ab",
+    "coach": "01000e6e08dc572cd7677dd679185229dc390bba767275ceff9021687c3141de",
+    "cold": 64,
+    "drafts": 32,
+    "inputs": "1cf136ad9250d7360a670c3ccb667d57735cb835f8fda013bcb5b0d03d1c1a76",
+    "model": "workbuddy-ai/deepseek-v4.1-flash",
+    "practice": "b775d78cbcf0bc60f472675d0d0187908f90cb08343ac3d9ce73d3894775fa57",
+    "prompt": "83a968045acbb0774df946a3c161b8d9d52db2002a198780f8b89d1946b6ee6b",
+    "protocol": 8,
+    "repair": "179aabf8d83cbfa7d5c138417e8c950e98c73bc17d6407dd7e048236a0687814",
+    "seed": 42,
+    "size": 2048,
+    "transfer": "596c58d325ad0522ccdd21acec42646a8e96ec23fd9e377f9991aba552791155",
+    "vocabulary": "39071fa5b8e12d006a1b5b6a1d8480f16e744195c84b4a2f6fc592f2a77bc4a2"
+  },
+  "curve": [
+    {
+      "active_edits": 0,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": false,
+      "pre_reveal": 0.259375,
+      "sdpr_validation": null,
+      "size": 64,
+      "step": 64,
+      "tie": 0,
+      "validation": null,
+      "win": 0,
+      "without_repair": 0.259375
+    },
+    {
+      "active_edits": 0,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": true,
+      "pre_reveal": 0.17548828125000002,
+      "sdpr_validation": 0.5578313253012048,
+      "size": 2048,
+      "step": 2112,
+      "tie": 0,
+      "validation": 0.3399311531841652,
+      "win": 0,
+      "without_repair": 0.1754883
+    },
+    {
+      "active_edits": 0,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": true,
+      "pre_reveal": 0.30224609375,
+      "sdpr_validation": 0.5356282271944922,
+      "size": 2048,
+      "step": 4160,
+      "tie": 0,
+      "validation": 0.34750430292598966,
+      "win": 0,
+      "without_repair": 0.3022461
+    },
+    {
+      "active_edits": 1,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": true,
+      "pre_reveal": 0.30966796875,
+      "sdpr_validation": 0.5640275387263339,
+      "size": 2048,
+      "step": 6208,
+      "tie": 0,
+      "validation": 0.3586919104991394,
+      "win": 0,
+      "without_repair": 0.309668
+    },
+    {
+      "active_edits": 2,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": false,
+      "pre_reveal": 0.3337890625,
+      "sdpr_validation": 0.5624784853700516,
+      "size": 2048,
+      "step": 8256,
+      "tie": 0,
+      "validation": 0.3614457831325301,
+      "win": 0,
+      "without_repair": 0.3337891
+    },
+    {
+      "active_edits": 3,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": true,
+      "pre_reveal": 0.33115234375,
+      "sdpr_validation": 0.5729776247848538,
+      "size": 2048,
+      "step": 10304,
+      "tie": 0,
+      "validation": 0.36454388984509467,
+      "win": 0,
+      "without_repair": 0.3311523
+    },
+    {
+      "active_edits": 6,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": true,
+      "pre_reveal": 0.309375,
+      "sdpr_validation": 0.5776247848537005,
+      "size": 2048,
+      "step": 12352,
+      "tie": 0,
+      "validation": 0.3674698795180723,
+      "win": 0,
+      "without_repair": 0.309375
+    },
+    {
+      "active_edits": 7,
+      "changes": 0,
+      "loss": 0,
+      "new_base_chosen": false,
+      "pre_reveal": 0.33603515625,
+      "sdpr_validation": 0.5790017211703959,
+      "size": 2048,
+      "step": 14400,
+      "tie": 0,
+      "validation": 0.3738382099827883,
+      "win": 0,
+      "without_repair": 0.3360352
+    },
+    {
+      "active_edits": 7,
+      "changes": 377,
+      "loss": 50,
+      "new_base_chosen": true,
+      "pre_reveal": 0.34697265625,
+      "sdpr_validation": 0.5790017211703959,
+      "size": 2048,
+      "step": 16448,
+      "tie": 258,
+      "validation": 0.37710843373493974,
+      "win": 69,
+      "without_repair": 0.3451172
+    },
+    {
+      "active_edits": 8,
+      "changes": 325,
+      "loss": 46,
+      "new_base_chosen": true,
+      "pre_reveal": 0.34707031250000003,
+      "sdpr_validation": 0.5726333907056799,
+      "size": 2048,
+      "step": 18496,
+      "tie": 225,
+      "validation": 0.380895008605852,
+      "win": 54,
+      "without_repair": 0.3462891
+    },
+    {
+      "active_edits": 8,
+      "changes": 1150,
+      "loss": 158,
+      "new_base_chosen": false,
+      "pre_reveal": 0.35595703125,
+      "sdpr_validation": 0.5755593803786575,
+      "size": 2048,
+      "step": 20544,
+      "tie": 755,
+      "validation": 0.38347676419965576,
+      "win": 237,
+      "without_repair": 0.3482422
+    },
+    {
+      "active_edits": 8,
+      "changes": 703,
+      "loss": 129,
+      "new_base_chosen": false,
+      "pre_reveal": 0.35590421139554085,
+      "sdpr_validation": 0.5734939759036144,
+      "size": 1211,
+      "step": 21755,
+      "tie": 440,
+      "validation": 0.38605851979345956,
+      "win": 134,
+      "without_repair": 0.3542527
+    }
+  ],
+  "drafted": 414,
+  "frozen": {
+    "cells": 263599,
+    "program": {
+      "center": true,
+      "evidence": "(C/(N+3.5)-P)*min(1,sqrt(N/8))",
+      "lesson": "全文片段率强回缩至背景再平方根折减重叠；草稿仅轻推，避免在落空例放大误报。",
+      "rank": "P+0.70*A/sqrt(W+1.8)+0.55*B/sqrt(Y+1)+0.09*D+0.035*R",
+      "repair": {
+        "center": true,
+        "errors": true,
+        "evidence": "(M-F)/(N+8)",
+        "lesson": "最简全文纠错：仅按支持度回缩漏报减误报，并以匹配量平方根折减全文增量。",
+        "rank": "tanh(0.14*A/sqrt(W+1))"
+      }
+    },
+    "reusable": 42737,
+    "rules": {
+      "五味子": {
+        "also": [
+          "人参"
+        ],
+        "keep": 0.5,
+        "why": "草稿同现高且真值共现存在，益气敛阴固定配对"
+      },
+      "人参": {
+        "also": [
+          "甘草"
+        ],
+        "keep": 0.5,
+        "why": "草稿同现与真值共现均高，经典配伍"
+      },
+      "大黄": {
+        "also": [
+          "栀子"
+        ],
+        "keep": 0.5,
+        "why": "同现5次且真值共现34，配对证据明确"
+      },
+      "桑白皮": {
+        "also": [
+          "桑",
+          "杏"
+        ],
+        "keep": 1,
+        "why": "桑白皮原样命中2次；与桑同现3次且真值共现69次，与杏同现3次且真值共现27次，词形包含和稳定关联"
+      },
+      "细辛": {
+        "also": [
+          "干姜",
+          "麻黄"
+        ],
+        "keep": 0.5,
+        "why": "与干姜真值共现22、与麻黄18，固定配伍明确"
+      },
+      "附子": {
+        "also": [
+          "干姜",
+          "麻黄"
+        ],
+        "keep": 0.5,
+        "why": "草稿同现与真值共现均高，回阳解表配伍"
+      },
+      "陈皮": {
+        "also": [
+          "甘草"
+        ],
+        "keep": 0.5,
+        "why": "同现20次于全库826次，真值共现138，固定配伍信号较强"
+      },
+      "黄芪": {
+        "also": [
+          "生姜"
+        ],
+        "keep": 0.5,
+        "why": "原样命中0次而全库32次，草稿信号不可靠；与生姜同现8次且真值共现2次，需谨慎转移"
+      }
+    },
+    "step": 21755
+  },
+  "online_row_p5": 0.31690186164100204,
+  "state_sha256": "8519a1b801fb99eb8f6dc6ee837d3e0ddb129efc721a3fba60ed7de72d761772",
+  "training": {
+    "adopted": 7,
+    "edits": 123,
+    "proposed": 33,
+    "refinements": 13,
+    "repairs": 18
+  }
+}

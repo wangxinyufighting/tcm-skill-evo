@@ -82,7 +82,7 @@ def test_blind_and_isolated():
 
 
 @pytest.mark.parametrize("variant", [{}, {"revised": True}, {"gated": True}, {"center": True}, {"errors": True},
-                                     {"repair": True}, {"transfer": True}])
+                                     {"repair": True}, {"transfer": True}, {"practice": True}])
 def test_resume_and_disk_guard(tmp_path, variant):
     out = tmp_path / "broken"
 
@@ -93,7 +93,7 @@ def test_resume_and_disk_guard(tmp_path, variant):
         def __getattr__(self, key):
             if key == "herbs":
                 artifacts = [read_json(p) for p in (out / "rollouts").glob("*.json")]
-                assert any(all(self.key in arm for arm in obj["arms"] + obj.get("shadows", []))
+                assert any(all(self.key in arm for arm in obj["arms"] + obj.get("shadows", []) + obj.get("attempts", []))
                            and self.cid in {p["cid"] for p in obj["plan"]} for obj in artifacts)
             return getattr(self.row, key)
 
@@ -108,7 +108,7 @@ def test_resume_and_disk_guard(tmp_path, variant):
     assert (out / "state.json").read_bytes() == (tmp_path / "clean/state.json").read_bytes()
     assert a.support == b.support
     assert all((a.counts(t) == b.counts(t)).all() for t in a.support)
-    if variant.get("repair") or variant.get("transfer"):
+    if variant.get("repair") or variant.get("transfer") or variant.get("practice"):
         assert a.events == b.events
         assert read_json(out / "rollouts/001.json")["shadows"]
     (out / "rollouts/000.json").write_text("{}")
@@ -206,3 +206,29 @@ def test_future_repair_admission_and_reversal():
     assert grade(state, [card], [base, {"row_p5": .1, "row_p20": .15}], 100) is None
     with pytest.raises(ValueError):
         grade(state, [{"evidence": "F"}], increase, 100)
+
+
+def test_offline_replay_bound_to_original_prompt(tmp_path):
+    import sqlite3
+
+    from tcm_evo.caseskills.replay import Replay, compact, request_key
+
+    path = tmp_path / "cache.sqlite"
+    messages = [{"role": "user", "content": "private text"}]
+    settings = {"task": "rank", "temperature": 0, "sample_key": "deterministic"}
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE responses (key TEXT, value TEXT)")
+    response = JSONResult({"rank": ["甲"]}, raw="raw transcript outside the schema")
+    db.execute("INSERT INTO responses VALUES (?,?)", (request_key(messages, **settings),
+                                                    canonical_json(response.to_dict())))
+    db.commit()
+    db.close()
+    out = tmp_path / "generated.json"
+    compact(path, out)
+    assert "private text" not in out.read_text(encoding="utf8")
+    assert "raw transcript" not in out.read_text(encoding="utf8")
+    llm = Replay(out)
+    assert llm.chat_json(messages, **settings).data == response.data
+    with pytest.raises(LLMTransportError):
+        llm.chat_json(messages + messages, **settings)
+    assert llm.usage_snapshot()["requests"] == 0

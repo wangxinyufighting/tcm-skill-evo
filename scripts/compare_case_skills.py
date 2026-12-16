@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -48,10 +49,16 @@ def compare(rows, rankings, audit, train, primary, repeats):
     head = [h for h, _ in Counter(h for c in train for h in c.herbs).most_common(20)]
     seen, ambiguous = set(audit["seen_text"]), set(audit["ambiguous"])
     known = {c.group for c in train}
+    names = re.compile("|".join(re.escape(h) for h in train[0].vocabulary if len(h) >= 2))
     subsets = {"all": list(range(len(rows))),
                "unambiguous": [i for i, c in enumerate(rows) if c.cid not in ambiguous],
                "novel_text": [i for i, c in enumerate(rows) if c.cid not in seen],
                "novel_symptoms": [i for i, c in enumerate(rows) if c.group not in known],
+               "no_herb_mention": [i for i, c in enumerate(rows) if not names.pattern or not names.search(c.text)],
+               "clean_novel": [i for i, c in enumerate(rows) if c.cid not in seen and c.cid not in ambiguous
+                               and (not names.pattern or not names.search(c.text))],
+               "short": [i for i, c in enumerate(rows) if len(c.text) < 9],
+               "long": [i for i, c in enumerate(rows) if len(c.text) >= 40],
                "single": [i for i, c in enumerate(rows) if len(c.cues) == 1],
                "multi": [i for i, c in enumerate(rows) if len(c.cues) > 1]}
     metrics, paired = {}, {}

@@ -1,0 +1,216 @@
+{
+  "bootstrap": {
+    "repeats": 10000,
+    "seed": 42,
+    "unit": "ordered symptom group"
+  },
+  "compare": [
+    "DeepSeek",
+    "RAG",
+    "LR",
+    "kNN10",
+    "kNN50",
+    "sym_lift",
+    "sym_shrink",
+    "popular",
+    "ID-bare",
+    "ID-RAG",
+    "SDPR-S1",
+    "SDPR-S2",
+    "SMGCN",
+    "SMGCN-42",
+    "SMGCN-BCE"
+  ],
+  "development": {
+    "v1": {
+      "run": "agent",
+      "scores": {
+        "row_p20": 0.20843373493975903,
+        "row_p5": 0.37521514629948366,
+        "sdpr_p20": 0.3003012048192771,
+        "sdpr_p5": 0.5598967297762478
+      },
+      "state_sha256": "beb30bf9ff0a2d9644355aae5410cdf3c884e356722a20cc92cfee229c31fd1b"
+    },
+    "v2": {
+      "run": "revised_replay",
+      "scores": {
+        "row_p20": 0.20352839931153185,
+        "row_p5": 0.35903614457831323,
+        "sdpr_p20": 0.30589500860585195,
+        "sdpr_p5": 0.5695352839931154
+      },
+      "state_sha256": "e9d4d09a7f3680d6142c859e14b95dbf0fe16a78a662439e97a06ff39027eca9"
+    },
+    "v3": {
+      "run": "gated",
+      "scores": {
+        "row_p20": 0.2004302925989673,
+        "row_p5": 0.3476764199655766,
+        "sdpr_p20": 0.29354561101549054,
+        "sdpr_p5": 0.5285714285714286
+      },
+      "state_sha256": "8c4af1c224b76fb3e50919e5ae007e745c4efe97c52e2ae8a37b9809f725eb73"
+    },
+    "v4": {
+      "run": "center",
+      "scores": {
+        "row_p20": 0.21028399311531842,
+        "row_p5": 0.37745266781411363,
+        "sdpr_p20": 0.3079173838209983,
+        "sdpr_p5": 0.5757314974182444
+      },
+      "state_sha256": "5b03f2c0fd1fb469c81373f47610c11096140125a4d2605df8dc5592468958a0"
+    },
+    "v5": {
+      "run": "errors",
+      "scores": {
+        "row_p20": 0.20361445783132529,
+        "row_p5": 0.3588640275387263,
+        "sdpr_p20": 0.29526678141135976,
+        "sdpr_p5": 0.5433734939759036
+      },
+      "state_sha256": "6ae63fd80411407ac4a628ca3e33e030043c6bd8c5f5ef5b27aae9d0a94001a8"
+    },
+    "v6": {
+      "run": "repair",
+      "scores": {
+        "row_p20": 0.21045611015490534,
+        "row_p5": 0.37779690189328746,
+        "sdpr_p20": 0.30817555938037866,
+        "sdpr_p5": 0.5741824440619622
+      },
+      "state_sha256": "3ff8437d1a258e823fbf75e31733b604cd01c6b9829261d80183c28ad9e58462"
+    },
+    "v7": {
+      "run": "transfer",
+      "scores": {
+        "row_p20": 0.21062822719449226,
+        "row_p5": 0.3783132530120482,
+        "sdpr_p20": 0.30800344234079174,
+        "sdpr_p5": 0.5729776247848538
+      },
+      "state_sha256": "4fe45d9a77a52c118c1c957c28d3bf819694e7b831e4ca50c7827db195ac538a"
+    },
+    "v8": {
+      "run": "practice",
+      "scores": {
+        "row_p20": 0.2110154905335628,
+        "row_p5": 0.38605851979345956,
+        "sdpr_p20": 0.30787435456110157,
+        "sdpr_p5": 0.5734939759036144
+      },
+      "state_sha256": "8519a1b801fb99eb8f6dc6ee837d3e0ddb129efc721a3fba60ed7de72d761772"
+    }
+  },
+  "graph_max_epochs": 2000,
+  "graph_selection": "Highest validation SDPR P@5 each 10 epochs. Patience 5 checks, 30 for SMGCN-42.",
+  "library": {
+    "cells": 263599,
+    "program": {
+      "center": true,
+      "evidence": "(C/(N+3.5)-P)*min(1,sqrt(N/8))",
+      "lesson": "全文片段率强回缩至背景再平方根折减重叠；草稿仅轻推，避免在落空例放大误报。",
+      "rank": "P+0.70*A/sqrt(W+1.8)+0.55*B/sqrt(Y+1)+0.09*D+0.035*R",
+      "repair": {
+        "center": true,
+        "errors": true,
+        "evidence": "(M-F)/(N+8)",
+        "lesson": "最简全文纠错：仅按支持度回缩漏报减误报，并以匹配量平方根折减全文增量。",
+        "rank": "tanh(0.14*A/sqrt(W+1))"
+      }
+    },
+    "reusable": 42737,
+    "rules": {
+      "五味子": {
+        "also": [
+          "人参"
+        ],
+        "keep": 0.5,
+        "why": "草稿同现高且真值共现存在，益气敛阴固定配对"
+      },
+      "人参": {
+        "also": [
+          "甘草"
+        ],
+        "keep": 0.5,
+        "why": "草稿同现与真值共现均高，经典配伍"
+      },
+      "大黄": {
+        "also": [
+          "栀子"
+        ],
+        "keep": 0.5,
+        "why": "同现5次且真值共现34，配对证据明确"
+      },
+      "桑白皮": {
+        "also": [
+          "桑",
+          "杏"
+        ],
+        "keep": 1,
+        "why": "桑白皮原样命中2次；与桑同现3次且真值共现69次，与杏同现3次且真值共现27次，词形包含和稳定关联"
+      },
+      "细辛": {
+        "also": [
+          "干姜",
+          "麻黄"
+        ],
+        "keep": 0.5,
+        "why": "与干姜真值共现22、与麻黄18，固定配伍明确"
+      },
+      "附子": {
+        "also": [
+          "干姜",
+          "麻黄"
+        ],
+        "keep": 0.5,
+        "why": "草稿同现与真值共现均高，回阳解表配伍"
+      },
+      "陈皮": {
+        "also": [
+          "甘草"
+        ],
+        "keep": 0.5,
+        "why": "同现20次于全库826次，真值共现138，固定配伍信号较强"
+      },
+      "黄芪": {
+        "also": [
+          "生姜"
+        ],
+        "keep": 0.5,
+        "why": "原样命中0次而全库32次，草稿信号不可靠；与生姜同现8次且真值共现2次，需谨慎转移"
+      }
+    },
+    "step": 21755
+  },
+  "method": "v8",
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "primary": "row_p5",
+  "run": "practice",
+  "secondary": [
+    "sdpr_p5",
+    "row_p20",
+    "sdpr_p20",
+    "row_tail5"
+  ],
+  "selection": "Highest validation row P@5 among full agents. Earlier version breaks a tie.",
+  "signal_sha256": {
+    "test": "3b9b576aefef5e7a1951249e5ed19576783c74bd836440e5d3b5aeaed72fc26b",
+    "train": "af8659f225946021a06cd504c08f8a043919ac21d543686e492d0490d7ab0538",
+    "valid": "03bdc7409cf3bf88018ac57ebbe6507342df5ed9cb8e4fc5dd6479313891c193"
+  },
+  "sources": {
+    "herb_mapping.txt": "2f557d0f435a9412e319b15af372043f8109fced14850315a3023c8a828b1fd9",
+    "herbs_contains.txt": "34916f76bdec5722bf58ad2b4140a0a8a2cd763af68ef7ad39af17fe1efa6477",
+    "pre_herbs.txt": "b36d812ecc1a1016d9acd49cfb54ed60d11b88e0af356374e9c2bf22fe62e2d9",
+    "pre_symptoms.txt": "634163e043c49eb3cbac8cc5df9b5ed368bc54701c7c3ce29088e75ac9d38f8e",
+    "prescriptions.txt": "601683370e04ea9a7d17804c041f3e8c58f9bd7be1bf1eeb970adec00dd4484a",
+    "sym_mapping.txt": "c729a3ed0ee699c0240053880b3cf1c55d574c4ff11601cfe6b4273e9380c319",
+    "symptom_contains.txt": "2271b2253cad73475f88603ead2388ae3d93c32b9fbde16d55db9c943d557a6f",
+    "test_id.txt": "7b93c20fdf0c8545a6aa845aac661032437d36477d66c20eef58894d164cf3e5",
+    "train_id.txt": "8ea6094312f063da2b978d13db8197bdf4a86b4bd310bded3480d2803b3cab07",
+    "valid_id.txt": "376afcc1c71b84e6cdb8a89036d52811c4d7bee48ba264debac0f28382b1c33c"
+  },
+  "test_bare_sha256": "f4fa9ef2e259401e201a9d88d4c03ac28ae0d57727bdfee104243d91542ab1fa"
+}

@@ -10,6 +10,7 @@ import _bootstrap  # noqa: F401
 from tcm_evo.caseskills.agent import MODEL, forecast, magpie
 from tcm_evo.caseskills.benchmark import DEFAULT_DATA, load, publish, queries
 from tcm_evo.caseskills.neighbors import TextIndex
+from tcm_evo.caseskills.replay import Replay
 from tcm_evo.io import digest, directory_lock, save_json
 
 
@@ -44,6 +45,7 @@ def main():
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--k", type=int, default=8)
     p.add_argument("--predict-only", action="store_true")
+    p.add_argument("--replay", type=Path, help="hash-keyed generated model responses")
     p.add_argument("--arms", nargs="+", choices=["bare", "rag"], default=["bare", "rag"])
     args = p.parse_args()
     rows = load(args.data, args.split, args.texts)
@@ -53,7 +55,7 @@ def main():
     train = load(args.data, "train", args.texts) if "rag" in args.arms else []
     index = TextIndex(train) if train and args.texts else build_index(train)
     with directory_lock(args.out):
-        client = magpie(args.out / "cache.sqlite", args.workers)
+        client = Replay(args.replay) if args.replay else magpie(args.out / "cache.sqlite", args.workers)
         try:
             for arm in args.arms:
                 def predict(key, arm=arm):
