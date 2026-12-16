@@ -6,6 +6,7 @@
 
 | 研究问题 | 数据和记录 |
 |---|---|
+| 具体案例和成败统计对改写技能各有什么用？ | [四组反馈和高低频命中拆解](docs/case_skills/feedback/README.md) |
 | 智能体能否保留实测有效的操作，学会何时例外？ | [五组 PTM 与 SDPR 对照、区间和反例](docs/case_skills/procedure/README.md) · [离线重放](docs/case_skills/procedure/reproduce.md) |
 | 如何练习同一主治对应不同方的情形？ | [按完整方留出训练实例](docs/case_skills/repeat/README.md) |
 | 多条线索在一个病例中共同出现时，如何利用这种证据？ | [共同匹配的收益与同文偏差](docs/case_skills/moments/README.md) |
