@@ -43,12 +43,29 @@ def paired_ci(groups, delta, *, repeats=10000, seed=42):
     return np.percentile(np.concatenate(means), [2.5, 97.5], axis=0).T
 
 
+def exposure(rows, predicted, positions):
+    """Count selections and correct top-five slots by training frequency, keeping OOV separate."""
+    spans = (("1-20", 20), ("21-50", 50), ("51-100", 100), ("101-250", 250), ("251-753", 753))
+    buckets = {h: next(name for name, end in spans if i <= end) for h, i in positions.items()}
+    stats = {name: {"slots": 0, "hits": 0} for name in [s[0] for s in spans]+["unseen"]}
+    for c in rows:
+        actual = set(c.herbs)
+        for h in predicted[c.key][:5]:
+            record = stats[buckets.get(h, "unseen")]
+            record["slots"] += 1
+            record["hits"] += int(h in actual)
+    return stats
+
+
 def compare(rows, rankings, audit, train, primary, repeats):
     if any(c.split != "train" for c in train):
         raise ValueError("head and seen inputs must be defined from training rows")
-    head = [h for h, _ in Counter(h for c in train for h in c.herbs).most_common(20)]
+    freq = Counter(h for c in train for h in c.herbs)
+    positions = {h: i for i, (h, _) in enumerate(freq.most_common(), 1)}
+    head = [h for h in positions if positions[h] <= 20]
     seen, ambiguous = set(audit["seen_text"]), set(audit["ambiguous"])
     known = {c.group for c in train}
+    n_refs = Counter(c.group for c in rows)
     names = re.compile("|".join(re.escape(h) for h in train[0].vocabulary if len(h) >= 2))
     subsets = {"all": list(range(len(rows))),
                "unambiguous": [i for i, c in enumerate(rows) if c.cid not in ambiguous],
@@ -59,11 +76,14 @@ def compare(rows, rankings, audit, train, primary, repeats):
                                and (not names.pattern or not names.search(c.text))],
                "short": [i for i, c in enumerate(rows) if len(c.text) < 9],
                "long": [i for i, c in enumerate(rows) if len(c.text) >= 40],
+               "one_ref": [i for i, c in enumerate(rows) if n_refs[c.group] == 1],
+               "many_refs": [i for i, c in enumerate(rows) if n_refs[c.group] >= 10],
                "single": [i for i, c in enumerate(rows) if len(c.cues) == 1],
                "multi": [i for i, c in enumerate(rows) if len(c.cues) > 1]}
-    metrics, paired = {}, {}
+    metrics, paired, bands = {}, {}, {}
     for name, rank in rankings.items():
         scores = metric_rows(rows, rank, head=head, extended=True)
+        bands[name] = exposure(rows, rank, positions)
         metrics[name] = {sub: average([scores[i] for i in ids]) for sub, ids in subsets.items() if ids}
         paired[name] = np.array([[score[k] for k in ENDPOINTS] for score in scores])
     keys = [c.group for c in rows]
@@ -73,7 +93,7 @@ def compare(rows, rankings, audit, train, primary, repeats):
     results = {name: {k: {"delta": metrics[primary]["all"][k] - metrics[name]["all"][k],
                           "ci95": intervals[i*len(ENDPOINTS) + j].tolist()} for j, k in enumerate(ENDPOINTS)}
                for i, name in enumerate(others)}
-    return {"split": rows[0].split, "primary": primary, "n_groups": len(set(keys)), "bootstrap": repeats,
+    return {"bands": bands, "split": rows[0].split, "primary": primary, "n_groups": len(set(keys)), "bootstrap": repeats,
             "n": {name: len(ids) for name, ids in subsets.items()}, "metrics": metrics, "differences": results}
 
 
@@ -97,6 +117,22 @@ def report(summary):
     return "\n".join(lines) + "\n"
 
 
+def compare_files(data, texts, partition, paths, primary, repeats, out):
+    audit = read_json(texts / "audit.json")
+    for split in ("train", partition):
+        path = data / f"{split}_id.txt"
+        if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != audit["sha256"][path.name]:
+            raise ValueError("SDPR source changed since alignment")
+    rows = load(data, partition, texts)
+    rankings = {name: match(path, rows) for name, path in paths.items()}
+    train = load(data, "train", texts)
+    summary = compare(rows, rankings, audit[partition], train, primary, repeats)
+    summary["sha256"] = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
+    save_json(out / "comparison.json", summary)
+    atomic_text(out / "comparison.md", report(summary))
+    return summary
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, default=DEFAULT_DATA)
@@ -110,18 +146,7 @@ def main():
     paths = {k: Path(v) / "predictions.json" for k, v in (s.split("=", 1) for s in args.arm)}
     if len(paths) != len(args.arm) or len(paths) < 2 or args.primary not in paths:
         p.error("use unique arm names, include the primary and one or more comparisons")
-    audit = read_json(args.texts / "audit.json")
-    for split in ("train", args.split):
-        path = args.data / f"{split}_id.txt"
-        if hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != audit["sha256"][path.name]:
-            raise ValueError("SDPR source changed since alignment")
-    rows = load(args.data, args.split, args.texts)
-    rankings = {name: match(path, rows) for name, path in paths.items()}
-    train = load(args.data, "train", args.texts)
-    summary = compare(rows, rankings, audit[args.split], train, args.primary, args.bootstrap)
-    summary["sha256"] = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
-    save_json(args.out / "comparison.json", summary)
-    atomic_text(args.out / "comparison.md", report(summary))
+    summary = compare_files(args.data, args.texts, args.split, paths, args.primary, args.bootstrap, args.out)
     print(report(summary))
 
 

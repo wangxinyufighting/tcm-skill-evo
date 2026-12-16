@@ -19,7 +19,7 @@ ACTIONS = set("PABXQWYJDR")
 
 
 @lru_cache(maxsize=256)
-def expression(source, signals, errors=False):
+def expression(source, signals, errors=False, context=False):
     """Compile a small arithmetic tree to closures. No eval, calls to Python or indexing."""
     if not isinstance(source, str) or len(source) > 350:
         raise ValueError("invalid length")
@@ -31,6 +31,8 @@ def expression(source, signals, errors=False):
         if isinstance(node, ast.Constant) and type(node.value) in (int, float) and abs(node.value) <= 10000:
             return lambda _: float(node.value)
         available = SIGNALS | set("MFUV") if errors else SIGNALS
+        if context:
+            available = available | {"Z"}
         if isinstance(node, ast.Name) and node.id in (available if signals else ACTIONS):
             return operator.itemgetter(node.id)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
@@ -49,7 +51,7 @@ def expression(source, signals, errors=False):
     return parse(tree.body)
 
 
-def parse_skills(result, *, errors=False, repair=False):
+def parse_skills(result, *, errors=False, repair=False, context=False):
     valid = []
     if not result.ok or not isinstance(result.data.get("skills"), list):
         return valid
@@ -58,9 +60,10 @@ def parse_skills(result, *, errors=False, repair=False):
             card = {k: obj[k] for k in ("lesson", "evidence", "rank")}
             if not all(isinstance(s, str) and 0 < len(s) <= 350 for s in card.values()):
                 continue
-            expression(card["evidence"], True, errors)
+            expression(card["evidence"], True, errors, context)
             expression(card["rank"], False)
-            if not any(c in card["evidence"] for c in ("MF" if repair else "C")):
+            required = "Z" if context else "MF" if repair else "C"
+            if not any(c in card["evidence"] for c in required):
                 continue
             if not any(c in card["rank"] for c in "ABXQWY"):
                 continue
@@ -145,13 +148,16 @@ class Notebook:
         prior = signals["P"]
         with np.errstate(all="ignore"):
             errors = skill.get("errors", False)
-            fn = expression(skill["evidence"], True, errors)
+            context = skill.get("context", False)
+            fn = expression(skill["evidence"], True, errors, context)
             e = np.broadcast_to(fn(signals), signals["C"].shape)
             if skill.get("center"):
                 # Null intervention: same support, type, length, and prior, zero association.
                 null = {**signals, "C": signals["N"] * prior}
                 if errors:
                     null.update(M=signals["N"] * signals["U"], F=signals["N"] * signals["V"])
+                if context:
+                    null["Z"] = 0.
                 e = e - fn(null)
             if not np.isfinite(e).all():
                 return None

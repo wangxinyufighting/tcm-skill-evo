@@ -232,3 +232,168 @@ def test_offline_replay_bound_to_original_prompt(tmp_path):
     with pytest.raises(LLMTransportError):
         llm.chat_json(messages + messages, **settings)
     assert llm.usage_snapshot()["requests"] == 0
+
+
+def test_reference_strata_and_prediction_key_validation(tmp_path):
+    from compare_case_skills import compare, match
+
+    from tcm_evo.caseskills.benchmark import publish
+
+    rows = [replace(c, split="test", cid=f"t{c.cid}") for c in samples()[:10]]
+    rows.append(replace(samples()[-1], split="test", cid="t10", cues=("异",)))
+    ids = [replace(r, text="") for r in rows]
+    publish(tmp_path, ids, {r.key: ["甲", "丁"] for r in ids}, score=False)
+    aligned = match(tmp_path / "predictions.json", rows)
+    invalid = [replace(rows[0], cid="unknown")] + rows[1:]
+    with pytest.raises(ValueError, match="alignment"):
+        match(tmp_path / "predictions.json", invalid)
+    audit = {"seen_text": ["t1"], "ambiguous": ["t2"]}
+    summary = compare(rows, {"primary": aligned, "same": aligned}, audit, samples(), "primary", 100)
+    assert summary["n"]["one_ref"] == 1
+    assert summary["n"]["many_refs"] == 10
+    assert summary["n"]["clean_novel"] == 9
+    assert summary["differences"]["same"]["row_p5"]["ci95"] == [0., 0.]
+    assert summary["metrics"]["primary"]["many_refs"]["sdpr_p5"] == .4
+
+
+def test_graph_report_requires_finished_selection(tmp_path):
+    from report_case_skills import graph_check
+
+    from tcm_evo.io import save_json
+
+    history = [{"epoch": 10, "sdpr_p5": .4}, {"epoch": 20, "sdpr_p5": .25}]
+    save_json(tmp_path / "selection.json", {"epoch": 10, "history": history})
+    with pytest.raises(ValueError):
+        graph_check(tmp_path, 5, 100)
+    assert graph_check(tmp_path, 1, 100)["selected"] == 10
+    save_json(tmp_path / "selection.json", {"epoch": 20, "history": history})
+    with pytest.raises(ValueError):
+        graph_check(tmp_path, 1, 20)
+
+
+def test_contrast_excludes_self_and_unrevealed_support():
+    from tcm_evo.caseskills.contrast import ContrastBook, predict
+
+    cases = [Record(str(i), "train", ("词",), str(i % 2), VOCAB,
+                    ("甲" if i % 2 else "乙")+str(i)) for i in range(64)]
+    book = ContrastBook(VOCAB)
+    for c in cases:
+        book.observe(c, c.herbs, prediction=[], revealed=True)
+    with pytest.raises(ValueError):
+        book.prepare(cases[:-1])
+    with pytest.raises(ValueError):
+        book.prepare([replace(c, split="valid") for c in cases])
+    book.prepare(cases)
+    import numpy as np
+    query = replace(cases[0], cid="novel", split="forward")
+    obs = book.evidence(query)
+    # A cue's own support must be removed from the conditional and population means.
+    # Disjoint other cues still contribute a negative contrast against the population.
+    assert obs[0]["Z"][obs[3].index("T乙")][0] > 0
+    assert np.isfinite(obs[0]["Z"]).all()
+    with pytest.raises(ValueError):
+        book.evidence(cases[0])
+    base = {**SKILL, "center": True}
+    source = {"plan": [{"key": query.key, "cid": query.cid}], "candidates": [base],
+              "arms": [{query.key: book.execute(base, obs)}], "drafts": {}, "terminology": {}}
+    test = {"evidence": "(M-F-0.1*Z)/(N+8)", "rank": "0.1*A", "errors": True,
+            "context": True, "center": True}
+    assert canonical_json(predict([query], source, book, [test])) == canonical_json(
+        predict([replace(query, target="8 9")], source, book, [test]))
+
+
+@pytest.mark.parametrize("typed", [True, False])
+def test_contrast_forward_order_guard_and_resume(tmp_path, typed):
+    from forward_case_skills import partition
+
+    from tcm_evo.caseskills.contrast import run as study
+
+    class SimContrast(Sim):
+        def chat_json(self, messages, **kwargs):
+            if kwargs["task"] == "contrast":
+                card = {"lesson": "contrast", "evidence": "(M-F-Z)/(N+8)", "rank": "0.1*A",
+                        "gain": .1, "power": .5}
+                return JSONResult({"skills": [card]})
+            return super().chat_json(messages, **kwargs)
+
+    src, dest = tmp_path / "original", tmp_path / "study"
+    rows = [Record(str(i), "train", ("咳",), str(i % 2), VOCAB, "咳"+str(i)) for i in range(32)]
+    run(rows, src, Sim(), size=4, cold=4, practice=True)
+    prefix, future = partition(rows, cut=6, size=4, cold=4)
+    assert len(prefix) == 24 and len(future) == 8
+
+    class Guard:
+        def __init__(self, record):
+            self.record = record
+
+        def __getattr__(self, attr):
+            if attr == "herbs":
+                artifacts = [read_json(p) for p in (dest / "rollouts").glob("*.json")]
+                assert any(self.cid in {r["cid"] for r in obj["plan"]} and
+                           all(self.key in a for a in obj["arms"] + obj["shadows"]) for obj in artifacts)
+            return getattr(self.record, attr)
+
+    cfg = {"size": 4, "cold": 4, "start": 1, "typed": typed}
+    protected = [Guard(c) for c in prefix]
+    study(protected, src, dest, SimContrast(), stop=3, **cfg)
+    resumed, _ = study(protected, src, dest, SimContrast(), **cfg)
+    clean, _ = study(prefix, src, tmp_path / "independent", SimContrast(), **cfg)
+    assert resumed == clean
+    assert read_json(dest / "rollouts/003.json")["shadows"]
+    with pytest.raises(ValueError):
+        study(prefix+future, src, dest, SimContrast(), **cfg)
+    (dest / "rollouts/003.json").write_text("{}")
+    with pytest.raises(ValueError, match="artifact"):
+        study(prefix, src, dest, None, replay=True, **cfg)
+
+
+def test_swap_guards_and_transfer(tmp_path):
+    from tcm_evo.caseskills import swaps
+    from tcm_evo.io import save_json
+
+    class Select(Sim):
+        def chat_json(self, messages, **kwargs):
+            return JSONResult({"skills": [{"id": 0, "lesson": "test"}]})
+
+    src = tmp_path / "simulated"
+    output = tmp_path / "interrupted"
+    vocab = tuple(f"词{i}" for i in range(32))
+    rows = [Record(str(i), "train", ("重复",), "30", vocab, f"同证{i}") for i in range(50)]
+    # Preserve 20 frequent filler words and offer a new candidate after the first block.
+    rows[:10] = [replace(c, target=" ".join(map(str, range(20)))) for c in rows[:10]]
+    order = list(vocab[:5]) + [vocab[30]] + list(vocab[6:20])
+    for i in range(5):
+        part = rows[i*10:i*10+10]
+        save_json(src / "rollouts" / f"{i:03d}.json",
+                  {"plan": [{"cid": c.cid, "key": c.key} for c in part],
+                   "arms": [{c.key: order for c in part}]})
+
+    class Guard:
+        def __init__(self, row):
+            self.row = row
+
+        def __getattr__(self, key):
+            if key == "herbs":
+                file = output / "rollouts" / f"{int(self.row.cid)//10:03d}.json"
+                obj = read_json(file)
+                assert self.row.key in obj["deployed"] and self.row.key in obj["choices"]
+            return getattr(self.row, key)
+
+    cfg = {"cold": 10, "size": 10, "start": 1}
+    protected = [Guard(c) for c in rows]
+    swaps.run(protected, src, output, Select(), stop=3, **cfg)
+    resume, head = swaps.run(protected, src, output, Select(), **cfg)
+    full, _ = swaps.run(rows, src, tmp_path / "full", Select(), **cfg)
+    assert resume == full
+    with pytest.raises(ValueError):
+        swaps.run([replace(rows[0], split="test")], src, output, None, **cfg)
+    condition = ("6-7", vocab[30], "不限", "*")
+    rules = {"bid": {"when": list(condition), "n": 10, "wins": 4, "losses": 1}}
+    a = replace(rows[0], split="forward", cid="new")
+    b = replace(a, target="3 4")
+    rank = {a.key: order}
+    left = swaps.plan([a], rank, head-{vocab[30]}, rules)
+    right = swaps.plan([b], rank, head-{vocab[30]}, rules)
+    assert left == right
+    result = left["deployed"][a.key]
+    assert result[4] == vocab[30] and set(result) == set(order)
