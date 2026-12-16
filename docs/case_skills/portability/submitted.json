@@ -1,0 +1,28 @@
+{
+  "plan": "ce33d211fe590aaa93af979e0b5c1d263cee14084b582e33e0c2d8f15571dda5",
+  "policy": "e193010866ef0884fbd805237f1b99d9dd9309a7278b8fdfe1663b5e2d5d7a9c",
+  "rankings": {
+    "DeepSeek": "a4e548383323e7ce4e330cacc665235314c2f8e5541040e9313fdf6ccdfcdf37",
+    "LR_plus": "4b6f10622d43baecf52adf6556838664c44a0e184793de2ce5c749c481f50327",
+    "MLkNN_plus": "2127287a5550ae87ae34d6052e2517d7a6306e83bf715adf84c57701e13f527b",
+    "RAG": "f5bde9ebc936dce81eef9e2fbf15c4d3691d5306a78935c94496b67aa578178e",
+    "kNN50_plus": "05588fbbe77a44f8252bcf60b723c76b1f93db927adfea22b2266b7c68462e52",
+    "original_agent": "46cb43573809438be1912c283f98973f2bdc5941ee72f4d33c59e7ffeb37abd9",
+    "original_examples": "dd8ca550de2fa3ec49c190e7a6bbcb2fd0458cf2b4dca56b47c9ebc0258740f5",
+    "original_first": "530b7280519a3f163e39e62265d07e2da6cbbd69a844d5e56bee7414251e58db",
+    "original_grid": "01da3dbc47c8e0805681340084b3d08f67fa65f59145bba177107a0924fe2409",
+    "original_hidden": "dd8ca550de2fa3ec49c190e7a6bbcb2fd0458cf2b4dca56b47c9ebc0258740f5",
+    "original_offer": "7e8c88327f63bcfaf3807b73493e97de38ff77f0c14ad6e43761a2f0c8a46ea3",
+    "original_table": "b37ae67401820ec28d737698848c2c098775bc636f4e91ac6505fcf66763f65a",
+    "original_uniform": "01da3dbc47c8e0805681340084b3d08f67fa65f59145bba177107a0924fe2409",
+    "pooled_agent": "fbccfdf31817edf3c936080721f88c40abfed961631667f43aaf8fd9f9569fe6",
+    "pooled_examples": "fb413ab304dca0e815b6c36f3e8690588f09e71d8c2c5d65f4ae490b336ab469",
+    "pooled_first": "0a23b9bfe5452db0179f8c09cfc455522c017458e65bc5580447c854145e71d0",
+    "pooled_grid": "f61b95ac0e3da834c609c1586c97ffce62e80b4bf43a13ff19f85cbbd7e9ac7c",
+    "pooled_hidden": "fb413ab304dca0e815b6c36f3e8690588f09e71d8c2c5d65f4ae490b336ab469",
+    "pooled_offer": "9a47da42811c614cdb017ef236c872ed2d21a5c698da33acb3112d04233cabf8",
+    "pooled_table": "4d74b1e1dd5fc1131e8d191d54dd3e38c8ba9858ba8ee36bcba0618e1b438d82",
+    "pooled_uniform": "f61b95ac0e3da834c609c1586c97ffce62e80b4bf43a13ff19f85cbbd7e9ac7c",
+    "reader": "98010c4b440b731512b21fabf1b4e35ab5102c6d07f77cdd8a78c41b8338499b"
+  }
+}

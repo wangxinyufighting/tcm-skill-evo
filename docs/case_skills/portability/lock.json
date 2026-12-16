@@ -1,0 +1,186 @@
+{
+  "books": {
+    "original": {
+      "hashes": {
+        "cross": "20d73c318a2ebfb007740ac0fd841c570318a482da6b9085151eb2affdbbf29b",
+        "cross_mass": "ca57acdb464a4a06b24134db9a1aa65dbc4a5eb81c4d76e83bff899af19b713d",
+        "direct": "2227086b670358d1b1b68dfd4e156e8e3cc0c843bae2dcff01b825a4eebbb73e",
+        "distant": "677df47cc558df0043bcd7e54b565a5a62e11a314c15c735110eefbb0fd7969a",
+        "distant_width": "4979558aee46f2ac9e6211dcc21c4331aa7d70b98f1bef4972f15c5829ef4912",
+        "edge": "6cd9ba4374a3bea05d7dc3963473d2341465e0c59744b5b740d503098b6e8d06",
+        "edge_width": "8b20ec05c0a3ae279300c633df217880013ea4f645b69afd2871868751306270",
+        "extra": "01d8b68b74f150a510bf4987712757ebbfda20db2cf6b39f1d2ec1ec82a5cb0a",
+        "id": "02625143aa240b54c86171d04a3dbcdc24461435a30849808e54f013429684a6",
+        "invalid": "ec1a54f91bce367d9639e38454f11feabf31fdc1f53624da49fdd52bd88e7996",
+        "letter": "f6e91953c5520bb010d811c341a3742a684f17fef3bee1343eeb91c823484d63",
+        "letter_width": "b7ad9f3a601f4fa91c8e6461bf8ff892a3bfc8a4bb5a6f5cb204a2c8e4000a98",
+        "link": "64107d9a0dbcd0356893f77b6e0ff1cffbc1ebf62ce8c877b67946c66d95b2b7",
+        "link_width": "5208755fd35fd7a09f7cf59d35b08b04610e8c2b57b11e1ff5e19576d366cf14",
+        "long1": "4c4e9df325e1a76ce2a25ffd407859dc2ee5f61b033ee24b48172e8a08a49bda",
+        "long1_mass": "ed1d44dfb6594ace41d6296b2f5e6c147fa01bb725d19252bbabf672dc467868",
+        "long2": "4f1966b93ae09de88046802a9d0940286b4cf9e1803838479d5c770a5a030c2d",
+        "long2_mass": "3e21532c8aa6909147836f47c8176b5a21bff82fd576c9a3f0adf1f7c6c756a3",
+        "long3": "61e1cc792a9543344991da1f142f54198fe4044ca7436914c6339fbde229123d",
+        "long3_mass": "d7ef6db22b800e531c0ef5f232e8b97303291cd1907c77f242414b2a8931da47",
+        "long4": "eaa61530229815a40c1299e6ead235485d8944e4bb9cf51700b4b26683bf763b",
+        "long4_mass": "4b5addadf1a717d161f313f8717725193e531c193a3195561c3a68d75a782063",
+        "long6": "638d28697626d332fc0a1f763bcf36e2b6348b609ea9b699e4209b95b83e9f10",
+        "long6_mass": "e22be6858190eedf366893cbe053e74f4401e9f7645d381881860b567852ebd4",
+        "near1": "a74c6337afeebfa3bbecd95618b7b41b6fac1df3c18e88dca6418daad33f35f8",
+        "near1_mass": "01c2f46f81e34f41ecd514d0b24182d81b806a69a166890af5946b5114530ee9",
+        "near2": "863f1c4ed1c52dcc34c4285b21ced32517e7b369e7056f455fcf41be6e61b90e",
+        "near2_mass": "3c2e9741c282e7af3cb4fab49fedb28bfbb8d948a6781c94c2a27dfdfa5f086a",
+        "near3": "929f84d1a5d9872a0b4dbb4180a9d5a537de598977198a125bfb190fc179eea4",
+        "near3_mass": "08fc1edaad4ffbdeb0b5b4d4ee97672444d23486edbdc4e5186b11b59e95803d",
+        "near4": "8aa5e5644fde5a70423bac174e5ccecb921b89a0fcf05c9d40cf982fb740e207",
+        "near4_mass": "37b0581fc34a8b34ef51da8ec34285d3822c7c775a501f4a6313ec84688c5282",
+        "near6": "b8eb82ec3966eef1fb51b9fccef0f672b602e604e9191cd0e92e697353f62c5e",
+        "near6_mass": "e8a610534bb3c272dbfa9c2058434ce5d376df34778ace5e587ed33ddfc5b5c5",
+        "prior": "d45821ddb9e3d3b2efd512029302f4a4fd8f727ae190300cf737d64d055093d3",
+        "score": "03d13cdb458f375f2ba66c7c160778d8ba8941cf057c3fe4f5eb55b65ef2b847",
+        "seam": "b60935a1a51806a1342f1e6906e974709126ed87f32f1b721fd6ff07bc425ecb",
+        "seam_width": "beee4d2666ac9ec23d67e41e856b400979f9cbd62e0d1a1c54b14c241ced9e8b",
+        "shape": "da0b0d5a67c7ec7302f7c4fa5e0527d6a08056e3ce9ada1f4da1b3503e50462e",
+        "shape_width": "e9a52007232f278c294934892715f8316cd3f9ce954e1d1dc44c9af5f4f8c6cd",
+        "span1": "ef8d78f3cc8b091fa6108b2aa947370e9de540b922c9aeeaab70e9114748c7e6",
+        "span1_mass": "3023d16ca7bc1e1ddfd272a604357d98750792451609f68c7c4007c7fbc7b863",
+        "span2": "6b845e96a4f8953ae3751b30f02ed3b12b730a09cb1967e8eb369c1a1e5df1a5",
+        "span2_mass": "80e3b73565c41c7839ae75e4818959a7696e7a5060f4c4968122d9aebb447881",
+        "span3": "8cd4c181d3463d124ab8552c717bef5919a2fb115d98c9f69d0e2d32fbbc68c8",
+        "span3_mass": "802006a4ebfdd79634fc377a3513247ca6fc4d8e6a752d6944cd08582f4913e5",
+        "span4": "1d8c9737745da41148a13b5a20caa1df15b913fa69fe40fecb329b7d24f4da30",
+        "span4_mass": "1450e779e70b9ed65d7e1aace73d4845c22931807e4e749b25d03764bce9fa5a",
+        "span6": "339a1f4b8a5a8dd2c9621701f9f17e2ce42f941a558dabca2611cd5deac97215",
+        "span6_mass": "227fe5491de5c17897bd86b14fd37e3137110f70e177c4c1730189436acfd814"
+      },
+      "inputs": "ce33d211fe590aaa93af979e0b5c1d263cee14084b582e33e0c2d8f15571dda5",
+      "invalid": 0,
+      "train": 21755
+    },
+    "pooled": {
+      "hashes": {
+        "cross": "84f37035ba6bc4f8793e310186ac8cb74886782e00ee08401a1d99e8620fcea3",
+        "cross_mass": "02cb9373dd7e283be99e2b6bb85346828fbce7a34d358fb944f9af67dabe37e4",
+        "direct": "b146310296ccbb2af687ead185605277a760ed4ae465c7b83779d79d6ab31b79",
+        "distant": "97ecd1cced41037bcd07a893ca9d97d9837c149ebab73796c027d4ee6a8febfd",
+        "distant_width": "f4206ab59a99b58048fc76b62247f3b2e2d670c6484b5481025422c7792db29a",
+        "edge": "458aad115e6a82437e0ac248fe2124eac1cb9241c2cfb070d10cf92ea0ec815c",
+        "edge_width": "fa79f745603ce1f4cd0e8342a3801fd27b8944bdbbd98553805cbecdcc3ff64c",
+        "extra": "d06145201d0ce67c36540d37fc468e7fa3e48976316be53620604874bfb7308b",
+        "id": "538087c214fc54449520433a7794d3b031e17140f3f387804d356986d59067a9",
+        "invalid": "ec1a54f91bce367d9639e38454f11feabf31fdc1f53624da49fdd52bd88e7996",
+        "letter": "578f5c637d2f6ee08a6ebd1abe6174da32d204f398e7d10330bd649a47307c5f",
+        "letter_width": "2e5cf0b64a53a02cc971c39ba4d7d6729429c1df2b92f3d6a7349390ca4ce01e",
+        "link": "4c4255bd4f36387fc1e80f592799e2eeb958be715a2c488d4b07036c19b5a0e1",
+        "link_width": "0d156d31d917f558fae9c560009759a75f6b1807b187344a9cc2773e27eeece2",
+        "long1": "7e550f29330872535eb8f95bea7e22125cfcc0349307c09ac76c05e5decc65fe",
+        "long1_mass": "939abc529936ac004ac91938a2c5f475376e487a59fea57c8d244aa3c12520d6",
+        "long2": "0cf622ee5d677e0c7faf3b9b75eec292fcd42d1148bc78b3423b6fe4f152c1a5",
+        "long2_mass": "b450c2616c34338dda43b132bed2b7deb5c935657d6493de46c0fb2bfccc2c26",
+        "long3": "021f4e312a5897f7e7d795ed8967cb0a9edb76ef143bf10650ce957a3b9977ef",
+        "long3_mass": "014eae65705e22d5673fbafa9843f1d5b5f236b50f35d693a8cbf94dfd0efdd3",
+        "long4": "a1e5dc4a3c78d7259f61d9bb55abe8c9df58644471869b5e8bff13a5c361dcf3",
+        "long4_mass": "888d2e0c6ad23a28f12c785f27a3c9e3f94abe41588d7f7c1c9527c9e44d94fe",
+        "long6": "c6514c59382ca2648d94e3b867ecbb2d61a12797bc519df49f8e8ae6f58ca9ff",
+        "long6_mass": "37f34e1ecc917f1e17269b975c921a388b92a43b48a5182d19696565e1e4da97",
+        "near1": "f2d66ed1ec1b293f1a2f75717d76cfa1e4e51b5130f28e3154d6e81fb81932bd",
+        "near1_mass": "45ca9200b7b86e3889e48cdcae82f4f9234b62ade76568464814d9764a17cbad",
+        "near2": "d73604ca3eb5a6635cad410ba53a74942fa036a1c3036c84d33a51be47eaf40b",
+        "near2_mass": "2b3c3fa1b6fd81c7cab15003015a46ba26d5c6eba91d98ce1371a017c9089013",
+        "near3": "d9fd56baac1a71fa698889de2ac506ab8a83a644b0e21b7a3cbd5b862ffa5f21",
+        "near3_mass": "c3d9e177b06395c647c41bee5b7818c08df724ebd2f554592b4f4733e937362b",
+        "near4": "a66b02a3a2ee54307df01796df78497f85e58d6b7b450cf38c80c2ad45c391b2",
+        "near4_mass": "ccf7c8f9d59bb1c03773d6eafc2bbdde00ecccd9d0b9f808d25cd8bb80797dfa",
+        "near6": "cedbcf4299921a9cce55b2e201577ec918394fef5d4ea4b92cbc105d710151c3",
+        "near6_mass": "ac6afba0847a751df962a618b13ff2d5e8466575bfe839986f3835cbb134c853",
+        "prior": "b171018bb3404bd3dd0f39262c05454b61920c5a811dbe9d87bd1e61a0581b93",
+        "score": "446b65809bb9cd97895abb9c2041d5b7249f37f886a9f1793efb58594700dd35",
+        "seam": "da42461f0ed0f94f14d700dd205f1132003bbb33db4d1779184dd09d329bf1cb",
+        "seam_width": "b7c25e00986851423affb695c1e8c910f390e3569168e9c01b1a57b7724c8a72",
+        "shape": "4a5e58ed7cffebb5a2b717f5cfb0d3c9cf24094337cbb8fd627d568dce925766",
+        "shape_width": "5c7fe3d354c1c7444f858706a88fe201eceefedfc856df2d9907faf838c29f63",
+        "span1": "3f24ea34333a9391318e501170a79f1aca76d6072e0c2bdb56fea528edd08cdb",
+        "span1_mass": "2f9d5cf586c2c0f8e1cf855fc9f606e3fb074be77d523b4cc9fc6cc4bc92b85e",
+        "span2": "7852a3ea1f0f99a1f8eadf4739d19d4a56f4e2f2548dd2cc3342e0505db23a8e",
+        "span2_mass": "31fec6e9aaf5e824b9262a3c827a6d801d0a20004a0d22fec383cfb4f541c762",
+        "span3": "0bfd3fb8aa602b93ea52393686f7a0394566037ad039dba46aee83e1da6fce8f",
+        "span3_mass": "5b3350ef4adb3b666c12dde3c1fe1b40ef618df1ef2c8a61374d006b0211f249",
+        "span4": "020edaff5c63219530651cadd4c7983b1143c434354662f94843f7325d58fee2",
+        "span4_mass": "ed07b9150b4cc1911a74e43c8256602fbf40fa4b4cfae56d25658f3ce16ce8c6",
+        "span6": "6d61a9175b90c991792aca891eb37430fa49f4440ed93ce2816e299a2ad4a9dd",
+        "span6_mass": "5e8cc8f6c3cc225366c4367afd1685644f25e885e5ad645aa1934484d0909b47"
+      },
+      "inputs": "ce33d211fe590aaa93af979e0b5c1d263cee14084b582e33e0c2d8f15571dda5",
+      "invalid": 0,
+      "train": 70021
+    }
+  },
+  "bootstrap": 10000,
+  "cohort": "d21a8d0fcb66cc4596767ef2adb2b85738acff456bd2b7b71b97e481fb030f69",
+  "primary": "pooled agent vs local reader and source grid, per-row P@5",
+  "programs": {
+    "agent": {
+      "default": "cross_1",
+      "exceptions": {
+        "weak": "long3_1"
+      },
+      "why": "cross_1累计综合净增1189高于long4_1，三窗前五均正且weak前二十+13、mid前二十+29、rich前二十+27更均衡，但weak前五+6偏低，故weak改用long3_1。"
+    },
+    "examples": {
+      "default": "base",
+      "exceptions": {},
+      "why": "probe"
+    },
+    "first": {
+      "default": "cross_0",
+      "exceptions": {
+        "weak": "long2_1"
+      },
+      "why": "cross_0累计综合净增483、三窗前五均正，但weak前五+1偏低，故weak改用long2_1；其余情形保留cross_0以检验乘积匹配是否更稳。"
+    },
+    "grid": {
+      "default": "cross_1",
+      "exceptions": {},
+      "why": "probe"
+    },
+    "hidden": {
+      "default": "base",
+      "exceptions": {},
+      "why": "probe"
+    },
+    "offer": {
+      "default": "long3_0",
+      "exceptions": {
+        "weak": "long2_1"
+      },
+      "why": "long3_0累计综合净增最高且三窗前二十均为正，但在weak窗前五仅+1、前二十为0，改用weak前五更高且前二十不亏的long2_1。"
+    },
+    "table": {
+      "default": "cross_1",
+      "exceptions": {
+        "mid": "cross_1",
+        "weak": "near3_1"
+      },
+      "why": "cross_1综合净增最高且前五总提升，挑战long4_1默认；weak下near3_1更稳。"
+    },
+    "uniform": {
+      "default": "cross_1",
+      "exceptions": {},
+      "why": "probe"
+    }
+  },
+  "reference": "c1f8ead35509d7e085b2db88c394232b319ad5767606dadf37fa45f7123a8bfd",
+  "secondary": "size, growth, transfer, interventions, non-skill, retrieval and supervised controls",
+  "source": {
+    "bench_portable.py": "7b5dbf529f69fec971bf12d9aee266a680e818bebc6670eaff2d491ae7d972f3",
+    "bench_procedure.py": "6b101342f0a81c6229b571f665cf9289c3e6f73e991086c8d90b1991d9f572c5",
+    "eval_portable.py": "afe063e650b6ac25a60506afcde6f932b65d2a790bfe1b14a11899aabeda5381",
+    "moment_rules.py": "fc1e083c6fd6e966bc5947891cb81fc0d50ffcc94f4a97b1baa4a7e750c0d07c",
+    "moments.py": "5f3b3c2870956809558a0c6b1a13ec590a173c2c596bb21f832ff7b4b3bf5397",
+    "motifs.py": "fbf873d24c85d1fd6e946e6bf508210f914cab2ef8eccec3b93de820dabb81fb",
+    "portable_inputs.py": "91d87d847bb6338b72904d8f9181f09f9bfaf81bdab6414fbfddb9fb1a2e1e1b",
+    "procedure_memory.py": "161221a1d860ea48899471349e7820d9b0ab32ef5d926eae9093ea26d7bc83de",
+    "readings.py": "f2d6d6f0ee97664559c81281baf1cc46b111517301dc7a62493b5e488d2d0db3",
+    "slot_edits.py": "00a71b9957076897fb8a8f71916bed3da4ebc13a93964d2ec511360f53adaaa3"
+  }
+}
