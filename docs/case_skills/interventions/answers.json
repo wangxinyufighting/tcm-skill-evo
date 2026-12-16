@@ -1,0 +1,674 @@
+{
+  "06f8207814bbf900c4a5265da6f1ad8141df87c05fe15b5d74fb51bb3a6ee35d": {
+    "skills": [
+      {
+        "back": 0.0,
+        "front": 0.45,
+        "view": "edge",
+        "when": "common",
+        "why": "常见条件下前五净增6、后二十净增14，两段同向，适合在前五保守叠加。"
+      },
+      {
+        "back": 0.36,
+        "front": 0.36,
+        "view": "seam",
+        "when": "direct",
+        "why": "直接条件下前五净增8、后二十净增6，边界首字线索对两段均正。"
+      },
+      {
+        "back": 0.45,
+        "front": 0.0,
+        "view": "shape",
+        "when": "common",
+        "why": "常见条件下前五净增-1但后二十净增7，篇幅线索适用于后段，避免前五误挤。"
+      },
+      {
+        "back": -0.5,
+        "front": -0.75,
+        "view": "distant",
+        "when": "brake",
+        "why": "稀有条件下前二十净增-8、前五-16，负向刹车可补偿远距线索的误挤。"
+      }
+    ]
+  },
+  "15ccef120f2e54749eed130a4c1e9df38d47fc3e927e164fee1cc7a4605f89ea": {
+    "skills": [
+      {
+        "back": 0.45,
+        "front": 0.45,
+        "view": "edge",
+        "when": "common",
+        "why": "edge在common上前五净增6、前二十净增26，明显规律且前五不亏；限常见项避免稀有项的大额挤出，预期两段正增益。"
+      },
+      {
+        "back": 0.32,
+        "front": 0.32,
+        "view": "letter",
+        "when": "indirect",
+        "why": "letter在indirect上前五净增6、前二十净增29，与edge的常见条件适用范围不同；主要靠共现和背景，预期改善后段并小幅增益前五。"
+      },
+      {
+        "back": 0.3,
+        "front": 0.3,
+        "view": "shape",
+        "when": "direct",
+        "why": "shape在direct上前五净增6、前二十净增7，保守可用；原文支持较强项上读分句长度与标点，预期两段均小幅正增益。"
+      },
+      {
+        "back": 0.36,
+        "front": 0.0,
+        "view": "seam",
+        "when": "brake",
+        "why": "seam在direct上前五净增-23、整体前五仅净增1，直接项被明显挤出；只让负证据生效以刹车补偿漏项，预期减少误挤并保留后段收益。"
+      }
+    ]
+  },
+  "20e10b6a9e4c23a612a66cadac94d94710d2a0c91a8c09596ef0e944f1b8807a": {
+    "skills": [
+      {
+        "back": 0.14,
+        "front": 0.18,
+        "view": "link",
+        "when": "common",
+        "why": "本窗常见条件下前五净增10、后二十净增1，两段不亏，且与前五的edge direct、后段的seam direct互补。"
+      },
+      {
+        "back": 0.36,
+        "front": 0.0,
+        "view": "edge",
+        "when": "all",
+        "why": "本窗全条件下前五净增6、后二十净增18，明显规律；用于后段争取净命中，且已有前五edge direct需避免同线索重复加分。"
+      },
+      {
+        "back": 0.28,
+        "front": 0.0,
+        "view": "distant",
+        "when": "direct",
+        "why": "本窗直接条件下前五净增-10但后二十净增22，适用范围明显偏后段；只对后段加成并预期间接/稀有条目少误挤。"
+      },
+      {
+        "back": 0.0,
+        "front": -0.5,
+        "view": "seam",
+        "when": "brake",
+        "why": "本窗seam全条件前五+9但后二十+7主要靠换入，前五已通过seam direct且本窗direct前五-6；用负向刹车补偿边界首字在保守条件下的误挤。"
+      }
+    ]
+  },
+  "2a3b41f9ecf2febf901f3203738d4327c641340dbb509ba4ea4ffc6bcbd0a719": {
+    "skills": [
+      {
+        "back": 0.5,
+        "front": 0.75,
+        "view": "edge",
+        "when": "common",
+        "why": "常见条件下首末字线索前五净增为正，后二十也明显为正；比直接条件更稳，适合保守主项。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.5,
+        "view": "seam",
+        "when": "all",
+        "why": "相邻句首与边界线索在全部条件下前五、后二十均正，且后二十净增更明显，适合作为明显规律项。"
+      },
+      {
+        "back": 0.75,
+        "front": 0.25,
+        "view": "link",
+        "when": "common",
+        "why": "局部有序字对在常见条件下前五略正、后二十明显正，适用范围不同于首末字与句界线索。"
+      },
+      {
+        "back": 0.0,
+        "front": -0.75,
+        "view": "letter",
+        "when": "indirect",
+        "why": "间接证据下独立单字线索在前五明显为负、后二十仍略正，反向压低以保护前五并保留后段补偿。"
+      }
+    ]
+  },
+  "35658819158d76a3842b3f41c567327b3297fcf22ade585674717abec790bf90": {
+    "skills": [
+      {
+        "back": 0.18,
+        "front": 0.18,
+        "view": "link",
+        "when": "direct",
+        "why": "link在direct上前五净增+10、前二十+12，且已在后段通过；限定direct可避开indirect和rare的负换入，预期两段均正，作为保守提案叠加到后段程序。"
+      },
+      {
+        "back": 0.0,
+        "front": 0.36,
+        "view": "seam",
+        "when": "common",
+        "why": "seam在common上前五净增+21、前二十-14，显示明显的前段集中规律；限定common可争取前五并避免indirect/rare负换入，预期前段收益为主、后段可能被挤。"
+      },
+      {
+        "back": 0.0,
+        "front": 0.45,
+        "view": "edge",
+        "when": "direct",
+        "why": "edge在direct上前五净增+6，而all、indirect、rare均负；限定direct作为适用范围不同的提案，预期仅对直接证据候选项小幅补足前五。"
+      },
+      {
+        "back": 0.14,
+        "front": 0.14,
+        "view": "distant",
+        "when": "direct",
+        "why": "distant在direct上前五净增+5、前二十+6，且all前二十为负；用于补偿直接证据下的远距共现漏项，预期前段小幅正、后段不亏。"
+      }
+    ]
+  },
+  "39fcd29328423e6e69bdcb8ba67a3d3576bf7e16c1276be29e9f2104d65b0182": {
+    "skills": [
+      {
+        "back": 1.2,
+        "front": 0.7,
+        "view": "distant",
+        "when": "common",
+        "why": "常见候选中距离字对的正向净增最大，且两窗均受益；适用于常见且共现背景强的项。"
+      },
+      {
+        "back": 0.0,
+        "front": 0.5,
+        "view": "edge",
+        "when": "push",
+        "why": "前五的edge整体净增较高，仅在正证据生效时争取换入；适用于直接支持明显者。"
+      },
+      {
+        "back": 0.7,
+        "front": 0.0,
+        "view": "seam",
+        "when": "indirect",
+        "why": "间接候选中seam前五略亏但前二十为正，后段可补偿；预期改善后段净增且前五少亏。"
+      },
+      {
+        "back": 0.8,
+        "front": 0.35,
+        "view": "link",
+        "when": "brake",
+        "why": "link对直接和间接前五负净增明显，刹车式仅抑制负证据；预期降低误挤正确项。"
+      }
+    ]
+  },
+  "4985ddd27776548a9159110c6b1899f95aa04fdc896c9fa46561c234ba3f127c": {
+    "skills": [
+      {
+        "back": 0.75,
+        "front": 1.0,
+        "view": "edge",
+        "when": "direct",
+        "why": "首末字线索在直接证据且常见条件下，前五与后二十均正，适合作为两段共用的保守主项。"
+      },
+      {
+        "back": 0.6,
+        "front": 1.2,
+        "view": "seam",
+        "when": "direct",
+        "why": "相邻句首与边界线索在直接条件下两段均正，且前五净增明显，适合作为明显规律项。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.6,
+        "view": "distant",
+        "when": "direct",
+        "why": "远距离字对线索主要补足长条目中跨句证据，直接条件下两段均正，适用范围与局部线索不同。"
+      },
+      {
+        "back": -0.75,
+        "front": -0.5,
+        "view": "edge",
+        "when": "indirect",
+        "why": "间接证据下首末字线索为负，反向压低可补偿漏入，优先保护后段并抑制过度换入。"
+      }
+    ]
+  },
+  "4e1f067886980a9d979a1de4c6c23d7ef14cb027e366d0ee502d5d47b4003803": {
+    "skills": [
+      {
+        "back": 1.0,
+        "front": 0.75,
+        "view": "distant",
+        "when": "all",
+        "why": "远距有序字对在前后两段均净增，且挤出代价低；无条件启用预期两窗各不亏。"
+      },
+      {
+        "back": 0.75,
+        "front": 0.5,
+        "view": "link",
+        "when": "direct",
+        "why": "近距链接在直接证据上于前五和二十均净增，避免间接与稀有条件的换出损失；预期稳定正增益。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.5,
+        "view": "edge",
+        "when": "common",
+        "why": "首末字在常见候选项上两段均净增，稀有项换入少且挤出多；预期只对常见标签生效。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.0,
+        "view": "seam",
+        "when": "brake",
+        "why": "句边线索在间接和常见上有较多错误挤出；仅让负证据生效以补偿漏项、抑制误换。"
+      }
+    ]
+  },
+  "5818281ebf5af009cafdd9ab3978bf2461c50958bdfbc9b0d5c2f605066bc902": {
+    "skills": [
+      {
+        "back": 0.32,
+        "front": 0.45,
+        "view": "edge",
+        "when": "direct",
+        "why": "直接证据下前五与后二十均正，挤杀少，适合保守叠加。"
+      },
+      {
+        "back": 0.36,
+        "front": 0.54,
+        "view": "seam",
+        "when": "all",
+        "why": "全条件前五净增14、后二十24，两段同向且解释边界首字。"
+      },
+      {
+        "back": 0.48,
+        "front": 0.32,
+        "view": "letter",
+        "when": "all",
+        "why": "独立单字线索前五13、后二十39，与edge/seam线索不同。"
+      },
+      {
+        "back": -0.35,
+        "front": -0.5,
+        "view": "distant",
+        "when": "brake",
+        "why": "稀有与直接条件出现负净增，负证据刹车可补偿误挤。"
+      }
+    ]
+  },
+  "68fd0ba2eb80e7badf967417227a829ffdcf1950815cb962b29a2c1193732eeb": {
+    "skills": [
+      {
+        "back": 0.5,
+        "front": 0.5,
+        "view": "distant",
+        "when": "direct",
+        "why": "直接证据下远距字对在前二十稳定净增，前五不亏，适合作为保守的正文匹配补充。"
+      },
+      {
+        "back": 0.75,
+        "front": 0.5,
+        "view": "link",
+        "when": "rare",
+        "why": "稀有条件下近邻有序字对在两段均为正，前二十增益明显，可强化低背景共现线索。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.75,
+        "view": "shape",
+        "when": "common",
+        "why": "常见条件下分句长度与标点在前五和后二十都正增益，适用范围不同于字对线索。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.5,
+        "view": "edge",
+        "when": "push",
+        "why": "仅放大正证据，保留分句首末字对直接强支持项的补漏，抑制负向挤出。"
+      }
+    ]
+  },
+  "75b2a2bc2b80a0b643e2c382ce9e4a968e9ae8edc823795d2ec31703faceccd1": {
+    "skills": [
+      {
+        "back": 0.75,
+        "front": 0.0,
+        "view": "link",
+        "when": "rare",
+        "why": "近距有序字对在稀有候选上二十净增显著且前五仅小幅负，适合后段补漏；预期后段正增益而前段近零。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.5,
+        "view": "distant",
+        "when": "rare",
+        "why": "远距字对在稀有候选上前五与二十均正，与常见项后段负值形成互补；预期两窗各不亏。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.0,
+        "view": "seam",
+        "when": "direct",
+        "why": "句边线索在直接证据的前五负、二十强正，适合作为后段利用明显规律；前段不改避免挤出。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.25,
+        "view": "letter",
+        "when": "rare",
+        "why": "独立单字在稀有候选上二十明显正、前五微正，可补偿当前规则对稀有换入的漏项；预期后段净增。"
+      }
+    ]
+  },
+  "7a821bcbdcf4727a37ffc3e64f99a939cc02b8404be6d182a777bb285edaf596": {
+    "skills": [
+      {
+        "back": 0.45,
+        "front": 0.45,
+        "view": "shape",
+        "when": "all",
+        "why": "本窗shape在两段均为正（前五净增+6、前二十+5），且rare与common均不亏；作为保守提案，预期维持两段小幅净增。"
+      },
+      {
+        "back": 0.14,
+        "front": 0.14,
+        "view": "distant",
+        "when": "rare",
+        "why": "distant在rare上前五净增+16、前二十+4，且direct/indirect也为正；明显规律集中于稀有候选，预期主要提升前五并兼顾后段。"
+      },
+      {
+        "back": 0.18,
+        "front": 0.0,
+        "view": "link",
+        "when": "direct",
+        "why": "link的common前五为负，但direct前二十净增+11且前五仅-5；限定direct可避开common挤出，作为适用范围不同的提案主要争取后段。"
+      },
+      {
+        "back": 0.36,
+        "front": 0.0,
+        "view": "seam",
+        "when": "indirect",
+        "why": "seam在indirect上前五负但前二十净增+15，用于补偿后段漏项；限制间接候选以降低前五挤出风险，并叠加到已通过程序上。"
+      }
+    ]
+  },
+  "8ed57ff6a4c10c235b43c7f395d1b7c0808e4e18436864b85e254267a74a44c2": {
+    "skills": [
+      {
+        "back": 0.45,
+        "front": 0.45,
+        "view": "edge",
+        "when": "common",
+        "why": "常见候选项下edge前五净增+5、前二十净增+12；限定common可避开direct/rare的负换入，预期两段均不亏且优先争取后段。"
+      },
+      {
+        "back": 0.18,
+        "front": 0.18,
+        "view": "link",
+        "when": "common",
+        "why": "link在common上前五净增+11、前二十净增+34，规律最明显；限定common可避免all中direct/rare的挤出，预期主要提升前二十且前五为正。"
+      },
+      {
+        "back": 0.14,
+        "front": 0.14,
+        "view": "distant",
+        "when": "direct",
+        "why": "distant的direct前五净增+6、前二十+1，与link/edge的common条件适用范围不同；预期补足直接证据候选项的远距共现支持。"
+      },
+      {
+        "back": 0.36,
+        "front": 0.0,
+        "view": "seam",
+        "when": "indirect",
+        "why": "seam在indirect上前五略负(-3)但前二十净增+18，用于补偿后段漏项；限制间接候选可降低前五挤出风险，预期后段收益为主。"
+      }
+    ]
+  },
+  "9b81722516f8adb90bad5cd6f46f5d1d5aa75565e3ed7a27c1566f3b529a3177": {
+    "skills": [
+      {
+        "back": 0.5,
+        "front": 0.0,
+        "view": "shape",
+        "when": "rare",
+        "why": "本轮罕见条件下结构线索前后段均正，前五净增2、前二十净增7；现有后段程序未覆盖结构线索，可作保守补项。"
+      },
+      {
+        "back": 0.75,
+        "front": 0.75,
+        "view": "distant",
+        "when": "all",
+        "why": "远距离字对全体条件下前后段分别净增4和5，且与已选直接条件互补，可加强长条目跨句证据。"
+      },
+      {
+        "back": 0.0,
+        "front": 0.5,
+        "view": "link",
+        "when": "rare",
+        "why": "局部有序字对在罕见条件下前五明显为正，适合补充短条目中的局部排布规律。"
+      },
+      {
+        "back": -0.5,
+        "front": -0.75,
+        "view": "edge",
+        "when": "indirect",
+        "why": "首末字线索在间接条件下明显负向，反向压低可补偿间接线索造成的过度换入并保护前五。"
+      }
+    ]
+  },
+  "9d9a0c4dcbae6ac2757e1e0e346b90f4ddc46a50a6b5cc222e5ddc219b850e6b": {
+    "skills": [
+      {
+        "back": 0.5,
+        "front": 0.5,
+        "view": "edge",
+        "when": "all",
+        "why": "首末字在前后两段均明显净增，且前段挤出少于换入；无条件启用预期两窗各不亏，并弥补常见条件后段负增。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.0,
+        "view": "link",
+        "when": "rare",
+        "why": "近距字对只在稀有候选项后段净增明显，前五与常见均挤出偏多；仅在后段对稀有项启用，预期改善补漏。"
+      },
+      {
+        "back": 0.0,
+        "front": 0.75,
+        "view": "distant",
+        "when": "common",
+        "why": "远距字对在常见候选项前五净增、后段明显负增，适合只放前段以利用规律并避免后段常见项的挤出。"
+      },
+      {
+        "back": 0.5,
+        "front": 0.0,
+        "view": "letter",
+        "when": "rare",
+        "why": "独立单字对稀有项前五持平、后段小幅正增，适合作为对后段稀有漏项的补偿；只作小幅启用。"
+      }
+    ]
+  },
+  "a40fdf4f22e2dda6ab8e06759f3d0b9398ff425a75dacc61133268b94595478b": {
+    "skills": [
+      {
+        "back": 0.0,
+        "front": 0.9,
+        "view": "edge",
+        "when": "common",
+        "why": "常见候选中edge在前五净增正且前二十仅小亏，适用于高频常见项；预期争取直接换入而少损后段。"
+      },
+      {
+        "back": 1.1,
+        "front": 0.8,
+        "view": "distant",
+        "when": "direct",
+        "why": "直接候选中distant两窗均为正，前五净增明显且前二十不亏；适用于原文直接支持项。"
+      },
+      {
+        "back": 0.0,
+        "front": 0.5,
+        "view": "edge",
+        "when": "push",
+        "why": "edge全量前五净增较高但前二十转负，只在正证据生效可增强换入；适用于直接支持较强项。"
+      },
+      {
+        "back": -0.75,
+        "front": -0.75,
+        "view": "seam",
+        "when": "brake",
+        "why": "seam全量前五略正而前二十明显负，刹车式仅抑制负证据可补漏；预期降低误挤正确项。"
+      }
+    ]
+  },
+  "a6001b376c0378c6007d8697124153c73ae6b0053bddc48ef493ac05138b8a93": {
+    "skills": [
+      {
+        "back": 0.0,
+        "front": 1.5,
+        "view": "seam",
+        "when": "rare",
+        "why": "稀有候选中seam前五净增最高且前二十也正，两窗均不亏；预期在稀有项上换入多于挤出。"
+      },
+      {
+        "back": 1.5,
+        "front": 0.0,
+        "view": "distant",
+        "when": "direct",
+        "why": "直接候选中distant前五不亏、前二十净增明显；适用于原文支持较强的项，预期后段收益高于前五。"
+      },
+      {
+        "back": 1.5,
+        "front": 0.0,
+        "view": "letter",
+        "when": "common",
+        "why": "常见候选中letter前二十净增最大，但前五略亏；作为后段补偿性提案，预期改善前二十而前五少损。"
+      },
+      {
+        "back": 0.0,
+        "front": -0.75,
+        "view": "edge",
+        "when": "indirect",
+        "why": "间接候选中edge前五与前二十均负，需刹车式抑制负证据；预期减少误挤正确项，尤其保护前五。"
+      }
+    ]
+  },
+  "b7bd9b538f3e940093e8e10a46555d37c90d36a92f86496f13ea2486b38626a1": {
+    "skills": [
+      {
+        "back": 1.5,
+        "front": 0.5,
+        "view": "edge",
+        "when": "direct",
+        "why": "上一段仅保正证据使后二十大量净增；改用直接支持条件，限制在原文强支持项，前五也仅有微正，预期继续减少非直接证据带来的挤出。"
+      },
+      {
+        "back": 1.5,
+        "front": 0.25,
+        "view": "link",
+        "when": "all",
+        "why": "近邻有序字对在后二十全量明显净增而前五略正；不再限定稀有，可稳定覆盖一般表达共现，适合作为后段扩召回线索。"
+      },
+      {
+        "back": 1.25,
+        "front": 0.25,
+        "view": "distant",
+        "when": "indirect",
+        "why": "远距字对在间接条件下两段分别微亏和大增，适用于主要依靠共现的候选项；预期后二十补漏而前五不显著受损。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.5,
+        "view": "seam",
+        "when": "indirect",
+        "why": "跨句边界线索在间接条件前五小正、后二十大正；补偿远距直接项的漏项，且与分句首末字线索不重复，预期保持两窗非负。"
+      }
+    ]
+  },
+  "e9752a435402cbfbe471cf7b1faa6423436a5c9692a358bc1fee17085775cceb": {
+    "skills": [
+      {
+        "back": 0.5,
+        "front": 1.0,
+        "view": "edge",
+        "when": "common",
+        "why": "分句首末字在常见条件下前五净增20、前二十净增15，两窗均正且适用面广；在已通过的推正规则外补强常见项，预期两段均不亏。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.5,
+        "view": "link",
+        "when": "direct",
+        "why": "近邻字对在直接条件下前五净增7、前二十净增6，明显优于间接条件的挤出；限制在原文强支持项，预期降低换出代价并保持后段小增。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.25,
+        "view": "distant",
+        "when": "indirect",
+        "why": "远距字对在间接条件下前二十净增15而前五微亏6，主要靠共现的候选能补漏；作为后段扩召回、前段克制，预期后二十增益而前五有限。"
+      },
+      {
+        "back": 1.0,
+        "front": 0.5,
+        "view": "letter",
+        "when": "indirect",
+        "why": "独立单字在间接条件下前五净增5、前二十净增18，补偿字对线索对间接共现的漏项；与现有edge/link/seam线索不同，预期两窗均正。"
+      }
+    ]
+  },
+  "f66cbe160e70ed8c1fe5118fc8b630d42974be51e3ff63bdd69723bfbadadf49": {
+    "skills": [
+      {
+        "back": 0.1,
+        "front": 0.1,
+        "view": "seam",
+        "when": "direct",
+        "why": "已叠加的seam允许继续小步：direct在前五与后二十均稳定正增益且换出代价可控，预计能保留邻句边界线索收益而不牺牲前五。"
+      },
+      {
+        "back": 0.14,
+        "front": 0.14,
+        "view": "distant",
+        "when": "common",
+        "why": "distant在common上前五净增14、后二十净增25，长距有序字对规律最明显；取接近单位增量，预计两段继续净增，但可能挤出稀有项。"
+      },
+      {
+        "back": 0.35,
+        "front": 0.25,
+        "view": "shape",
+        "when": "indirect",
+        "why": "shape的indirect后二十净增7而前五小亏，适用范围与direct不同；取其原单位增量的中等权重，预期改善后段且前五损失有限。"
+      },
+      {
+        "back": 0.3,
+        "front": 0.05,
+        "view": "link",
+        "when": "brake",
+        "why": "link虽两段总体正增益，但rare前五净增-12、direct前五仅2，存在明显挤出；让负证据作为刹车以补偿稀有与直接项漏项，预期降低误挤且保留后二十主要收益。"
+      }
+    ]
+  },
+  "fe4161bd463ccb96f3a0c3e0682b5c5c595f745eea026f0e621c8b831bf587b6": {
+    "skills": [
+      {
+        "back": 0.5,
+        "front": 0.25,
+        "view": "seam",
+        "when": "direct",
+        "why": "seam在direct上前五净增-1但前二十净增3，保守小权重，预期不伤前五且维持后段小幅正增益。"
+      },
+      {
+        "back": 0.14,
+        "front": 0.14,
+        "view": "distant",
+        "when": "direct",
+        "why": "distant的direct在前五净增6、前二十净增9，规律较明显；取单位增量，预期两段均净增，且前五收益更集中。"
+      },
+      {
+        "back": 0.32,
+        "front": 0.32,
+        "view": "letter",
+        "when": "direct",
+        "why": "letter的direct前五净增14、前二十净增10，适用于原文支持较强项；与distant线索来源不同，预期两段均受益但可能挤出间接项。"
+      },
+      {
+        "back": 0.45,
+        "front": 0.45,
+        "view": "shape",
+        "when": "direct",
+        "why": "shape在indirect前二十净增-3，改限direct以补偿间接项被挤出；前五净增7、前二十净增9，预期主要改善前五并稳定后段。"
+      }
+    ]
+  }
+}

@@ -12,13 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from bench_interventions import diagnoses
 from bench_motifs import check
 from eval_motifs import edit_effect, pool_audit
 from motif_cases import split_by_text
 from test_case_readings import Checked
 from test_case_scoped import data, examples
 
-from tcm_evo.caseskills import motifs, slot_edits
+from tcm_evo.caseskills import interventions, motifs, slot_edits
 from tcm_evo.caseskills.reading_stream import schedule
 from tcm_evo.data.dataset import text_key
 from tcm_evo.io import read_json
@@ -142,3 +143,51 @@ def test_candidate_ceiling_and_displacements():
     pool[0, 0] = 1
     with pytest.raises(ValueError):
         pool_audit(rows, [], pool, new)
+
+
+def test_contrast_replay_guards_and_full_intervention_accounting(tmp_path):
+    past, rows, signals, _ = data(tmp_path)
+    groups = schedule(rows, 8)
+    out = tmp_path / "conditional"
+    paths = {j: out / "rollouts" / f"{i:02d}.json" for i, ids in enumerate(groups) for j in ids}
+    guarded = [Checked(r, paths[j]) for j, r in enumerate(rows)]
+    bank = motifs.compile_bank(past, guarded, signals, None)
+    bank["edge"] = np.random.default_rng(117).normal(0, .1, bank["score"].shape)
+    primary = Voice()
+    state = interventions.run(guarded, bank, out, primary)
+    assert check(state, False) == state["decisions"]
+    diag = diagnoses({"synthetic": state})
+    assert diag["initial"]["5"]["n"] == 24 and diag["all"]["20"]["n"] == 72
+    for step, entry in zip(slot_edits.ASK, primary.events, strict=True):
+        assert interventions.evidence(json.loads(entry[-1]["content"])) == state["history"][step]["comparison"]["execution"]
+    for i in slot_edits.ASK:
+        h = state["history"][i]
+        assert len(h["comparison"]["execution"]) == 6
+        for view, budgets in h["comparison"]["execution"].items():
+            for k, key in enumerate(("5", "20")):
+                assert budgets[key]["all"] == h["comparison"]["accounting"][view][key]["all"]
+                for role in interventions.ROLES:
+                    assert budgets[key][role] == h["totals"][view+"/"+role][k] - h["totals"]["_/_"][k]
+    reset = tmp_path / "reset"
+    with pytest.raises(LLMTransportError):
+        interventions.run(rows, bank, reset, Voice(True))
+    assert len(read_json(reset / "state.json")["history"]) == 2
+    assert interventions.run(rows, bank, reset, Voice()) == state
+    assert (reset / "state.json").read_bytes() == (out / "state.json").read_bytes()
+    other = list(rows)
+    for j in groups[2]:
+        other[j] = replace(rows[j], target="0 2 5 6 10 14 21")
+    second = Voice()
+    interventions.run(other, bank, tmp_path / "altered", second)
+    assert primary.events[0] == second.events[0]
+    for i in range(3):
+        part = f"rollouts/{i:02d}.json"
+        assert (out / part).read_bytes() == (tmp_path / "altered" / part).read_bytes()
+    with pytest.raises(ValueError):
+        interventions.run([replace(rows[0], split="test"), *rows[1:]], bank, tmp_path / "bad", Voice())
+
+
+def test_condition_must_charge_for_displaced_hits_in_another_class():
+    before = np.asarray([[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]])
+    after = np.asarray([[0, 1, 2, 3, 5], [0, 1, 2, 3, 5]])
+    assert interventions.count([{5}, {4}], before, after, 5) == [1, 1, 0]
