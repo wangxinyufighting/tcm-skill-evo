@@ -1,0 +1,1997 @@
+{
+  "extended": {
+    "active": "v03",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "v03"
+      },
+      {
+        "active": "v03",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1052,
+          2266,
+          1717
+        ],
+        "new": 2,
+        "selected": "v03"
+      },
+      {
+        "active": "v03",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          985,
+          2212,
+          1666
+        ],
+        "new": 0,
+        "selected": "v03"
+      },
+      {
+        "active": "v03",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          988,
+          2217,
+          1786
+        ],
+        "new": 0,
+        "selected": "v03"
+      }
+    ],
+    "online_delta_pp": [
+      0.6812,
+      0.3866,
+      0.4971
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.085,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.12,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "pooled_half 的 R5=38.1618、R20=21.1949，高于 original_half 的 38.0882、20.9375，且总和读取本次整体优于 outside 读取（outside_half 仅 R5=36.1029、R20=19.9724）。因此对有症状词病例不单独启用 outside，仅保留少量 outside_gap 防止症状表遗漏；对简述只在证据充分时使用池化 half，并将 group 设为 off，避免 original_span+average 虽提高 M5 到 72.3897 却把 R5 降至 37.2059 的失败。",
+      "power": 0.28,
+      "read": {
+        "original_half": 4,
+        "outside_gap": 1,
+        "pooled_half": 12
+      }
+    },
+    "state": "fb54e8b9b30afc890031feb2a2091b3f20530a727501af397747b6079eb8aeac",
+    "valid_proposals": 11
+  },
+  "extended/joint": {
+    "active": "g04",
+    "history": [
+      {
+        "active": "reader",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 1,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 2,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          1052,
+          2266,
+          1717
+        ],
+        "cases": 543,
+        "deployed": [
+          1051,
+          2276,
+          1799
+        ],
+        "new": 3,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          985,
+          2212,
+          1666
+        ],
+        "cases": 543,
+        "deployed": [
+          984,
+          2211,
+          1731
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          988,
+          2217,
+          1786
+        ],
+        "cases": 543,
+        "deployed": [
+          994,
+          2208,
+          1828
+        ],
+        "new": 0,
+        "selected": "g04"
+      }
+    ],
+    "online_delta_pp": [
+      0.0245,
+      0.0,
+      1.1599
+    ],
+    "skill": {
+      "amount": 1.6,
+      "lesson": "本轮conditioned在N≥40的165例中M5增益4.85，N≥200的153例增益2.09，但这两组R5分别损失0.85和2.61；同时conditioned总体M5提高2.21而R5只损失0.92，是全部配置中最接近同组匹配目标的。错例中惊风潮热组通过茯苓、人参获得2个新命中而原文仍中2个；肝硬化腹水组虽失1个原命中却换来2个M5命中。本技能强化历史条件化并提高N下限，集中改善同组匹配，同时用margin保留组内区分。",
+      "margin": 0.5,
+      "minimum": 80,
+      "mix": 1.0,
+      "shrink": 40
+    },
+    "state": "0515be879202c911302a9f03c8859dbc3d9c85aca403607bf4f7fec903e679c1",
+    "valid_proposals": 9
+  },
+  "extended/rotation2": {
+    "active": "v09",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1001,
+          2204,
+          1695
+        ],
+        "new": 2,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          984,
+          2184,
+          1823
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1027,
+          2276,
+          1980
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1036,
+          2312,
+          1837
+        ],
+        "new": 0,
+        "selected": "v09"
+      }
+    ],
+    "online_delta_pp": [
+      0.1105,
+      0.2915,
+      1.2396
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.08,
+      "first": 0.03,
+      "focus": "all",
+      "gain": 1.23,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "组合两种互补阅读法：original_span读取原方内连续药证，pooled_half读取合并记录中前半与后半段的共现，后者本次R20=20.2118高于original_span的19.7053，而original_span的M5=64.4567高于pooled_half的64.0884。可迁移经验：主治含症状词且文本覆盖多个系统或症候段落时，以原方连续片段承担R5与M5，小票合并半段补R20长尾；同时保留草稿与倒数名次分，避免单一X信号压过长尾。",
+      "power": 0.31,
+      "read": {
+        "original_span": 3,
+        "pooled_half": 2
+      }
+    },
+    "state": "a467f5499c2240ac976a3e401833b1109a9b6fbe0547f5f9e0a230e59f42a127",
+    "valid_proposals": 10
+  },
+  "extended/rotation4": {
+    "active": "v05",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          962,
+          2127,
+          1743
+        ],
+        "new": 1,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1057,
+          2296,
+          1777
+        ],
+        "new": 2,
+        "selected": "v04"
+      },
+      {
+        "active": "v04",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1088,
+          2443,
+          1725
+        ],
+        "new": 0,
+        "selected": "v05"
+      },
+      {
+        "active": "v05",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1053,
+          2251,
+          1733
+        ],
+        "new": 0,
+        "selected": "v05"
+      }
+    ],
+    "online_delta_pp": [
+      0.6137,
+      0.3406,
+      0.2516
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.09,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.2,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "同症经验虽抬高M5却压低逐行R5与R20（本次original_span+average/conditioned的R5均低于起点，conditioned的R5较start低约0.55、R20仅微增0.25）；在逐行R5权重65%的规则下应保持group关闭，改为加强连续片段阅读。",
+      "power": 0.32,
+      "read": {
+        "original_half": 1,
+        "original_span": 1,
+        "pooled_span": 1
+      }
+    },
+    "state": "d5431de689c8c6dcdac2af86d89a37e3329ce3e3dfb2066ef8cf0de06b09b1c9",
+    "valid_proposals": 8
+  },
+  "extended_masked": {
+    "active": "v05",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1051,
+          2277,
+          1731
+        ],
+        "new": 2,
+        "selected": "v05"
+      },
+      {
+        "active": "v05",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          1002,
+          2233,
+          1664
+        ],
+        "new": 0,
+        "selected": "v05"
+      },
+      {
+        "active": "v05",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          1008,
+          2226,
+          1761
+        ],
+        "new": 0,
+        "selected": "v05"
+      }
+    ],
+    "online_delta_pp": [
+      0.9021,
+      0.4495,
+      0.4173
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.08,
+      "first": 0.05,
+      "focus": "all",
+      "gain": 1.35,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "连续片段擅长固定搭配，有序字对擅长跨距离共现，半段统计补充前后半文的局部证据；v02的跨账本组合与v03的半段读取因此可互补，但都依赖文本长度。新程序对全部有症状词病例同时使用三种阅读口径：旧症状表内连续片段与有序字对为主，原文外部有序字对和合并账本连续片段为补充，半段统计只给低票；并保留草稿线性名次与倒数名次以约束组合后的极端排序。探测事实只支持各读取方法可计算，不据此声称已证实组合胜出；本程序作为独立候选供后续两批检验。",
+      "power": 0.28,
+      "read": {
+        "original_gap": 3,
+        "original_half": 2,
+        "original_span": 4,
+        "outside_gap": 2,
+        "outside_half": 1,
+        "outside_span": 1,
+        "pooled_gap": 2,
+        "pooled_span": 2
+      }
+    },
+    "state": "b7b569ae5189f567938224b47f19f8e4c1fa3e262f498d3e21c7506f06e62fb1",
+    "valid_proposals": 8
+  },
+  "extended_masked/joint": {
+    "active": "g03",
+    "history": [
+      {
+        "active": "reader",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 1,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          1052,
+          2266,
+          1717
+        ],
+        "cases": 543,
+        "deployed": [
+          1044,
+          2275,
+          1807
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          985,
+          2212,
+          1666
+        ],
+        "cases": 543,
+        "deployed": [
+          973,
+          2209,
+          1740
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          988,
+          2217,
+          1786
+        ],
+        "cases": 543,
+        "deployed": [
+          997,
+          2201,
+          1835
+        ],
+        "new": 0,
+        "selected": "g03"
+      }
+    ],
+    "online_delta_pp": [
+      -0.0675,
+      -0.0153,
+      1.3071
+    ],
+    "skill": {
+      "amount": 0.8,
+      "lesson": "根据成败具体条件设计：诊断动作先例显示average方案（amount=0.8、mix=0、shrink=40、margin=0.35）与conditioned方案（amount=0.8、mix=1、shrink=40、margin=0.35）同额但权重不同。在缺少本轮实际得失的条件下，采用中等强度、以average为主并混入conditioned（mix=0.4），兼顾总体出现率与主程序前五重合加权；margin=0.35居中，在允许同组调整的同时保护原文个性，待真值揭晓后可据条件化是否带来M5提升再决定增删权重。",
+      "margin": 0.35,
+      "minimum": 1,
+      "mix": 0.4,
+      "shrink": 40
+    },
+    "state": "bb8bd6e1f70bcb6d307b6d4807cd0de587e049393e259055c2383ea4cf1dc670",
+    "valid_proposals": 4
+  },
+  "extended_masked/rotation2": {
+    "active": "v02",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1001,
+          2204,
+          1695
+        ],
+        "new": 2,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          998,
+          2210,
+          1779
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1038,
+          2292,
+          1951
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1079,
+          2320,
+          1786
+        ],
+        "new": 0,
+        "selected": "v02"
+      }
+    ],
+    "online_delta_pp": [
+      0.5278,
+      0.3682,
+      0.4787
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.06,
+      "first": 0.02,
+      "focus": "all",
+      "gain": 1.35,
+      "group": {
+        "amount": 0.35,
+        "kind": "average",
+        "shrink": 40
+      },
+      "lesson": "把原始症状表内的连续片段与跨层有序字对互为补充：原文 span 捕捉局部措辞，pooled gap 利用两本合并后的共现；并只用与当前有序症状组完全相同病例的回缩平均率作微调。两者票数接近时取平滑后的联合，不强行让任一层主导。可迁移经验：当症状片段和原文片段都提供可用增量时，组合阅读优于依赖单一 span 或单一 gap；同症经验仅作小额补充。",
+      "power": 0.24,
+      "read": {
+        "original_half": 1,
+        "original_span": 2,
+        "pooled_gap": 2,
+        "pooled_span": 1
+      }
+    },
+    "state": "053c454d525a2ec4afd93c36c81b329cd352f8804d5e961023ed243bc969a190",
+    "valid_proposals": 10
+  },
+  "extended_masked/rotation4": {
+    "active": "v07",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          962,
+          2127,
+          1743
+        ],
+        "new": 2,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1079,
+          2320,
+          1786
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1075,
+          2406,
+          1729
+        ],
+        "new": 0,
+        "selected": "v07"
+      },
+      {
+        "active": "v07",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1055,
+          2271,
+          1724
+        ],
+        "new": 0,
+        "selected": "v07"
+      }
+    ],
+    "online_delta_pp": [
+      0.6812,
+      0.3513,
+      0.2762
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.06,
+      "first": 0.025,
+      "focus": "all",
+      "gain": 1.33,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "组合 v02 的“原文 span 与 pooled gap 互补”和 v05 的“近等权联合 span 与 gap”：用 original_span、original_gap 与 pooled_span、pooled_gap 各一票，outside_span 和 outside_half 补充独立原文层，使连续片段和有序字对互为备份；同症平均因 v01/v03/v04 均关闭且 v02 小额试用未形成一致证据，保持关闭。可迁移经验：当同一病例同时存在症状表内与原文层的局部片段和共现证据时，跨层等权组合比固定押注单一 span 或 gap 更稳，且不要让同症平均覆盖逐行排序。",
+      "power": 0.25,
+      "read": {
+        "original_gap": 1,
+        "original_span": 1,
+        "outside_half": 1,
+        "outside_span": 1,
+        "pooled_gap": 1,
+        "pooled_span": 1
+      }
+    },
+    "state": "8a0069e57456da6a9691d0542880aa825e851da134628468190e526c64a6198f",
+    "valid_proposals": 11
+  },
+  "original": {
+    "active": "v02",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 1,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1049,
+          2271,
+          1747
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          986,
+          2205,
+          1677
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          987,
+          2177,
+          1749
+        ],
+        "new": 0,
+        "selected": "v02"
+      }
+    ],
+    "online_delta_pp": [
+      0.6628,
+      0.3222,
+      0.5216
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.07,
+      "first": 0.025,
+      "focus": "all",
+      "gain": 1.3,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "原文半段与连续片段互补：半段在'木火刑金，咳嗽'上把甘草、桑、地骨皮、桑白皮排入前五，连续片段在'痰饮咳嗽…风热痰生'上更能抓住甘草、半夏、杏仁、陈皮、茯苓；用多方法小票加权并保留草稿名次，避免单段漂移。",
+      "power": 0.27,
+      "read": {
+        "original_gap": 2,
+        "original_half": 6,
+        "original_span": 5
+      }
+    },
+    "state": "dfda705233717314b51a9c9c4d05a9685c19863e13d893deb875f71500d503bc",
+    "valid_proposals": 10
+  },
+  "original/joint": {
+    "active": "g09",
+    "history": [
+      {
+        "active": "reader",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 1,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 2,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          1049,
+          2271,
+          1747
+        ],
+        "cases": 543,
+        "deployed": [
+          1037,
+          2277,
+          1810
+        ],
+        "new": 3,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          986,
+          2205,
+          1677
+        ],
+        "cases": 543,
+        "deployed": [
+          987,
+          2190,
+          1722
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          987,
+          2177,
+          1749
+        ],
+        "cases": 543,
+        "deployed": [
+          986,
+          2180,
+          1795
+        ],
+        "new": 0,
+        "selected": "g09"
+      }
+    ],
+    "online_delta_pp": [
+      -0.0736,
+      -0.0092,
+      0.9451
+    ],
+    "skill": {
+      "amount": 1.6,
+      "lesson": "分层实测表明N≥200时conditioned的M5+9.19但R5-1.61，M5性价比最高；N<40时strong的M5仅+1.40而R5不降，风险收益差。错例中半身不遂惊风组通过甘草、当归、防风获得2至3个M5新命中而R5维持，头痛绞痛组则因换掉木香、麝香失2个原命中。本技能按支持程度分层：提高amount与mix并设minimum=40，用shrink压缩稀疏组、margin=0.35把替换限制在原分领先不超过0.35的标签，使重合丰富的同组获得调整，同时保留文本确定度高的原前五。",
+      "margin": 0.35,
+      "minimum": 40,
+      "mix": 0.85,
+      "shrink": 80
+    },
+    "state": "b8fd9e03b2913b87c4074659558343ed17b99cf56a63eac3af8e1574bd9a8d3e",
+    "valid_proposals": 9
+  },
+  "original/rotation2": {
+    "active": "v12",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1001,
+          2204,
+          1695
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          980,
+          2167,
+          1801
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1025,
+          2285,
+          1975
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1022,
+          2294,
+          1810
+        ],
+        "new": 0,
+        "selected": "v12"
+      }
+    ],
+    "online_delta_pp": [
+      -0.0123,
+      0.2516,
+      0.9083
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.08,
+      "first": 0.03,
+      "focus": "all",
+      "gain": 1.25,
+      "group": {
+        "amount": 0.5,
+        "kind": "conditioned",
+        "shrink": 60
+      },
+      "lesson": "历次 v03/v06 把 half 与 gap 限用于 rich 病例，R5 35.69/35.62、M5 64.09/64.16，均未超过 start 的 M5 64.20，且低于 v01 的 66.70；说明“详述病例更适宽读”的解释被推翻。相反，gap 单独 R20 仅 19.40，低于 start，提示 gap 过拟合。可迁移经验：只有在连续 span 与 half 都可用时读取，gap 与详述限定不值得扩大；对片段稀疏病例退回起点，以保留 conditioned 的组内补强。",
+      "power": 0.26,
+      "read": {
+        "original_half": 1,
+        "original_span": 2
+      }
+    },
+    "state": "7d9bc47162699f28ec45703e0e5144bf179dc5b2b30804ae6dc045427341d2f7",
+    "valid_proposals": 12
+  },
+  "original/rotation4": {
+    "active": "v03",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 2,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          962,
+          2127,
+          1743
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1057,
+          2307,
+          1797
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1091,
+          2418,
+          1766
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1036,
+          2265,
+          1743
+        ],
+        "new": 0,
+        "selected": "v03"
+      }
+    ],
+    "online_delta_pp": [
+      0.5278,
+      0.3406,
+      0.6873
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.08,
+      "first": 0.015,
+      "focus": "all",
+      "gain": 1.28,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "有明确连续药对证据时保留span与gap并用half补召回，避免first把稀有标签推回前五；低背景补偿略强以压制组经验。依据：span与gap的R5较start分别+0.3315、+0.3315，half的R20+0.3039；v01三法合成后R5/R20/M5均高于start，而单纯conditioned虽M5高却有个案净减2。",
+      "power": 0.27,
+      "read": {
+        "original_gap": 2,
+        "original_half": 3,
+        "original_span": 4
+      }
+    },
+    "state": "719749c60cbf0f07fb96021af0ba7424f904988878e70a6112a9827234647936",
+    "valid_proposals": 11
+  },
+  "original_masked": {
+    "active": "v02",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1048,
+          2259,
+          1742
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          982,
+          2196,
+          1657
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          986,
+          2152,
+          1765
+        ],
+        "new": 0,
+        "selected": "v02"
+      }
+    ],
+    "online_delta_pp": [
+      0.626,
+      0.2516,
+      0.4664
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.06,
+      "first": 0.025,
+      "focus": "all",
+      "gain": 1.3,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "起点将 original_half 与 original_span 分别在不同病例上使用，但探测只用一种读法。现把能互相补充的读法合成一套：span 负责捕捉主治中较长的稳定性药名片段，gap 负责捕捉被字数打散但顺序稳定的组合，half 只作为弱修正，避免 half 在前半后半分割处制造假阳性。可迁移经验：当原文以有序症状组为主且片段长度不一，组合三种读法比单读法更能互补，同时用较低的 first 和中等 draft 防止草稿主导。",
+      "power": 0.27,
+      "read": {
+        "original_gap": 5,
+        "original_half": 3,
+        "original_span": 7
+      }
+    },
+    "state": "edd8f799f0e434a39a2ace9a03dba4b9707ff66adff357521d82e9ee41122e60",
+    "valid_proposals": 12
+  },
+  "original_masked/joint": {
+    "active": "g03",
+    "history": [
+      {
+        "active": "reader",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 3,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1039,
+          2218,
+          1772
+        ],
+        "new": 1,
+        "selected": "reader"
+      },
+      {
+        "active": "reader",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          1049,
+          2271,
+          1747
+        ],
+        "cases": 543,
+        "deployed": [
+          1037,
+          2272,
+          1826
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          986,
+          2205,
+          1677
+        ],
+        "cases": 543,
+        "deployed": [
+          987,
+          2194,
+          1733
+        ],
+        "new": 0,
+        "selected": "g03"
+      },
+      {
+        "active": "g03",
+        "base": [
+          987,
+          2177,
+          1749
+        ],
+        "cases": 543,
+        "deployed": [
+          989,
+          2175,
+          1805
+        ],
+        "new": 0,
+        "selected": "g03"
+      }
+    ],
+    "online_delta_pp": [
+      -0.0552,
+      -0.0184,
+      1.1721
+    ],
+    "skill": {
+      "amount": 0.8,
+      "lesson": "根据成败具体条件设计：诊断动作先例显示average方案（amount=0.8、mix=0、shrink=40、margin=0.35）与conditioned方案（amount=0.8、mix=1、shrink=40、margin=0.35）同额但权重不同。在缺少本轮实际得失的条件下，采用中等强度、以average为主并混入conditioned（mix=0.4），兼顾总体出现率与主程序前五重合加权；margin=0.35居中，在允许同组调整的同时保护原文个性，待真值揭晓后可据条件化是否带来M5提升再决定增删权重。",
+      "margin": 0.35,
+      "minimum": 1,
+      "mix": 0.4,
+      "shrink": 40
+    },
+    "state": "c713b68774b468527ed68a72af58e2680137f7cb1ccd2b2b7eff723862ee5516",
+    "valid_proposals": 4
+  },
+  "original_masked/rotation2": {
+    "active": "v02",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1058,
+          2346,
+          1727
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1001,
+          2204,
+          1695
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          989,
+          2160,
+          1765
+        ],
+        "new": 3,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1051,
+          2278,
+          1928
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1066,
+          2290,
+          1754
+        ],
+        "new": 0,
+        "selected": "v02"
+      }
+    ],
+    "online_delta_pp": [
+      0.4725,
+      0.224,
+      0.0552
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.07,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.2,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "连续片段与间隔字对互补：span捕获成词药名，gap补充非连续构词；二者合读并弱化草稿名次，可降低单一读法噪声。",
+      "power": 0.32,
+      "read": {
+        "original_gap": 3,
+        "original_half": 1,
+        "original_span": 3
+      }
+    },
+    "state": "d505947c318939544d51ed7e9b39c3e4cb8bbe60b618486cce8a63c80ce37015",
+    "valid_proposals": 12
+  },
+  "original_masked/rotation4": {
+    "active": "v02",
+    "history": [
+      {
+        "active": "start",
+        "base": [
+          951,
+          2112,
+          1650
+        ],
+        "cases": 543,
+        "deployed": [
+          951,
+          2112,
+          1650
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          962,
+          2127,
+          1743
+        ],
+        "cases": 543,
+        "deployed": [
+          962,
+          2127,
+          1743
+        ],
+        "new": 3,
+        "selected": "start"
+      },
+      {
+        "active": "start",
+        "base": [
+          1028,
+          2237,
+          1923
+        ],
+        "cases": 544,
+        "deployed": [
+          1028,
+          2237,
+          1923
+        ],
+        "new": 1,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1039,
+          2218,
+          1772
+        ],
+        "cases": 543,
+        "deployed": [
+          1066,
+          2290,
+          1754
+        ],
+        "new": 2,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1058,
+          2346,
+          1727
+        ],
+        "cases": 543,
+        "deployed": [
+          1090,
+          2412,
+          1737
+        ],
+        "new": 0,
+        "selected": "v02"
+      },
+      {
+        "active": "v02",
+        "base": [
+          1001,
+          2204,
+          1695
+        ],
+        "cases": 543,
+        "deployed": [
+          1043,
+          2255,
+          1731
+        ],
+        "new": 0,
+        "selected": "v02"
+      }
+    ],
+    "online_delta_pp": [
+      0.6198,
+      0.29,
+      0.1718
+    ],
+    "skill": {
+      "cut": 0,
+      "draft": 0.07,
+      "first": 0.035,
+      "focus": "all",
+      "gain": 1.2,
+      "group": {
+        "amount": 0.0,
+        "kind": "off",
+        "shrink": 1
+      },
+      "lesson": "连续片段与间隔字对互补：span捕获成词药名，gap补充非连续构词；二者合读并弱化草稿名次，可降低单一读法噪声。",
+      "power": 0.32,
+      "read": {
+        "original_gap": 3,
+        "original_half": 1,
+        "original_span": 3
+      }
+    },
+    "state": "acffb2ce664fed66d4ed9f3dba3a6e7be2fe0b58a25712778975ebe994ae45f1",
+    "valid_proposals": 9
+  }
+}

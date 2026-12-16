@@ -155,15 +155,20 @@ def packet(batch, data, scores, hits, gold, selected, state, domain, masked):
                 程序与净增个数及主治及本次部署及新预测及真值=examples)
 
 
-def run(rows, env, rule, domain, out: Path, llm, *, masked=False, stop=None, folds=6):
+def run(rows, env, rule, domain, out: Path, llm, *, masked=False, stop=None, folds=6, rotation=0):
     verify_split([], rows)
     if not rows or any(c.split != "train" or bool(c.cues) != (domain != "unmapped") for c in rows):
         raise ValueError("ineligible training cohort")
     groups = schedule(rows, folds)
+    if not 0 <= rotation < folds:
+        raise ValueError("invalid first window")
+    groups = groups[rotation:] + groups[:rotation]
     config = {"agent": digest(PROMPT), "domain": domain, "version": PROTOCOL, "probes": probes(domain),
               "inputs": digest(plan(rows)), "schedule": digest(groups), "n": folds, "masked": masked,
               "vocabulary": digest(rows[0].vocabulary), "start": digest(rule),
               "evidence": {name: array_hash(values) for name, values in env.items()}}
+    if rotation:
+        config["rotation"] = rotation
     with directory_lock(out):
         path = out / "state.json"
         state = read_json(path) if path.exists() else {

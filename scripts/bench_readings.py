@@ -48,7 +48,7 @@ def paths(exp, which):
     return exp / ("text_llm" if which == "valid" else "text_holdout") / which
 
 
-def fixed_plan(exp, original, outside, rule, sets):
+def fixed_plan(exp, original, outside, rule, sets, *, domains=DOMAINS):
     root = exp / "readings"
     signature = {"model": "workbuddy-ai/deepseek-v4.1-flash", "primary": "reader, row P@5",
                  "secondary": "joint for multiple references, one list for every K",
@@ -64,7 +64,7 @@ def fixed_plan(exp, original, outside, rule, sets):
     for module in (recipes, readings, reading_stream, consensus):
         signature["code"][module.__name__] = hashlib.sha256(
             Path(module.__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-    for domain in DOMAINS:
+    for domain in domains:
         trained = {}
         for key in ("shown", "hidden", "joint", "joint_hidden"):
             if domain == "unmapped" and key.startswith("joint"):
@@ -81,8 +81,21 @@ def fixed_plan(exp, original, outside, rule, sets):
             elif state["config"]["domain"] != domain or state["rule"] != rule:
                 raise ValueError("different cohort")
             trained[key] = state
+        policy = deployment(trained, domain)
+        for rotation in (2, 4):
+            for suffix in ("", "_masked"):
+                path = root / f"rotation{rotation}" / (domain + suffix) / "state.json"
+                item = read_json(path)
+                cfg = item["config"]
+                if (len(item["history"]) != 6 or cfg["rotation"] != rotation or cfg["masked"] != bool(suffix)
+                        or item["rule"] != rule or cfg["evidence"] != trained["shown"]["config"]["evidence"]
+                        or cfg["inputs"] != trained["shown"]["config"]["inputs"]):
+                    raise ValueError("curriculum sensitivity check must keep evidence and cases fixed")
+                key = f"rotation{rotation}{suffix}"
+                trained[key] = item
+                policy[key] = item["cards"].get(item["active"])
         signature["states"][domain] = {k: digest(x) for k, x in trained.items()}
-        signature["programs"][domain] = deployment(trained, domain)
+        signature["programs"][domain] = policy
     return signature
 
 
@@ -166,7 +179,8 @@ def comparison_files(exp, domain, which):
     files = {"DeepSeek": prefix / "bare", "RAG": prefix / "rag"}
     if domain != "unmapped":
         base = exp / "controls" / which
-        files.update(LR=base / "text_lr", kNN50=base / "text_knn50", sym_lift=base / "sym_lift",
+        files.update(LR=base / "text_lr", MLkNN=exp / "readings/MLkNN" / which,
+                     kNN50=base / "text_knn50", sym_lift=base / "sym_lift",
                      V8=exp / "v8" / which / "agent")
         for name, folder, item in (("SDPR", "sdpr", "s2"), ("SMGCN42", "smgcn42", "smgcn"),
                                    ("SMGCN_BCE", "smgcn_bce", "smgcn_bce")):
@@ -176,7 +190,8 @@ def comparison_files(exp, domain, which):
                 raise ValueError("wrong selected graph checkpoint")
     if domain != "original":
         base = exp / "unmapped" / which
-        files.update(LR_plus=base / "LR", kNN50_plus=base / "text_knn50")
+        files.update(LR_plus=base / "LR", MLkNN_plus=exp / "readings/MLkNN_plus" / which,
+                     kNN50_plus=base / "text_knn50")
         if domain == "extended" and which == "test":
             files["RAG_plus"] = base / "rag"
     return {k: v / "predictions.json" for k, v in files.items()}
@@ -295,6 +310,7 @@ def main():
     p.add_argument("--exp", type=Path, default=Path("runs/exp"))
     p.add_argument("--out", type=Path, default=Path("runs/exp/readings/report"))
     p.add_argument("--domain", choices=DOMAINS)
+    p.add_argument("--scope", choices=["sdpr", "unmapped"], default="sdpr")
     p.add_argument("--split", choices=["valid", "test", "unmapped"])
     args = p.parse_args()
     raw = data(args.exp)
@@ -304,8 +320,9 @@ def main():
                                        [c for rows in sets.values() for c in rows])
         if args.job == "prepare":
             return
-    path = args.out / "lock.json"
-    lock = fixed_plan(args.exp, *raw)
+    domains = DOMAINS[:2] if args.scope == "sdpr" else DOMAINS[2:]
+    path = args.out / f"lock_{args.scope}.json"
+    lock = fixed_plan(args.exp, *raw, domains=domains)
     if args.job == "lock" and not path.exists():
         save_json(path, lock)
     if read_json(path) != lock:
@@ -313,11 +330,11 @@ def main():
     if args.job == "lock":
         print("locked", digest(lock))
     if args.job == "predict":
-        for domain in DOMAINS:
+        for domain in domains:
             for which in (["unmapped"] if domain == "unmapped" else ["valid", "test"]):
                 save_predictions(args.exp, lock, files, domain, which, raw)
     if args.job == "score":
-        if not args.domain or not args.split or (args.domain == "unmapped") != (args.split == "unmapped"):
+        if args.domain not in domains or not args.split or (args.domain == "unmapped") != (args.split == "unmapped"):
             p.error("specify a matching domain and split")
         evaluate(args.exp, args.out, lock, raw, args.domain, args.split)
 

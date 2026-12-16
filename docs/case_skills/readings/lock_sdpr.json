@@ -1,0 +1,653 @@
+{
+  "bare": {
+    "test": "5eb7daba3be20991fd014c54e550af3a5eb3f5b8ef5fdfd03ad4348c73d652c2",
+    "unmapped": "a4e548383323e7ce4e330cacc665235314c2f8e5541040e9313fdf6ccdfcdf37",
+    "valid": "f4d72955a292beae5235177a57a371899c25b2b0506a038e4fd1b501be6767db"
+  },
+  "bootstrap": 10000,
+  "code": {
+    "tcm_evo.caseskills.consensus": "15d1cc680fc188a66fc0f6ec7f86437c42192bd1150c9751651356e06d53ce15",
+    "tcm_evo.caseskills.reading_stream": "a94c3c012a5cfdb8c7906c0ddc10c5977fbb62b2cc3ffe0cebd5273527461011",
+    "tcm_evo.caseskills.readings": "d3f86820df738fb30a0b477bbec6d775c19c5e1034de0cc2cc11765aac01f494",
+    "tcm_evo.caseskills.recipes": "2406a6f09d993915bba46e3a90a885842bebff7934f11da9fed529f05b9b654c"
+  },
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "original": "240a4959a870c0e6f94a5d3eaa0366b69159ba264c20e538cd8e048fa5cdcab1",
+  "outside": "b8a796c394b42d455480f88e4d89c415f2b168dd2550311beeedbe60395e682b",
+  "primary": "reader, row P@5",
+  "programs": {
+    "extended": {
+      "first_adopted": {
+        "cut": 0,
+        "draft": 0.085,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.12,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "pooled_half 的 R5=38.1618、R20=21.1949，高于 original_half 的 38.0882、20.9375，且总和读取本次整体优于 outside 读取（outside_half 仅 R5=36.1029、R20=19.9724）。因此对有症状词病例不单独启用 outside，仅保留少量 outside_gap 防止症状表遗漏；对简述只在证据充分时使用池化 half，并将 group 设为 off，避免 original_span+average 虽提高 M5 到 72.3897 却把 R5 降至 37.2059 的失败。",
+        "power": 0.28,
+        "read": {
+          "original_half": 4,
+          "outside_gap": 1,
+          "pooled_half": 12
+        }
+      },
+      "first_proposal": {
+        "cut": 32,
+        "draft": 0.08,
+        "first": 0.04,
+        "focus": "rich",
+        "gain": 1.15,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "上次部署将池化连续片段读取（原1.2/0.32/0.09/0.035）的短方损失暴露为 ordered symptom group 同症经验过度回溯原方；对 rich/长主治回退 start。因此本次改为 pooled_half 为主、保留 original_half 补充，focus=rich，cut=32，gain 1.15、power 0.30，关闭 group，以降低对短方 R5 的损害。",
+        "power": 0.3,
+        "read": {
+          "original_half": 3,
+          "pooled_half": 7
+        }
+      },
+      "joint": {
+        "amount": 1.6,
+        "lesson": "本轮conditioned在N≥40的165例中M5增益4.85，N≥200的153例增益2.09，但这两组R5分别损失0.85和2.61；同时conditioned总体M5提高2.21而R5只损失0.92，是全部配置中最接近同组匹配目标的。错例中惊风潮热组通过茯苓、人参获得2个新命中而原文仍中2个；肝硬化腹水组虽失1个原命中却换来2个M5命中。本技能强化历史条件化并提高N下限，集中改善同组匹配，同时用margin保留组内区分。",
+        "margin": 0.5,
+        "minimum": 80,
+        "mix": 1.0,
+        "shrink": 40
+      },
+      "joint_first": {
+        "amount": 0.8,
+        "lesson": "具体错例显示：阴虚咳嗽同组中，strong把“甘草、杏仁、杏、桑”推到前五，对以百合、麦冬、天冬、款冬花为原前五的病例造成-2至-3的R5变化，但M5最高；而咳嗽痰壅等组只损失1个命中并换来M5持平或上升。本技能按支持程度分层：中等样本、较确定的历史重合时适度调整，margin=0.3限制对原分领先标签的替换幅度。",
+        "margin": 0.3,
+        "minimum": 40,
+        "mix": 1.0,
+        "shrink": 80
+      },
+      "joint_hidden": {
+        "amount": 0.8,
+        "lesson": "根据成败具体条件设计：诊断动作先例显示average方案（amount=0.8、mix=0、shrink=40、margin=0.35）与conditioned方案（amount=0.8、mix=1、shrink=40、margin=0.35）同额但权重不同。在缺少本轮实际得失的条件下，采用中等强度、以average为主并混入conditioned（mix=0.4），兼顾总体出现率与主程序前五重合加权；margin=0.35居中，在允许同组调整的同时保护原文个性，待真值揭晓后可据条件化是否带来M5提升再决定增删权重。",
+        "margin": 0.35,
+        "minimum": 1,
+        "mix": 0.4,
+        "shrink": 40
+      },
+      "joint_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.8,
+          "kind": "conditioned",
+          "shrink": 40
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_span": 1,
+          "pooled_gap": 1,
+          "pooled_span": 1
+        }
+      },
+      "masked": {
+        "cut": 0,
+        "draft": 0.08,
+        "first": 0.05,
+        "focus": "all",
+        "gain": 1.35,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "连续片段擅长固定搭配，有序字对擅长跨距离共现，半段统计补充前后半文的局部证据；v02的跨账本组合与v03的半段读取因此可互补，但都依赖文本长度。新程序对全部有症状词病例同时使用三种阅读口径：旧症状表内连续片段与有序字对为主，原文外部有序字对和合并账本连续片段为补充，半段统计只给低票；并保留草稿线性名次与倒数名次以约束组合后的极端排序。探测事实只支持各读取方法可计算，不据此声称已证实组合胜出；本程序作为独立候选供后续两批检验。",
+        "power": 0.28,
+        "read": {
+          "original_gap": 3,
+          "original_half": 2,
+          "original_span": 4,
+          "outside_gap": 2,
+          "outside_half": 1,
+          "outside_span": 1,
+          "pooled_gap": 2,
+          "pooled_span": 2
+        }
+      },
+      "matched_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_span": 1,
+          "pooled_span": 1
+        }
+      },
+      "original_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_span": 1
+        }
+      },
+      "pool_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "pooled_span": 1
+        }
+      },
+      "reader": {
+        "cut": 0,
+        "draft": 0.085,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.12,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "pooled_half 的 R5=38.1618、R20=21.1949，高于 original_half 的 38.0882、20.9375，且总和读取本次整体优于 outside 读取（outside_half 仅 R5=36.1029、R20=19.9724）。因此对有症状词病例不单独启用 outside，仅保留少量 outside_gap 防止症状表遗漏；对简述只在证据充分时使用池化 half，并将 group 设为 off，避免 original_span+average 虽提高 M5 到 72.3897 却把 R5 降至 37.2059 的失败。",
+        "power": 0.28,
+        "read": {
+          "original_half": 4,
+          "outside_gap": 1,
+          "pooled_half": 12
+        }
+      },
+      "rotation2": {
+        "cut": 0,
+        "draft": 0.08,
+        "first": 0.03,
+        "focus": "all",
+        "gain": 1.23,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "组合两种互补阅读法：original_span读取原方内连续药证，pooled_half读取合并记录中前半与后半段的共现，后者本次R20=20.2118高于original_span的19.7053，而original_span的M5=64.4567高于pooled_half的64.0884。可迁移经验：主治含症状词且文本覆盖多个系统或症候段落时，以原方连续片段承担R5与M5，小票合并半段补R20长尾；同时保留草稿与倒数名次分，避免单一X信号压过长尾。",
+        "power": 0.31,
+        "read": {
+          "original_span": 3,
+          "pooled_half": 2
+        }
+      },
+      "rotation2_masked": {
+        "cut": 0,
+        "draft": 0.06,
+        "first": 0.02,
+        "focus": "all",
+        "gain": 1.35,
+        "group": {
+          "amount": 0.35,
+          "kind": "average",
+          "shrink": 40
+        },
+        "lesson": "把原始症状表内的连续片段与跨层有序字对互为补充：原文 span 捕捉局部措辞，pooled gap 利用两本合并后的共现；并只用与当前有序症状组完全相同病例的回缩平均率作微调。两者票数接近时取平滑后的联合，不强行让任一层主导。可迁移经验：当症状片段和原文片段都提供可用增量时，组合阅读优于依赖单一 span 或单一 gap；同症经验仅作小额补充。",
+        "power": 0.24,
+        "read": {
+          "original_half": 1,
+          "original_span": 2,
+          "pooled_gap": 2,
+          "pooled_span": 1
+        }
+      },
+      "rotation4": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "同症经验虽抬高M5却压低逐行R5与R20（本次original_span+average/conditioned的R5均低于起点，conditioned的R5较start低约0.55、R20仅微增0.25）；在逐行R5权重65%的规则下应保持group关闭，改为加强连续片段阅读。",
+        "power": 0.32,
+        "read": {
+          "original_half": 1,
+          "original_span": 1,
+          "pooled_span": 1
+        }
+      },
+      "rotation4_masked": {
+        "cut": 0,
+        "draft": 0.06,
+        "first": 0.025,
+        "focus": "all",
+        "gain": 1.33,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "组合 v02 的“原文 span 与 pooled gap 互补”和 v05 的“近等权联合 span 与 gap”：用 original_span、original_gap 与 pooled_span、pooled_gap 各一票，outside_span 和 outside_half 补充独立原文层，使连续片段和有序字对互为备份；同症平均因 v01/v03/v04 均关闭且 v02 小额试用未形成一致证据，保持关闭。可迁移经验：当同一病例同时存在症状表内与原文层的局部片段和共现证据时，跨层等权组合比固定押注单一 span 或 gap 更稳，且不要让同症平均覆盖逐行排序。",
+        "power": 0.25,
+        "read": {
+          "original_gap": 1,
+          "original_span": 1,
+          "outside_half": 1,
+          "outside_span": 1,
+          "pooled_gap": 1,
+          "pooled_span": 1
+        }
+      },
+      "start": null,
+      "two_views": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_span": 1,
+          "pooled_gap": 1,
+          "pooled_span": 1
+        }
+      },
+      "uniform": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_half": 1,
+          "original_span": 1,
+          "outside_gap": 1,
+          "outside_half": 1,
+          "outside_span": 1,
+          "pooled_gap": 1,
+          "pooled_half": 1,
+          "pooled_span": 1
+        }
+      }
+    },
+    "original": {
+      "first_adopted": {
+        "cut": 0,
+        "draft": 0.07,
+        "first": 0.025,
+        "focus": "all",
+        "gain": 1.3,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "原文半段与连续片段互补：半段在'木火刑金，咳嗽'上把甘草、桑、地骨皮、桑白皮排入前五，连续片段在'痰饮咳嗽…风热痰生'上更能抓住甘草、半夏、杏仁、陈皮、茯苓；用多方法小票加权并保留草稿名次，避免单段漂移。",
+        "power": 0.27,
+        "read": {
+          "original_gap": 2,
+          "original_half": 6,
+          "original_span": 5
+        }
+      },
+      "first_proposal": {
+        "cut": 0,
+        "draft": 0.05,
+        "first": 0.03,
+        "focus": "all",
+        "gain": 1.25,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "上一版单独加同症经验会明显抬高组内重合，却压低逐行R5，尤其干燥性胸膜炎类简短主治上把连翘、瓜蒌、枳壳等泛痰热药排到前面；先只扩大连续片段读取并保留起点，不改同症组。",
+        "power": 0.25,
+        "read": {
+          "original_half": 5,
+          "original_span": 2
+        }
+      },
+      "joint": {
+        "amount": 1.6,
+        "lesson": "分层实测表明N≥200时conditioned的M5+9.19但R5-1.61，M5性价比最高；N<40时strong的M5仅+1.40而R5不降，风险收益差。错例中半身不遂惊风组通过甘草、当归、防风获得2至3个M5新命中而R5维持，头痛绞痛组则因换掉木香、麝香失2个原命中。本技能按支持程度分层：提高amount与mix并设minimum=40，用shrink压缩稀疏组、margin=0.35把替换限制在原分领先不超过0.35的标签，使重合丰富的同组获得调整，同时保留文本确定度高的原前五。",
+        "margin": 0.35,
+        "minimum": 40,
+        "mix": 0.85,
+        "shrink": 80
+      },
+      "joint_first": {
+        "amount": 0.8,
+        "lesson": "具体错例显示：阴虚咳嗽同组中，strong把“甘草、杏仁、杏、桑”推到前五，对以百合、麦冬、天冬、款冬花为原前五的病例造成-2至-3的R5变化，但M5最高；而咳嗽痰壅等组只损失1个命中并换来M5持平或上升。本技能按支持程度分层：中等样本、较确定的历史重合时适度调整，margin=0.3限制对原分领先标签的替换幅度。",
+        "margin": 0.3,
+        "minimum": 40,
+        "mix": 1.0,
+        "shrink": 80
+      },
+      "joint_hidden": {
+        "amount": 0.8,
+        "lesson": "根据成败具体条件设计：诊断动作先例显示average方案（amount=0.8、mix=0、shrink=40、margin=0.35）与conditioned方案（amount=0.8、mix=1、shrink=40、margin=0.35）同额但权重不同。在缺少本轮实际得失的条件下，采用中等强度、以average为主并混入conditioned（mix=0.4），兼顾总体出现率与主程序前五重合加权；margin=0.35居中，在允许同组调整的同时保护原文个性，待真值揭晓后可据条件化是否带来M5提升再决定增删权重。",
+        "margin": 0.35,
+        "minimum": 1,
+        "mix": 0.4,
+        "shrink": 40
+      },
+      "joint_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.8,
+          "kind": "conditioned",
+          "shrink": 40
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_span": 1
+        }
+      },
+      "masked": {
+        "cut": 0,
+        "draft": 0.06,
+        "first": 0.025,
+        "focus": "all",
+        "gain": 1.3,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "起点将 original_half 与 original_span 分别在不同病例上使用，但探测只用一种读法。现把能互相补充的读法合成一套：span 负责捕捉主治中较长的稳定性药名片段，gap 负责捕捉被字数打散但顺序稳定的组合，half 只作为弱修正，避免 half 在前半后半分割处制造假阳性。可迁移经验：当原文以有序症状组为主且片段长度不一，组合三种读法比单读法更能互补，同时用较低的 first 和中等 draft 防止草稿主导。",
+        "power": 0.27,
+        "read": {
+          "original_gap": 5,
+          "original_half": 3,
+          "original_span": 7
+        }
+      },
+      "matched_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_span": 1
+        }
+      },
+      "original_static": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_span": 1
+        }
+      },
+      "reader": {
+        "cut": 0,
+        "draft": 0.07,
+        "first": 0.025,
+        "focus": "all",
+        "gain": 1.3,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "原文半段与连续片段互补：半段在'木火刑金，咳嗽'上把甘草、桑、地骨皮、桑白皮排入前五，连续片段在'痰饮咳嗽…风热痰生'上更能抓住甘草、半夏、杏仁、陈皮、茯苓；用多方法小票加权并保留草稿名次，避免单段漂移。",
+        "power": 0.27,
+        "read": {
+          "original_gap": 2,
+          "original_half": 6,
+          "original_span": 5
+        }
+      },
+      "rotation2": {
+        "cut": 0,
+        "draft": 0.08,
+        "first": 0.03,
+        "focus": "all",
+        "gain": 1.25,
+        "group": {
+          "amount": 0.5,
+          "kind": "conditioned",
+          "shrink": 60
+        },
+        "lesson": "历次 v03/v06 把 half 与 gap 限用于 rich 病例，R5 35.69/35.62、M5 64.09/64.16，均未超过 start 的 M5 64.20，且低于 v01 的 66.70；说明“详述病例更适宽读”的解释被推翻。相反，gap 单独 R20 仅 19.40，低于 start，提示 gap 过拟合。可迁移经验：只有在连续 span 与 half 都可用时读取，gap 与详述限定不值得扩大；对片段稀疏病例退回起点，以保留 conditioned 的组内补强。",
+        "power": 0.26,
+        "read": {
+          "original_half": 1,
+          "original_span": 2
+        }
+      },
+      "rotation2_masked": {
+        "cut": 0,
+        "draft": 0.07,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "连续片段与间隔字对互补：span捕获成词药名，gap补充非连续构词；二者合读并弱化草稿名次，可降低单一读法噪声。",
+        "power": 0.32,
+        "read": {
+          "original_gap": 3,
+          "original_half": 1,
+          "original_span": 3
+        }
+      },
+      "rotation4": {
+        "cut": 0,
+        "draft": 0.08,
+        "first": 0.015,
+        "focus": "all",
+        "gain": 1.28,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "有明确连续药对证据时保留span与gap并用half补召回，避免first把稀有标签推回前五；低背景补偿略强以压制组经验。依据：span与gap的R5较start分别+0.3315、+0.3315，half的R20+0.3039；v01三法合成后R5/R20/M5均高于start，而单纯conditioned虽M5高却有个案净减2。",
+        "power": 0.27,
+        "read": {
+          "original_gap": 2,
+          "original_half": 3,
+          "original_span": 4
+        }
+      },
+      "rotation4_masked": {
+        "cut": 0,
+        "draft": 0.07,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "lesson": "连续片段与间隔字对互补：span捕获成词药名，gap补充非连续构词；二者合读并弱化草稿名次，可降低单一读法噪声。",
+        "power": 0.32,
+        "read": {
+          "original_gap": 3,
+          "original_half": 1,
+          "original_span": 3
+        }
+      },
+      "start": null,
+      "two_views": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_span": 1
+        }
+      },
+      "uniform": {
+        "cut": 0,
+        "draft": 0.09,
+        "first": 0.035,
+        "focus": "all",
+        "gain": 1.2,
+        "group": {
+          "amount": 0.0,
+          "kind": "off",
+          "shrink": 1
+        },
+        "power": 0.32,
+        "read": {
+          "original_gap": 1,
+          "original_half": 1,
+          "original_span": 1
+        }
+      }
+    }
+  },
+  "queries": {
+    "test": "ae6a0ad29c7046aebc671f11f05aa9ef97c83866287c7d5880519a67a61f36d2",
+    "unmapped": "ce33d211fe590aaa93af979e0b5c1d263cee14084b582e33e0c2d8f15571dda5",
+    "valid": "904e85bf76f53f41e316ba9806b591b4fb12d7f06369119cea4024494b22bb8f"
+  },
+  "rule": {
+    "brief": {
+      "gain": 1.25,
+      "linear": 0.08,
+      "power": 0.2,
+      "reciprocal": 0.06,
+      "smooth": 0.04,
+      "source": "Q"
+    },
+    "cut": 32,
+    "rich": {
+      "gain": 1.45,
+      "linear": 0.03,
+      "power": 0.25,
+      "reciprocal": 0.03,
+      "smooth": 0.05,
+      "source": "Q"
+    }
+  },
+  "secondary": "joint for multiple references, one list for every K",
+  "states": {
+    "extended": {
+      "hidden": "b7b569ae5189f567938224b47f19f8e4c1fa3e262f498d3e21c7506f06e62fb1",
+      "joint": "0515be879202c911302a9f03c8859dbc3d9c85aca403607bf4f7fec903e679c1",
+      "joint_hidden": "bb8bd6e1f70bcb6d307b6d4807cd0de587e049393e259055c2383ea4cf1dc670",
+      "rotation2": "a467f5499c2240ac976a3e401833b1109a9b6fbe0547f5f9e0a230e59f42a127",
+      "rotation2_masked": "053c454d525a2ec4afd93c36c81b329cd352f8804d5e961023ed243bc969a190",
+      "rotation4": "d5431de689c8c6dcdac2af86d89a37e3329ce3e3dfb2066ef8cf0de06b09b1c9",
+      "rotation4_masked": "8a0069e57456da6a9691d0542880aa825e851da134628468190e526c64a6198f",
+      "shown": "fb54e8b9b30afc890031feb2a2091b3f20530a727501af397747b6079eb8aeac"
+    },
+    "original": {
+      "hidden": "edd8f799f0e434a39a2ace9a03dba4b9707ff66adff357521d82e9ee41122e60",
+      "joint": "b8fd9e03b2913b87c4074659558343ed17b99cf56a63eac3af8e1574bd9a8d3e",
+      "joint_hidden": "c713b68774b468527ed68a72af58e2680137f7cb1ccd2b2b7eff723862ee5516",
+      "rotation2": "7d9bc47162699f28ec45703e0e5144bf179dc5b2b30804ae6dc045427341d2f7",
+      "rotation2_masked": "d505947c318939544d51ed7e9b39c3e4cb8bbe60b618486cce8a63c80ce37015",
+      "rotation4": "719749c60cbf0f07fb96021af0ba7424f904988878e70a6112a9827234647936",
+      "rotation4_masked": "acffb2ce664fed66d4ed9f3dba3a6e7be2fe0b58a25712778975ebe994ae45f1",
+      "shown": "dfda705233717314b51a9c9c4d05a9685c19863e13d893deb875f71500d503bc"
+    }
+  },
+  "test_status": "SDPR previously inspected, unmapped untouched after partition",
+  "unmapped": {
+    "excluded": {
+      "duplicate": 6635,
+      "empty_text": 4,
+      "overlap": 3,
+      "recognized": 34833,
+      "unscorable": 3438
+    },
+    "groups": 43459,
+    "raw_lf": "601683370e04ea9a7d17804c041f3e8c58f9bd7be1bf1eeb970adec00dd4484a",
+    "symptoms": "3eee1d8edd84d9ee96f3c87b7ee69a8b032bce5a3af01b2459e28a5f1eb45e44",
+    "test": {
+      "groups": 4247,
+      "inputs": "3bbfca10153c812bead955b5e008d9c63dd9f2adbe625f7b319640966ef2283a",
+      "n": 5155,
+      "sha256": "fb0c0339d65c66c40c6da7225dbf8e3619d92d6c9ed7a89f7370526f97c0598b"
+    },
+    "train": {
+      "groups": 39212,
+      "inputs": "64c94c1ee40ef7ef7bee79c14bd65f653edbd2184b3ad77d9f9a3387ce52847b",
+      "n": 48266,
+      "sha256": "709c1dde27165c576e6c533b765051ab5901cb983f521e6cacd23c14e5da5570"
+    },
+    "vocabulary": "39071fa5b8e12d006a1b5b6a1d8480f16e744195c84b4a2f6fc592f2a77bc4a2",
+    "well_formed": 98334
+  },
+  "vocab": "39071fa5b8e12d006a1b5b6a1d8480f16e744195c84b4a2f6fc592f2a77bc4a2"
+}

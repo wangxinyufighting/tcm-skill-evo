@@ -122,6 +122,10 @@ def run(past, rows, env, source, out, llm, *, masked=False, stop=None):
         raise ValueError("requires symptom-bearing training observations")
     prior = read_json(source / "state.json")
     batches = schedule(rows, prior["config"]["n"])
+    rotation = prior["config"].get("rotation", 0)
+    batches = batches[rotation:] + batches[:rotation]
+    if digest(batches) != prior["config"]["schedule"]:
+        raise ValueError("different window order")
     if len(batches) != len(prior["history"]):
         raise ValueError("unfinished first decision")
     config = {"source": digest(prior), "policy": digest([PROMPT, PROBES]), "masked": masked, "protocol": 1}

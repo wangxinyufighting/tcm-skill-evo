@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from bench_readings import ranks
+from mlknn_reference import closest, fit, posterior, predict
 
 from tcm_evo.caseskills import consensus, reading_stream, readings, recipes, transfer
 from tcm_evo.caseskills.benchmark import Record
@@ -236,3 +237,27 @@ def test_masked_no_outcome_in_messages_and_frozen_ablations(tmp_path):
     assert len(outputs["span_only"]) == len(rows)
     with pytest.raises(ValueError, match="ineligible"):
         reading_stream.run([replace(rows[0], split="test")], env, RULE, "original", tmp_path, Client())
+
+
+def test_count_posterior_and_knn_self_exclusion():
+    assert closest(np.array([1., .5, .5, .5]), 0, 2).tolist() == [1, 2]
+    probs = posterior(np.array([[1, 2]]), np.array([[2, 0]]))
+    # P(H1) = 4/7, P(E1|H1) = 3/5, P(E1|H0) = 1/4.
+    assert probs[0, 1] == pytest.approx((4*3/5) / (4*3/5 + 3/4))
+    past, rows = dataset()
+    model = fit(past, k=3)
+    assert predict(model, rows) == predict(model, [replace(r, target="") for r in rows])
+    with pytest.raises(ValueError, match="train"):
+        fit([replace(past[0], split="valid")], 3)
+
+
+def test_rotation_changes_cohort_order_only(tmp_path):
+    past, rows = dataset()
+    env = prepare_env(past, rows, tmp_path / "cache")
+    a = reading_stream.run(rows, env, RULE, "original", tmp_path / "a", Client())
+    b = reading_stream.run(rows, env, RULE, "original", tmp_path / "b", Client(), rotation=2)
+    assert a["config"]["evidence"] == b["config"]["evidence"]
+    assert a["history"][2]["reveal"] == b["history"][0]["reveal"]
+    with pytest.raises(ValueError, match="changed skill"):
+        reading_stream.run(rows, env, RULE, "original", tmp_path / "b", Client())
+    consensus.run(past, rows, env, tmp_path / "b", tmp_path / "joint", Client())

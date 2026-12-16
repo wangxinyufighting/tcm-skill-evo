@@ -46,8 +46,11 @@ def main():
     p.add_argument("--ptm", type=Path, default=Path("data/raw/PTM/data"))
     p.add_argument("--exp", type=Path, default=Path("runs/exp"))
     p.add_argument("--workers", type=int, default=5)
+    p.add_argument("--replay", type=Path, help="hash-keyed training drafts only")
     p.add_argument("--split", choices=["valid", "test", "unmapped"], default="unmapped")
     args = p.parse_args()
+    if args.replay and args.job != "practice":
+        p.error("--replay is only for the training practice cohort")
     base = args.exp / "unmapped"
     root = base / args.split
     if args.job == "prepare":
@@ -57,7 +60,7 @@ def main():
     if args.job == "practice":
         _, future = outside_partition(unmapped(base, vocab, "train", blind=True))
         with directory_lock(base / "practice"):
-            drafts(future, base / "practice", args.workers)
+            drafts(future, base / "practice", args.workers, args.replay)
         return
     rows = (unmapped(base, vocab, "test", blind=True) if args.split == "unmapped"
             else load(DEFAULT_DATA, args.split, args.exp / "inputs"))
