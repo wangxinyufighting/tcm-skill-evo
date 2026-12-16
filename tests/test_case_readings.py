@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from bench_readings import ranks
+from diagnose_updates import ambiguity, slot_changes, transitions
 from mlknn_reference import closest, fit, posterior, predict
 
 from tcm_evo.caseskills import consensus, reading_stream, readings, recipes, transfer
@@ -261,3 +262,43 @@ def test_rotation_changes_cohort_order_only(tmp_path):
     with pytest.raises(ValueError, match="changed skill"):
         reading_stream.run(rows, env, RULE, "original", tmp_path / "b", Client())
     consensus.run(past, rows, env, tmp_path / "b", tmp_path / "joint", Client())
+
+
+def test_posthoc_ambiguity_bound_requires_the_same_ranking_for_the_same_input():
+    a = Record("t1", "test", ("one",), "0 1 2 3 4", VOCAB, "短文")
+    b = replace(a, cid="t2", target="5 6 7 8 9")
+    c = replace(a, cid="t3", text="新主治", target="10")
+    bound = ambiguity([a, b, c])
+    assert bound["inputs"] == 2 and bound["under_five"] == 1
+    assert bound["max_row_p5"] == {"individual": 11/15, "same_input": 6/15, "same_ordered_ids": 5/15}
+    assert bound["max_row_p20"]["same_ordered_ids"] == 11/60
+    assert "same_ordered_ids" not in ambiguity([replace(a, cues=())])["max_row_p5"]
+
+
+def test_changed_slots_separate_head_loss_from_existing_candidates():
+    row = Record("t1", "test", (), "0 1 5", VOCAB, "短文")
+    old = {row.key: list(VOCAB)}
+    new = {row.key: list("己甲丙丁戊乙")}
+    changes = slot_changes([row], old, new, {VOCAB[1]})["all"]
+    assert changes["changed"] == 1 and changes["worse"] == changes["better"] == 0
+    assert changes["net_head"] == -1 and changes["net_tail"] == 1
+    assert changes["dropped_to_6_20"] == changes["rose_from_6_20"] == 1
+    assert changes["net"] == changes["net20"] == 0
+
+
+def test_adoption_does_not_use_future_or_preproposal_outcomes():
+    def window(a, b, who, chosen):
+        totals = {"start": [a, a, 0]}
+        if b is not None:
+            totals["v01"] = [b, b, 0]
+        return {"active": who, "selected": chosen, "totals": totals, "n": 11}
+
+    early = window(10, None, "start", "start")
+    first = window(10, 11, "start", "start")
+    accept = window(10, 12, "start", "v01")
+    future = window(20, 11, "v01", "v01")
+    step, = transitions({"history": [early, first, accept, future]}, "unmapped")
+    assert [x["window"] for x in step["paired"]] == [2, 3]
+    assert step["future_delta_hits5_20"] == [[-9, -9]]
+    with pytest.raises(ValueError, match="prospective"):
+        transitions({"history": [early, accept, future]}, "unmapped")
