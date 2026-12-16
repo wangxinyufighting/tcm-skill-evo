@@ -33,13 +33,10 @@ SOURCES = {
 BATCH = 512
 
 
-def upstream(root):
+def model_sources(root):
     for path, expected in SOURCES.items():
         if hashlib.sha256((root / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected:
             raise ValueError(f"unexpected SDPR source {path}")
-    path, = (root / "weights-CLEPR").rglob("model.pkl")
-    if hashlib.sha256(path.read_bytes()).hexdigest() != CHECKPOINT:
-        raise ValueError("unexpected S1 checkpoint")
     # Bypass the CLI parser and the eager train/test global in utils.batch_test.
     mod = ModuleType("utils.batch_test")
     mod.args = SimpleNamespace(device=torch.device("cpu"), step=6, max_step_len=26,
@@ -50,6 +47,14 @@ def upstream(root):
     from model.Attention_layer import SelfAttention
     from model.SMGCN import SMGCN
     sys.path.pop(0)
+    return SMGCN, SelfAttention, mod
+
+
+def upstream(root):
+    SMGCN, SelfAttention, mod = model_sources(root)
+    path, = (root / "weights-CLEPR").rglob("model.pkl")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != CHECKPOINT:
+        raise ValueError("unexpected S1 checkpoint")
     allowed = [SMGCN, torch.nn.ParameterDict, (sp.csr_matrix, "scipy.sparse.csr.csr_matrix"),
                (np._core.multiarray._reconstruct, "numpy.core.multiarray._reconstruct"),
                np.ndarray, np.dtype, type(np.dtype("int32")), type(np.dtype("float32")),
@@ -75,7 +80,7 @@ def embeddings(model, x):
     return model(x, pos_items=range(model.n_items), train=False)
 
 
-def evaluate(model, root, split, out, epoch):
+def evaluate(model, root, split, out, epoch, source=CHECKPOINT):
     rows = load(root, split)
     keys = queries(rows)
     x = encode(keys.values(), mapping(root / "sym_mapping.txt"))
@@ -84,7 +89,7 @@ def evaluate(model, root, split, out, epoch):
     indices = scores.argsort(descending=True, stable=True)[:, :20].tolist()
     herbs = rows[0].vocabulary
     rankings = {key: [herbs[i] for i in rank] for key, rank in zip(keys, indices)}
-    return publish(out, rows, rankings, epoch=epoch, s1_sha256=CHECKPOINT)
+    return publish(out, rows, rankings, epoch=epoch, s1_sha256=source)
 
 
 def optimize_graph(model):

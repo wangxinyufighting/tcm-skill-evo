@@ -10,6 +10,17 @@ from ..io import digest, directory_lock, read_json, save_json
 from .agent import MODEL, forecast, request
 from .benchmark import average, metric_rows
 from .program import Notebook, parse_skills
+from .revision import (
+    COACH,
+    CURATE,
+    NEUTRAL,
+    PRACTICE,
+    Review,
+    apply_rules,
+    assign,
+    live_rules,
+    trials,
+)
 
 TEACH = """你是一个冻结权重的研究智能体。任务是从方书主治预测原始单味药标签的前20名，评价以逐例P@5为主，兼顾P@20和同症状多方中的最佳匹配。只研究数据，不给诊疗建议。你在连续病例流中先预测后看真值，现在根据本轮真实成败、漏药和前一轮技能的前瞻成绩，自主发现可迁移规律，编写3个不同的可执行排序技能来预测未来病例。不要背个案。尝试一个稳健修订、一个不同的归纳思路、一个能识别具体证候而非只靠常用药的思路。警惕仅靠词频、提示词、过度压制高频药、孤例过拟合。注意原始标签可能有嵌套词。
 你只有一个按已揭晓训练病例更新的证据簿，不能直接检索原病例。每个技能由一段经验教训和两条纯算术表达式组成，具体处理方式由你决定。
@@ -68,12 +79,17 @@ def feedback(batch, rankings, book):
             "同症异方对照_命中数原文预测真值": examples}
 
 
-def propose(llm, packet):
-    result = request(llm, TEACH, packet, "induce")
-    return parse_skills(result), result.raw
+def propose(llm, packet, revised=False, gated=False, center=False):
+    prompt = TEACH + (PRACTICE if gated else COACH if revised else "")
+    result = request(llm, prompt + (NEUTRAL if center else ""), packet, "induce")
+    skills = parse_skills(result)
+    if center:
+        for skill in skills:
+            skill["center"] = True
+    return skills, result.raw
 
 
-def roll(batch, book, candidates, llm, n_drafts):
+def roll(batch, book, candidates, llm, n_drafts, rules=None):
     unique = {c.key: c for c in batch}
     items = list(unique.values())[:n_drafts]
     draft = llm.map(lambda c: forecast(llm, draft_question(c)), items)
@@ -84,32 +100,47 @@ def roll(batch, book, candidates, llm, n_drafts):
             arms[0][key] = drafts[key]
             continue
         obs = book.evidence(case, drafts.get(key, ()))
+        if rules:
+            obs = apply_rules(book, obs, drafts.get(key, ()), rules)
         for skill, arm in zip(candidates, arms):
             arm[key] = book.execute(skill, obs)
     return {"arms": arms, "drafts": drafts, "candidates": candidates,
+            **({"terminology": dict(rules)} if rules is not None else {}),
             "plan": [{"cid": c.cid, "key": c.key} for c in batch]}
 
 
-def judge(batch, arms):
+def judge(batch, arms, drafted=None):
     scores = []
     for rankings in arms:
         metrics = average(metric_rows(batch, rankings, ks=(5, 20)))
         scores.append({k: round(metrics[k], 7) for k in ("row_p5", "row_p20", "sdpr_p5", "sdpr_p20")})
     # Incumbent is arm zero. Require a margin on a fresh window to replace it.
     values = [0.65 * s["row_p5"] + 0.20 * s["row_p20"] + 0.15 * s["sdpr_p5"] for s in scores]
+    if drafted:
+        # Random text groups receive live drafts. Balance deployment and full-stream evidence.
+        sub = [c for c in batch if c.key in drafted]
+        if sub:
+            for j, s in enumerate(judge(sub, arms)[1]):
+                values[j] = 0.75 * values[j] + 0.25 * (0.8*s["row_p5"] + 0.2*s["row_p20"])
     best = max(range(len(values)), key=values.__getitem__)
     return (best if values[best] > values[0] + 0.001 else 0), scores
 
 
-def settings(rows, seed, cold, size, drafts):
-    return {"protocol": 1, "seed": seed, "cold": cold, "size": size, "drafts": drafts,
+def settings(rows, seed, cold, size, drafts, revised=False, gated=False, center=False):
+    protocol = 4 if center else 3 if gated else 2 if revised else 1
+    return {"protocol": protocol, "seed": seed, "cold": cold, "size": size, "drafts": drafts,
+            **({"center": digest(NEUTRAL)} if center else {}),
+            **({"coach": digest([PRACTICE if gated else COACH, CURATE])} if revised or gated else {}),
             "model": MODEL, "prompt": digest(TEACH), "vocabulary": digest(rows[0].vocabulary),
             "inputs": digest([(c.cid, c.key) for c in rows])}
 
 
-def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=None):
+def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=None,
+        revised=False, gated=False, center=False):
     groups = stream_order(rows, seed)
-    config = settings(rows, seed, cold, size, drafts)
+    gated = gated or center
+    config = settings(rows, seed, cold, size, drafts, revised, gated, center)
+    review = Review() if revised or gated else None
     book = Notebook(rows[0].vocabulary)
     with directory_lock(out):
         path = out / "state.json"
@@ -124,17 +155,25 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
             rollout_path = out / "rollouts" / f"{i:03d}.json"
             if committed:
                 info = state["history"][i]
-                if digest(read_json(rollout_path)) != info["rollout"]:
+                rollouts = read_json(rollout_path)
+                if digest(rollouts) != info["rollout"]:
                     raise ValueError("modified rollout on resume")
             else:
                 candidates = state["next"]
-                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch))
+                active = live_rules(state) if gated else state.get("rules", {}) if revised else None
+                rollouts = roll(batch, book, candidates, llm, drafts if candidates else len(batch), active)
+                if gated:
+                    rollouts["trials"] = trials(batch, book, rollouts, state.get("rules", {}))
                 save_json(rollout_path, rollouts)
-                winner, scores = judge(batch, rollouts["arms"])
-            # First access to labels is after the complete rollout is durable.
+                winner, scores = judge(batch, rollouts["arms"], rollouts["drafts"] if gated else None)
+                if gated:
+                    assign(state, batch, rollouts["trials"])
+            # The complete rollout is durable before scoring or updating evidence.
             revealed = [(c.cid, c.herbs) for c in batch]
             for c, (_, herbs) in zip(batch, revealed):
                 book.observe(c, herbs, revealed=True)
+            if review is not None:
+                review.observe(batch, rollouts["drafts"])
             if committed:
                 if digest(revealed) != info["reveal"]:
                     raise ValueError("changed training labels on resume")
@@ -143,9 +182,21 @@ def run(rows, out: Path, llm, *, seed=42, cold=64, size=2048, drafts=32, stop=No
             packet = feedback(batch, rollouts["arms"][0], book)
             packet.update({"技能": candidates, "本轮未来检验": scores, "胜出序号从0起": winner})
             new, raw = [], ""
+            log = {}
             if i + 1 < len(batches):
-                new, raw = propose(llm, packet)
-            save_json(out / "reflections" / f"{i:03d}.json", {"observed": packet, "response": raw})
+                if review is not None:
+                    rules = state.setdefault("rules", {})
+                    changes, log = review.curate(llm, rules)
+                    rules.update(changes)
+                    packet["草稿校准记录"] = changes
+                    subset = [c for c in batch if c.key in rollouts["drafts"]]
+                    if subset:
+                        packet["有草稿子集成绩"] = judge(subset, rollouts["arms"])[1]
+                        if center:
+                            packet["草稿命中与落空对照"] = feedback(subset, rollouts["drafts"], book)
+                new, raw = propose(llm, packet, revised, gated, center)
+            save_json(out / "reflections" / f"{i:03d}.json",
+                      {"observed": packet, "response": raw, "curation": log})
             state["next"] = ([incumbent] if incumbent else []) + new
             info = {"step": len(book.seen), "rollout": digest(rollouts), "reveal": digest(revealed),
                     "scores": scores, "winner": winner, "skill": incumbent, "proposed": len(new)}

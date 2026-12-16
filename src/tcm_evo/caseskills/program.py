@@ -141,7 +141,11 @@ class Notebook:
         signals, d, r, _cells = observation
         prior = signals["P"]
         with np.errstate(all="ignore"):
-            e = np.broadcast_to(expression(skill["evidence"], True)(signals), signals["C"].shape)
+            fn = expression(skill["evidence"], True)
+            e = np.broadcast_to(fn(signals), signals["C"].shape)
+            if skill.get("center"):
+                # Null intervention: same support, type, length, and prior, zero association.
+                e = e - fn({**signals, "C": signals["N"] * prior})
             if not np.isfinite(e).all():
                 return []
             joint = signals["S"].ravel() > 0

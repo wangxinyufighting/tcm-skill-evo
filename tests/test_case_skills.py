@@ -68,7 +68,8 @@ def test_blind_and_isolated():
     assert canonical_json(a.log) == canonical_json(b.log)
 
 
-def test_resume_and_disk_guard(tmp_path):
+@pytest.mark.parametrize("variant", [{}, {"revised": True}, {"gated": True}, {"center": True}])
+def test_resume_and_disk_guard(tmp_path, variant):
     out = tmp_path / "broken"
 
     class Guard:
@@ -84,21 +85,51 @@ def test_resume_and_disk_guard(tmp_path):
 
     cases = [Guard(c) for c in samples()]
     with pytest.raises(LLMTransportError):
-        run(cases, out, Sim(True), size=4, cold=4)
+        run(cases, out, Sim(True), size=4, cold=4, **variant)
     assert not (out / "state.json").exists()
-    run(cases, out, Sim(), size=4, cold=4, stop=2)
-    resumed, a = run(cases, out, Sim(), size=4, cold=4)
-    clean, b = run(samples(), tmp_path / "clean", Sim(), size=4, cold=4)
+    run(cases, out, Sim(), size=4, cold=4, stop=2, **variant)
+    resumed, a = run(cases, out, Sim(), size=4, cold=4, **variant)
+    clean, b = run(samples(), tmp_path / "clean", Sim(), size=4, cold=4, **variant)
     assert resumed == clean
     assert (out / "state.json").read_bytes() == (tmp_path / "clean/state.json").read_bytes()
     assert a.support == b.support
     assert all((a.counts(t) == b.counts(t)).all() for t in a.support)
     (out / "rollouts/000.json").write_text("{}")
     with pytest.raises(ValueError, match="modified"):
-        run(cases, out, Sim(), size=4, cold=4)
+        run(cases, out, Sim(), size=4, cold=4, **variant)
 
 
 @pytest.mark.parametrize("s", ["P.__class__", "open('x')", "N[0]", "P" * 351, "sum(P)", "min(P,P,P)"])
 def test_dsl_rejects_non_arithmetic(s):
     with pytest.raises(ValueError):
         expression(s, True)
+
+
+def test_forward_rule_gate_and_snapshot():
+    from tcm_evo.caseskills.revision import assign, live_rules
+
+    rules = {"甲": {"keep": 0.5, "also": ["乙"]}}
+    state = {"rules": rules}
+    a, _, b, _, c = samples()[:5]
+    records = {r.key: {"without": ["乙"], "changes": {"甲": ["甲"]}} for r in (a, b)}
+    assert live_rules(state) == {}
+    assign(state, [a, b], records)
+    assert live_rules(state) == rules
+    artifact = roll([c], Notebook(VOCAB), [SKILL], Sim(), 1, rules)
+    before = canonical_json(artifact)
+    rules["新"] = {"keep": 0.0, "also": []}
+    assert canonical_json(artifact) == before
+    records[c.key] = {"without": ["甲"], "changes": {"甲": ["乙"]}}
+    assign(state, [c], records)
+    assign(state, [c], records)
+    assert not live_rules(state)
+
+
+def test_null_association_removes_prior_repetition():
+    book = Notebook(VOCAB)
+    for row in samples()[:6]:
+        book.observe(row, row.herbs, revealed=True)
+    obs = book.evidence(samples()[6])
+    one = {"evidence": "C/(N+4)", "rank": "P+A+B+X", "center": True}
+    biased = {**one, "evidence": "C/(N+4)+2*P"}
+    assert book.execute(one, obs) == book.execute(biased, obs)
