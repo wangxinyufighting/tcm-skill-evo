@@ -1,0 +1,317 @@
+{
+  "1234": {
+    "composite": {
+      "later": [
+        61,
+        89
+      ],
+      "name": "link@1.5",
+      "selection": [
+        62,
+        116
+      ]
+    },
+    "rows": [
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512
+    ],
+    "strength": {
+      "later": [
+        61,
+        89
+      ],
+      "name": "link@1.5",
+      "selection": [
+        62,
+        116
+      ]
+    },
+    "unit": {
+      "later": [
+        40,
+        83
+      ],
+      "name": "link@1",
+      "selection": [
+        44,
+        113
+      ]
+    }
+  },
+  "2024": {
+    "composite": {
+      "later": [
+        63,
+        116
+      ],
+      "name": "allhalf",
+      "selection": [
+        32,
+        198
+      ]
+    },
+    "rows": [
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512
+    ],
+    "strength": {
+      "later": [
+        41,
+        77
+      ],
+      "name": "distant@1.5",
+      "selection": [
+        33,
+        96
+      ]
+    },
+    "unit": {
+      "later": [
+        38,
+        56
+      ],
+      "name": "distant@1",
+      "selection": [
+        30,
+        79
+      ]
+    }
+  },
+  "3407": {
+    "composite": {
+      "later": [
+        48,
+        85
+      ],
+      "name": "distant@1.5",
+      "selection": [
+        51,
+        78
+      ]
+    },
+    "rows": [
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512
+    ],
+    "strength": {
+      "later": [
+        48,
+        85
+      ],
+      "name": "distant@1.5",
+      "selection": [
+        51,
+        78
+      ]
+    },
+    "unit": {
+      "later": [
+        40,
+        76
+      ],
+      "name": "distant@1",
+      "selection": [
+        50,
+        84
+      ]
+    }
+  },
+  "42": {
+    "composite": {
+      "later": [
+        47,
+        113
+      ],
+      "name": "half",
+      "selection": [
+        41,
+        92
+      ]
+    },
+    "rows": [
+      516,
+      516,
+      516,
+      516,
+      516,
+      516,
+      516,
+      516
+    ],
+    "strength": {
+      "later": [
+        45,
+        67
+      ],
+      "name": "edge@1",
+      "selection": [
+        37,
+        57
+      ]
+    },
+    "unit": {
+      "later": [
+        45,
+        67
+      ],
+      "name": "edge@1",
+      "selection": [
+        37,
+        57
+      ]
+    }
+  },
+  "777": {
+    "composite": {
+      "later": [
+        47,
+        106
+      ],
+      "name": "link",
+      "selection": [
+        30,
+        131
+      ]
+    },
+    "rows": [
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512
+    ],
+    "strength": {
+      "later": [
+        47,
+        106
+      ],
+      "name": "link@1",
+      "selection": [
+        30,
+        131
+      ]
+    },
+    "unit": {
+      "later": [
+        47,
+        106
+      ],
+      "name": "link@1",
+      "selection": [
+        30,
+        131
+      ]
+    }
+  },
+  "grouped": {
+    "composite": {
+      "later": [
+        70,
+        164
+      ],
+      "name": "ldse",
+      "selection": [
+        99,
+        150
+      ]
+    },
+    "rows": [
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512,
+      512
+    ],
+    "strength": {
+      "later": [
+        64,
+        173
+      ],
+      "name": "link@1",
+      "selection": [
+        81,
+        133
+      ]
+    },
+    "unit": {
+      "later": [
+        64,
+        173
+      ],
+      "name": "link@1",
+      "selection": [
+        81,
+        133
+      ]
+    }
+  },
+  "sdpr": {
+    "composite": {
+      "later": [
+        -6,
+        44
+      ],
+      "name": "link@1.5",
+      "selection": [
+        18,
+        60
+      ]
+    },
+    "rows": [
+      408,
+      408,
+      408,
+      407,
+      407,
+      407,
+      407,
+      407
+    ],
+    "strength": {
+      "later": [
+        -6,
+        44
+      ],
+      "name": "link@1.5",
+      "selection": [
+        18,
+        60
+      ]
+    },
+    "unit": {
+      "later": [
+        11,
+        59
+      ],
+      "name": "distant@1",
+      "selection": [
+        9,
+        35
+      ]
+    }
+  }
+}
