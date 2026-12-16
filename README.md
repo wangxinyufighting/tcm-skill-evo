@@ -1,5 +1,7 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
+**PTM 病例技能实验**　[研究结论与对照表](docs/case_skills/results.md) · [机制和文献](docs/case_skills.md) · [离线重放与实验命令](docs/case_skills/reproduce.md)。免费 DeepSeek 从原始主治和揭晓后的错误学习可执行技能，分别测量病例积累、反思与程序改写的作用。
+
 **skill-library-v9.3**：[开方技能库（读题排序 → 按思路开 8 个方案 → 复盘写卡入库；种子卡 S0–S2；先在一个病类块上试跑）](docs/v9_skill_library.md)，入口 `scripts/make_block.py`、`scripts/run_skill_library.py`、`scripts/eval_skill_library.py`、`scripts/export_skill_review.py`。
 
 **set-evolution-v8（第 2 版）**：[agent 为推理主体的集合式开方 + 流内技能整理](docs/v8_set_evolution.md)，入口 `scripts/evolve_sets.py`、`scripts/eval_sets.py`。
