@@ -302,6 +302,105 @@ def verify_reopen(previous):
     return report
 
 
+def verify_within(previous):
+    folder = DOCS / "within"
+    lock, signed, audit, report, practice = [read_json(folder / f"{k}.json")
+                                             for k in ("lock", "submitted", "audit", "scores", "practice")]
+    check_sources(lock)
+    require(signed["code"] == digest(Path("scripts/bench_within.py").read_text(encoding="utf8")), "within code")
+    parent = read_json(DOCS / "reopen/submitted.json")
+    require(lock["parent"] == digest(parent) and report["submitted"] == digest(signed), "within sources")
+    require(digest(lock) == signed["lock"] == audit["lock"], "within lock")
+    require(audit["rows"] == 72120 and audit["matched"] == 1983256 and audit["windows"] == 128
+            and len(read_json(folder / "answers.json")) == 27 and audit["prompts"] == 48, "within replay")
+    for k, expected in (("limited", [148, 0]), ("free", [148, -624])):
+        require([sum(v[k][i]-v["base"][i] for v in practice.values()) for i in (0, 1)] == expected,
+                "diagnostic mismatch")
+    studies, hba = signed["studies"], report["hba"]
+    require(studies.keys() == parent["studies"].keys() == lock["studies"].keys() == practice.keys(), "coverage")
+    for study, signature in studies.items():
+        entry = hba["runs"][study] if study.isdigit() else report[study]
+        prior = previous["hba"]["runs"][study] if study.isdigit() else previous[study]
+        names = signature["rankings"]
+        old = parent["studies"][study]["rankings"]
+        check_scores(entry, names)
+        require(entry["targets"] == prior["targets"] and len(names) == (31 if study == "sdpr" else 15),
+                "different evaluation")
+        require(10*entry["n"] == signature["same_twenty"] and entry["n_repeated"] == signature["repeated"]
+                == prior["n_repeated"], "dispatch")
+        for k in ("parent", "old_grid", "prior_pilot", "LR_plus", "kNN50_plus", "SDPR", "RAG", "RAG_plus",
+                  "MLkNN", "MLkNN_plus", "SMGCN42", "DeepSeek", "LR", "parent_joint", "old_grid_joint"):
+            if k not in names:
+                continue
+            source = k.replace("parent", "agent").replace("old_grid", "grid").replace("prior_pilot", "pilot")
+            require(names[k] == old[source] and entry["scores"][k] == prior["scores"][source],
+                    "changed earlier control")
+        for k in ("parent", "old_grid", "hidden", "grid", "first", "offer", "zero", "reverse", "no_bg",
+                  "equal_prior", "pilot"):
+            edits = entry["edits"][k]
+            if k != "old_grid":
+                require(edits["20"]["changed"] == 0, "different twenty")
+            diff = entry["scores"]["agent"]["p5"]-entry["scores"][k]["p5"]
+            five = edits["5"]
+            require(five["added"]-five["removed"] == five["net"] == round(5*entry["n"]*diff), "different edit count")
+        spec = lock["studies"][study]
+        require(spec["probes"][spec["grid"]] == max(spec["probes"].values()), "training comparator")
+        for mode in ("shown", "hidden"):
+            state = spec[mode]
+            active = "parent"
+            for choice in state["decisions"]:
+                require(active == choice["incumbent"], "promotion")
+                active = choice["selected"]
+                if active != choice["incumbent"]:
+                    effects = choice["trials"][active]
+                    require(min(effects["front"]) >= 0 and sum(effects["front"]) > 0 and effects["tail"] == [0, 0],
+                            "promotion evidence")
+            require(len(state["windows"]) == 8 and sum(v[0] for v in state["windows"]) == practice[study]["n"],
+                    "stream length")
+        if not study.isdigit():
+            differences(entry["scores"], entry["deltas"], "agent")
+    for k, metrics in hba["scores"].items():
+        for metric, values in metrics.items():
+            equal(values["mean"], fmean(v["scores"][k][metric] for v in hba["runs"].values()), "within mean")
+    differences(hba["scores"], hba["deltas"], "agent")
+    differences(hba["novel"]["means"], hba["novel"]["deltas"], "agent")
+    require(hba["passed"] == {k: hba["deltas"][k]["p5"]["ci95"][0] > 0
+                              for k in ("parent", "old_grid", "grid", "hidden", "pilot")}, "primary endpoint")
+    for key in ("multi", "joint_deltas"):
+        differences(report["sdpr"]["scores"], report["sdpr"][key], "agent_joint")
+    clean = report["sdpr"]["clean"]
+    require(clean["n"] == 2945, "changed clean cohort")
+    differences(clean["means"], clean["deltas"], "agent")
+    for arm, record in report["sdpr"]["author"].items():
+        for key, value in record["checked"].items():
+            equal(value, report["sdpr"]["scores"][arm][key], "author function")
+    print(f"within: {sum(len(v['rankings']) for v in studies.values())} rankings, {audit['matched']} lists")
+    return report
+
+
+def verify_retention(reopen, within):
+    data = read_json(DOCS / "within/retention.json")
+    for label, scores in (("reopen", reopen), ("within", within)):
+        study = data[label]
+        lock = read_json(DOCS / label / "lock.json")
+        require(digest(scores) == study["scores"] and study["runs"].keys() == lock["studies"].keys(), "audit")
+        for s, log in study["runs"].items():
+            entry = scores["hba"]["runs"][s] if s.isdigit() else scores[s]
+            for k, counts in log["hits"].items():
+                diff = entry["scores"]["agent"]["tail5"]-entry["scores"][k]["tail5"]
+                require(counts["head"]+counts["tail"] == entry["edits"][k]["5"]["net"]
+                        and counts["tail"] == round(diff*entry["n"]*5), "head and tail arithmetic")
+            for m in ("shown", "hidden"):
+                decisions = lock["studies"][s][m]["decisions"]
+                expected = [(i, d) for i, d in enumerate(decisions, 1) if d["incumbent"] != d["selected"]]
+                for (i, d), item in zip(expected, log[m], strict=True):
+                    require(item["stage"] == i and item["new"] == d["selected"] and item["old"] == d["incumbent"],
+                            "different intervention")
+                    trial = d["trials"][item["new"]]
+                    require(item["gate"] == [list(v) for v in zip(trial["front"], trial["tail"], strict=True)],
+                            "different evidence")
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -369,6 +468,8 @@ def verify():
     reports["order"] = verify_order(reports["bridge"])
     reports["guard"] = verify_guard(reports["bridge"])
     reports["reopen"] = verify_reopen(reports["bridge"])
+    reports["within"] = verify_within(reports["reopen"])
+    verify_retention(reports["reopen"], reports["within"])
     return reports
 
 
@@ -401,4 +502,9 @@ if __name__ == "__main__":
     for arm in ("base", "agent", "closed", "pilot", "hidden", "grid"):
         data = result["reopen"]["hba"]["scores"][arm]
         print(f"{arm:26}", *(f"{100*data[k]['mean']:10.3f}%" for k in ("p5", "p20")))
+    print("Within twenty / HBA mean, SDPR row and SDPR multi P@5")
+    for arm in ("parent", "old_grid", "agent", "hidden", "grid", "pilot", "zero", "first"):
+        v = result["within"]["hba"]["scores"][arm]["p5"]["mean"]
+        sd = result["within"]["sdpr"]["scores"][arm]
+        print(f"{arm:26}", *(f"{100*x:10.3f}%" for x in (v, sd["p5"], sd["sdpr_p5"])))
     print("Summary checks passed. This does not rescore raw cases.")

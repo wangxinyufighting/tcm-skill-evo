@@ -1,0 +1,2439 @@
+{
+  "reopen": {
+    "runs": {
+      "1234": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                34,
+                50
+              ],
+              [
+                49,
+                69
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_4",
+            "next": [
+              18,
+              10
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": -87,
+            "tail": 718
+          },
+          "base": {
+            "head": 16,
+            "tail": 72
+          },
+          "both": {
+            "head": 295,
+            "tail": -259
+          },
+          "bridge_agent": {
+            "head": 146,
+            "tail": -15
+          },
+          "bridge_grid": {
+            "head": 48,
+            "tail": 44
+          },
+          "closed": {
+            "head": 2,
+            "tail": 10
+          },
+          "first": {
+            "head": 295,
+            "tail": -259
+          },
+          "grid": {
+            "head": -189,
+            "tail": 140
+          },
+          "hidden": {
+            "head": -189,
+            "tail": 140
+          },
+          "kNN50_plus": {
+            "head": 13,
+            "tail": 1111
+          },
+          "no_aux": {
+            "head": -105,
+            "tail": 128
+          },
+          "no_bg": {
+            "head": 295,
+            "tail": -259
+          },
+          "no_calib": {
+            "head": 295,
+            "tail": -259
+          },
+          "no_discount": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_main": {
+            "head": -224,
+            "tail": 257
+          },
+          "offer": {
+            "head": 174,
+            "tail": -87
+          },
+          "open": {
+            "head": 16,
+            "tail": 69
+          },
+          "pilot": {
+            "head": -25,
+            "tail": 11
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                25,
+                43
+              ],
+              [
+                38,
+                54
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_4",
+            "next": [
+              13,
+              -12
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                10,
+                2
+              ],
+              [
+                10,
+                24
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r3_4",
+            "next": [
+              13,
+              27
+            ],
+            "next_n": 512,
+            "old": "r1_4",
+            "stage": 3
+          }
+        ]
+      },
+      "2024": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                51,
+                55
+              ],
+              [
+                6,
+                48
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_4",
+            "next": [
+              32,
+              13
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": -331,
+            "tail": 960
+          },
+          "base": {
+            "head": -286,
+            "tail": 339
+          },
+          "both": {
+            "head": -18,
+            "tail": 17
+          },
+          "bridge_agent": {
+            "head": -134,
+            "tail": 296
+          },
+          "bridge_grid": {
+            "head": -276,
+            "tail": 368
+          },
+          "closed": {
+            "head": -2,
+            "tail": 12
+          },
+          "first": {
+            "head": -141,
+            "tail": 248
+          },
+          "grid": {
+            "head": -469,
+            "tail": 446
+          },
+          "hidden": {
+            "head": -469,
+            "tail": 446
+          },
+          "kNN50_plus": {
+            "head": -228,
+            "tail": 1342
+          },
+          "no_aux": {
+            "head": -46,
+            "tail": 144
+          },
+          "no_bg": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_calib": {
+            "head": -18,
+            "tail": 17
+          },
+          "no_discount": {
+            "head": -18,
+            "tail": 17
+          },
+          "no_main": {
+            "head": -275,
+            "tail": 224
+          },
+          "offer": {
+            "head": -141,
+            "tail": 248
+          },
+          "open": {
+            "head": -285,
+            "tail": 335
+          },
+          "pilot": {
+            "head": -335,
+            "tail": 291
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                20,
+                20
+              ],
+              [
+                6,
+                14
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_1",
+            "next": [
+              15,
+              9
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                23
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r2_3",
+            "next": [
+              16,
+              21
+            ],
+            "next_n": 512,
+            "old": "r1_1",
+            "stage": 2
+          }
+        ]
+      },
+      "3407": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                12,
+                23
+              ],
+              [
+                64,
+                64
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              23,
+              -3
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 134,
+            "tail": 593
+          },
+          "base": {
+            "head": 139,
+            "tail": -20
+          },
+          "both": {
+            "head": 435,
+            "tail": -383
+          },
+          "bridge_agent": {
+            "head": 284,
+            "tail": -63
+          },
+          "bridge_grid": {
+            "head": 166,
+            "tail": -44
+          },
+          "closed": {
+            "head": -3,
+            "tail": 14
+          },
+          "first": {
+            "head": 0,
+            "tail": 0
+          },
+          "grid": {
+            "head": -24,
+            "tail": 25
+          },
+          "hidden": {
+            "head": 478,
+            "tail": -440
+          },
+          "kNN50_plus": {
+            "head": 215,
+            "tail": 978
+          },
+          "no_aux": {
+            "head": -52,
+            "tail": 149
+          },
+          "no_bg": {
+            "head": 461,
+            "tail": -399
+          },
+          "no_calib": {
+            "head": 461,
+            "tail": -399
+          },
+          "no_discount": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_main": {
+            "head": -224,
+            "tail": 321
+          },
+          "offer": {
+            "head": 267,
+            "tail": -125
+          },
+          "open": {
+            "head": 140,
+            "tail": -24
+          },
+          "pilot": {
+            "head": 171,
+            "tail": -119
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                16,
+                41
+              ],
+              [
+                36,
+                61
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              25,
+              16
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          }
+        ]
+      },
+      "42": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                26,
+                22
+              ],
+              [
+                31,
+                26
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r1_1",
+            "next": [
+              2,
+              -4
+            ],
+            "next_n": 516,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                7,
+                -7
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r3_2",
+            "next": [
+              12,
+              -5
+            ],
+            "next_n": 516,
+            "old": "r1_1",
+            "stage": 3
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 171,
+            "tail": 388
+          },
+          "base": {
+            "head": 189,
+            "tail": -102
+          },
+          "both": {
+            "head": 503,
+            "tail": -477
+          },
+          "bridge_agent": {
+            "head": 436,
+            "tail": -299
+          },
+          "bridge_grid": {
+            "head": 351,
+            "tail": -247
+          },
+          "closed": {
+            "head": 1,
+            "tail": 13
+          },
+          "first": {
+            "head": 539,
+            "tail": -509
+          },
+          "grid": {
+            "head": 29,
+            "tail": -53
+          },
+          "hidden": {
+            "head": 539,
+            "tail": -509
+          },
+          "kNN50_plus": {
+            "head": 339,
+            "tail": 776
+          },
+          "no_aux": {
+            "head": -99,
+            "tail": 270
+          },
+          "no_bg": {
+            "head": 372,
+            "tail": -349
+          },
+          "no_calib": {
+            "head": 454,
+            "tail": -445
+          },
+          "no_discount": {
+            "head": 52,
+            "tail": -93
+          },
+          "no_main": {
+            "head": -201,
+            "tail": 221
+          },
+          "offer": {
+            "head": 400,
+            "tail": -368
+          },
+          "open": {
+            "head": 189,
+            "tail": -103
+          },
+          "pilot": {
+            "head": 136,
+            "tail": -172
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                28,
+                27
+              ],
+              [
+                24,
+                29
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r1_4",
+            "next": [
+              -11,
+              2
+            ],
+            "next_n": 516,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                8,
+                -2
+              ],
+              [
+                7,
+                22
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r2_4",
+            "next": [
+              -19,
+              -3
+            ],
+            "next_n": 516,
+            "old": "r1_4",
+            "stage": 2
+          },
+          {
+            "gate": [
+              [
+                21,
+                16
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r3_2",
+            "next": [
+              9,
+              15
+            ],
+            "next_n": 516,
+            "old": "r2_4",
+            "stage": 3
+          }
+        ]
+      },
+      "777": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                37,
+                47
+              ],
+              [
+                36,
+                39
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              7,
+              53
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                8,
+                29
+              ],
+              [
+                8,
+                2
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r3_3",
+            "next": [
+              -6,
+              15
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 3
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": -256,
+            "tail": 994
+          },
+          "base": {
+            "head": -314,
+            "tail": 431
+          },
+          "both": {
+            "head": -58,
+            "tail": 72
+          },
+          "bridge_agent": {
+            "head": -240,
+            "tail": 386
+          },
+          "bridge_grid": {
+            "head": -307,
+            "tail": 399
+          },
+          "closed": {
+            "head": 2,
+            "tail": 10
+          },
+          "first": {
+            "head": 0,
+            "tail": 0
+          },
+          "grid": {
+            "head": -522,
+            "tail": 490
+          },
+          "hidden": {
+            "head": -522,
+            "tail": 490
+          },
+          "kNN50_plus": {
+            "head": -263,
+            "tail": 1401
+          },
+          "no_aux": {
+            "head": -41,
+            "tail": 145
+          },
+          "no_bg": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_calib": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_discount": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_main": {
+            "head": -241,
+            "tail": 260
+          },
+          "offer": {
+            "head": 0,
+            "tail": 0
+          },
+          "open": {
+            "head": -314,
+            "tail": 431
+          },
+          "pilot": {
+            "head": -377,
+            "tail": 344
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                37,
+                47
+              ],
+              [
+                36,
+                39
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_1",
+            "next": [
+              7,
+              53
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          }
+        ]
+      },
+      "fresh": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                69,
+                87
+              ],
+              [
+                40,
+                76
+              ]
+            ],
+            "gate_n": 2048,
+            "new": "r1_4",
+            "next": [
+              26,
+              25
+            ],
+            "next_n": 1024,
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": -78,
+            "tail": 976
+          },
+          "base": {
+            "head": 61,
+            "tail": 239
+          },
+          "both": {
+            "head": 353,
+            "tail": -256
+          },
+          "bridge_agent": {
+            "head": 82,
+            "tail": 143
+          },
+          "bridge_grid": {
+            "head": 35,
+            "tail": 177
+          },
+          "closed": {
+            "head": 5,
+            "tail": 23
+          },
+          "first": {
+            "head": -68,
+            "tail": 121
+          },
+          "grid": {
+            "head": -200,
+            "tail": 253
+          },
+          "hidden": {
+            "head": -200,
+            "tail": 253
+          },
+          "kNN50_plus": {
+            "head": -105,
+            "tail": 1378
+          },
+          "no_aux": {
+            "head": -106,
+            "tail": 280
+          },
+          "no_bg": {
+            "head": 464,
+            "tail": -417
+          },
+          "no_calib": {
+            "head": 487,
+            "tail": -436
+          },
+          "no_discount": {
+            "head": -5,
+            "tail": 9
+          },
+          "no_main": {
+            "head": -331,
+            "tail": 464
+          },
+          "offer": {
+            "head": -51,
+            "tail": 103
+          },
+          "open": {
+            "head": 60,
+            "tail": 238
+          },
+          "pilot": {
+            "head": -52,
+            "tail": 70
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                84,
+                92
+              ],
+              [
+                84,
+                92
+              ]
+            ],
+            "gate_n": 2048,
+            "new": "r1_3",
+            "next": [
+              20,
+              -1
+            ],
+            "next_n": 1024,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                30,
+                25
+              ],
+              [
+                7,
+                -1
+              ]
+            ],
+            "gate_n": 2048,
+            "new": "r3_2",
+            "next": [
+              3,
+              35
+            ],
+            "next_n": 1024,
+            "old": "r1_3",
+            "stage": 3
+          }
+        ]
+      },
+      "grouped": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                27,
+                82
+              ],
+              [
+                65,
+                59
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_4",
+            "next": [
+              16,
+              36
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 217,
+            "tail": 639
+          },
+          "base": {
+            "head": 217,
+            "tail": -3
+          },
+          "both": {
+            "head": 493,
+            "tail": -470
+          },
+          "bridge_agent": {
+            "head": 295,
+            "tail": -81
+          },
+          "bridge_grid": {
+            "head": 281,
+            "tail": -112
+          },
+          "closed": {
+            "head": 1,
+            "tail": 3
+          },
+          "first": {
+            "head": 495,
+            "tail": -526
+          },
+          "grid": {
+            "head": 0,
+            "tail": 0
+          },
+          "hidden": {
+            "head": 0,
+            "tail": 0
+          },
+          "kNN50_plus": {
+            "head": 133,
+            "tail": 1001
+          },
+          "no_aux": {
+            "head": -59,
+            "tail": 107
+          },
+          "no_bg": {
+            "head": 493,
+            "tail": -470
+          },
+          "no_calib": {
+            "head": 493,
+            "tail": -470
+          },
+          "no_discount": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_main": {
+            "head": -221,
+            "tail": 378
+          },
+          "offer": {
+            "head": 497,
+            "tail": -460
+          },
+          "open": {
+            "head": 217,
+            "tail": -3
+          },
+          "pilot": {
+            "head": 98,
+            "tail": -152
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                26,
+                43
+              ],
+              [
+                62,
+                68
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              -10,
+              31
+            ],
+            "next_n": 512,
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                26,
+                5
+              ],
+              [
+                14,
+                26
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r2_2",
+            "next": [
+              16,
+              12
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 2
+          }
+        ]
+      },
+      "sdpr": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                19,
+                25
+              ],
+              [
+                32,
+                29
+              ]
+            ],
+            "gate_n": 816,
+            "new": "r1_4",
+            "next": [
+              12,
+              8
+            ],
+            "next_n": 407,
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "DeepSeek": {
+            "head": 939,
+            "tail": 1019
+          },
+          "LR": {
+            "head": -231,
+            "tail": 674
+          },
+          "LR_plus": {
+            "head": -93,
+            "tail": 473
+          },
+          "MLkNN": {
+            "head": 72,
+            "tail": 1209
+          },
+          "MLkNN_plus": {
+            "head": 10,
+            "tail": 1134
+          },
+          "RAG": {
+            "head": 442,
+            "tail": 428
+          },
+          "RAG_plus": {
+            "head": 428,
+            "tail": 375
+          },
+          "SDPR": {
+            "head": 185,
+            "tail": 1996
+          },
+          "SMGCN42": {
+            "head": 403,
+            "tail": 1616
+          },
+          "agent_joint": {
+            "head": -188,
+            "tail": 318
+          },
+          "base": {
+            "head": -121,
+            "tail": 175
+          },
+          "base_joint": {
+            "head": -255,
+            "tail": 463
+          },
+          "both": {
+            "head": 14,
+            "tail": -13
+          },
+          "bridge_agent": {
+            "head": 11,
+            "tail": 47
+          },
+          "bridge_grid": {
+            "head": -123,
+            "tail": 178
+          },
+          "closed": {
+            "head": -1,
+            "tail": 2
+          },
+          "closed_joint": {
+            "head": -188,
+            "tail": 320
+          },
+          "first": {
+            "head": 0,
+            "tail": 0
+          },
+          "grid": {
+            "head": -217,
+            "tail": 199
+          },
+          "grid_joint": {
+            "head": -350,
+            "tail": 478
+          },
+          "hidden": {
+            "head": -217,
+            "tail": 199
+          },
+          "hidden_joint": {
+            "head": -350,
+            "tail": 478
+          },
+          "kNN50_plus": {
+            "head": -113,
+            "tail": 692
+          },
+          "no_aux": {
+            "head": -18,
+            "tail": 62
+          },
+          "no_bg": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_calib": {
+            "head": 14,
+            "tail": -13
+          },
+          "no_discount": {
+            "head": 0,
+            "tail": 0
+          },
+          "no_main": {
+            "head": -129,
+            "tail": 131
+          },
+          "offer": {
+            "head": -217,
+            "tail": 199
+          },
+          "open": {
+            "head": -121,
+            "tail": 174
+          },
+          "pilot": {
+            "head": -143,
+            "tail": 134
+          },
+          "pilot_joint": {
+            "head": -290,
+            "tail": 426
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                29,
+                21
+              ],
+              [
+                28,
+                32
+              ]
+            ],
+            "gate_n": 816,
+            "new": "r1_3",
+            "next": [
+              -1,
+              9
+            ],
+            "next_n": 407,
+            "old": "base",
+            "stage": 1
+          }
+        ]
+      }
+    },
+    "scores": "0f6cb1dbb098f47d354090b894fce235f5a0ed52d0ac0fc0855cdaa0bbd15648"
+  },
+  "within": {
+    "runs": {
+      "1234": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                26,
+                0
+              ],
+              [
+                45,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              -1,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 176,
+            "tail": 510
+          },
+          "equal_prior": {
+            "head": 74,
+            "tail": -68
+          },
+          "first": {
+            "head": 167,
+            "tail": -137
+          },
+          "grid": {
+            "head": 0,
+            "tail": 0
+          },
+          "hidden": {
+            "head": 50,
+            "tail": 20
+          },
+          "kNN50_plus": {
+            "head": 276,
+            "tail": 903
+          },
+          "no_bg": {
+            "head": 520,
+            "tail": -435
+          },
+          "offer": {
+            "head": 149,
+            "tail": -147
+          },
+          "old_grid": {
+            "head": 74,
+            "tail": -68
+          },
+          "parent": {
+            "head": 263,
+            "tail": -208
+          },
+          "pilot": {
+            "head": -20,
+            "tail": 11
+          },
+          "prior_pilot": {
+            "head": 238,
+            "tail": -197
+          },
+          "reverse": {
+            "head": 198,
+            "tail": -103
+          },
+          "zero": {
+            "head": 74,
+            "tail": -68
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                37,
+                0
+              ],
+              [
+                59,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              14,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                7,
+                0
+              ],
+              [
+                5,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r3_2",
+            "next": [
+              1,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 3
+          }
+        ]
+      },
+      "2024": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                42,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              3,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                7,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r2_4",
+            "next": [
+              -17,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 2
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 98,
+            "tail": 593
+          },
+          "equal_prior": {
+            "head": -36,
+            "tail": 78
+          },
+          "first": {
+            "head": 29,
+            "tail": -17
+          },
+          "grid": {
+            "head": 29,
+            "tail": -17
+          },
+          "hidden": {
+            "head": 367,
+            "tail": -303
+          },
+          "kNN50_plus": {
+            "head": 201,
+            "tail": 975
+          },
+          "no_bg": {
+            "head": 440,
+            "tail": -382
+          },
+          "offer": {
+            "head": 29,
+            "tail": -17
+          },
+          "old_grid": {
+            "head": -40,
+            "tail": 79
+          },
+          "parent": {
+            "head": 429,
+            "tail": -367
+          },
+          "pilot": {
+            "head": -146,
+            "tail": 156
+          },
+          "prior_pilot": {
+            "head": 94,
+            "tail": -76
+          },
+          "reverse": {
+            "head": -100,
+            "tail": 116
+          },
+          "zero": {
+            "head": -36,
+            "tail": 78
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                46,
+                0
+              ],
+              [
+                12,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_1",
+            "next": [
+              20,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                11,
+                0
+              ],
+              [
+                6,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r3_3",
+            "next": [
+              -18,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_1",
+            "stage": 3
+          }
+        ]
+      },
+      "3407": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                1,
+                0
+              ],
+              [
+                33,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              -10,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                10,
+                0
+              ],
+              [
+                11,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r2_1",
+            "next": [
+              -2,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 2
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 45,
+            "tail": 658
+          },
+          "equal_prior": {
+            "head": -113,
+            "tail": 90
+          },
+          "first": {
+            "head": -8,
+            "tail": 3
+          },
+          "grid": {
+            "head": -8,
+            "tail": 3
+          },
+          "hidden": {
+            "head": -89,
+            "tail": 65
+          },
+          "kNN50_plus": {
+            "head": 126,
+            "tail": 1043
+          },
+          "no_bg": {
+            "head": 470,
+            "tail": -454
+          },
+          "offer": {
+            "head": -8,
+            "tail": 3
+          },
+          "old_grid": {
+            "head": -113,
+            "tail": 90
+          },
+          "parent": {
+            "head": -89,
+            "tail": 65
+          },
+          "pilot": {
+            "head": -224,
+            "tail": 220
+          },
+          "prior_pilot": {
+            "head": 82,
+            "tail": -54
+          },
+          "reverse": {
+            "head": -167,
+            "tail": 190
+          },
+          "zero": {
+            "head": -113,
+            "tail": 90
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                13,
+                0
+              ],
+              [
+                53,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_1",
+            "next": [
+              0,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r2_2",
+            "next": [
+              5,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_1",
+            "stage": 2
+          }
+        ]
+      },
+      "42": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                10,
+                0
+              ],
+              [
+                23,
+                0
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r1_2",
+            "next": [
+              -2,
+              0
+            ],
+            "next_n": 516,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                3,
+                0
+              ],
+              [
+                6,
+                0
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r2_3",
+            "next": [
+              -16,
+              0
+            ],
+            "next_n": 516,
+            "old": "r1_2",
+            "stage": 2
+          },
+          {
+            "gate": [
+              [
+                17,
+                0
+              ],
+              [
+                6,
+                0
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r3_2",
+            "next": [
+              7,
+              0
+            ],
+            "next_n": 516,
+            "old": "r2_3",
+            "stage": 3
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 185,
+            "tail": 370
+          },
+          "equal_prior": {
+            "head": 43,
+            "tail": -71
+          },
+          "first": {
+            "head": 0,
+            "tail": 0
+          },
+          "grid": {
+            "head": 0,
+            "tail": 0
+          },
+          "hidden": {
+            "head": 71,
+            "tail": -94
+          },
+          "kNN50_plus": {
+            "head": 353,
+            "tail": 758
+          },
+          "no_bg": {
+            "head": 484,
+            "tail": -475
+          },
+          "offer": {
+            "head": -13,
+            "tail": 15
+          },
+          "old_grid": {
+            "head": 43,
+            "tail": -71
+          },
+          "parent": {
+            "head": 14,
+            "tail": -18
+          },
+          "pilot": {
+            "head": -19,
+            "tail": 72
+          },
+          "prior_pilot": {
+            "head": 150,
+            "tail": -190
+          },
+          "reverse": {
+            "head": 71,
+            "tail": -94
+          },
+          "zero": {
+            "head": 43,
+            "tail": -71
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                21,
+                0
+              ],
+              [
+                30,
+                0
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r1_2",
+            "next": [
+              0,
+              0
+            ],
+            "next_n": 516,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                4,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r2_2",
+            "next": [
+              -1,
+              0
+            ],
+            "next_n": 516,
+            "old": "r1_2",
+            "stage": 2
+          },
+          {
+            "gate": [
+              [
+                1,
+                0
+              ],
+              [
+                6,
+                0
+              ]
+            ],
+            "gate_n": 1032,
+            "new": "r3_2",
+            "next": [
+              0,
+              0
+            ],
+            "next_n": 516,
+            "old": "r2_2",
+            "stage": 3
+          }
+        ]
+      },
+      "777": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                30,
+                0
+              ],
+              [
+                25,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              14,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                3,
+                0
+              ],
+              [
+                17,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r3_4",
+            "next": [
+              16,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 3
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 153,
+            "tail": 637
+          },
+          "equal_prior": {
+            "head": -113,
+            "tail": 128
+          },
+          "first": {
+            "head": -162,
+            "tail": 138
+          },
+          "grid": {
+            "head": -162,
+            "tail": 138
+          },
+          "hidden": {
+            "head": 280,
+            "tail": -271
+          },
+          "kNN50_plus": {
+            "head": 146,
+            "tail": 1044
+          },
+          "no_bg": {
+            "head": 489,
+            "tail": -429
+          },
+          "offer": {
+            "head": -162,
+            "tail": 138
+          },
+          "old_grid": {
+            "head": -113,
+            "tail": 133
+          },
+          "parent": {
+            "head": 409,
+            "tail": -357
+          },
+          "pilot": {
+            "head": -205,
+            "tail": 181
+          },
+          "prior_pilot": {
+            "head": 32,
+            "tail": -13
+          },
+          "reverse": {
+            "head": -142,
+            "tail": 203
+          },
+          "zero": {
+            "head": -113,
+            "tail": 128
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                20,
+                0
+              ],
+              [
+                33,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_1",
+            "next": [
+              14,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                3,
+                0
+              ],
+              [
+                11,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r3_4",
+            "next": [
+              -1,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_1",
+            "stage": 3
+          }
+        ]
+      },
+      "fresh": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                65,
+                0
+              ],
+              [
+                39,
+                0
+              ]
+            ],
+            "gate_n": 2048,
+            "new": "r1_2",
+            "next": [
+              -4,
+              0
+            ],
+            "next_n": 1024,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                28,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "gate_n": 2048,
+            "new": "r2_4",
+            "next": [
+              2,
+              0
+            ],
+            "next_n": 1024,
+            "old": "r1_2",
+            "stage": 2
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 20,
+            "tail": 863
+          },
+          "equal_prior": {
+            "head": -102,
+            "tail": 140
+          },
+          "first": {
+            "head": 0,
+            "tail": 0
+          },
+          "grid": {
+            "head": 0,
+            "tail": 0
+          },
+          "hidden": {
+            "head": 391,
+            "tail": -326
+          },
+          "kNN50_plus": {
+            "head": -7,
+            "tail": 1265
+          },
+          "no_bg": {
+            "head": 586,
+            "tail": -503
+          },
+          "offer": {
+            "head": 0,
+            "tail": 0
+          },
+          "old_grid": {
+            "head": -102,
+            "tail": 140
+          },
+          "parent": {
+            "head": 98,
+            "tail": -113
+          },
+          "pilot": {
+            "head": -211,
+            "tail": 248
+          },
+          "prior_pilot": {
+            "head": 46,
+            "tail": -43
+          },
+          "reverse": {
+            "head": -149,
+            "tail": 254
+          },
+          "zero": {
+            "head": -102,
+            "tail": 140
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                63,
+                0
+              ],
+              [
+                56,
+                0
+              ]
+            ],
+            "gate_n": 2048,
+            "new": "r1_1",
+            "next": [
+              32,
+              0
+            ],
+            "next_n": 1024,
+            "old": "parent",
+            "stage": 1
+          }
+        ]
+      },
+      "grouped": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                32,
+                0
+              ],
+              [
+                50,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              24,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          }
+        ],
+        "hits": {
+          "LR_plus": {
+            "head": 294,
+            "tail": 513
+          },
+          "equal_prior": {
+            "head": 77,
+            "tail": -126
+          },
+          "first": {
+            "head": 155,
+            "tail": -236
+          },
+          "grid": {
+            "head": 0,
+            "tail": 0
+          },
+          "hidden": {
+            "head": 0,
+            "tail": 0
+          },
+          "kNN50_plus": {
+            "head": 210,
+            "tail": 875
+          },
+          "no_bg": {
+            "head": 435,
+            "tail": -433
+          },
+          "offer": {
+            "head": 0,
+            "tail": 0
+          },
+          "old_grid": {
+            "head": 77,
+            "tail": -126
+          },
+          "parent": {
+            "head": 77,
+            "tail": -126
+          },
+          "pilot": {
+            "head": -39,
+            "tail": -7
+          },
+          "prior_pilot": {
+            "head": 175,
+            "tail": -278
+          },
+          "reverse": {
+            "head": 161,
+            "tail": -259
+          },
+          "zero": {
+            "head": 77,
+            "tail": -126
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                23,
+                0
+              ],
+              [
+                64,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r1_2",
+            "next": [
+              14,
+              0
+            ],
+            "next_n": 512,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                10,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "gate_n": 1024,
+            "new": "r2_1",
+            "next": [
+              10,
+              0
+            ],
+            "next_n": 512,
+            "old": "r1_2",
+            "stage": 2
+          }
+        ]
+      },
+      "sdpr": {
+        "hidden": [
+          {
+            "gate": [
+              [
+                20,
+                0
+              ],
+              [
+                33,
+                0
+              ]
+            ],
+            "gate_n": 816,
+            "new": "r1_2",
+            "next": [
+              8,
+              0
+            ],
+            "next_n": 407,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ],
+            "gate_n": 814,
+            "new": "r3_3",
+            "next": [
+              10,
+              0
+            ],
+            "next_n": 407,
+            "old": "r1_2",
+            "stage": 3
+          }
+        ],
+        "hits": {
+          "DeepSeek": {
+            "head": 1107,
+            "tail": 869
+          },
+          "LR": {
+            "head": -63,
+            "tail": 524
+          },
+          "LR_plus": {
+            "head": 75,
+            "tail": 323
+          },
+          "MLkNN": {
+            "head": 240,
+            "tail": 1059
+          },
+          "MLkNN_plus": {
+            "head": 178,
+            "tail": 984
+          },
+          "RAG": {
+            "head": 610,
+            "tail": 278
+          },
+          "RAG_plus": {
+            "head": 596,
+            "tail": 225
+          },
+          "SDPR": {
+            "head": 353,
+            "tail": 1846
+          },
+          "SMGCN42": {
+            "head": 571,
+            "tail": 1466
+          },
+          "agent_joint": {
+            "head": -152,
+            "tail": 301
+          },
+          "equal_prior": {
+            "head": -49,
+            "tail": 49
+          },
+          "first": {
+            "head": -80,
+            "tail": 60
+          },
+          "first_joint": {
+            "head": -209,
+            "tail": 341
+          },
+          "grid": {
+            "head": -80,
+            "tail": 60
+          },
+          "grid_joint": {
+            "head": -209,
+            "tail": 341
+          },
+          "hidden": {
+            "head": 58,
+            "tail": -74
+          },
+          "hidden_joint": {
+            "head": -97,
+            "tail": 235
+          },
+          "kNN50_plus": {
+            "head": 55,
+            "tail": 542
+          },
+          "no_bg": {
+            "head": 213,
+            "tail": -196
+          },
+          "offer": {
+            "head": 9,
+            "tail": -5
+          },
+          "old_grid": {
+            "head": -49,
+            "tail": 49
+          },
+          "old_grid_joint": {
+            "head": -182,
+            "tail": 328
+          },
+          "parent": {
+            "head": 168,
+            "tail": -150
+          },
+          "parent_joint": {
+            "head": -20,
+            "tail": 168
+          },
+          "pilot": {
+            "head": -93,
+            "tail": 96
+          },
+          "pilot_joint": {
+            "head": -219,
+            "tail": 366
+          },
+          "prior_pilot": {
+            "head": 25,
+            "tail": -16
+          },
+          "reverse": {
+            "head": -81,
+            "tail": 107
+          },
+          "zero": {
+            "head": -49,
+            "tail": 49
+          },
+          "zero_joint": {
+            "head": -184,
+            "tail": 324
+          }
+        },
+        "shown": [
+          {
+            "gate": [
+              [
+                23,
+                0
+              ],
+              [
+                36,
+                0
+              ]
+            ],
+            "gate_n": 816,
+            "new": "r1_2",
+            "next": [
+              10,
+              0
+            ],
+            "next_n": 407,
+            "old": "parent",
+            "stage": 1
+          },
+          {
+            "gate": [
+              [
+                8,
+                0
+              ],
+              [
+                5,
+                0
+              ]
+            ],
+            "gate_n": 814,
+            "new": "r3_4",
+            "next": [
+              -6,
+              0
+            ],
+            "next_n": 407,
+            "old": "r1_2",
+            "stage": 3
+          }
+        ]
+      }
+    },
+    "scores": "fbd68a91f2447f4602db63d89e2e32a4730c348b5dc80cfb0856c44480c5fb8a"
+  }
+}

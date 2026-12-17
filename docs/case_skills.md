@@ -1,5 +1,7 @@
 # 从病例反馈学习可执行技能
 
+**最新结果**　[固定候选的排序技能及长尾代价](case_skills/within/README.md) · [两轮晋升后的证据](case_skills/within/retention.json)
+
 **新增实验**　[扩大候选、池内重排和隐藏反馈对比](case_skills/reopen/README.md) · [预先锁定的比较](case_skills/reopen/protocol.md)
 
 **后续实验**　[按条件实际执行的反馈、七组对照与 SDPR 复算](case_skills/interventions/README.md) · [主治分组与前五、补齐独立学习](case_skills/motifs/README.md)
