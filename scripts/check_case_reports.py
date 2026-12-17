@@ -225,6 +225,83 @@ def verify_guard(bridge):
     return data
 
 
+def verify_reopen(previous):
+    folder = DOCS / "reopen"
+    lock, signed, audit, report, post, practice = [read_json(folder / f"{k}.json")
+                                                   for k in ("lock", "submitted", "audit", "scores", "followup",
+                                                             "practice")]
+    check_sources(lock)
+    require(signed["code"] == digest(Path("scripts/bench_reopen.py").read_text(encoding="utf8")), "forecast code")
+    parent = read_json(DOCS / "bridge/submitted.json")
+    require(lock["parent"] == digest(parent), "parent rankings")
+    require(signed["lock"] == audit["lock"] == digest(lock) and digest(signed) == report["submitted"]
+            and post["report"] == digest(report), "candidate study")
+    require(len(read_json(folder / "answers.json")) == 27 and audit["prompts"] == 48 and audit["windows"] == 128
+            and audit["same_base"] == audit["rows"] == 2*sum(v["n"] for v in practice.values()) == 72120,
+            "candidate replay")
+    studies = signed["studies"]
+    require(studies.keys() == parent["studies"].keys() == lock["studies"].keys() == practice.keys(), "studies")
+    offers = read_json(folder / "offers.json")
+    require(offers["lock"] == digest(lock) and offers["trace"].keys() == studies.keys(), "offer trace")
+    hba = report["hba"]
+    for study, signature in studies.items():
+        entry = hba["runs"][study] if study.isdigit() else report[study]
+        prior = previous["hba"]["runs"][study] if study.isdigit() else previous[study]
+        arms = signature["rankings"]
+        check_scores(entry, arms)
+        require(len(arms) == (33 if study == "sdpr" else 19) and entry["targets"] == prior["targets"], "arms")
+        require(len(set(signature["repeat"])) == entry["n_repeated"] == prior["n_repeated"], "dispatch")
+        old = parent["studies"][study]["rankings"]
+        for k, name in {"base": "all_context", "bridge_agent": "agent", "bridge_grid": "grid",
+                        **{v: v for v in ("LR_plus", "kNN50_plus", "LR", "MLkNN", "MLkNN_plus", "SMGCN42",
+                                          "SDPR", "DeepSeek", "RAG", "RAG_plus") if v in arms}}.items():
+            require(arms[k] == old[name] and entry["scores"][k] == prior["scores"][name], "reference mismatch")
+        pool = entry["pool"]
+        require(pool["n"] == entry["n"]-entry["n_repeated"] and 0 <= pool["old"]+pool["extra"] <= pool["targets"],
+                "shortlist coverage")
+        for k, edits in entry["edits"].items():
+            for size, val in edits.items():
+                diff = entry["scores"]["agent"]["p"+size]-entry["scores"][k]["p"+size]
+                require(val["added"]-val["removed"] == val["net"] == round(entry["n"]*int(size)*diff), "hit changes")
+                if k == "closed":
+                    require(pool["correct"+size] == val["added"] and pool["removed"+size] == val["removed"]
+                            and pool["swaps"+size] >= max(val["added"], val["removed"]), "displacements")
+        if not study.isdigit():
+            differences(entry["scores"], entry["deltas"], "agent")
+        for mode, trajectory in post["history"][study].items():
+            learner = lock["studies"][study][mode]
+            for i, item in enumerate(offers["trace"][study][mode], 1):
+                clones = [k for k, v in learner["rules"].items() if k.startswith(f"r{i}_")
+                          and v["w"] == [.3, .3, .3, .3, .5, .75, 0., 0.] and v["cost"] == 0]
+                require(lock["studies"][study]["grid"] == "prior" and clones == item["offered_grid"],
+                        "inconsistent grid attribution")
+            active = ["base"]*3
+            for i, decision in enumerate(learner["decisions"]):
+                require(decision["incumbent"] == active[-1], "wrong incumbent")
+                active.extend([decision["selected"]]*(2 if i < 2 else 1))
+            require([v["active"] for v in trajectory] == active, "premature promotion")
+            require(sum(v["n"] for v in trajectory) == practice[study]["n"], "practice length")
+    for k, stats in hba["scores"].items():
+        for metric, values in stats.items():
+            equal(values["mean"], fmean(v["scores"][k][metric] for v in hba["runs"].values()), "mean")
+    differences(hba["scores"], hba["deltas"], "agent")
+    differences(hba["novel"]["means"], hba["novel"]["deltas"], "agent")
+    require(hba["passed"] == {k: hba["deltas"][k]["p5"]["ci95"][0] > 0 for k in
+                              ("base", "grid", "hidden", "pilot")}, "primary contrast")
+    for key in ("multi", "joint_deltas"):
+        differences(report["sdpr"]["scores"], report["sdpr"][key], "agent_joint")
+    for arm, record in report["sdpr"]["author"].items():
+        for key, value in record["checked"].items():
+            equal(value, report["sdpr"]["scores"][arm][key], "author check")
+    subsets = read_json(DOCS / "bridge/subsets.json")["sets"]
+    for name, subset in subsets.items():
+        info = post["subsets"][name]
+        require(all(info[k] == v for k, v in subset.items()), "robustness subset")
+        differences(info["means"], info["deltas"], "agent")
+    print(f"reopen: {sum(len(v['rankings']) for v in studies.values())} rankings, {audit['windows']} windows")
+    return report
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -291,6 +368,7 @@ def verify():
     reports["bridge"] = verify_bridge(reports["procedure"])
     reports["order"] = verify_order(reports["bridge"])
     reports["guard"] = verify_guard(reports["bridge"])
+    reports["reopen"] = verify_reopen(reports["bridge"])
     return reports
 
 
@@ -319,4 +397,8 @@ if __name__ == "__main__":
     print("Exceptions / three display orders / mean row P@5")
     for arm, row in result["guard"]["hba"]["means"].items():
         print(f"{arm:26} {100*row['p5']:10.3f}%")
+    print("Candidate expansion / mean row P@5 and P@20")
+    for arm in ("base", "agent", "closed", "pilot", "hidden", "grid"):
+        data = result["reopen"]["hba"]["scores"][arm]
+        print(f"{arm:26}", *(f"{100*data[k]['mean']:10.3f}%" for k in ("p5", "p20")))
     print("Summary checks passed. This does not rescore raw cases.")

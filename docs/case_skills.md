@@ -1,5 +1,7 @@
 # 从病例反馈学习可执行技能
 
+**新增实验**　[扩大候选、池内重排和隐藏反馈对比](case_skills/reopen/README.md) · [预先锁定的比较](case_skills/reopen/protocol.md)
+
 **后续实验**　[按条件实际执行的反馈、七组对照与 SDPR 复算](case_skills/interventions/README.md) · [主治分组与前五、补齐独立学习](case_skills/motifs/README.md)
 
 **局部技能实验**　[五组 PTM 验证、SDPR 作者计分与后续改写的净收益](case_skills/scoped/README.md)

@@ -1,0 +1,413 @@
+{
+  "lock": "e14eb3768ed5cff6b421541de42f0c8a1a68260e9f61c49884f68304884f8cf4",
+  "trace": {
+    "1234": {
+      "hidden": [
+        {
+          "grid_position": 5,
+          "leader": "main_long_4",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 3,
+          "leader": "lighter",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "lighter",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": []
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 5,
+          "leader": "main_long_4",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 3,
+          "leader": "lighter",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "lighter",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "2024": {
+      "hidden": [
+        {
+          "grid_position": 6,
+          "leader": "main_only",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_3"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 6,
+          "leader": "main_only",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "3407": {
+      "hidden": [
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": [
+            "r1_4"
+          ]
+        },
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_2"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "42": {
+      "hidden": [
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": [
+            "r1_2"
+          ]
+        },
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 4,
+          "leader": "overlap",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_4"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [
+            "r1_2"
+          ],
+          "offered_leader": [
+            "r1_4"
+          ]
+        },
+        {
+          "grid_position": 2,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 4,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "777": {
+      "hidden": [
+        {
+          "grid_position": 9,
+          "leader": "sharp",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": [
+            "r1_2"
+          ]
+        },
+        {
+          "grid_position": 5,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_3"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 9,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": [
+            "r1_1"
+          ]
+        },
+        {
+          "grid_position": 5,
+          "leader": "sharp",
+          "offered_grid": [],
+          "offered_leader": [
+            "r2_4"
+          ]
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "fresh": {
+      "hidden": [
+        {
+          "grid_position": 3,
+          "leader": "overlap",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "overlap",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_4"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 3,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 2,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "grouped": {
+      "hidden": [
+        {
+          "grid_position": 4,
+          "leader": "overlap",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 3,
+          "leader": "lighter",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_3"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 4,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": [
+            "r1_2"
+          ]
+        },
+        {
+          "grid_position": 3,
+          "leader": "lighter",
+          "offered_grid": [
+            "r2_2"
+          ],
+          "offered_leader": [
+            "r2_3"
+          ]
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    },
+    "sdpr": {
+      "hidden": [
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r1_4"
+          ],
+          "offered_leader": [
+            "r1_4"
+          ]
+        },
+        {
+          "grid_position": 2,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r3_3"
+          ],
+          "offered_leader": [
+            "r3_3"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [
+            "r1_1"
+          ],
+          "offered_leader": [
+            "r1_1"
+          ]
+        },
+        {
+          "grid_position": 2,
+          "leader": "overlap",
+          "offered_grid": [],
+          "offered_leader": []
+        },
+        {
+          "grid_position": 1,
+          "leader": "prior",
+          "offered_grid": [],
+          "offered_leader": []
+        }
+      ]
+    }
+  }
+}
