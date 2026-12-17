@@ -811,6 +811,87 @@ def verify_register(fragments, coverage):
     return data
 
 
+def verify_disagreement(parent):
+    folder = DOCS / "disagreement"
+    lock, signed, audit, report = [read_json(folder / (name+".json")) for name in ("lock", "submitted", "audit", "scores")]
+    check_sources(lock)
+    check_sources({"code": {"bench_disagreement.py": signed["code"]}})
+    require(lock["parent"] == parent["submitted"] and signed["lock"] == digest(lock) == audit["lock"]
+            and digest(signed) == report["submitted"] and digest(read_json(folder / "answers.json")) == lock["answers"],
+            "conflict provenance")
+    require((audit["prompts"], audit["windows"], audit["rows"], audit["lists"]) == (48, 128, 72120, 2473027),
+            "incomplete disagreement replay")
+    anchors = read_json(DOCS / "register/submitted.json")["studies"]
+    previous = read_json(DOCS / "scoped/submitted.json")["studies"]
+    validated = read_json(DOCS / "scoped/scores.json")["hba"]["valid"]["runs"]
+    require(set(anchors) == lock["studies"].keys() and signed["studies"].keys() ==
+            set(anchors) | {k+"_valid" for k in validated}, "missing disagreement cohort")
+    for model in lock["studies"].values():
+        scores = {k: sum(r[3] for r in v) for k, v in model["probes"].items()}
+        require(len(scores) == 23 and scores[model["grid"]] == max(scores.values()), "wrong disagreement grid")
+        traces = [model[c][t] for c in ("shown", "hidden") for t in ("choices", "matched")]
+        for i, n in enumerate(model["limits"]):
+            require(n == min(len(model[c]["offers"][i]) for c in ("shown", "hidden"))
+                    and all(len(model[c]["matched"][i]["trials"]) == n for c in ("shown", "hidden")), "offer pairing")
+        for trace in [*traces, model["online"]]:
+            active = "keep"
+            for change in trace:
+                require(change["active"] == active, "unmatched choice")
+                admitted = {}
+                for key, pair in change["trials"].items():
+                    values = [x for group in pair.values() for x in group]
+                    require(len(values) == 4 and all(a+b <= n and a-b == v for n, a, b, v in values), "pair counts")
+                    strength = min(sum(x[3] for x in seq)-math.sqrt(sum(x[1]+x[2] for x in seq))
+                                   for seq in pair.values())
+                    if strength > 0 and all(x[3] >= 0 for x in values):
+                        admitted[key] = (strength, sum(x[3] for x in pair["baseline"]))
+                active = change["selected"]
+                require(admitted.get(active) == max(admitted.values()) if admitted else active == change["active"],
+                        "disagreement admission")
+    for key, spec in signed["studies"].items():
+        seed = key.split("_")[0]
+        transfer = key.endswith("_valid")
+        table = "transfer" if transfer else "hba"
+        entry = report[table]["runs"][seed] if seed.isdigit() else report[seed]
+        old = validated[seed] if transfer else parent["hba"]["runs"][seed] if seed.isdigit() else parent[seed]
+        counter = "hold" if transfer else "prior"
+        source = previous if transfer else anchors
+        ranks = spec["rankings"]
+        check_scores(entry, ranks)
+        require(len(ranks) == (17 if key == "sdpr" else 14) and ranks[counter] == source[key]["rankings"]["agent"]
+                and entry["targets"] == old["labels" if transfer else "targets"]
+                and entry["scores"][counter] == old["scores"]["agent"], "changed disagreement reference")
+        for arm, values in entry["edits"].items():
+            raw = entry["scores"][arm]
+            gain = (raw["p5"]-entry["scores"]["hold"]["p5"])*entry["n"]*5
+            require(raw["p20"] == entry["scores"]["hold"]["p20"]
+                    and round(gain) == values["net"] == values["wins"]-values["losses"]
+                    and values["n"] >= values["wins"]+values["losses"], "changed set or wrong effect")
+        if lock["studies"][seed]["shown"]["choices"][-1]["selected"] == "keep":
+            require(ranks["agent"] == ranks["hold"], "inactive rule")
+    for key in ("hba", "transfer", "sdpr", "fresh", "grouped"):
+        entry = report[key]
+        differences(entry["scores"], entry["deltas"], "agent")
+        for arm, effects in entry["contrasts"].items():
+            differences(entry["scores"], effects, arm)
+        if "runs" in entry:
+            for arm, metrics in entry["scores"].items():
+                for m, stat in metrics.items():
+                    equal(stat["mean"], fmean(x["scores"][arm][m] for x in entry["runs"].values()), "conflict mean")
+                for m, n in entry["edits"][arm].items():
+                    require(n == sum(x["edits"][arm][m] for x in entry["runs"].values()), "conflict count")
+            require(entry["passed"] == {k: entry["deltas"][k]["p5"]["ci95"][0] > 0 for k in
+                                        ("hold", "prior", "prior_agree", "grid", "grid_agree", "online", "hidden")},
+                    "incorrect disagreement claim")
+    sdpr = report["sdpr"]
+    differences(sdpr["scores"], sdpr["multi"], "agent_joint")
+    for k, v in sdpr["author"].items():
+        for m, x in v["checked"].items():
+            equal(x, sdpr["scores"][k][m], "conflict author metrics")
+    print("disagreement: 185 rankings, 48 prompts, 128 windows")
+    return report
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -885,6 +966,7 @@ def verify():
     reports["capacity"] = verify_capacity(reports["fragments"])
     reports["coverage"] = verify_coverage(reports["fragments"])
     reports["register"] = verify_register(reports["fragments"], reports["coverage"])
+    reports["disagreement"] = verify_disagreement(reports["register"])
     return reports
 
 
@@ -933,4 +1015,8 @@ if __name__ == "__main__":
         stats = summary["scores"][arm]
         hits = round(summary["extra"][arm]["hits20"] * summary["n_exposures"])
         print(f"{arm:26}", *(f"{100*stats[k]['mean']:10.4f}%" for k in ("p5", "p20")), f"{hits:6d}")
+    print("Disagreement / current and earlier reader P@5")
+    for arm in ("hold", "prior", "prior_agree", "grid", "online", "hidden", "agent"):
+        print(f"{arm:26}", *(f"{100*result['disagreement'][k]['scores'][arm]['p5']['mean']:10.4f}%"
+                              for k in ("hba", "transfer")))
     print("Summary checks passed. This does not rescore raw cases.")
