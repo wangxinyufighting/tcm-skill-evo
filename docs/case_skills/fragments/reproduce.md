@@ -19,10 +19,14 @@ python scripts/learn_fragments.py --replay runs/exp/fragments_replay
 python scripts/lock_fragments.py --replay runs/exp/fragments_replay --parent-run runs/exp/within_replay --restore
 python scripts/bench_fragments.py
 python scripts/eval_fragments.py
+python scripts/capacity_fragments.py
+python scripts/eval_capacity_fragments.py submit
+python scripts/eval_capacity_fragments.py score
+python scripts/plot_fragments.py
 python scripts/check_case_reports.py
 ```
 
-若原训练窗在默认位置，省略 `--parent-run`。状态已经存在时可省略 `--restore`。没有历史产物时，单元测试仍可不用数据集独立检验片段分解、防泄漏、恢复等价性和长尾准入。
+若原训练窗在默认位置，省略 `--parent-run`。状态已经存在时可省略 `--restore`。[组合对照](capacity.md)在部分主结果已知后追加，可单独复算。绘图默认使用微软雅黑，其他环境可用 `--font` 指定已安装的中文字体。没有历史产物时，单元测试仍可不用数据集独立检验片段分解、防泄漏、恢复等价性和长尾准入。仅核验已发布的摘要可直接运行 `python scripts/check_case_reports.py`。
 
 ## 原始在线流程
 

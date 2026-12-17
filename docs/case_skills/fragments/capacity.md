@@ -13,3 +13,9 @@ python scripts/capacity_fragments.py
 python scripts/eval_capacity_fragments.py submit
 python scripts/eval_capacity_fragments.py score
 ```
+
+## 重复行的核验修正
+
+首次核验在 SDPR 中止。重复原文必须沿用之前提交的完整排序，450 条重复行的继承候选集合与内部临时表不同。旧核验器将临时表当作所有行的对照，且该表不能覆盖继承列表中的所有高频项。核验器现对每条重复行检查先前提交的完整次序，按全部主训练历史确定前二十个高频标签，再检查所有候选的高频标记。
+
+重新生成的 [capacity_checked.json](capacity_checked.json) 和[最初封存](capacity_submitted.json)在八个划分的排名、程序选项和查询计划摘要完全一致。后者由保留的原提交 `7964eb1` 提供。复算脚本要求二者相符。修正只影响追加对照的核验与计数逻辑。主实验本来就使用完整高频表。

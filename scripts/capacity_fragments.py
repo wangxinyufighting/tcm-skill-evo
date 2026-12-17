@@ -66,23 +66,37 @@ def seal(folder, rows, bank, rules, fixed=None):
     return digest(rec)
 
 
-def measure(folder, rows, bank, signature):
+def measure(folder, rows, bank, signature, *, fixed=None, frequent=None):
     rec = read_json(folder / "plan.json")
     if signature != digest(rec) or rec["plan"] != plan(rows) or rec["bank"] != hashes(bank):
         raise ValueError("unexpected submission")
     names = {h: j for j, h in enumerate(rows[0].vocabulary)}
     y = np.zeros((len(rows), len(names)), bool)
     head = np.zeros_like(y)
-    np.put_along_axis(head, bank["id"], bank["head"], 1)
+    if frequent is None:
+        if bank["repeat"].any():
+            raise ValueError("need the full training head for inherited predictions")
+        np.put_along_axis(head, bank["id"], bank["head"], 1)
+    else:
+        head[:, [names[h] for h in frequent]] = True
+        if not np.array_equal(np.take_along_axis(head, bank["id"], 1), bank["head"]):
+            raise ValueError("different training head")
     for i, r in enumerate(rows):
         y[i, [names[h] for h in r.herbs]] = True
     expected = np.sort(bank["id"], axis=1)
     expected[bank["invalid"]] = -1
+    repeated = bank["repeat"]
+    if repeated.any():
+        if fixed is None:
+            raise ValueError("need committed repeat rankings")
+        expected[repeated] = np.sort(fixed[repeated], axis=1)
     for i, meta in enumerate(rec["chunks"]):
         with np.load(folder / f"{i*BATCH:04d}.npz", allow_pickle=False) as data:
             block = dict(data)
         if hashes(block) != meta or (np.sort(block["ranks"], axis=2) != expected[None]).any():
             raise ValueError("modified ranking or labels")
+        if repeated.any() and (block["ranks"][:, repeated] != fixed[None, repeated]).any():
+            raise ValueError("different inherited rankings")
         ids = block["ranks"][:, :, :5]
         ok = np.take_along_axis(y[None], ids, 2) & (ids >= 0)
         tail = ok & ~np.take_along_axis(head[None], ids, 2)

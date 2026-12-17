@@ -119,3 +119,45 @@ def test_hidden_and_rejected_payloads(tmp_path):
                    ["brief", "test", 1], ["label", "all", 1], ["shared", "head", 0], ["unique", "all"]):
         assert not phrase.parse(JSONResult({"skills": [phrase.skill(action)]}), 1)
     assert len(phrase.parse(JSONResult({"skills": [phrase.PILOT, phrase.PILOT]}), 1)) == 1
+
+
+def test_capacity_windows_and_sampling():
+    import capacity_fragments as cap
+
+    rules = cap.menu()
+    assert len(rules) == 577 + 12*64 and rules[:17] == list(phrase.PROBES.values())
+    assert rules == cap.menu()
+    assert len({tuple(map(tuple, r["steps"])) for r in rules[:577]}) == 577
+    totals = np.zeros((len(rules), 8, 2), dtype=int)
+    totals[1, 7, 0] = 80
+    totals[577, 1, 0] = 1
+    totals[581, 3, 0] = 5
+    totals[581, 4, 1] = -1
+    chosen = cap.select(totals)
+    assert chosen["grid"] == 1 and chosen["gated"][0] == [577]*3
+    totals[:, 7] = 0
+    assert chosen["uniform"] == cap.select(totals)["uniform"]
+    assert chosen["gated"] == cap.select(totals)["gated"]
+
+
+def test_capacity_repeated_text_inherits_full_head(tmp_path):
+    import capacity_fragments as cap
+
+    rows, bank = small()
+    n = len(rows)
+    bank["head"] = bank["id"] == 0
+    bank["repeat"][0] = True
+    fixed = bank["id"].copy()
+    fixed[0, 0] = 20
+    rules = [phrase.BASE, phrase.PILOT]
+    rows[0] = replace(rows[0], target="20")
+    guarded = [Checked(r, tmp_path / "plan.json", "chunks") for r in rows]
+    stamp = cap.seal(tmp_path, guarded, bank, rules, fixed)
+    freq = {rows[0].vocabulary[j] for j in (0, 20)}
+    out = np.vstack(list(cap.measure(tmp_path, guarded, bank, stamp, fixed=fixed, frequent=freq)))
+    assert out.shape == (2, n, 2) and np.all(out[:, 0] == [1, 0])
+    with pytest.raises(ValueError, match="full training head"):
+        list(cap.measure(tmp_path, guarded, bank, stamp, fixed=fixed))
+    fixed[0, :2] = fixed[0, :2][::-1]
+    with pytest.raises(ValueError, match="inherited rankings"):
+        list(cap.measure(tmp_path, guarded, bank, stamp, fixed=fixed, frequent=freq))

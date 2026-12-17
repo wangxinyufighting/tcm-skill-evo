@@ -2,6 +2,8 @@
 
 ## 从病例学习技能的研究记录
 
+**[智能体能否识别重复证据](docs/case_skills/fragments/README.md)**　冻结的免费 DeepSeek 从换入、挤出的训练病例编写条件程序。五组 PTM 逐行 P@5 为 **38.753%**。比上轮多命中 75 项，其中长尾增加 393，高频减少 318。本轮单项搜索为 38.755%，事后追加的 577 项组合枚举为 38.776%。长尾通过预定检验，总分没有通过全部六项比较。[计分前方案](docs/case_skills/fragments/protocol.md) · [配对区间](docs/case_skills/fragments/effects.png) · [两组随机提案](docs/case_skills/fragments/capacity.md) · [复现](docs/case_skills/fragments/reproduce.md)
+
 **[准入规则回放](docs/case_skills/within/confirmation/README.md)**　多观察一窗在五组 PTM 上只多命中 12 个。单独要求练习期长尾不降能追回 494 个长尾命中，整体少 82 个。以下仍报告预先锁定的终版。
 
 **[固定二十项，检验新技能能否改善前五](docs/case_skills/within/README.md)**　五组 PTM 的逐行 P@5 为 **38.709%**，上轮为 38.625%，同证据固定搜索为 38.719%。总命中增加 141 个，高频增加 1,026 个，长尾减少 885 个。后续六次晋升在准入窗口多命中 60 个，到下一窗合计少命中 14 个。[研究设计](docs/case_skills/within/protocol.md) · [逐窗追踪](docs/case_skills/within/retention.json) · [独立核验](docs/case_skills/within/reproduce.md)
@@ -11,8 +13,8 @@
 | SDPR，本地训练，症状 ID | 27.279% | 64.351% |
 | 无技能 DeepSeek，主治原文 | 28.574% | 53.848% |
 | 扩充病例 RAG | 35.283% | 59.413% |
-| 原文技能终版 | 40.052% | 64.519% |
-| 同一终版加共识 | 39.187% | 67.749% |
+| 本轮原文技能终版 | 40.232% | 64.920% |
+| 同一终版加共识 | 39.396% | 67.923% |
 
 图模型用症状 ID，技能方法可读 PTM 原文及扩充训练历史。SDPR 的[原文还原](docs/case_skills.md#原文还原边界)在离线链接时使用过标签。多个阶段复用划分。结果不足以证明独立 SOTA。
 

@@ -13,6 +13,7 @@ from composition_cases import PRIMARY, fresh
 from eval_motifs import labels
 from eval_scoped import paired, row_scores
 from fragment_inputs import DOCS, ROOT, STUDIES, freeze, load
+from scoped_policy import ids_to_names
 
 from tcm_evo.caseskills import phrase
 from tcm_evo.caseskills.transfer import plan
@@ -34,16 +35,20 @@ def restore(study, rows, name, signed):
     return prior
 
 
-def submit(study, spec, signed, rules):
-    _, rows, bank = load(study, "test")
+def starting(study, rows, bank, signed):
     prev = restore(study, rows, "base", signed)
     base = phrase.rank(bank, phrase.BASE)
     idx = {h: j for j, h in enumerate(rows[0].vocabulary)}
     for i in np.flatnonzero(bank["repeat"] & ~bank["invalid"]):
         base[i] = [idx[h] for h in prev[rows[i].key]]
-    from scoped_policy import ids_to_names
     if ids_to_names(rows, base, bank["invalid"]) != prev:
         raise ValueError("different baseline")
+    return base
+
+
+def submit(study, spec, signed, rules):
+    _, rows, bank = load(study, "test")
+    base = starting(study, rows, bank, signed)
     root = ROOT / study / "capacity" / "test"
     ids = selected(spec)
     if digest(read_json(ROOT / study / "test/evidence.json")) != signed["inputs"]:
@@ -61,15 +66,16 @@ def score(study, spec, signed, seal, rules, previous):
             or rec["plan"] != plan(blind) or digest(rec) != seal["submission"]):
         raise ValueError("inconsistent test plans")
     pred = restore(study, blind, "agent", signed)
+    base = starting(study, blind, bank, signed)
+    head = {h for h, _ in Counter(h for r in past for h in r.herbs).most_common(20)}
     rows = fresh("test", blind=False) if study == PRIMARY else labels(study)
     if digest([(c.cid, c.herbs) for c in rows]) != previous["targets"] or plan(rows) != plan(blind):
         raise ValueError("different cases")
     groups = [r.group if study == "sdpr" else text_key(r.text) for r in rows]
-    values = np.vstack(list(capacity.measure(root, rows, bank, seal["submission"])))
+    values = np.vstack(list(capacity.measure(root, rows, bank, seal["submission"], fixed=base, frequent=head)))
     if len(values) != len(seal["ids"]) or np.any(values[:, bank["repeat"]] != values[:1, bank["repeat"]]):
         raise ValueError("inconsistent replays")
     look = dict(zip(seal["ids"], values, strict=True))
-    head = {h for h, _ in Counter(h for r in past for h in r.herbs).most_common(20)}
     a = row_scores(rows, pred, head)[:, [0, -1]]
     data = {"base": look[0]/5, "agent": a, "grid": look[spec["grid"]]/5}
     for arm in ("base", "agent"):
@@ -111,9 +117,13 @@ def main():
     path = DOCS / "capacity_submitted.json"
     if args.action == "submit":
         records = {s: submit(s, lock["studies"][s], submitted["studies"][s], rules) for s in STUDIES}
-        freeze(path, {"policy": policy, "records": records})
+        if path.exists() and read_json(path)["records"] != records:
+            raise ValueError("changed sealed rankings")
+        freeze(DOCS / "capacity_checked.json", {"policy": policy, "records": records})
         return
-    payload = read_json(path)
+    payload = read_json(DOCS / "capacity_checked.json")
+    if payload["records"] != read_json(path)["records"]:
+        raise ValueError("changed sealed rankings")
     if payload["policy"] != policy or set(payload["records"]) != set(STUDIES):
         raise ValueError("missing or changed comparisons")
     main_scores = read_json(DOCS / "scores.json")

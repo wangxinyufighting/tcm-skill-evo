@@ -454,6 +454,60 @@ def verify_confirmation(prior):
     return data
 
 
+def verify_capacity(primary):
+    folder = DOCS / "fragments"
+    lock, first, checked, test = [read_json(folder / f"capacity{k}.json")
+                                  for k in ("_lock", "_submitted", "_checked", "")]
+    require(lock["lock"] == digest(read_json(folder / "lock.json")) and lock["seeds"] == 64
+            and lock["n"] == 577+64*12, "changed combination menu")
+    policy = checked["policy"]
+    check_sources(policy)
+    require(first["records"] == checked["records"] and first["policy"]["source"] == policy["source"]
+            == primary["submitted"] and first["policy"]["lock"] == policy["lock"] == digest(lock),
+            "combination recheck")
+    require(test["signed"] == digest(checked) and test["primary"] == digest(primary), "changed evaluation")
+    require(checked["records"].keys() == lock["studies"].keys() == set(test)-{"signed", "primary", "hba"},
+            "missing combination study")
+    for s, spec in lock["studies"].items():
+        record = checked["records"][s]
+        ids = {0, spec["grid"]}
+        require(0 <= spec["grid"] < 577, "choice outside grid")
+        for family in ("uniform", "gated"):
+            require(len(spec[family]) == 64, "missing seed")
+            for seed, seq in enumerate(spec[family]):
+                allowed = set(range(577)) if family == "uniform" else {0, *range(577+12*seed, 589+12*seed)}
+                require(len(seq) == 3 and set(seq) <= allowed, "invalid path")
+                ids.add(seq[-1])
+        require(record["ids"] == sorted(ids) and record["n"] == test[s]["n"], "unsubmitted combination")
+    for s in (*lock["studies"], "hba"):
+        data = test[s]
+        prev = primary["hba"]["runs"][s] if s.isdigit() else primary[s]
+        n = data["n"]
+        require(n == (prev["n_exposures"] if s == "hba" else prev["n"]) and data["groups"] == prev["n_groups"],
+                "combination cohort")
+        for key, arm in enumerate(("p5", "tail5")):
+            for ref in ("agent", "base"):
+                before = prev["scores"][ref][arm]
+                equal(data["means"][ref][arm], before["mean"] if s == "hba" else before, "combination anchor")
+            ref = round(data["means"]["agent"][arm]*5*n)
+            for k in ("uniform", "gated"):
+                t = data["trials"][k]
+                values = [x[key] for x in t["hits"]]
+                require(len(values) == 64 and t["better"][key] == sum(v > ref for v in values)
+                        and t["equal"][key] == values.count(ref), "seed counts")
+                equal(data["means"][k][arm], fmean(values)/n/5, "seed mean")
+                if s == "hba":
+                    require(values == [sum(test[a]["trials"][k]["hits"][j][key] for a in primary["hba"]["runs"])
+                                       for j in range(64)], "fold pairing")
+            if s == "hba":
+                equal(data["means"]["grid"][arm], fmean(test[a]["means"]["grid"][arm]
+                                                        for a in primary["hba"]["runs"]), "combined choice")
+        if not s.isdigit():
+            differences(data["means"], data["deltas"], "agent")
+    print("Combination controls verified for 577 grid choices and two groups of 64 seeds.")
+    return test
+
+
 def verify_fragments(previous):
     folder = DOCS / "fragments"
     lock, signed, audit, scores, practice = [read_json(folder / f"{k}.json")
@@ -610,6 +664,7 @@ def verify():
     verify_retention(reports["reopen"], reports["within"])
     reports["confirmation"] = verify_confirmation(reports["within"])
     reports["fragments"] = verify_fragments(reports["within"])
+    reports["capacity"] = verify_capacity(reports["fragments"])
     return reports
 
 
