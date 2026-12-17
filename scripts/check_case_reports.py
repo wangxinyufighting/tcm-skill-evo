@@ -938,6 +938,28 @@ def verify_differential_choice(track, paired=True):
         require((scores.get(current) == max(scores.values()) if scores else current == "keep"), "incorrect admission")
 
 
+def verify_exchanges(folder, data):
+    audit = read_json(folder / "exchanges.json")
+    check_sources({"code": {"exchange_conditional.py": audit["code"]}})
+    pooled = data["hba"]
+    require(audit["scored"] == digest(data) and audit["n"] == pooled["n_exposures"]
+            and audit["clusters"] == pooled["assignment"]["clusters"]
+            and audit["studies"].keys() == pooled["runs"].keys() and len(audit["summary"]) == 10,
+            "different exchange study")
+    for arm, result in audit["summary"].items():
+        for k, v in result.items():
+            if k != "ci95":
+                equal(sum(part[arm][k] for part in audit["studies"].values()), v, "exchanges by study")
+        for name, block in audit["studies"].items():
+            r, ref = block[arm], pooled["runs"][name]["changes"][arm]
+            require(r["added"] == r["removed"] == ref["swaps"] and r["positive_in"] == ref["added"]
+                    and r["positive_out"] == ref["removed"] and r["net"] == ref["net"]
+                    and 0 <= r["mixed"] <= r["pairs"] <= r["added"] and r["mixed"] <= r["eligible"]
+                    and -r["pairs"] <= r["low"] <= r["balanced"]+1.e-9
+                    and r["balanced"]-1.e-9 <= r["high"] <= r["pairs"], "invalid exchange bounds")
+            equal(r["balanced"]+r["residual"], r["net"], "exchange decomposition")
+
+
 def verify_conditional(parent):
     folder = DOCS / "conditional"
     lock, audit, signed, data, pilot = [read_json(folder / f"{k}.json") for k in
@@ -1004,7 +1026,8 @@ def verify_conditional(parent):
     for arm, record in data["sdpr"]["author"].items():
         for k, x in record["checked"].items():
             equal(x, data["sdpr"]["scores"][arm][k], "different author metric")
-    print("differential reading: 131 submissions, 121 matched probes, 48 prompts")
+    verify_exchanges(folder, data)
+    print("differential reading: 131 submissions, 121 matched probes, 48 prompts, 10 exchange audits")
     return data
 
 

@@ -2,6 +2,8 @@
 
 ## 从病例学习技能的研究记录
 
+**[同症状正反例能否教会智能体区分病例](docs/case_skills/conditional/README.md)**　免费 DeepSeek 学到的原文鉴别规则在五份 PTM 划分上的逐行 P@5 为 **38.7614%**。前五比提案隐藏反馈多命中 64 项，比固定搜索多 96 项，比保留原判少 12 项。训练中六次决定在验收时合计多命中 74 项，后两窗却少 22 项。[验收与迁移](docs/case_skills/conditional/transfer.png) · [同标签重新分配核查](docs/case_skills/conditional/exchanges.json) · [复算](docs/case_skills/conditional/reproduce.md)
+
 **[相同症状 ID 下，原文能区分哪些病例](docs/case_skills/renewal/specificity.md)**　五份 PTM 划分的逐行 P@5 为 **38.773%**。在相同症状组内随机交换排名，期望降至 27.395%。相对扩充逻辑回归的 2.093 个百分点优势里，0.943 个百分点来自病例匹配收益之差。SDPR 同行上完整系统为 40.232%，扩充病例 RAG 为 35.283%。[分组图](docs/case_skills/renewal/specificity.png) · [HBA-Net 发布文件核查](docs/case_skills/renewal/hba_release.json)
 
 **[技能升级后要不要保留纠错经验](docs/case_skills/renewal/README.md)**　Magpie 免费 DeepSeek 按历史病例修订或停用规则，最终五组前五多命中 7 项，高频多 132，其他少 125。只看新版反馈多 47 项，逐窗选优多 58 项。本轮新增机制没有通过八项预定对照。[操作分解](docs/case_skills/renewal/allocation.png) · [复现](docs/case_skills/renewal/reproduce.md)

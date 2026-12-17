@@ -100,6 +100,26 @@ def test_aggregate_differences_before_taking_maximum(scale):
     np.testing.assert_array_equal(d.execute(bank, action, ablate=True), ids)
 
 
+def test_matching_within_the_same_label_and_symptom_only():
+    from exchange_conditional import measure, movements
+
+    _, rows, ids = dataset()
+    # One group adds h5 twice and drops it once. The same tag in a separate group cannot match.
+    blind = [replace(r, target="", cues=("g1" if i < 3 else "g2",)) for i, r in enumerate(rows[:4])]
+    base = ids[:4].copy()
+    base[2:, 4:6] = [5, 4]
+    changed = base.copy()
+    changed[:, 4:6] = changed[:, 4:6][:, ::-1]
+    groups = movements(blind, base, changed)
+    counts, vals = measure(groups, [{5}, set(), set(), {5}])
+    assert counts["pairs"] == 2 and counts["mixed"] == 2
+    assert counts["positive_in"] == counts["positive_out"] == 1
+    np.testing.assert_allclose(vals.sum(0), [0., .5, -.5])
+    assert counts["low"] == 0 and counts["high"] == 1
+    with pytest.raises(ValueError, match="open inputs"):
+        movements(rows[:4], base, changed)
+
+
 def test_all_fixed_readings_apply_to_their_direct_phrase_evidence():
     past, rows, ids = dataset()
     bank = dict(contrast(past, rows, ids), new=ids, confidence=ordinal(len(rows)))

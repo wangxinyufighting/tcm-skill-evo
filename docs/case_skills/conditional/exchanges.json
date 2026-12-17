@@ -1,0 +1,1000 @@
+{
+  "clusters": 3780,
+  "code": "b74250f60475082d8ff3e77a2b95712630b458cac479fc5d535c65f9fd60a6b8",
+  "n": 33765,
+  "scored": "cdf330335e9b295476951bebfc7a78b2fe96cef9f355e6e8b90344938b3d660f",
+  "studies": {
+    "1234": {
+      "agent": {
+        "added": 614,
+        "balanced": 1.89047619047619,
+        "eligible": 835,
+        "high": 9,
+        "low": -6,
+        "mixed": 61,
+        "net": -4.0,
+        "pairs": 73,
+        "positive_in": 163,
+        "positive_out": 167,
+        "removed": 614,
+        "residual": -5.890476190476189
+      },
+      "grid": {
+        "added": 650,
+        "balanced": 2.3904761904761904,
+        "eligible": 864,
+        "high": 11,
+        "low": -6,
+        "mixed": 65,
+        "net": -6.0,
+        "pairs": 80,
+        "positive_in": 166,
+        "positive_out": 172,
+        "removed": 650,
+        "residual": -8.390476190476187
+      },
+      "hidden": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "no_local": {
+        "added": 637,
+        "balanced": -2.745238095238095,
+        "eligible": 899,
+        "high": 5,
+        "low": -9,
+        "mixed": 64,
+        "net": -32.0,
+        "pairs": 74,
+        "positive_in": 163,
+        "positive_out": 195,
+        "removed": 637,
+        "residual": -29.254761904761903
+      },
+      "old_online": {
+        "added": 508,
+        "balanced": 2.0,
+        "eligible": 788,
+        "high": 3,
+        "low": 1,
+        "mixed": 14,
+        "net": 2.0,
+        "pairs": 15,
+        "positive_in": 147,
+        "positive_out": 145,
+        "removed": 508,
+        "residual": 0.0
+      },
+      "online": {
+        "added": 650,
+        "balanced": 2.3904761904761904,
+        "eligible": 864,
+        "high": 11,
+        "low": -6,
+        "mixed": 65,
+        "net": -6.0,
+        "pairs": 80,
+        "positive_in": 166,
+        "positive_out": 172,
+        "removed": 650,
+        "residual": -8.390476190476187
+      },
+      "pilot": {
+        "added": 1255,
+        "balanced": -21.666666666666664,
+        "eligible": 1454,
+        "high": 8,
+        "low": -52,
+        "mixed": 176,
+        "net": -66.0,
+        "pairs": 276,
+        "positive_in": 311,
+        "positive_out": 377,
+        "removed": 1255,
+        "residual": -44.33333333333334
+      },
+      "renewal": {
+        "added": 870,
+        "balanced": 6.0,
+        "eligible": 1252,
+        "high": 8,
+        "low": 5,
+        "mixed": 25,
+        "net": -12.0,
+        "pairs": 29,
+        "positive_in": 231,
+        "positive_out": 243,
+        "removed": 870,
+        "residual": -18.0
+      },
+      "second": {
+        "added": 1010,
+        "balanced": -0.040476190476190665,
+        "eligible": 1167,
+        "high": 20,
+        "low": -18,
+        "mixed": 106,
+        "net": -8.0,
+        "pairs": 148,
+        "positive_in": 269,
+        "positive_out": 277,
+        "removed": 1010,
+        "residual": -7.959523809523809
+      },
+      "unconditional": {
+        "added": 650,
+        "balanced": 2.3904761904761904,
+        "eligible": 864,
+        "high": 11,
+        "low": -6,
+        "mixed": 65,
+        "net": -6.0,
+        "pairs": 80,
+        "positive_in": 166,
+        "positive_out": 172,
+        "removed": 650,
+        "residual": -8.390476190476187
+      }
+    },
+    "2024": {
+      "agent": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "grid": {
+        "added": 854,
+        "balanced": -6.70952380952381,
+        "eligible": 1221,
+        "high": 1,
+        "low": -15,
+        "mixed": 82,
+        "net": -13.0,
+        "pairs": 94,
+        "positive_in": 224,
+        "positive_out": 237,
+        "removed": 854,
+        "residual": -6.290476190476191
+      },
+      "hidden": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "no_local": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "old_online": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "online": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "pilot": {
+        "added": 1315,
+        "balanced": -9.634920634920643,
+        "eligible": 1554,
+        "high": 24,
+        "low": -40,
+        "mixed": 168,
+        "net": -49.0,
+        "pairs": 249,
+        "positive_in": 316,
+        "positive_out": 365,
+        "removed": 1315,
+        "residual": -39.365079365079396
+      },
+      "renewal": {
+        "added": 2069,
+        "balanced": -7.2093406593406595,
+        "eligible": 2749,
+        "high": 4,
+        "low": -18,
+        "mixed": 71,
+        "net": -16.0,
+        "pairs": 85,
+        "positive_in": 534,
+        "positive_out": 550,
+        "removed": 2069,
+        "residual": -8.790659340659335
+      },
+      "second": {
+        "added": 1447,
+        "balanced": -15.598493173493168,
+        "eligible": 1708,
+        "high": 12,
+        "low": -47,
+        "mixed": 201,
+        "net": -24.0,
+        "pairs": 255,
+        "positive_in": 361,
+        "positive_out": 385,
+        "removed": 1447,
+        "residual": -8.401506826506822
+      },
+      "unconditional": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      }
+    },
+    "3407": {
+      "agent": {
+        "added": 1415,
+        "balanced": -4.61388888888889,
+        "eligible": 1940,
+        "high": 8,
+        "low": -18,
+        "mixed": 147,
+        "net": -8.0,
+        "pairs": 190,
+        "positive_in": 355,
+        "positive_out": 363,
+        "removed": 1415,
+        "residual": -3.386111111111105
+      },
+      "grid": {
+        "added": 1750,
+        "balanced": 4.798709623709627,
+        "eligible": 2152,
+        "high": 38,
+        "low": -30,
+        "mixed": 233,
+        "net": -10.0,
+        "pairs": 310,
+        "positive_in": 437,
+        "positive_out": 447,
+        "removed": 1750,
+        "residual": -14.798709623709623
+      },
+      "hidden": {
+        "added": 1977,
+        "balanced": -15.228968253968251,
+        "eligible": 2260,
+        "high": 32,
+        "low": -60,
+        "mixed": 331,
+        "net": -76.0,
+        "pairs": 497,
+        "positive_in": 457,
+        "positive_out": 533,
+        "removed": 1977,
+        "residual": -60.77103174603172
+      },
+      "no_local": {
+        "added": 727,
+        "balanced": 7.369047619047617,
+        "eligible": 1068,
+        "high": 16,
+        "low": 0,
+        "mixed": 65,
+        "net": 2.0,
+        "pairs": 75,
+        "positive_in": 190,
+        "positive_out": 188,
+        "removed": 727,
+        "residual": -5.369047619047617
+      },
+      "old_online": {
+        "added": 1252,
+        "balanced": 2.8999999999999995,
+        "eligible": 1776,
+        "high": 5,
+        "low": 1,
+        "mixed": 31,
+        "net": 37.0,
+        "pairs": 38,
+        "positive_in": 388,
+        "positive_out": 351,
+        "removed": 1252,
+        "residual": 34.10000000000001
+      },
+      "online": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "pilot": {
+        "added": 1195,
+        "balanced": 2.575882889040784,
+        "eligible": 1438,
+        "high": 28,
+        "low": -27,
+        "mixed": 137,
+        "net": -29.0,
+        "pairs": 208,
+        "positive_in": 294,
+        "positive_out": 323,
+        "removed": 1195,
+        "residual": -31.575882889040784
+      },
+      "renewal": {
+        "added": 666,
+        "balanced": 0.5,
+        "eligible": 1025,
+        "high": 1,
+        "low": 0,
+        "mixed": 11,
+        "net": 26.0,
+        "pairs": 12,
+        "positive_in": 207,
+        "positive_out": 181,
+        "removed": 666,
+        "residual": 25.5
+      },
+      "second": {
+        "added": 1484,
+        "balanced": -7.950000000000003,
+        "eligible": 2015,
+        "high": 8,
+        "low": -25,
+        "mixed": 189,
+        "net": 3.0,
+        "pairs": 234,
+        "positive_in": 392,
+        "positive_out": 389,
+        "removed": 1484,
+        "residual": 10.950000000000001
+      },
+      "unconditional": {
+        "added": 2637,
+        "balanced": -14.641624987444184,
+        "eligible": 2891,
+        "high": 48,
+        "low": -88,
+        "mixed": 354,
+        "net": -77.0,
+        "pairs": 508,
+        "positive_in": 624,
+        "positive_out": 701,
+        "removed": 2637,
+        "residual": -62.3583750125558
+      }
+    },
+    "42": {
+      "agent": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "grid": {
+        "added": 1327,
+        "balanced": -15.865151515151522,
+        "eligible": 1562,
+        "high": 16,
+        "low": -50,
+        "mixed": 171,
+        "net": -70.0,
+        "pairs": 253,
+        "positive_in": 318,
+        "positive_out": 388,
+        "removed": 1327,
+        "residual": -54.13484848484849
+      },
+      "hidden": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "no_local": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "old_online": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "online": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "pilot": {
+        "added": 1327,
+        "balanced": -15.865151515151522,
+        "eligible": 1562,
+        "high": 16,
+        "low": -50,
+        "mixed": 171,
+        "net": -70.0,
+        "pairs": 253,
+        "positive_in": 318,
+        "positive_out": 388,
+        "removed": 1327,
+        "residual": -54.13484848484849
+      },
+      "renewal": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "second": {
+        "added": 565,
+        "balanced": -4.833333333333334,
+        "eligible": 776,
+        "high": -1,
+        "low": -11,
+        "mixed": 57,
+        "net": 2.0,
+        "pairs": 71,
+        "positive_in": 145,
+        "positive_out": 143,
+        "removed": 565,
+        "residual": 6.833333333333336
+      },
+      "unconditional": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      }
+    },
+    "777": {
+      "agent": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "grid": {
+        "added": 1153,
+        "balanced": 3.2619047619047623,
+        "eligible": 1555,
+        "high": 21,
+        "low": -15,
+        "mixed": 151,
+        "net": -9.0,
+        "pairs": 201,
+        "positive_in": 295,
+        "positive_out": 304,
+        "removed": 1153,
+        "residual": -12.261904761904765
+      },
+      "hidden": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "no_local": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "old_online": {
+        "added": 843,
+        "balanced": -2.6190476190476186,
+        "eligible": 1286,
+        "high": 0,
+        "low": -6,
+        "mixed": 20,
+        "net": 19.0,
+        "pairs": 28,
+        "positive_in": 233,
+        "positive_out": 214,
+        "removed": 843,
+        "residual": 21.619047619047617
+      },
+      "online": {
+        "added": 1220,
+        "balanced": -4.609126984126981,
+        "eligible": 1597,
+        "high": 22,
+        "low": -30,
+        "mixed": 167,
+        "net": -3.0,
+        "pairs": 224,
+        "positive_in": 314,
+        "positive_out": 317,
+        "removed": 1220,
+        "residual": 1.6091269841269842
+      },
+      "pilot": {
+        "added": 1282,
+        "balanced": 4.163924963924964,
+        "eligible": 1521,
+        "high": 36,
+        "low": -30,
+        "mixed": 173,
+        "net": -1.0,
+        "pairs": 259,
+        "positive_in": 326,
+        "positive_out": 327,
+        "removed": 1282,
+        "residual": -5.163924963924959
+      },
+      "renewal": {
+        "added": 778,
+        "balanced": 0.1333333333333333,
+        "eligible": 1183,
+        "high": 2,
+        "low": -2,
+        "mixed": 23,
+        "net": 9.0,
+        "pairs": 27,
+        "positive_in": 200,
+        "positive_out": 191,
+        "removed": 778,
+        "residual": 8.866666666666667
+      },
+      "second": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      },
+      "unconditional": {
+        "added": 0,
+        "balanced": 0.0,
+        "eligible": 0,
+        "high": 0,
+        "low": 0,
+        "mixed": 0,
+        "net": 0.0,
+        "pairs": 0,
+        "positive_in": 0,
+        "positive_out": 0,
+        "removed": 0,
+        "residual": 0.0
+      }
+    }
+  },
+  "summary": {
+    "agent": {
+      "added": 2029,
+      "balanced": -2.7234126984127,
+      "ci95": {
+        "balanced": [
+          -0.00011888989662858077,
+          8.459987453913567e-05
+        ],
+        "net": [
+          -0.0003993878460891274,
+          0.0002488713104975664
+        ],
+        "residual": [
+          -0.00036440116330626796,
+          0.00025013933087511325
+        ]
+      },
+      "eligible": 2775,
+      "high": 17,
+      "low": -24,
+      "mixed": 208,
+      "net": -12.0,
+      "pairs": 263,
+      "positive_in": 518,
+      "positive_out": 530,
+      "removed": 2029,
+      "residual": -9.276587301587295
+    },
+    "grid": {
+      "added": 5734,
+      "balanced": -12.123584748584753,
+      "ci95": {
+        "balanced": [
+          -0.0002804140981198833,
+          0.00014440905828582394
+        ],
+        "net": [
+          -0.0011557213045526513,
+          -9.73568668994564e-05
+        ],
+        "residual": [
+          -0.00103877933711692,
+          -7.563744685562876e-05
+        ]
+      },
+      "eligible": 7354,
+      "high": 87,
+      "low": -116,
+      "mixed": 702,
+      "net": -108.0,
+      "pairs": 938,
+      "positive_in": 1440,
+      "positive_out": 1548,
+      "removed": 5734,
+      "residual": -95.87641525141525
+    },
+    "hidden": {
+      "added": 1977,
+      "balanced": -15.228968253968251,
+      "ci95": {
+        "balanced": [
+          -0.00021392273103845545,
+          3.417263514948878e-05
+        ],
+        "net": [
+          -0.0007440565302597065,
+          -0.00014545042658173617
+        ],
+        "residual": [
+          -0.0006088216658425358,
+          -0.0001001956316832035
+        ]
+      },
+      "eligible": 2260,
+      "high": 32,
+      "low": -60,
+      "mixed": 331,
+      "net": -76.0,
+      "pairs": 497,
+      "positive_in": 457,
+      "positive_out": 533,
+      "removed": 1977,
+      "residual": -60.77103174603172
+    },
+    "no_local": {
+      "added": 1364,
+      "balanced": 4.623809523809522,
+      "ci95": {
+        "balanced": [
+          -4.306553610997728e-05,
+          0.00010356047337206242
+        ],
+        "net": [
+          -0.0004812706225600365,
+          0.00011574264482231171
+        ],
+        "residual": [
+          -0.0005045603751501258,
+          8.360213631978397e-05
+        ]
+      },
+      "eligible": 1967,
+      "high": 21,
+      "low": -9,
+      "mixed": 129,
+      "net": -30.0,
+      "pairs": 149,
+      "positive_in": 353,
+      "positive_out": 383,
+      "removed": 1364,
+      "residual": -34.62380952380952
+    },
+    "old_online": {
+      "added": 2603,
+      "balanced": 2.280952380952381,
+      "ci95": {
+        "balanced": [
+          -3.730556468134211e-05,
+          6.163367439634722e-05
+        ],
+        "net": [
+          -4.2915079584193475e-05,
+          0.0007195633681720549
+        ],
+        "residual": [
+          -4.441139535367163e-05,
+          0.0007076951955129805
+        ]
+      },
+      "eligible": 3850,
+      "high": 8,
+      "low": -4,
+      "mixed": 65,
+      "net": 58.0,
+      "pairs": 81,
+      "positive_in": 768,
+      "positive_out": 710,
+      "removed": 2603,
+      "residual": 55.71904761904763
+    },
+    "online": {
+      "added": 1870,
+      "balanced": -2.21865079365079,
+      "ci95": {
+        "balanced": [
+          -0.00010420759803619614,
+          8.188872395356517e-05
+        ],
+        "net": [
+          -0.00036102453032827385,
+          0.00023809888713760023
+        ],
+        "residual": [
+          -0.0003122899942555409,
+          0.00022618017266801848
+        ]
+      },
+      "eligible": 2461,
+      "high": 33,
+      "low": -36,
+      "mixed": 232,
+      "net": -9.0,
+      "pairs": 304,
+      "positive_in": 480,
+      "positive_out": 489,
+      "removed": 1870,
+      "residual": -6.781349206349203
+    },
+    "pilot": {
+      "added": 6374,
+      "balanced": -40.42693096377308,
+      "ci95": {
+        "balanced": [
+          -0.0004587608954578966,
+          -2.5877931454296712e-05
+        ],
+        "net": [
+          -0.0018432115738748938,
+          -0.0007040284304245671
+        ],
+        "residual": [
+          -0.0015634532911367337,
+          -0.0005177210277196851
+        ]
+      },
+      "eligible": 7529,
+      "high": 112,
+      "low": -199,
+      "mixed": 825,
+      "net": -215.0,
+      "pairs": 1245,
+      "positive_in": 1565,
+      "positive_out": 1780,
+      "removed": 6374,
+      "residual": -174.57306903622697
+    },
+    "renewal": {
+      "added": 4383,
+      "balanced": -0.5760073260073262,
+      "ci95": {
+        "balanced": [
+          -8.149701239773637e-05,
+          7.142888034381215e-05
+        ],
+        "net": [
+          -0.0004568620014840422,
+          0.0005249836398329061
+        ],
+        "residual": [
+          -0.00043489670825015594,
+          0.0005196844026172903
+        ]
+      },
+      "eligible": 6209,
+      "high": 15,
+      "low": -15,
+      "mixed": 130,
+      "net": 7.0,
+      "pairs": 153,
+      "positive_in": 1172,
+      "positive_out": 1165,
+      "removed": 4383,
+      "residual": 7.576007326007332
+    },
+    "second": {
+      "added": 4506,
+      "balanced": -28.422302697302694,
+      "ci95": {
+        "balanced": [
+          -0.0003733025509503516,
+          5.074685165592576e-05
+        ],
+        "net": [
+          -0.0006286190538613663,
+          0.00031406997399260753
+        ],
+        "residual": [
+          -0.0004564869968861632,
+          0.00045282369543279613
+        ]
+      },
+      "eligible": 5666,
+      "high": 39,
+      "low": -101,
+      "mixed": 553,
+      "net": -27.0,
+      "pairs": 708,
+      "positive_in": 1167,
+      "positive_out": 1194,
+      "removed": 4506,
+      "residual": 1.4223026973027064
+    },
+    "unconditional": {
+      "added": 3287,
+      "balanced": -12.251148796967993,
+      "ci95": {
+        "balanced": [
+          -0.00023272770407718927,
+          7.763000767887968e-05
+        ],
+        "net": [
+          -0.0009017075737540465,
+          -7.658651152382361e-05
+        ],
+        "residual": [
+          -0.0008133008435072635,
+          -9.378345543976444e-06
+        ]
+      },
+      "eligible": 3755,
+      "high": 59,
+      "low": -94,
+      "mixed": 419,
+      "net": -83.0,
+      "pairs": 588,
+      "positive_in": 790,
+      "positive_out": 873,
+      "removed": 3287,
+      "residual": -70.74885120303199
+    }
+  }
+}
