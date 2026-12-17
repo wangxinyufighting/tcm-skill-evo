@@ -1,5 +1,7 @@
 # 从病例反馈学习可执行技能
 
+**原文信息与记忆更新**　[同症状病例中各系统的区分收益](case_skills/renewal/specificity.md) · [上游升级后的经验迁移](case_skills/renewal/README.md) · [高频与其他标签之间的取舍](case_skills/renewal/allocation.png) · [复算和核验](case_skills/renewal/reproduce.md)
+
 **读法分歧与适用范围**　[固定原文和技能，只更换初始排名](case_skills/disagreement/README.md) · [两种排序器的增量](case_skills/disagreement/paired.png) · [冻结记录和复算](case_skills/disagreement/reproduce.md)
 
 **候选纠错实验**　[何时值得引入稀有项，何时应保留前五](case_skills/register/README.md) · [配对区间](case_skills/register/effects.png) · [逐次晋升与错例分解](case_skills/register/diagnosis.json)

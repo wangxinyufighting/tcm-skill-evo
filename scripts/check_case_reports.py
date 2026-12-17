@@ -926,6 +926,61 @@ def verify_disagreement(parent):
     return report
 
 
+def verify_specificity(folder, signed, data):
+    match, limits, control, release = [read_json(folder / f"{k}.json") for k in
+                                       ("matched", "specificity", "controls", "hba_release")]
+    check_sources({"code": {"case_specificity.py": match["code"], "check_hba_release.py": release["code"],
+                            "specificity_controls.py": control["code"]}})
+    native = read_json(DOCS / "hba/lock.json")["dataset"]
+    baseline = read_json(DOCS / "register/scores.json")
+    require(release["dataset"] == digest(native) and release["runs"].keys() == native["seeds"].keys()
+            and release["release"]["tensors"]["ht_layer.Z"] == [1989, 128], "HBA-Net release")
+    for key, stats in release["runs"].items():
+        require(stats["train"] == digest(native["seeds"][key]["train"])
+                and stats["test_plan"] == signed["studies"][key]["plan"], "different HBA-Net split")
+        for numerator, metric in (("occurrences", "mean"), ("below", "definition1"), ("singletons", "drop_one")):
+            equal(stats[numerator]/stats["pair_types"], stats[metric], "support threshold")
+    for metric, (avg, sd) in release["summary"].items():
+        vals = [record[metric] for record in release["runs"].values()]
+        equal(avg, fmean(vals), "average")
+        equal(sd**2, sum((v-avg)**2 for v in vals)/(len(vals)-1), "variance")
+    require(match["source"] == digest(signed) and control["source"] == limits["submitted"] == digest(match)
+            and control["baselines"] == baseline["submitted"] and match["studies"].keys() == limits["studies"].keys()
+            == control["inputs"].keys() == set(native["seeds"]) | {"sdpr"}, "changed within-group audit")
+    for name, block in {**limits["studies"], "hba": limits["hba"]}.items():
+        source = data["hba"]["runs"][name] if name.isdigit() else data[name]
+        overall = block["all"]
+        bins = [block[key] for key in ("1", "2-9", "10-99", "100+")]
+        require(overall["n"] == sum(v["n"] for v in bins) == source.get("n", source.get("n_exposures")),
+                "wrong symptom partitions")
+        for key in ("p5", "p20"):
+            equal(overall[key]["matched"], source["scores"]["agent"][key]["mean"] if name == "hba"
+                  else source["scores"]["agent"][key], "wrong matched ranking")
+            equal(block["1"][key]["matched"], block["1"][key]["shuffle"], "changed singleton")
+            for k in ("matched", "shuffle", "id_bound", "text_bound"):
+                equal(sum(v[key][k]*v["n"] for v in bins)/overall["n"], overall[key][k], "incorrect weighted mean")
+            for group in block.values():
+                metrics = group[key]
+                equal(metrics["matched"]-metrics["shuffle"], metrics["over_shuffle"]["delta"], "assignment")
+                equal(metrics["matched"]-metrics["id_bound"], metrics["over_id_bound"]["delta"], "upper bound")
+                require(metrics["text_bound"]+1.e-10 >= max(metrics["matched"], metrics["id_bound"])
+                        and metrics["id_bound"]+1.e-10 >= metrics["shuffle"], "impossible oracle")
+    for study in ("hba", "sdpr"):
+        scores = control[study]["arms"]
+        for k, v in scores.items():
+            ref = data if k in data[study]["scores"] else baseline
+            value = ref[study]["scores"][k]["p5"]
+            equal(v["matched"], value["mean"] if study == "hba" else value, "mismatched control")
+            equal(v["matched"]-v["shuffle"], v["specific"], "assignment difference")
+            if k != "agent":
+                for label in ("matched", "shuffle", "specific"):
+                    equal(scores["agent"][label]-v[label], v["advantage"][label]["delta"], "relative specificity")
+        original = limits["hba"] if study == "hba" else limits["studies"]["sdpr"]
+        equal(scores["agent"]["shuffle"], original["all"]["p5"]["shuffle"], "different shuffle control")
+    for key in ("SDPR", "SMGCN42"):
+        equal(control["sdpr"]["arms"][key]["specific"], 0., "ID-only predictions depend on raw text")
+
+
 def verify_allocation(folder, signed, pooled):
     swaps, audit = [read_json(folder / f"{name}.json") for name in ("swaps", "allocation")]
     check_sources({"code": {"allocation_renewal.py": swaps["code"]}})
@@ -1041,6 +1096,7 @@ def verify_renewal(parent):
         for k, x in record["checked"].items():
             equal(x, sdpr["scores"][arm][k], "inconsistent SDPR metrics")
     verify_allocation(folder, signed, pooled)
+    verify_specificity(folder, signed, data)
     print("renewal: 155 rankings, 72 prompts, 192 windows, 2 generations, 100 crossover rankings")
     return data
 

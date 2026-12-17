@@ -2,6 +2,10 @@
 
 ## 从病例学习技能的研究记录
 
+**[相同症状 ID 下，原文能区分哪些病例](docs/case_skills/renewal/specificity.md)**　五份 PTM 划分的逐行 P@5 为 **38.773%**。在相同症状组内随机交换排名，期望降至 27.395%。相对扩充逻辑回归的 2.093 个百分点优势里，0.943 个百分点来自病例匹配收益之差。SDPR 同行上完整系统为 40.232%，扩充病例 RAG 为 35.283%。[分组图](docs/case_skills/renewal/specificity.png) · [HBA-Net 发布文件核查](docs/case_skills/renewal/hba_release.json)
+
+**[技能升级后要不要保留纠错经验](docs/case_skills/renewal/README.md)**　Magpie 免费 DeepSeek 按历史病例修订或停用规则，最终五组前五多命中 7 项，高频多 132，其他少 125。只看新版反馈多 47 项，逐窗选优多 58 项。本轮新增机制没有通过八项预定对照。[操作分解](docs/case_skills/renewal/allocation.png) · [复现](docs/case_skills/renewal/reproduce.md)
+
 **[同一条技能，为什么换个起点就会退步](docs/case_skills/disagreement/README.md)**　五个 PTM 划分中，新学的前五技能比上轮多命中 62 项，比不换位少 2 项。逐行 P@5 为 **38.7685%**，P@20 为 **21.3179%**。在相同测试病例上，早期排序里靠新技能换回的 247 个正确标签，有 171 个已在当前原始前五中。[同病例对照图](docs/case_skills/disagreement/paired.png) · [逐标签核查](docs/case_skills/disagreement/transitions.json) · [复算](docs/case_skills/disagreement/reproduce.md)
 
 **[智能体能否学会有选择地换入候选](docs/case_skills/register/README.md)**　五个 PTM 划分前五少命中 64 项，前二十多命中 228 项，P@5 为 **38.7318%**，P@20 为 **21.3179%**。稀有项命中由 108 增至 117，但总收益来自普通候选。两个主指标都未超过全部同证据对照。[预定判据](docs/case_skills/register/protocol.md) · [配对区间](docs/case_skills/register/effects.png) · [退步分析](docs/case_skills/register/diagnosis.json) · [复算](docs/case_skills/register/reproduce.md)

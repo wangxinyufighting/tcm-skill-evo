@@ -1,0 +1,159 @@
+{
+  "code": "aee8437a7a481f8475b3c12143db90adf2f70c2bb30a0cb6861f8aa7c02aa059",
+  "dataset": "71d65ef8d6a0e0df858f2beccc0d8a5c478a64274ed14f5e85b428d6dd1c524e",
+  "release": {
+    "absent": [
+      "data/ptm/hyperedges_symptom.json",
+      "data/ptm/hyperedges_symptom_herb.json",
+      "src/hyperedge_mining.py"
+    ],
+    "keys": [
+      "herb_projection.0.bias",
+      "herb_projection.0.weight",
+      "herb_projection.2.bias",
+      "herb_projection.2.weight",
+      "ht_layer.Z",
+      "ht_layer.hhgn1.H_values",
+      "ht_layer.hhgn1.lin.bias",
+      "ht_layer.hhgn1.lin.weight",
+      "ht_layer.hhgn2.H_values",
+      "ht_layer.hhgn2.lin.bias",
+      "ht_layer.hhgn2.lin.weight",
+      "ht_layer.hyper_value_proj.weight",
+      "ht_layer.key_proj.weight",
+      "ht_layer.ln_edge.bias",
+      "ht_layer.ln_edge.weight",
+      "ht_layer.ln_node.bias",
+      "ht_layer.ln_node.weight",
+      "ht_layer.out_proj.bias",
+      "ht_layer.out_proj.weight",
+      "ht_layer.value_proj.weight",
+      "node_embedding.0.weight",
+      "pool_mlp.mlp.0.bias",
+      "pool_mlp.mlp.0.weight",
+      "pool_mlp.mlp.2.bias",
+      "pool_mlp.mlp.2.weight",
+      "symptom_projection.0.bias",
+      "symptom_projection.0.weight",
+      "symptom_projection.2.bias",
+      "symptom_projection.2.weight"
+    ],
+    "revision": "f33c1b57840b724b5ebd3f7a6d81bca001394a72",
+    "sha256": "0c320ca62749c0046cbc97184bd4058d393587accab83fed8bb2c3052f74b685",
+    "tensors": {
+      "ht_layer.Z": [
+        1989,
+        128
+      ],
+      "ht_layer.hhgn1.H_values": [
+        453267
+      ],
+      "ht_layer.hhgn2.H_values": [
+        453267
+      ],
+      "node_embedding.0.weight": [
+        1201,
+        128
+      ]
+    }
+  },
+  "runs": {
+    "1234": {
+      "below": 3407,
+      "definition1": 0.7960280373831776,
+      "drop_one": 0.45514018691588787,
+      "mean": 4.346728971962617,
+      "missing_h": 37,
+      "missing_s": 27,
+      "occurrences": 18604,
+      "pair_types": 4280,
+      "rare": 286,
+      "rows": 20259,
+      "singletons": 1948,
+      "test_plan": "b047c2bd21fe2c81bbd78056f65f0651073b93a0e8ca992b54c2e0ff9b918303",
+      "train": "e0ffa7dacaca48bacababcabff7105dedc3d6d957ea352c49e6eccec250c7940"
+    },
+    "2024": {
+      "below": 3505,
+      "definition1": 0.7960481489893254,
+      "drop_one": 0.4528730411083352,
+      "mean": 4.3084260731319555,
+      "missing_h": 48,
+      "missing_s": 17,
+      "occurrences": 18970,
+      "pair_types": 4403,
+      "rare": 272,
+      "rows": 20259,
+      "singletons": 1994,
+      "test_plan": "820cffd92ac5b5184e61fbf9dcfd943fdb68ce4e580084f024e283eeb98d9df8",
+      "train": "dfe7dbab73194ba724896b821d2376aecc056ba1aafdd4fff8f785bf60bfb0e0"
+    },
+    "3407": {
+      "below": 3467,
+      "definition1": 0.797378104875805,
+      "drop_one": 0.46918123275068996,
+      "mean": 4.333026678932843,
+      "missing_h": 42,
+      "missing_s": 22,
+      "occurrences": 18840,
+      "pair_types": 4348,
+      "rare": 275,
+      "rows": 20259,
+      "singletons": 2040,
+      "test_plan": "4e395a785172b8c1595dbf825567a35f893e37f87cfa83324301183f437c04f4",
+      "train": "a686a610932fe83bdbe71ace3bcc7a42f49acda5bf960712a2e1a43762c67650"
+    },
+    "42": {
+      "below": 3472,
+      "definition1": 0.7979774764421972,
+      "drop_one": 0.4711560560790623,
+      "mean": 4.271661686968513,
+      "missing_h": 49,
+      "missing_s": 27,
+      "occurrences": 18586,
+      "pair_types": 4351,
+      "rare": 275,
+      "rows": 20259,
+      "singletons": 2050,
+      "test_plan": "d15435ef4acca9b1ff51bd8360372d43214828e2a0e77c6496861f6370df24c7",
+      "train": "e13732dc5ab290940bc3faae7ebec9cfa6834a822829845844cbc49b94fbc1b5"
+    },
+    "777": {
+      "below": 3482,
+      "definition1": 0.7955220470641993,
+      "drop_one": 0.439798949051862,
+      "mean": 4.37262965501485,
+      "missing_h": 40,
+      "missing_s": 19,
+      "occurrences": 19139,
+      "pair_types": 4377,
+      "rare": 286,
+      "rows": 20259,
+      "singletons": 1925,
+      "test_plan": "4764b09646019d760063e95e4e8ecef6d3b940a5d862267af09b0965ea67a1e6",
+      "train": "f105986ec95dde8965a4212986eba94cd850a5e9a05d5a731bc79a45006635b1"
+    }
+  },
+  "summary": {
+    "definition1": [
+      0.7965907629509409,
+      0.0010363548181015706
+    ],
+    "drop_one": [
+      0.4576298931811674,
+      0.012875940509953018
+    ],
+    "missing_h": [
+      43.2,
+      5.167204273105526
+    ],
+    "missing_s": [
+      22.4,
+      4.560701700396552
+    ],
+    "rare": [
+      278.8,
+      6.685805860178712
+    ]
+  }
+}

@@ -21,6 +21,21 @@ from tcm_evo.caseskills.reading_stream import schedule
 from tcm_evo.llm.client import JSONResult, LLMTransportError
 
 
+def test_release_frequency_definition_and_train_isolation():
+    from check_hba_release import describe
+
+    from tcm_evo.caseskills.benchmark import Record
+
+    rows = [Record(str(i), "train", cues, "0", ("herb",)) for i, cues in
+            enumerate([("a", "b"), ("b", "a"), ("a", "c"), ("c", "b"), ("a", "c"), ("c", "b"), ("c", "b")])]
+    audit = describe(rows)
+    assert audit["mean"] == pytest.approx(7/3)
+    assert audit["definition1"] == pytest.approx(2/3)
+    assert audit["drop_one"] == 0
+    with pytest.raises(ValueError, match="invalid training"):
+        describe([*rows, replace(rows[0], split="test")])
+
+
 def test_same_id_shuffle_exact_expectation_and_two_finite_sample_limits():
     from itertools import permutations
 
