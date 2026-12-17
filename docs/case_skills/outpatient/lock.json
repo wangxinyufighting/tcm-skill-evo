@@ -1,0 +1,2063 @@
+{
+  "bootstrap": {
+    "cluster": "patient",
+    "samples": 10000,
+    "seed": 42
+  },
+  "discovery": {
+    "F1_within_between": [
+      0.5948631833714013,
+      0.3163085165716365
+    ],
+    "cross_patient_rows": 380,
+    "mentions": 11,
+    "pairs_within_between": [
+      10347,
+      4533
+    ]
+  },
+  "evidence": "e9c9546d2d433a7fac34865b209354945720fc069b8b692943735017083c399b",
+  "hidden": {
+    "deployed": [
+      0,
+      0,
+      0,
+      0,
+      123,
+      47,
+      125,
+      84
+    ],
+    "digest": "941571574c72733b0a4f522bdf9f4cb09632847538afe4a07425bdaec7d096a2",
+    "proposals": [
+      {
+        "g0_1": {
+          "base": "context",
+          "steps": [
+            [
+              "focused",
+              0.6,
+              "near"
+            ]
+          ],
+          "why": "在相似度高时强化局部相似度，提升前五命中并尽量不挤压前二十。"
+        },
+        "g0_2": {
+          "base": "balanced",
+          "steps": [
+            [
+              "broad",
+              0.5,
+              "far"
+            ]
+          ],
+          "why": "相似度低时用患者频次倒数加权的温和泛化读法，减少重复患者偏差。"
+        },
+        "g0_3": {
+          "base": "independent",
+          "steps": [
+            [
+              "agreement",
+              0.4,
+              "short"
+            ]
+          ],
+          "why": "短现病史信息少时，对两段描述分别强相似的记录加分，补足主诉与现病史的互补信号。"
+        },
+        "g0_4": {
+          "base": "history",
+          "steps": [
+            [
+              "nearest",
+              0.6,
+              "near"
+            ],
+            [
+              "error_history",
+              0.5,
+              "all"
+            ]
+          ],
+          "why": "高相似时聚焦最近邻历史，并用已揭晓现病史误差作轻量校正，可验证其跨窗稳定性。"
+        }
+      },
+      {
+        "g1_1": {
+          "base": "broad",
+          "steps": [
+            [
+              "focused",
+              -0.5,
+              "near"
+            ]
+          ],
+          "why": "在已有context规则之外，对高相似病例削弱聚焦读法，检验是否减少局部过拟合、保住前二十。"
+        },
+        "g1_2": {
+          "base": "diagnosis",
+          "steps": [
+            [
+              "balanced",
+              0.5,
+              "far"
+            ],
+            [
+              "error_diagnosis",
+              0.4,
+              "all"
+            ]
+          ],
+          "why": "低相似时用输入分类作互补读法，并以已揭晓分类误差轻校正，独立于旧提案的平衡读法。"
+        },
+        "g1_3": {
+          "base": "form",
+          "steps": [
+            [
+              "context",
+              0.6,
+              "short"
+            ],
+            [
+              "error_form",
+              0.4,
+              "all"
+            ]
+          ],
+          "why": "短现病史时格式线索更重要，叠加历史格式误差检验短文本可重复收益。"
+        },
+        "g1_4": {
+          "base": "nearest",
+          "steps": [
+            [
+              "agreement",
+              0.5,
+              "near"
+            ],
+            [
+              "balanced",
+              -0.4,
+              "far"
+            ]
+          ],
+          "why": "高相似时用两段强一致记录加分，低相似时削弱频次加权读法，检验前五增益是否来自互补信号。"
+        }
+      },
+      {
+        "g2_1": {
+          "base": "context",
+          "steps": [
+            [
+              "focused",
+              0.4,
+              "near"
+            ],
+            [
+              "balanced",
+              -0.3,
+              "far"
+            ]
+          ],
+          "why": "在高相似时温和强化局部聚焦，在低相似时削弱频次加权读法，分别改善前五并控制前二十波动。"
+        },
+        "g2_2": {
+          "base": "balanced",
+          "steps": [
+            [
+              "broad",
+              0.4,
+              "far"
+            ],
+            [
+              "error_history",
+              0.3,
+              "all"
+            ]
+          ],
+          "why": "低相似时用患者频次倒数加权的泛化读法，并叠加轻量现病史误差校正，检验跨窗稳定性。"
+        },
+        "g2_3": {
+          "base": "independent",
+          "steps": [
+            [
+              "agreement",
+              0.4,
+              "short"
+            ],
+            [
+              "error_form",
+              0.3,
+              "short"
+            ]
+          ],
+          "why": "短现病史时合并两段各自强相似与格式误差信号，独立于聚焦和平衡读法。"
+        }
+      },
+      {
+        "g3_1": {
+          "base": "context",
+          "steps": [
+            [
+              "focused",
+              0.4,
+              "near"
+            ],
+            [
+              "error_form",
+              0.3,
+              "short"
+            ]
+          ],
+          "why": "高相似时温和强化局部聚焦，短现病史时叠加格式误差校正，互补旧提案且避免冗余。"
+        },
+        "g3_2": {
+          "base": "frequency",
+          "steps": [
+            [
+              "broad",
+              0.5,
+              "far"
+            ],
+            [
+              "error_history",
+              0.4,
+              "far"
+            ]
+          ],
+          "why": "低相似时用总体频率配温和泛化，并以现病史误差校正，独立于频次倒数加权读法。"
+        },
+        "g3_3": {
+          "base": "diagnosis",
+          "steps": [
+            [
+              "agreement",
+              0.5,
+              "short"
+            ],
+            [
+              "balanced",
+              -0.3,
+              "near"
+            ]
+          ],
+          "why": "短现病史时强化两段强一致记录，高相似时削弱频次加权，检验输入分类与一致性互补。"
+        },
+        "g3_4": {
+          "base": "independent",
+          "steps": [
+            [
+              "context",
+              0.5,
+              "near"
+            ],
+            [
+              "error_diagnosis",
+              0.4,
+              "sparse"
+            ]
+          ],
+          "why": "高相似时加入格式线索的五次方读法，稀疏分类时用输入分类误差校正，控制前二十波动。"
+        }
+      }
+    ],
+    "receipts": [
+      "8e1ea833fdc67670b94f6741d3923b5b630a0ba4d70d190025bdb35921923e00",
+      "cdb30a2e37322299e65cb8eb591e2d353969bfb605c8ef67a1e6011559aae539",
+      "06a741699dae2a285f277c27aa02de17d3ab89dc85ae0594b977806c55e6205f",
+      "dc07d53a1a83e8a69668ea6075af77b9a97ddd47a66083251b2cd22474aa1bd2",
+      "6bcf2d330b212c2fa09771b5fd457da154a2b6dad4d6aeae177fe628dd3a2f70",
+      "eda96b41fb79f11389296e237d08d81875c3f567e0515a4709be627e9c59b923",
+      "1efa3e91f312b3145ad6dd4db6455a5517f0cac09991d08a23d6eee2da675637",
+      "55487ac0ae062c99aac07b4cbcf29cc3025c30619d9704c55bd310da367bf3b7"
+    ],
+    "trail": [
+      {
+        "selected": "context",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -5,
+            "score": 0.0,
+            "variation": 65,
+            "wide": 5,
+            "windows": [
+              3,
+              -8
+            ]
+          },
+          "g0_2": {
+            "net": -103,
+            "score": 0.0,
+            "variation": 4413,
+            "wide": -209,
+            "windows": [
+              11,
+              -114
+            ]
+          },
+          "g0_3": {
+            "net": -575,
+            "score": 0.0,
+            "variation": 14067,
+            "wide": -1426,
+            "windows": [
+              -157,
+              -418
+            ]
+          },
+          "g0_4": {
+            "net": -77,
+            "score": 0.0,
+            "variation": 7059,
+            "wide": -150,
+            "windows": [
+              35,
+              -112
+            ]
+          }
+        }
+      },
+      {
+        "selected": "g0_4",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -3,
+            "score": 0.0,
+            "variation": 253,
+            "wide": -54,
+            "windows": [
+              3,
+              -8,
+              -17,
+              19
+            ]
+          },
+          "g0_2": {
+            "net": -220,
+            "score": 0.0,
+            "variation": 7214,
+            "wide": -593,
+            "windows": [
+              11,
+              -114,
+              -71,
+              -46
+            ]
+          },
+          "g0_3": {
+            "net": -1027,
+            "score": 0.0,
+            "variation": 22095,
+            "wide": -2794,
+            "windows": [
+              -157,
+              -418,
+              -189,
+              -263
+            ]
+          },
+          "g0_4": {
+            "net": 69,
+            "score": 1.9500581735337843,
+            "variation": 13133,
+            "wide": 43,
+            "windows": [
+              35,
+              -112,
+              25,
+              121
+            ]
+          },
+          "g1_1": {
+            "net": -1325,
+            "score": 0.0,
+            "variation": 10771,
+            "wide": -3363,
+            "windows": [
+              -679,
+              -646
+            ]
+          },
+          "g1_2": {
+            "net": -665,
+            "score": 0.0,
+            "variation": 9569,
+            "wide": -1766,
+            "windows": [
+              -394,
+              -271
+            ]
+          },
+          "g1_3": {
+            "net": -450,
+            "score": 0.0,
+            "variation": 5414,
+            "wide": -1161,
+            "windows": [
+              -245,
+              -205
+            ]
+          },
+          "g1_4": {
+            "net": -301,
+            "score": 0.0,
+            "variation": 11803,
+            "wide": -912,
+            "windows": [
+              -173,
+              -128
+            ]
+          }
+        }
+      },
+      {
+        "selected": "g0_4",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -4,
+            "score": 0.0,
+            "variation": 428,
+            "wide": -55,
+            "windows": [
+              3,
+              -8,
+              -17,
+              19,
+              -5,
+              4
+            ]
+          },
+          "g0_2": {
+            "net": -295,
+            "score": 0.0,
+            "variation": 9607,
+            "wide": -695,
+            "windows": [
+              11,
+              -114,
+              -71,
+              -46,
+              20,
+              -95
+            ]
+          },
+          "g0_3": {
+            "net": -1538,
+            "score": 0.0,
+            "variation": 27980,
+            "wide": -4202,
+            "windows": [
+              -157,
+              -418,
+              -189,
+              -263,
+              -166,
+              -345
+            ]
+          },
+          "g0_4": {
+            "net": 239,
+            "score": 21.260649690777605,
+            "variation": 18997,
+            "wide": 355,
+            "windows": [
+              35,
+              -112,
+              25,
+              121,
+              123,
+              47
+            ]
+          },
+          "g1_1": {
+            "net": -2501,
+            "score": 0.0,
+            "variation": 22797,
+            "wide": -6634,
+            "windows": [
+              -679,
+              -646,
+              -558,
+              -618
+            ]
+          },
+          "g1_2": {
+            "net": -1286,
+            "score": 0.0,
+            "variation": 17986,
+            "wide": -3531,
+            "windows": [
+              -394,
+              -271,
+              -232,
+              -389
+            ]
+          },
+          "g1_3": {
+            "net": -892,
+            "score": 0.0,
+            "variation": 10848,
+            "wide": -2286,
+            "windows": [
+              -245,
+              -205,
+              -197,
+              -245
+            ]
+          },
+          "g1_4": {
+            "net": -647,
+            "score": 0.0,
+            "variation": 18603,
+            "wide": -1825,
+            "windows": [
+              -173,
+              -128,
+              -115,
+              -231
+            ]
+          },
+          "g2_1": {
+            "net": 6,
+            "score": 0.0,
+            "variation": 626,
+            "wide": -21,
+            "windows": [
+              -4,
+              10
+            ]
+          },
+          "g2_2": {
+            "net": 1,
+            "score": -5.675316447245666,
+            "variation": 2247,
+            "wide": 143,
+            "windows": [
+              62,
+              -61
+            ]
+          },
+          "g2_3": {
+            "net": -490,
+            "score": 0.0,
+            "variation": 5892,
+            "wide": -1366,
+            "windows": [
+              -159,
+              -331
+            ]
+          }
+        }
+      },
+      {
+        "selected": "g0_4",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -16,
+            "score": 0.0,
+            "variation": 650,
+            "wide": -67,
+            "windows": [
+              3,
+              -8,
+              -17,
+              19,
+              -5,
+              4,
+              3,
+              -15
+            ]
+          },
+          "g0_2": {
+            "net": -453,
+            "score": 0.0,
+            "variation": 13817,
+            "wide": -985,
+            "windows": [
+              11,
+              -114,
+              -71,
+              -46,
+              20,
+              -95,
+              -147,
+              -11
+            ]
+          },
+          "g0_3": {
+            "net": -2116,
+            "score": 0.0,
+            "variation": 35750,
+            "wide": -5344,
+            "windows": [
+              -157,
+              -418,
+              -189,
+              -263,
+              -166,
+              -345,
+              -348,
+              -230
+            ]
+          },
+          "g0_4": {
+            "net": 448,
+            "score": 36.849213875345406,
+            "variation": 25286,
+            "wide": 686,
+            "windows": [
+              35,
+              -112,
+              25,
+              121,
+              123,
+              47,
+              125,
+              84
+            ]
+          },
+          "g1_1": {
+            "net": -3919,
+            "score": 0.0,
+            "variation": 39967,
+            "wide": -10177,
+            "windows": [
+              -679,
+              -646,
+              -558,
+              -618,
+              -822,
+              -596
+            ]
+          },
+          "g1_2": {
+            "net": -2075,
+            "score": 0.0,
+            "variation": 30197,
+            "wide": -5454,
+            "windows": [
+              -394,
+              -271,
+              -232,
+              -389,
+              -449,
+              -340
+            ]
+          },
+          "g1_3": {
+            "net": -1290,
+            "score": 0.0,
+            "variation": 15002,
+            "wide": -3416,
+            "windows": [
+              -245,
+              -205,
+              -197,
+              -245,
+              -231,
+              -167
+            ]
+          },
+          "g1_4": {
+            "net": -863,
+            "score": 0.0,
+            "variation": 24959,
+            "wide": -2401,
+            "windows": [
+              -173,
+              -128,
+              -115,
+              -231,
+              -117,
+              -99
+            ]
+          },
+          "g2_1": {
+            "net": -25,
+            "score": 0.0,
+            "variation": 1249,
+            "wide": -106,
+            "windows": [
+              -4,
+              10,
+              -12,
+              -19
+            ]
+          },
+          "g2_2": {
+            "net": -42,
+            "score": 0.0,
+            "variation": 5802,
+            "wide": 151,
+            "windows": [
+              62,
+              -61,
+              -57,
+              14
+            ]
+          },
+          "g2_3": {
+            "net": -1064,
+            "score": 0.0,
+            "variation": 13614,
+            "wide": -2511,
+            "windows": [
+              -159,
+              -331,
+              -343,
+              -231
+            ]
+          },
+          "g3_1": {
+            "net": -18,
+            "score": 0.0,
+            "variation": 304,
+            "wide": 5,
+            "windows": [
+              -10,
+              -8
+            ]
+          },
+          "g3_2": {
+            "net": -1326,
+            "score": 0.0,
+            "variation": 16328,
+            "wide": -3473,
+            "windows": [
+              -718,
+              -608
+            ]
+          },
+          "g3_3": {
+            "net": -839,
+            "score": 0.0,
+            "variation": 8955,
+            "wide": -2009,
+            "windows": [
+              -487,
+              -352
+            ]
+          },
+          "g3_4": {
+            "net": -499,
+            "score": 0.0,
+            "variation": 7527,
+            "wide": -1077,
+            "windows": [
+              -294,
+              -205
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "messages": "ac73dd4449067381853a0bc0642912fa076b132aa0e9967015f81dbd178d2832",
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "policy": {
+    "equal": "g1_2",
+    "grid": "error_history",
+    "initial": "g0_4",
+    "online": "error_history",
+    "probes": {
+      "agreement": {
+        "net": -608,
+        "score": 0.0,
+        "variation": 21598,
+        "wide": -2102,
+        "windows": [
+          18,
+          -168,
+          -54,
+          -37,
+          -47,
+          -160,
+          -82,
+          -78
+        ]
+      },
+      "balanced": {
+        "net": -306,
+        "score": 0.0,
+        "variation": 16136,
+        "wide": -828,
+        "windows": [
+          39,
+          -74,
+          -24,
+          -43,
+          24,
+          -62,
+          -102,
+          -64
+        ]
+      },
+      "both": {
+        "net": -1478,
+        "score": 0.0,
+        "variation": 18990,
+        "wide": -2876,
+        "windows": [
+          -109,
+          -223,
+          -201,
+          -172,
+          -116,
+          -212,
+          -258,
+          -187
+        ]
+      },
+      "broad": {
+        "net": -3587,
+        "score": 0.0,
+        "variation": 38975,
+        "wide": -8076,
+        "windows": [
+          -350,
+          -448,
+          -487,
+          -456,
+          -364,
+          -457,
+          -618,
+          -407
+        ]
+      },
+      "complaint": {
+        "net": -3207,
+        "score": 0.0,
+        "variation": 46463,
+        "wide": -7874,
+        "windows": [
+          -256,
+          -574,
+          -339,
+          -420,
+          -279,
+          -472,
+          -501,
+          -366
+        ]
+      },
+      "context": {
+        "net": 0,
+        "score": 0.0,
+        "variation": 0,
+        "wide": 0,
+        "windows": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "diagnosis": {
+        "net": -3894,
+        "score": 0.0,
+        "variation": 70398,
+        "wide": -10055,
+        "windows": [
+          -400,
+          -523,
+          -592,
+          -399,
+          -351,
+          -482,
+          -595,
+          -552
+        ]
+      },
+      "error_context": {
+        "net": 372,
+        "score": 32.64642997198901,
+        "variation": 8294,
+        "wide": 455,
+        "windows": [
+          0,
+          8,
+          72,
+          131,
+          70,
+          44,
+          -41,
+          88
+        ]
+      },
+      "error_diagnosis": {
+        "net": -167,
+        "score": 0.0,
+        "variation": 12331,
+        "wide": -972,
+        "windows": [
+          0,
+          -154,
+          -118,
+          104,
+          14,
+          8,
+          -43,
+          22
+        ]
+      },
+      "error_form": {
+        "net": 2,
+        "score": 0.0,
+        "variation": 6942,
+        "wide": -81,
+        "windows": [
+          0,
+          -89,
+          14,
+          136,
+          -7,
+          -8,
+          -20,
+          -24
+        ]
+      },
+      "error_history": {
+        "net": 605,
+        "score": 55.41989173343717,
+        "variation": 10323,
+        "wide": 1014,
+        "windows": [
+          0,
+          7,
+          147,
+          137,
+          112,
+          56,
+          31,
+          115
+        ]
+      },
+      "focused": {
+        "net": -189,
+        "score": 0.0,
+        "variation": 12997,
+        "wide": -388,
+        "windows": [
+          5,
+          -122,
+          -18,
+          7,
+          36,
+          -19,
+          -34,
+          -44
+        ]
+      },
+      "form": {
+        "net": -3661,
+        "score": 0.0,
+        "variation": 40909,
+        "wide": -9858,
+        "windows": [
+          -392,
+          -479,
+          -426,
+          -419,
+          -415,
+          -467,
+          -565,
+          -498
+        ]
+      },
+      "frequency": {
+        "net": -6297,
+        "score": 0.0,
+        "variation": 67407,
+        "wide": -17121,
+        "windows": [
+          -635,
+          -722,
+          -841,
+          -849,
+          -745,
+          -844,
+          -955,
+          -706
+        ]
+      },
+      "history": {
+        "net": 385,
+        "score": 31.03960456812107,
+        "variation": 22263,
+        "wide": 696,
+        "windows": [
+          42,
+          -122,
+          18,
+          130,
+          119,
+          23,
+          118,
+          57
+        ]
+      },
+      "independent": {
+        "net": -2777,
+        "score": 0.0,
+        "variation": 41099,
+        "wide": -6727,
+        "windows": [
+          -215,
+          -513,
+          -274,
+          -363,
+          -208,
+          -428,
+          -454,
+          -322
+        ]
+      },
+      "nearest": {
+        "net": -686,
+        "score": 0.0,
+        "variation": 34556,
+        "wide": -2226,
+        "windows": [
+          16,
+          -132,
+          -96,
+          -86,
+          -47,
+          -175,
+          -95,
+          -71
+        ]
+      },
+      "sharp": {
+        "net": -731,
+        "score": 0.0,
+        "variation": 19717,
+        "wide": -3495,
+        "windows": [
+          -23,
+          -128,
+          -46,
+          -70,
+          -140,
+          -148,
+          -142,
+          -34
+        ]
+      }
+    },
+    "programs": {
+      "agent": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+      },
+      "grid": {
+        "base": "context",
+        "steps": [
+          [
+            "error_history",
+            1.0,
+            "all"
+          ]
+        ],
+        "why": "fixed"
+      },
+      "hidden": {
+        "base": "history",
+        "steps": [
+          [
+            "nearest",
+            0.6,
+            "near"
+          ],
+          [
+            "error_history",
+            0.5,
+            "all"
+          ]
+        ],
+        "why": "高相似时聚焦最近邻历史，并用已揭晓现病史误差作轻量校正，可验证其跨窗稳定性。"
+      },
+      "initial_pool": {
+        "base": "history",
+        "steps": [
+          [
+            "nearest",
+            0.6,
+            "near"
+          ],
+          [
+            "error_history",
+            0.5,
+            "all"
+          ]
+        ],
+        "why": "高相似时聚焦最近邻历史，并用已揭晓现病史误差作轻量校正，可验证其跨窗稳定性。"
+      },
+      "matched": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+      },
+      "no_balance": {
+        "base": "history",
+        "steps": [
+          [
+            "focused",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "fixed"
+      },
+      "online": {
+        "base": "context",
+        "steps": [
+          [
+            "error_history",
+            1.0,
+            "all"
+          ]
+        ],
+        "why": "fixed"
+      },
+      "reverse": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "long"
+          ]
+        ],
+        "why": "fixed"
+      },
+      "round1": {
+        "base": "context",
+        "steps": [],
+        "why": "fixed"
+      },
+      "round2": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+      },
+      "round3": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+      },
+      "round4": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+      },
+      "static": {
+        "base": "context",
+        "steps": [
+          [
+            "focused",
+            0.6,
+            "near"
+          ]
+        ],
+        "why": "在相似度高时强化局部相似度，提升前五命中并尽量不挤压前二十。"
+      },
+      "unconditional": {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "all"
+          ]
+        ],
+        "why": "fixed"
+      }
+    }
+  },
+  "primary": "agent vs hidden, per-visit P@5 on test",
+  "secondary": "other contrasts, 10/15/20, patient macro, subsets, validation cohort",
+  "shown": {
+    "deployed": [
+      0,
+      0,
+      0,
+      0,
+      144,
+      34,
+      122,
+      136
+    ],
+    "digest": "5af22a54322df36b675030040a73cef9cf5e255589c2ba8dbba1a00369022ac7",
+    "proposals": [
+      {
+        "g0_1": {
+          "base": "context",
+          "steps": [
+            [
+              "focused",
+              0.6,
+              "near"
+            ]
+          ],
+          "why": "在相似度高时强化局部相似度，提升前五命中并尽量不挤压前二十。"
+        },
+        "g0_2": {
+          "base": "balanced",
+          "steps": [
+            [
+              "broad",
+              0.5,
+              "far"
+            ]
+          ],
+          "why": "相似度低时用患者频次倒数加权的温和泛化读法，减少重复患者偏差。"
+        },
+        "g0_3": {
+          "base": "independent",
+          "steps": [
+            [
+              "agreement",
+              0.4,
+              "short"
+            ]
+          ],
+          "why": "短现病史信息少时，对两段描述分别强相似的记录加分，补足主诉与现病史的互补信号。"
+        },
+        "g0_4": {
+          "base": "history",
+          "steps": [
+            [
+              "nearest",
+              0.6,
+              "near"
+            ],
+            [
+              "error_history",
+              0.5,
+              "all"
+            ]
+          ],
+          "why": "高相似时聚焦最近邻历史，并用已揭晓现病史误差作轻量校正，可验证其跨窗稳定性。"
+        }
+      },
+      {
+        "g1_1": {
+          "base": "balanced",
+          "steps": [
+            [
+              "focused",
+              0.5,
+              "near"
+            ]
+          ],
+          "why": "在最佳相似度高时用平衡读法起步并轻推局部相似，兼顾前五提升与对前二十的挤压控制。"
+        },
+        "g1_2": {
+          "base": "history",
+          "steps": [
+            [
+              "balanced",
+              0.4,
+              "short"
+            ]
+          ],
+          "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+        },
+        "g1_3": {
+          "base": "nearest",
+          "steps": [
+            [
+              "history",
+              0.3,
+              "near"
+            ]
+          ],
+          "why": "高相似时以最近邻为底叠加现病史读法，利用局部历史同时保留较强主诉与现病史联合信号。"
+        },
+        "g1_4": {
+          "base": "context",
+          "steps": [
+            [
+              "error_history",
+              0.8,
+              "far"
+            ],
+            [
+              "focused",
+              -0.3,
+              "far"
+            ]
+          ],
+          "why": "低相似时用历史误差校正并反向抑制局部相似读法，验证远端样本中误差方向是否可重复。"
+        }
+      },
+      {
+        "g2_1": {
+          "base": "history",
+          "steps": [
+            [
+              "balanced",
+              0.4,
+              "short"
+            ]
+          ],
+          "why": "短现病史下现病史底加平衡读法已显示稳定正收益，继续保留以提升前五并带动前二十。"
+        },
+        "g2_2": {
+          "base": "context",
+          "steps": [
+            [
+              "error_history",
+              0.8,
+              "far"
+            ],
+            [
+              "focused",
+              -0.3,
+              "far"
+            ]
+          ],
+          "why": "低相似度时用历史误差校正并抑制局部相似读法，已在远端与长文本分组显示可重复净增。"
+        },
+        "g2_3": {
+          "base": "history",
+          "steps": [
+            [
+              "error_history",
+              0.5,
+              "all"
+            ]
+          ],
+          "why": "以现病史为底并用历史误差轻量校正，在多数分组呈正收益，补充短文本之外的全局校正。"
+        },
+        "g2_4": {
+          "base": "context",
+          "steps": [
+            [
+              "nearest",
+              0.4,
+              "near"
+            ],
+            [
+              "balanced",
+              0.3,
+              "short"
+            ]
+          ],
+          "why": "高相似时用最近邻聚焦局部历史，短文本时叠加平衡读法，兼顾前五命中与前二十稳定。"
+        }
+      },
+      {
+        "g3_1": {
+          "base": "history",
+          "steps": [
+            [
+              "balanced",
+              0.4,
+              "short"
+            ],
+            [
+              "error_history",
+              0.5,
+              "all"
+            ]
+          ],
+          "why": "短文本时以现病史底加平衡读法已稳定正收益，再叠加全局历史误差轻校正，可在不损害前二十下提升前五。"
+        },
+        "g3_2": {
+          "base": "context",
+          "steps": [
+            [
+              "error_history",
+              0.8,
+              "far"
+            ],
+            [
+              "focused",
+              -0.3,
+              "far"
+            ]
+          ],
+          "why": "低相似度时以误差校正为主并反向抑制局部相似读法，已显示远端与长文本可重复净增，可补充近端短文本技能。"
+        },
+        "g3_3": {
+          "base": "history",
+          "steps": [
+            [
+              "nearest",
+              0.6,
+              "near"
+            ],
+            [
+              "error_history",
+              0.5,
+              "all"
+            ]
+          ],
+          "why": "高相似度时先聚焦最近邻历史，再叠加历史误差全局校正，已验证在多数分组呈正收益且对前二十影响受控。"
+        },
+        "g3_4": {
+          "base": "balanced",
+          "steps": [
+            [
+              "error_history",
+              0.6,
+              "far"
+            ]
+          ],
+          "why": "低相似度下以患者频次倒数加权读法起步并加入远端历史误差校正，可与现病史底规则形成互补，检验误差方向在远端是否一致。"
+        }
+      }
+    ],
+    "receipts": [
+      "8e1ea833fdc67670b94f6741d3923b5b630a0ba4d70d190025bdb35921923e00",
+      "cdb30a2e37322299e65cb8eb591e2d353969bfb605c8ef67a1e6011559aae539",
+      "b63b89c61becbef9a3895b033c375e8f100148e3dd5a731e5ec7aa65d8b52942",
+      "c58809bf9b6ce8c2a1c23e9a2c3547f64cd288a4cbff899be13cfdc14e94971c",
+      "ede51471d8035237e91ae97c648bd5c10773f291eec31a4becc079cca77e183a",
+      "86257ecfb6d4227c975dde9607c960111bb244b3a60c99f6f53abc6c92d9ac5d",
+      "5a66d377e4902c026953ffc431f3bca0fc01e3097eb645a924559afcf8116291",
+      "644d6b1e9d0abcf21258c91ae2c1d7e73e58f9ca64592ef02ffc3f94f26c6152"
+    ],
+    "trail": [
+      {
+        "selected": "context",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -5,
+            "score": 0.0,
+            "variation": 65,
+            "wide": 5,
+            "windows": [
+              3,
+              -8
+            ]
+          },
+          "g0_2": {
+            "net": -103,
+            "score": 0.0,
+            "variation": 4413,
+            "wide": -209,
+            "windows": [
+              11,
+              -114
+            ]
+          },
+          "g0_3": {
+            "net": -575,
+            "score": 0.0,
+            "variation": 14067,
+            "wide": -1426,
+            "windows": [
+              -157,
+              -418
+            ]
+          },
+          "g0_4": {
+            "net": -77,
+            "score": 0.0,
+            "variation": 7059,
+            "wide": -150,
+            "windows": [
+              35,
+              -112
+            ]
+          }
+        }
+      },
+      {
+        "selected": "g1_2",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -3,
+            "score": 0.0,
+            "variation": 253,
+            "wide": -54,
+            "windows": [
+              3,
+              -8,
+              -17,
+              19
+            ]
+          },
+          "g0_2": {
+            "net": -220,
+            "score": 0.0,
+            "variation": 7214,
+            "wide": -593,
+            "windows": [
+              11,
+              -114,
+              -71,
+              -46
+            ]
+          },
+          "g0_3": {
+            "net": -1027,
+            "score": 0.0,
+            "variation": 22095,
+            "wide": -2794,
+            "windows": [
+              -157,
+              -418,
+              -189,
+              -263
+            ]
+          },
+          "g0_4": {
+            "net": 69,
+            "score": 1.9500581735337843,
+            "variation": 13133,
+            "wide": 43,
+            "windows": [
+              35,
+              -112,
+              25,
+              121
+            ]
+          },
+          "g1_1": {
+            "net": -96,
+            "score": 0.0,
+            "variation": 4604,
+            "wide": -388,
+            "windows": [
+              -45,
+              -51
+            ]
+          },
+          "g1_2": {
+            "net": 209,
+            "score": 43.754596831226905,
+            "variation": 4619,
+            "wide": 301,
+            "windows": [
+              54,
+              155
+            ]
+          },
+          "g1_3": {
+            "net": -125,
+            "score": 0.0,
+            "variation": 9443,
+            "wide": -546,
+            "windows": [
+              -67,
+              -58
+            ]
+          },
+          "g1_4": {
+            "net": 183,
+            "score": 40.91361446946173,
+            "variation": 1497,
+            "wide": 183,
+            "windows": [
+              92,
+              91
+            ]
+          }
+        }
+      },
+      {
+        "selected": "g1_2",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -4,
+            "score": 0.0,
+            "variation": 428,
+            "wide": -55,
+            "windows": [
+              3,
+              -8,
+              -17,
+              19,
+              -5,
+              4
+            ]
+          },
+          "g0_2": {
+            "net": -295,
+            "score": 0.0,
+            "variation": 9607,
+            "wide": -695,
+            "windows": [
+              11,
+              -114,
+              -71,
+              -46,
+              20,
+              -95
+            ]
+          },
+          "g0_3": {
+            "net": -1538,
+            "score": 0.0,
+            "variation": 27980,
+            "wide": -4202,
+            "windows": [
+              -157,
+              -418,
+              -189,
+              -263,
+              -166,
+              -345
+            ]
+          },
+          "g0_4": {
+            "net": 239,
+            "score": 21.260649690777605,
+            "variation": 18997,
+            "wide": 355,
+            "windows": [
+              35,
+              -112,
+              25,
+              121,
+              123,
+              47
+            ]
+          },
+          "g1_1": {
+            "net": -136,
+            "score": 0.0,
+            "variation": 6710,
+            "wide": -501,
+            "windows": [
+              -45,
+              -51,
+              30,
+              -70
+            ]
+          },
+          "g1_2": {
+            "net": 387,
+            "score": 56.95614672582889,
+            "variation": 8195,
+            "wide": 745,
+            "windows": [
+              54,
+              155,
+              144,
+              34
+            ]
+          },
+          "g1_3": {
+            "net": -294,
+            "score": 0.0,
+            "variation": 14946,
+            "wide": -1072,
+            "windows": [
+              -67,
+              -58,
+              -27,
+              -142
+            ]
+          },
+          "g1_4": {
+            "net": 282,
+            "score": 42.3348216659072,
+            "variation": 3134,
+            "wide": 366,
+            "windows": [
+              92,
+              91,
+              41,
+              58
+            ]
+          },
+          "g2_1": {
+            "net": 178,
+            "score": 37.025041806136976,
+            "variation": 3576,
+            "wide": 444,
+            "windows": [
+              144,
+              34
+            ]
+          },
+          "g2_2": {
+            "net": 99,
+            "score": 19.692517918964022,
+            "variation": 1637,
+            "wide": 183,
+            "windows": [
+              41,
+              58
+            ]
+          },
+          "g2_3": {
+            "net": 209,
+            "score": 42.78542790190703,
+            "variation": 5733,
+            "wide": 411,
+            "windows": [
+              154,
+              55
+            ]
+          },
+          "g2_4": {
+            "net": -6,
+            "score": 0.0,
+            "variation": 834,
+            "wide": -4,
+            "windows": [
+              -7,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "selected": "g1_2",
+        "trials": {
+          "context": {
+            "net": 0,
+            "score": 0.0,
+            "variation": 0,
+            "wide": 0,
+            "windows": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "g0_1": {
+            "net": -16,
+            "score": 0.0,
+            "variation": 650,
+            "wide": -67,
+            "windows": [
+              3,
+              -8,
+              -17,
+              19,
+              -5,
+              4,
+              3,
+              -15
+            ]
+          },
+          "g0_2": {
+            "net": -453,
+            "score": 0.0,
+            "variation": 13817,
+            "wide": -985,
+            "windows": [
+              11,
+              -114,
+              -71,
+              -46,
+              20,
+              -95,
+              -147,
+              -11
+            ]
+          },
+          "g0_3": {
+            "net": -2116,
+            "score": 0.0,
+            "variation": 35750,
+            "wide": -5344,
+            "windows": [
+              -157,
+              -418,
+              -189,
+              -263,
+              -166,
+              -345,
+              -348,
+              -230
+            ]
+          },
+          "g0_4": {
+            "net": 448,
+            "score": 36.849213875345406,
+            "variation": 25286,
+            "wide": 686,
+            "windows": [
+              35,
+              -112,
+              25,
+              121,
+              123,
+              47,
+              125,
+              84
+            ]
+          },
+          "g1_1": {
+            "net": -282,
+            "score": 0.0,
+            "variation": 11288,
+            "wide": -743,
+            "windows": [
+              -45,
+              -51,
+              30,
+              -70,
+              -84,
+              -62
+            ]
+          },
+          "g1_2": {
+            "net": 645,
+            "score": 73.56692616573048,
+            "variation": 12753,
+            "wide": 1222,
+            "windows": [
+              54,
+              155,
+              144,
+              34,
+              122,
+              136
+            ]
+          },
+          "g1_3": {
+            "net": -396,
+            "score": 0.0,
+            "variation": 20596,
+            "wide": -1264,
+            "windows": [
+              -67,
+              -58,
+              -27,
+              -142,
+              -70,
+              -32
+            ]
+          },
+          "g1_4": {
+            "net": 389,
+            "score": 44.466518456215056,
+            "variation": 4427,
+            "wide": 501,
+            "windows": [
+              92,
+              91,
+              41,
+              58,
+              69,
+              38
+            ]
+          },
+          "g2_1": {
+            "net": 436,
+            "score": 65.15094240941035,
+            "variation": 8134,
+            "wide": 921,
+            "windows": [
+              144,
+              34,
+              122,
+              136
+            ]
+          },
+          "g2_2": {
+            "net": 206,
+            "score": 29.82254379909188,
+            "variation": 2930,
+            "wide": 318,
+            "windows": [
+              41,
+              58,
+              69,
+              38
+            ]
+          },
+          "g2_3": {
+            "net": 447,
+            "score": 65.26803560087743,
+            "variation": 12273,
+            "wide": 803,
+            "windows": [
+              154,
+              55,
+              144,
+              94
+            ]
+          },
+          "g2_4": {
+            "net": 13,
+            "score": -0.9790976813628122,
+            "variation": 1425,
+            "wide": 68,
+            "windows": [
+              -7,
+              1,
+              12,
+              7
+            ]
+          },
+          "g3_1": {
+            "net": 296,
+            "score": 64.4344367651455,
+            "variation": 5856,
+            "wide": 546,
+            "windows": [
+              144,
+              152
+            ]
+          },
+          "g3_2": {
+            "net": 107,
+            "score": 22.2552113509087,
+            "variation": 1293,
+            "wide": 135,
+            "windows": [
+              69,
+              38
+            ]
+          },
+          "g3_3": {
+            "net": 209,
+            "score": 42.33709805354658,
+            "variation": 6289,
+            "wide": 331,
+            "windows": [
+              125,
+              84
+            ]
+          },
+          "g3_4": {
+            "net": -33,
+            "score": 0.0,
+            "variation": 3831,
+            "wide": 37,
+            "windows": [
+              -30,
+              -3
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

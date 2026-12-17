@@ -1,0 +1,428 @@
+{
+  "7a70d9d9b8269727919d59d4cc80f8f8182e46c1b4d5e709611b6c798b94c7e7": {
+    "skills": [
+      {
+        "base": "context",
+        "steps": [
+          [
+            "focused",
+            0.6,
+            "near"
+          ]
+        ],
+        "why": "在相似度高时强化局部相似度，提升前五命中并尽量不挤压前二十。"
+      },
+      {
+        "base": "balanced",
+        "steps": [
+          [
+            "broad",
+            0.5,
+            "far"
+          ]
+        ],
+        "why": "相似度低时用患者频次倒数加权的温和泛化读法，减少重复患者偏差。"
+      },
+      {
+        "base": "independent",
+        "steps": [
+          [
+            "agreement",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史信息少时，对两段描述分别强相似的记录加分，补足主诉与现病史的互补信号。"
+      },
+      {
+        "base": "history",
+        "steps": [
+          [
+            "nearest",
+            0.6,
+            "near"
+          ],
+          [
+            "error_history",
+            0.5,
+            "all"
+          ]
+        ],
+        "why": "高相似时聚焦最近邻历史，并用已揭晓现病史误差作轻量校正，可验证其跨窗稳定性。"
+      }
+    ]
+  },
+  "8a4291f3865140db2cbe195ca59f0e3d50cacb2fbc4e808f916751bfeab77205": {
+    "skills": [
+      {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史下现病史底加平衡读法已显示稳定正收益，继续保留以提升前五并带动前二十。"
+      },
+      {
+        "base": "context",
+        "steps": [
+          [
+            "error_history",
+            0.8,
+            "far"
+          ],
+          [
+            "focused",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "低相似度时用历史误差校正并抑制局部相似读法，已在远端与长文本分组显示可重复净增。"
+      },
+      {
+        "base": "history",
+        "steps": [
+          [
+            "error_history",
+            0.5,
+            "all"
+          ]
+        ],
+        "why": "以现病史为底并用历史误差轻量校正，在多数分组呈正收益，补充短文本之外的全局校正。"
+      },
+      {
+        "base": "context",
+        "steps": [
+          [
+            "nearest",
+            0.4,
+            "near"
+          ],
+          [
+            "balanced",
+            0.3,
+            "short"
+          ]
+        ],
+        "why": "高相似时用最近邻聚焦局部历史，短文本时叠加平衡读法，兼顾前五命中与前二十稳定。"
+      }
+    ]
+  },
+  "91df5b1084eff4afbbb242e382364152f57532ce0e7641966df0636ead65dfae": {
+    "skills": [
+      {
+        "base": "balanced",
+        "steps": [
+          [
+            "focused",
+            0.5,
+            "near"
+          ]
+        ],
+        "why": "在最佳相似度高时用平衡读法起步并轻推局部相似，兼顾前五提升与对前二十的挤压控制。"
+      },
+      {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ]
+        ],
+        "why": "短现病史时以现病史为底并加入患者频次倒数加权读法，缓解短文本信息稀疏造成的偏差。"
+      },
+      {
+        "base": "nearest",
+        "steps": [
+          [
+            "history",
+            0.3,
+            "near"
+          ]
+        ],
+        "why": "高相似时以最近邻为底叠加现病史读法，利用局部历史同时保留较强主诉与现病史联合信号。"
+      },
+      {
+        "base": "context",
+        "steps": [
+          [
+            "error_history",
+            0.8,
+            "far"
+          ],
+          [
+            "focused",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "低相似时用历史误差校正并反向抑制局部相似读法，验证远端样本中误差方向是否可重复。"
+      }
+    ]
+  },
+  "b992211edb067c3ce202a2572ff8df31b7d5436645141021abfc20c31030bd65": {
+    "skills": [
+      {
+        "base": "context",
+        "steps": [
+          [
+            "focused",
+            0.4,
+            "near"
+          ],
+          [
+            "error_form",
+            0.3,
+            "short"
+          ]
+        ],
+        "why": "高相似时温和强化局部聚焦，短现病史时叠加格式误差校正，互补旧提案且避免冗余。"
+      },
+      {
+        "base": "frequency",
+        "steps": [
+          [
+            "broad",
+            0.5,
+            "far"
+          ],
+          [
+            "error_history",
+            0.4,
+            "far"
+          ]
+        ],
+        "why": "低相似时用总体频率配温和泛化，并以现病史误差校正，独立于频次倒数加权读法。"
+      },
+      {
+        "base": "diagnosis",
+        "steps": [
+          [
+            "agreement",
+            0.5,
+            "short"
+          ],
+          [
+            "balanced",
+            -0.3,
+            "near"
+          ]
+        ],
+        "why": "短现病史时强化两段强一致记录，高相似时削弱频次加权，检验输入分类与一致性互补。"
+      },
+      {
+        "base": "independent",
+        "steps": [
+          [
+            "context",
+            0.5,
+            "near"
+          ],
+          [
+            "error_diagnosis",
+            0.4,
+            "sparse"
+          ]
+        ],
+        "why": "高相似时加入格式线索的五次方读法，稀疏分类时用输入分类误差校正，控制前二十波动。"
+      }
+    ]
+  },
+  "c11f4aa7d77c2bded53cf95a60523f2a7d25c0251a9e7cdf80fbda16c7c8be95": {
+    "skills": [
+      {
+        "base": "context",
+        "steps": [
+          [
+            "focused",
+            0.4,
+            "near"
+          ],
+          [
+            "balanced",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "在高相似时温和强化局部聚焦，在低相似时削弱频次加权读法，分别改善前五并控制前二十波动。"
+      },
+      {
+        "base": "balanced",
+        "steps": [
+          [
+            "broad",
+            0.4,
+            "far"
+          ],
+          [
+            "error_history",
+            0.3,
+            "all"
+          ]
+        ],
+        "why": "低相似时用患者频次倒数加权的泛化读法，并叠加轻量现病史误差校正，检验跨窗稳定性。"
+      },
+      {
+        "base": "independent",
+        "steps": [
+          [
+            "agreement",
+            0.4,
+            "short"
+          ],
+          [
+            "error_form",
+            0.3,
+            "short"
+          ]
+        ],
+        "why": "短现病史时合并两段各自强相似与格式误差信号，独立于聚焦和平衡读法。"
+      },
+      {
+        "base": "nearest",
+        "steps": [
+          [
+            "middle",
+            0.5,
+            "near"
+          ],
+          [
+            "agreement",
+            0.3,
+            "short"
+          ]
+        ],
+        "why": "高相似时以最近邻为主并强化两段一致性，短文本中额外加分以提升前五且保护前二十。"
+      }
+    ]
+  },
+  "c94820bae1efce3f64287a66b41d801368ce5a10e2692f54958d1a0d4e8ae20b": {
+    "skills": [
+      {
+        "base": "broad",
+        "steps": [
+          [
+            "focused",
+            -0.5,
+            "near"
+          ]
+        ],
+        "why": "在已有context规则之外，对高相似病例削弱聚焦读法，检验是否减少局部过拟合、保住前二十。"
+      },
+      {
+        "base": "diagnosis",
+        "steps": [
+          [
+            "balanced",
+            0.5,
+            "far"
+          ],
+          [
+            "error_diagnosis",
+            0.4,
+            "all"
+          ]
+        ],
+        "why": "低相似时用输入分类作互补读法，并以已揭晓分类误差轻校正，独立于旧提案的平衡读法。"
+      },
+      {
+        "base": "form",
+        "steps": [
+          [
+            "context",
+            0.6,
+            "short"
+          ],
+          [
+            "error_form",
+            0.4,
+            "all"
+          ]
+        ],
+        "why": "短现病史时格式线索更重要，叠加历史格式误差检验短文本可重复收益。"
+      },
+      {
+        "base": "nearest",
+        "steps": [
+          [
+            "agreement",
+            0.5,
+            "near"
+          ],
+          [
+            "balanced",
+            -0.4,
+            "far"
+          ]
+        ],
+        "why": "高相似时用两段强一致记录加分，低相似时削弱频次加权读法，检验前五增益是否来自互补信号。"
+      }
+    ]
+  },
+  "f6c7c6a907df3a2ed558659f612de35edbf9efc5dd8028682e735e516b020d4f": {
+    "skills": [
+      {
+        "base": "history",
+        "steps": [
+          [
+            "balanced",
+            0.4,
+            "short"
+          ],
+          [
+            "error_history",
+            0.5,
+            "all"
+          ]
+        ],
+        "why": "短文本时以现病史底加平衡读法已稳定正收益，再叠加全局历史误差轻校正，可在不损害前二十下提升前五。"
+      },
+      {
+        "base": "context",
+        "steps": [
+          [
+            "error_history",
+            0.8,
+            "far"
+          ],
+          [
+            "focused",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "低相似度时以误差校正为主并反向抑制局部相似读法，已显示远端与长文本可重复净增，可补充近端短文本技能。"
+      },
+      {
+        "base": "history",
+        "steps": [
+          [
+            "nearest",
+            0.6,
+            "near"
+          ],
+          [
+            "error_history",
+            0.5,
+            "all"
+          ]
+        ],
+        "why": "高相似度时先聚焦最近邻历史，再叠加历史误差全局校正，已验证在多数分组呈正收益且对前二十影响受控。"
+      },
+      {
+        "base": "balanced",
+        "steps": [
+          [
+            "error_history",
+            0.6,
+            "far"
+          ]
+        ],
+        "why": "低相似度下以患者频次倒数加权读法起步并加入远端历史误差校正，可与现病史底规则形成互补，检验误差方向在远端是否一致。"
+      }
+    ]
+  }
+}

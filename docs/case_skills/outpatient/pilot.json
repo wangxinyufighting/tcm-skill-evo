@@ -1,0 +1,203 @@
+{
+  "audit": {
+    "files": "b91297ef89ad14f9737eabd4008eafde35fbcb4b9b99a3f547be5f9a97991bd2",
+    "n": {
+      "test": [
+        2764,
+        997
+      ],
+      "train": [
+        21484,
+        7968
+      ],
+      "val": [
+        2675,
+        996
+      ]
+    },
+    "revision": "67bbf081d9ebe69f58594fccc0ac55d2af7d8803",
+    "vocabulary": 462
+  },
+  "cold": "bc26aaee0529f70702de0c6d76483b1fad98dd91309e182086add0ca8d3b89b3",
+  "history": {
+    "cardinality_quantiles": [
+      6.0,
+      11.0,
+      15.0,
+      19.0,
+      24.0
+    ],
+    "cc_unique": 2121,
+    "dx_unique": 1062,
+    "hpi_quantiles": [
+      14.0,
+      22.0,
+      34.0,
+      46.0,
+      59.0
+    ],
+    "hpi_unique": 7015,
+    "labels": 437,
+    "n": 12001,
+    "patients": 4482,
+    "top20_share": 0.3286104214190034
+  },
+  "windows": [
+    {
+      "feedback": "d51dfafed0fbf73c4ab52d0462af29c8222278e64c2d13407047f9e98919f5fd",
+      "hits": {
+        "agreement": [
+          2839,
+          4806,
+          7593
+        ],
+        "balanced": [
+          2860,
+          4964,
+          7820
+        ],
+        "both": [
+          2712,
+          4729,
+          7626
+        ],
+        "broad": [
+          2471,
+          4117,
+          6948
+        ],
+        "complaint": [
+          2565,
+          4289,
+          6831
+        ],
+        "context": [
+          2821,
+          4937,
+          7833
+        ],
+        "diagnosis": [
+          2421,
+          4165,
+          6638
+        ],
+        "focused": [
+          2826,
+          4955,
+          7857
+        ],
+        "form": [
+          2429,
+          4196,
+          6615
+        ],
+        "frequency": [
+          2186,
+          3789,
+          5768
+        ],
+        "history": [
+          2863,
+          4937,
+          7771
+        ],
+        "independent": [
+          2606,
+          4372,
+          6959
+        ],
+        "nearest": [
+          2837,
+          4849,
+          7533
+        ],
+        "sharp": [
+          2798,
+          4727,
+          7384
+        ]
+      },
+      "n": 1183,
+      "receipt": "a8fec7d5615d9e9c10baf927bad5114a10bb5cb492921147e382776c7ba4ad57",
+      "source": "9da4dc6649ffc3f8ab211ce879e6ec0293de6a9200242c2c1823e41f9f0613dd"
+    },
+    {
+      "feedback": "4ebb451a0e4eab77fd39427a4ac071f561ec7ec6e6baa6b9424005960d4f61b7",
+      "hits": {
+        "agreement": [
+          2677,
+          4628,
+          7449
+        ],
+        "balanced": [
+          2771,
+          4767,
+          7515
+        ],
+        "both": [
+          2622,
+          4529,
+          7386
+        ],
+        "broad": [
+          2397,
+          4057,
+          6723
+        ],
+        "complaint": [
+          2271,
+          4037,
+          6546
+        ],
+        "context": [
+          2845,
+          4835,
+          7643
+        ],
+        "diagnosis": [
+          2322,
+          3956,
+          6470
+        ],
+        "focused": [
+          2723,
+          4815,
+          7630
+        ],
+        "form": [
+          2366,
+          4036,
+          6493
+        ],
+        "frequency": [
+          2123,
+          3726,
+          5702
+        ],
+        "history": [
+          2723,
+          4775,
+          7572
+        ],
+        "independent": [
+          2332,
+          4175,
+          6743
+        ],
+        "nearest": [
+          2713,
+          4713,
+          7352
+        ],
+        "sharp": [
+          2717,
+          4660,
+          7224
+        ]
+      },
+      "n": 1202,
+      "receipt": "a89cbf4519b02df102877adc0354704c635415eaed825dd935a7d2778f4c006f",
+      "source": "4049ca3f61a46b08f7069d80a428403ab313554632d1ce9b62cd7691f8294b5e"
+    }
+  ]
+}

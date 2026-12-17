@@ -1,0 +1,174 @@
+{
+  "audit": {
+    "files": "b91297ef89ad14f9737eabd4008eafde35fbcb4b9b99a3f547be5f9a97991bd2",
+    "n": {
+      "test": [
+        2764,
+        997
+      ],
+      "train": [
+        21484,
+        7968
+      ],
+      "val": [
+        2675,
+        996
+      ]
+    },
+    "revision": "67bbf081d9ebe69f58594fccc0ac55d2af7d8803",
+    "vocabulary": 462
+  },
+  "code": {
+    "bench_outpatient.py": "38802a14c825ea5a0696d64463c6c101a1188fd8f27a16244f2cb019595769c3",
+    "compare_case_skills.py": "1a96bf14106bd50bf67eac22944be994db918ce03c6133e16456e69aae14cf97",
+    "eval_outpatient.py": "bc25fc28ee54e337f2ecad12c5b450e52ff08df5435b6974945d7f68d0845b3d",
+    "learn_outpatient.py": "3b254da0bccaf2fba9983e393e25a3bad3e30e2136fb5f1b7e73386f226d49c5",
+    "lock_outpatient.py": "d89cf4ffebf0310b3813d0c1f0f196e377f906b31350d2732f2a59a31dcd63aa",
+    "outpatient.py": "263e5a2ab0dd9cf3f2b925dbff562882d9a957675c4ed12a9613ec60df8277b7",
+    "outpatient_baselines.py": "1d5061a323a155e829002e8c8987dd8c5eeb33e5617e3309720c3319ffae03a3",
+    "outpatient_cases.py": "9501643555b029d6ac817352b90cdae763c12818d76c418f57b622a6e722470a",
+    "outpatient_errors.py": "c59f0d3fe33577c3bbd1e9b07c4357c21b55e653ce2d2d1e0f626e52abb718df",
+    "outpatient_history.py": "18ecec31c41f8f4ea3f4475f04cd332e0be3b3d6411175e105b57359dfdc1cda",
+    "outpatient_memory.py": "a72d269541508b743c3f9911ea6ec35698ca90d1b19366669ca5f363c3472746",
+    "outpatient_rules.py": "ceb04d72b6bd44ff7b8c0871b6d8919930cb9a43fd9a8aba51a9276081e43c61",
+    "outpatient_stream.py": "ba83c77a02e4b7050c7400f5ce99f7fe350372d4da48410e0e75475af8117c86",
+    "outpatient_transfer.py": "fbf9984453abf74069d15ad66de75329e1e6e6213501e9d1af1f915dc13287cd"
+  },
+  "lock": "c7b97dfac872f96fae4694957dca3ed2c3b4af3937f416d65e87f9f3037dc597",
+  "splits": {
+    "test": {
+      "evidence": "e84c6de562be9a573a7e84bec99c51232fdeb4d69f68aa860ece4d579c0f5b58",
+      "n": 2764,
+      "public": {
+        "B1": "1a70b29f082a0d7ba8e1f5da344b862776fac3c36f07ef844a48e7d7b1cd3db6",
+        "B2": "54267a013457c76eeb64ca270f9ec7229a66e3bee124df050f5059a5238e2322",
+        "B3": "073d2ebea8de8adb1123382ee1f2782eee871caa436790f86c178f321d72abd0",
+        "B4": "f89e86bb2621faef4f64e565a243ae89c0bc16ac0d81cbb9fa0f2e2a511c2ecd",
+        "R0": "5937afb0432892d0653b81873dacfe445a82c01287ee8d230cb0672691b2b909"
+      },
+      "rankings": {
+        "agent": "98c5d5fbb4062e86d57f6ec6be58abb716e64945a53c81560aa042c77f8e7fd7",
+        "agreement": "3d5719c7f90a7d2c5e961287e2b6709d64ad5567fde5df9c39eabdf724e4123a",
+        "balanced": "79c4a5b60c1dde80f969204c52b7178cfcbac63062e113da154c479c7586c7df",
+        "both": "f2de12e097760b72323700f2d8156e62c4c053a04e1adfccb2a9c20c3df33e43",
+        "broad": "fd1a6f81d235c3c639b9e4a40e96f952da9d8b80948cff068a9af2b342475af0",
+        "complaint": "65a68ee585f83fbd3e09dc006c780339abc4431c2cf187f0a3c52f32cb474860",
+        "context": "2cd84dbda365e452fb35f3dbe07804b6e96dc89ee4db1e76020621eec651c1f2",
+        "diagnosis": "0e8668c28ba8b46c1e109010aec2d07571ef3fd33c4845f2aef72531893ebd2d",
+        "error_context": "4ec628d66a14021a1ca20e09e197121b603e8a350469ebcf3936dfb6b0981ace",
+        "error_diagnosis": "1808b46e94989194c31e6e9a27a76c3c306e4d8c641de8e4917f207ff7635158",
+        "error_form": "71bb3c0a9e844277acdc90f87e0419c6dc2cf2d81f465a8d58a981bec366171e",
+        "error_history": "33537e84a528dd6cc0c359ee7b756d8c41c4f1f1aa69846472d05994c2b44853",
+        "focused": "fbb4aae4b2766dbd8cce171aa5b00fddbb1cc3f3ac8846cd814e10d8b6df51e7",
+        "form": "7aee757b13c98ad3a00546f775fca74346d43a55dc842c71fa4df159ab7d635c",
+        "frequency": "3047f5d0bee763b976caad19a50ce22d51728d77607ab8e2b5ee9568a686a1f4",
+        "grid": "33537e84a528dd6cc0c359ee7b756d8c41c4f1f1aa69846472d05994c2b44853",
+        "hidden": "35034dcca850160a8ec474765f0e73dd4357ba68f11a2f06b79b79b64fa43df7",
+        "history": "48f95927cf7e0523b931ae2bddd0de2e21e8833b5ab68041f288d6f22ffe9aa8",
+        "independent": "92228bedaf3f3e0e832db466438034530e8d718c6db3a5f7a29775aa54b103b4",
+        "initial_pool": "35034dcca850160a8ec474765f0e73dd4357ba68f11a2f06b79b79b64fa43df7",
+        "logistic": "0e7a0b467f6492c9fe3757ba46b161f15cd7ef7e04965ac5822c3f36ea70aadc",
+        "matched": "98c5d5fbb4062e86d57f6ec6be58abb716e64945a53c81560aa042c77f8e7fd7",
+        "mlp16": "70ef1c3aeaf9a7bc729dd0262cb81f16da14b56aafbb16e424765a6f07c6391d",
+        "mlp8": "d1ff63b89e214ec58b5720ffbd1a27cba33518069222d7af7c277d9dc4af0d48",
+        "nearest": "2ca3477235d83713decdb33afd7972b4957c443aae33c0f1b79c2ccc03aec9be",
+        "no_balance": "a99ba0bd18b36065ecc4809b278a983dfac698ef62dd9e736631e63d13c949e7",
+        "online": "33537e84a528dd6cc0c359ee7b756d8c41c4f1f1aa69846472d05994c2b44853",
+        "ptm_cross": "5af4442b8aece098af7c96cee3a909ddaafba4a1419afda1240c5636c87d2514",
+        "ptm_long": "d44910941294a45cc246c6f301d048af191e9c6b4afe7cb65a83330fd4d1edf5",
+        "ptm_route": "204a0411e4bfe7e9368ec64d0439a3888b9f8d6032106bbc975347e338d32002",
+        "reverse": "d4307a5c03827e3c0a41b3c72132d8baa86df327ca4b271da15307114ab8f1b9",
+        "round1": "2cd84dbda365e452fb35f3dbe07804b6e96dc89ee4db1e76020621eec651c1f2",
+        "round2": "98c5d5fbb4062e86d57f6ec6be58abb716e64945a53c81560aa042c77f8e7fd7",
+        "round3": "98c5d5fbb4062e86d57f6ec6be58abb716e64945a53c81560aa042c77f8e7fd7",
+        "round4": "98c5d5fbb4062e86d57f6ec6be58abb716e64945a53c81560aa042c77f8e7fd7",
+        "sharp": "2de60f4bada42686ba3fdfc047730eca8c4c8b964ee8b9356cf03704703b6e3c",
+        "static": "d9da5292d2f5f2afc7167aaf0d777ef562e3afffa1b30b4b7f71b2f68ec4f2a5",
+        "unconditional": "c70c74a4e6cd4225bb401726800a82e51f447faa635795665aaa0b2d094d0168"
+      },
+      "receipt": "bd7bddfbb8f98b1734a7fd6c08c78a6030b5e93d517f2d574146b116f0432120"
+    },
+    "val": {
+      "evidence": "b1c3d8ada5a12cef67c276e785fe4be18f36e532210daf169bc276679224520b",
+      "n": 2675,
+      "public": {},
+      "rankings": {
+        "agent": "21feb19ebfc4d93a14c8fec50712782d3d3b5a3b09774a88038b9376f0c45d15",
+        "agreement": "67a33634cff410c0d6eb596be55d92b62c7dc67144c310b2f05e2de3dc05424d",
+        "balanced": "4947251e6266e0c864392cbcf091ff8760618c755ba67bfbfded2f7da46c112c",
+        "both": "bc72021c03f369a3c6d68eaf9e66a7cf876f512b418f0b8ebeadd119bff90874",
+        "broad": "2db8a434fbe80ff6935344c71fa3c4b55e7317a99fc86d9363ec25c00d5e2bb7",
+        "complaint": "d6710eb56275d31683aba1b38627fef061cbc5f669dcf56ba3d134e9b844fefc",
+        "context": "96de205f87a9520b4a7518907470091acd96138c99d964099c20f147af66bdc4",
+        "diagnosis": "ff848cb5ee2cb5dfc17fdcd55d2432334cc230154cede458d65dda2c0e5e86ab",
+        "error_context": "b5a5101189f8e719a157357d3dd4cfe5d109575ea6ef8b4aced42006d8296014",
+        "error_diagnosis": "3f93d97ffe974b5430a1e4905398c97f6cf46a89b3f9b6a25e23354df91a6ea5",
+        "error_form": "fb7bb55168fd1ee5992775b30c4ffd0ea6672df5e90ff715c07d6d1c5578a65f",
+        "error_history": "bb0bc3c36bbda16bed13cb5250de1b3209a80f1f8ebbba87083a2bba0410adcd",
+        "focused": "b3ee3f6cf32273a365be2b9c32994ee37fe13f50516e46020a898eed740616d4",
+        "form": "cd34b20492c9de372eba79b9400589e82422ddb679a3c53fa09a3c16f7930afd",
+        "frequency": "b753a741c06a55ddc4bcdb37a64c36d4cce2b0791326b2c9cce9796a0cd32e0b",
+        "grid": "bb0bc3c36bbda16bed13cb5250de1b3209a80f1f8ebbba87083a2bba0410adcd",
+        "hidden": "b23d0c51bfbc7c7a67b636d7492cef031b1a9899750368e44edb6ca89d8d7725",
+        "history": "f61345e78e4c1eb85c6a524bdd0db0faaaef2e4e211893dd6686602f854a5508",
+        "independent": "4fbcdf7b534532922f651a26c9769eee0193fac10ecd127eb581f3beba5f46eb",
+        "initial_pool": "b23d0c51bfbc7c7a67b636d7492cef031b1a9899750368e44edb6ca89d8d7725",
+        "logistic": "d268557b3425202eb3f0b0a5fceeafe2bab16472a3d0422de48df9d982825352",
+        "matched": "21feb19ebfc4d93a14c8fec50712782d3d3b5a3b09774a88038b9376f0c45d15",
+        "mlp16": "02a4889c833ebb104fe44316ea2d6955e355769394a0e5f637b3d6c02f32d179",
+        "mlp8": "b04b42aedf174d4c1ecf23b65a62fece0ab9dbb8e2dd12e79f93b2dfd7f6e873",
+        "nearest": "f828e16a5782da64f8376490717728b3ea62c1a1f616f5c780da9132c7b875c6",
+        "no_balance": "0c4951b6be942e680f4d602520f7c1468014b46c1a52aad3b597039020f1cfd3",
+        "online": "bb0bc3c36bbda16bed13cb5250de1b3209a80f1f8ebbba87083a2bba0410adcd",
+        "ptm_cross": "bc396341c4344401950eb01e189f60dfadd7039a0c1474aef09402cd5b8c2cf8",
+        "ptm_long": "6e8144038bdd15bd5cc4fc5540cb75c4ad33d49fc287b471ad4073b93ed13605",
+        "ptm_route": "59af1755dd394bcf752ab37f5fbbe06f593b9f534fb45fcb397c6401ae7da01d",
+        "reverse": "631dbef6f4241bb7a2ae7ddc4de8f5fd0543e8805fcb3d44b23c6c176a6f16c6",
+        "round1": "96de205f87a9520b4a7518907470091acd96138c99d964099c20f147af66bdc4",
+        "round2": "21feb19ebfc4d93a14c8fec50712782d3d3b5a3b09774a88038b9376f0c45d15",
+        "round3": "21feb19ebfc4d93a14c8fec50712782d3d3b5a3b09774a88038b9376f0c45d15",
+        "round4": "21feb19ebfc4d93a14c8fec50712782d3d3b5a3b09774a88038b9376f0c45d15",
+        "sharp": "26d6b0bcf296093e8abc4f6bb2ce702e9413f2dbc17e462e832a4dc0af4549be",
+        "static": "733dc6d7c82b863b6b603672d2cd22479586883e125e857ad7acd808eecf8acd",
+        "unconditional": "b609610f801eeff0400529313e99b6fb0fa842712cfae4c3943381251a153d2c"
+      },
+      "receipt": "d0cb729785b81520d5a6d603066db95ccbeafd5b420ad3f5354e28b0ad70c034"
+    }
+  },
+  "supervised": {
+    "code": "1d5061a323a155e829002e8c8987dd8c5eeb33e5617e3309720c3319ffae03a3",
+    "features": 24607,
+    "feedback": "d08237604557aa97fa4dcaaea6990d9ef9197ad00fdaa4f587b88369b7cbb1da",
+    "queries": "d33fb38d9480d697954e2d45648ec3cbf125e339ea2911806a3234362dfa36e2",
+    "rankings": {
+      "logistic": "1f4ccc4cd0043dcb5110e855048c760870a14764a140580353f1d87e85fa2eaa",
+      "mlp16": "e0832bd779a7220566fa8f54142b68cb79f0f34a814bb6a868e23d0fd71bd84e",
+      "mlp8": "0d25d2532f98283c06fe90ca202c0d948bc9b3a66cd146c7e1721c2fa2c2ce12"
+    },
+    "training": "e92ed17e284c23915310ea6fc55091e487dd902dcdc3e801763d7de5d19d2b85",
+    "versions": [
+      "3.12.1",
+      "2.4.2",
+      "1.17.0",
+      "1.8.0",
+      "2.13.0+cpu"
+    ]
+  },
+  "transfer": {
+    "code": {
+      "lock.json": "6430d06e8b476772c17d093837184310efbe521295b1f5fb5557d951800bb3d9",
+      "moments.py": "5f3b3c2870956809558a0c6b1a13ec590a173c2c596bb21f832ff7b4b3bf5397",
+      "motifs.py": "fbf873d24c85d1fd6e946e6bf508210f914cab2ef8eccec3b93de820dabb81fb",
+      "outpatient_transfer.py": "fbf9984453abf74069d15ad66de75329e1e6e6213501e9d1af1f915dc13287cd",
+      "readings.py": "f2d6d6f0ee97664559c81281baf1cc46b111517301dc7a62493b5e488d2d0db3"
+    },
+    "feedback": "d08237604557aa97fa4dcaaea6990d9ef9197ad00fdaa4f587b88369b7cbb1da",
+    "queries": "d33fb38d9480d697954e2d45648ec3cbf125e339ea2911806a3234362dfa36e2",
+    "rankings": {
+      "ptm_cross": "b778260a8d87668bc849ec294220edad51f9b3c6f110ff380f62022ef7564627",
+      "ptm_long": "b14a8754f486ebe96b17bf5a4977c6284a3cd43f8395a0cc025e925bc9b59421",
+      "ptm_route": "e9930dfd9902512995fac5d9db3da6819c580af3eb736cc60877a867c8d33869"
+    },
+    "training": "e92ed17e284c23915310ea6fc55091e487dd902dcdc3e801763d7de5d19d2b85"
+  }
+}

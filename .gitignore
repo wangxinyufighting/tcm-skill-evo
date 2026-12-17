@@ -45,6 +45,7 @@ phase*.sh
 !tests/test_case_disagreement.py
 !tests/test_case_renewal.py
 !tests/test_case_conditional.py
+!tests/test_case_outpatient.py
 !tests/tcm_evo/
 !tests/tcm_evo/*.py
 !src/tcm_evo/data/
