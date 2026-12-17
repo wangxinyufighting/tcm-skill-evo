@@ -48,6 +48,135 @@ def check_scores(entry, signatures):
             require(abs(count-round(count)) < 1.e-6, f"nonintegral hits: {name} at {k}")
 
 
+def differences(scores, effects, reference):
+    for control, metrics in effects.items():
+        for key, item in metrics.items():
+            a, b = scores[reference][key], scores[control][key]
+            if isinstance(a, dict):
+                a, b = a["mean"], b["mean"]
+            equal(item["delta"], a-b, f"effect: {reference} vs {control} {key}")
+
+
+def verify_bridge(previous):
+    folder = DOCS / "bridge"
+    lock, first, signed, audit, report = [read_json(folder / f"{k}.json")
+                                          for k in ("lock", "forecasts", "submitted", "audit", "scores")]
+    check_sources(lock)
+    parent = read_json(DOCS / "procedure/submitted.json")
+    extra = read_json(DOCS / "readings/extended_test/comparison.json")
+    require(parent["lock"] == lock["parent"], "parent procedure")
+    require(digest(lock) == first["lock"] == signed["lock"] == audit["lock"], "bridge policy")
+    require(digest(signed) == report["submitted"], "bridge submission")
+    require(audit["prompts"] == 72 and audit["windows"] == 200
+            and audit["rows"] == audit["same_incumbent"] == 83654, "practice replay")
+    require(len(read_json(folder / "answers.json")) == 41 and lock["auxiliary"]["n"] == 48266, "bridge data")
+    require(first["rankings"].keys() == signed["studies"].keys() == parent["studies"].keys(), "bridge studies")
+    hba = report["hba"]
+    for study, entry in signed["studies"].items():
+        names = entry["rankings"]
+        old = parent["studies"][study]["rankings"]
+        current = hba["runs"][study] if study.isdigit() else report[study]
+        prior = previous["hba"]["runs"][study] if study.isdigit() else previous[study]
+        require(current["targets"] == prior["targets"], f"bridge targets: {study}")
+        check_scores(current, names)
+        require(len(names) == (32 if study == "sdpr" else 18), "missing bridge ranking")
+        before = first["rankings"][study]
+        require(len(before) == (19 if study == "sdpr" else 14)
+                and all(names[k] == v for k, v in before.items()), "changed early submission")
+        controls = {"keep": "agent", "previous_grid": "grid", "previous_hidden": "hidden"}
+        if study == "sdpr":
+            controls.update(previous_joint="agent_joint")
+            for k in ("SDPR", "SMGCN42", "MLkNN", "DeepSeek", "RAG", "LR"):
+                controls[k] = k
+            for k in ("RAG_plus", "LR_plus", "kNN50_plus", "MLkNN_plus"):
+                require(names[k] == extra["rankings"][k], f"extended {k}")
+        for k, ref in controls.items():
+            require(names[k] == old[ref] and current["scores"][k] == prior["scores"][ref],
+                    f"changed bridge control {study} {k}")
+        if not study.isdigit():
+            differences(current["scores"], current["deltas"], "agent")
+    for arm, metrics in hba["scores"].items():
+        for k, stats in metrics.items():
+            equal(stats["mean"], fmean(t["scores"][arm][k] for t in hba["runs"].values()), f"bridge mean {arm} {k}")
+        for k in ("p5", "p20", "tail5"):
+            net = sum(hba[s]["n"]*hba[s]["means"][arm][k] for s in ("affected", "novel"))
+            equal(net / hba["n_exposures"], metrics[k]["mean"], f"bridge subsets {arm} {k}")
+    differences(hba["scores"], hba["deltas"], "agent")
+    for name in ("novel", "affected"):
+        differences(hba[name]["means"], hba[name]["deltas"], "agent")
+    sdpr = report["sdpr"]
+    for key in ("multi", "joint_deltas"):
+        differences(sdpr["scores"], sdpr[key], "agent_joint")
+    for arm, rec in sdpr["author"].items():
+        for k, value in rec["checked"].items():
+            equal(value, sdpr["scores"][arm][k], f"author metric {arm} {k}")
+    filters = read_json(folder / "subsets.json")
+    filtered = read_json(folder / "subset_scores.json")
+    require(filters["script"] == digest(Path("scripts/subset_bridge.py").read_text(encoding="utf8")), "subset code")
+    require(filters["submission"] == digest(signed["studies"]["sdpr"])
+            and filtered["submitted"] == digest(signed) and filtered["spec"] == digest(filters), "subset identity")
+    for name, count in (("clean_novel", 2945), ("one_ref", 776), ("many_refs", 1959)):
+        part = filtered["sets"][name]
+        require(filters["sets"][name]["n"] == part["n"] == count
+                and part["means"].keys() == sdpr["scores"].keys(), f"subset: {name}")
+        differences(part["means"], part["deltas"], "agent")
+    print("bridge: 117 early rankings, 158 including reference methods, 8 partitions")
+    return report
+
+
+def verify_order(bridge):
+    folder = DOCS / "bridge/order"
+    lock, audit, signed, data = [read_json(folder / f"{k}.json") for k in ("lock", "audit", "submitted", "scores")]
+    first = read_json(folder.parent / "forecasts.json")
+    spec = signed["spec"]
+    require(digest(lock) == audit["lock"] == spec["lock"] and audit["cache_hits"] == 100 and audit["requests"] == 0,
+            "presentation replay")
+    require(lock["source"] == first["lock"] and digest(first) == spec["primary"], "presentation sources")
+    for name, expected in (("order_bridge.py", lock["script"]), ("bench_order_bridge.py", spec["code"])):
+        require(digest((Path("scripts") / name).read_text(encoding="utf8")) == expected, name)
+    progress = read_json(folder / "growth.json")
+    require(progress["lock"] == digest(lock) and len(progress["records"]) == 60, "growth records")
+    primary = read_json(folder.parent / "lock.json")
+    for r in progress["records"]:
+        s, d, order = r["study"], r["domain"], r["order"]
+        entry = primary["studies"][s][d] if order == "initial" else lock["studies"][s][d][order]
+        require(r["state"] == entry[r["channel"]]["state"], "growth state")
+    for key, summary in progress["summary"].items():
+        section = [r for r in progress["records"] if r["channel"]+"_"+r["domain"] == key]
+        changed = [x for r in section for x in r["changes"]]
+        require(len(section) == 15 and len(changed) == summary["n_changes"]
+                and sum(x["next"][0] > 0 for x in changed) == summary["n_wins"]
+                and sum(x["next"][0] == 0 for x in changed) == summary["n_ties"], "growth totals")
+        for field in ("versus_first", "versus_keep", "versus_past_grid", "decision", "next"):
+            rows = section if field.startswith("versus") else changed
+            require([sum(r[field][j] for r in rows) for j in range(2)] == summary[field], "growth arithmetic")
+    require(digest(spec) == signed["policy"] and digest(signed) == data["submitted"], "presentation submission")
+    folds = bridge["hba"]["runs"]
+    require(folds.keys() == data["studies"].keys() == signed["rankings"].keys(), "presentation folds")
+    for s, record in data["studies"].items():
+        names = signed["rankings"][s]
+        check_scores(record, names)
+        require(record["targets"] == folds[s]["targets"], "presentation targets")
+        for arm in ("initial_agent", "initial_hidden", "keep", "grid", "pilot", "partition"):
+            old = arm.removeprefix("initial_")
+            require(names[arm] == first["rankings"][s][old] and record["scores"][arm] == folds[s]["scores"][old],
+                    f"presentation control {arm}")
+    for arm, metrics in data["scores"].items():
+        for k, value in metrics.items():
+            equal(value, fmean(t["scores"][arm][k] for t in data["studies"].values()), f"presentation mean {arm}")
+    for key in ("p5", "p20", "tail5"):
+        def value(arm, k=key):
+            return data["scores"][arm][k]
+        for cond in ("initial", "reverse", "shuffle", "average"):
+            equal(data["effects"][cond][key]["delta"], value(cond+"_agent")-value(cond+"_hidden"), cond)
+        for arm in ("initial_agent", "keep", "grid", "pilot", "partition"):
+            equal(data["effects"]["average_vs_"+arm][key]["delta"], value("average_agent")-value(arm), arm)
+        equal(data["effects"]["display_mean"][key]["delta"],
+              fmean(data["effects"][k][key]["delta"] for k in ("initial", "reverse", "shuffle")), "display mean")
+    print("order: 60 rankings including shared controls, 5 partitions")
+    return data
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -111,6 +240,8 @@ def verify():
     for arm, check in sdpr["author"].items():
         for key, value in check["checked"].items():
             equal(value, sdpr["scores"][arm][key], f"author function: {arm} {key}")
+    reports["bridge"] = verify_bridge(reports["procedure"])
+    reports["order"] = verify_order(reports["bridge"])
     return reports
 
 
@@ -126,4 +257,14 @@ if __name__ == "__main__":
     print("No-keyword transfer / row P@5")
     for arm in ("original_agent", "pooled_agent", "pooled_grid", "reader"):
         print(f"{arm:26} {100*result['portability']['scores'][arm]['p5']:10.3f}%")
+    print("Extended histories / SDPR          P@5        P@20      multi P@5   multi P@20")
+    for arm in ("SDPR", "DeepSeek", "RAG_plus", "LR_plus", "keep", "agent", "agent_joint", "grid_joint"):
+        metrics = result["bridge"]["sdpr"]["scores"][arm]
+        print(f"{arm:26}", *(f"{100*metrics[k]:10.3f}%" for k in ("p5", "p20", "sdpr_p5", "sdpr_p20")))
+    print("Conditional transfer / mean row P@5")
+    for arm in ("keep", "LR_plus", "agent", "grid", "partition", "hidden", "pilot"):
+        print(f"{arm:26} {100*result['bridge']['hba']['scores'][arm]['p5']['mean']:10.3f}%")
+    for cond in ("initial", "reverse", "shuffle", "average"):
+        print(f"{cond:26}", *(f"{100*result['order']['scores'][cond+'_'+arm]['p5']:10.3f}%"
+                              for arm in ("agent", "hidden")))
     print("Summary checks passed. This does not rescore raw cases.")
