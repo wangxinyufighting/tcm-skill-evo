@@ -2,6 +2,8 @@
 
 ## 从病例学习技能的研究记录
 
+**[病例成败反馈能否改善新患者的预测](docs/case_skills/outpatient/README.md)**　997 名独立测试患者、2,764 次就诊，反馈组的逐行 P@5 为 **49.37%**，隐藏反馈组为 49.31%，固定误差校正为 49.91%，MLP 为 49.98%。净多命中的 9 项中，8 项来自输入与训练重合的记录。主比较未通过。[评分前协议](docs/case_skills/outpatient/protocol.md) · [配对区间和频次分解](docs/case_skills/outpatient/patients.png) · [复算](docs/case_skills/outpatient/reproduce.md)
+
 **[同症状正反例能否教会智能体区分病例](docs/case_skills/conditional/README.md)**　免费 DeepSeek 学到的原文鉴别规则在五份 PTM 划分上的逐行 P@5 为 **38.7614%**。前五比提案隐藏反馈多命中 64 项，比固定搜索多 96 项，比保留原判少 12 项。训练中六次决定在验收时合计多命中 74 项，后两窗却少 22 项。[验收与迁移](docs/case_skills/conditional/transfer.png) · [同标签重新分配核查](docs/case_skills/conditional/exchanges.json) · [复算](docs/case_skills/conditional/reproduce.md)
 
 **[相同症状 ID 下，原文能区分哪些病例](docs/case_skills/renewal/specificity.md)**　五份 PTM 划分的逐行 P@5 为 **38.773%**。在相同症状组内随机交换排名，期望降至 27.395%。相对扩充逻辑回归的 2.093 个百分点优势里，0.943 个百分点来自病例匹配收益之差。SDPR 同行上完整系统为 40.232%，扩充病例 RAG 为 35.283%。[分组图](docs/case_skills/renewal/specificity.png) · [HBA-Net 发布文件核查](docs/case_skills/renewal/hba_release.json)

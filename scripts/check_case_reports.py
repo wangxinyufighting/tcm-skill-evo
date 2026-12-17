@@ -1206,6 +1206,84 @@ def verify_renewal(parent):
     return data
 
 
+def verify_outpatient():
+    folder = DOCS / "outpatient"
+    pilot, evidence, messages, book, signed, result, audit = [
+        read_json(folder / (name+".json"))
+        for name in ("pilot", "evidence", "answers", "lock", "submitted", "scores", "diagnosis")]
+    check_sources(signed)
+    require(signed["audit"] == pilot["audit"] and signed["lock"] == digest(book)
+            and book["messages"] == digest(messages) and book["evidence"] == digest(evidence)
+            and evidence["pilot"] == digest(pilot) and result["submitted"] == digest(signed)
+            and digest(result) == audit["scores"], "independent cohort chain")
+    require(book["bootstrap"] == {"cluster": "patient", "seed": 42, "samples": 10000}
+            and book["shown"]["proposals"][0] == book["hidden"]["proposals"][0], "paired proposal")
+    windows = evidence["windows"]
+    require(len(windows) == 8 and sum(w["n"] for w in windows)+pilot["history"]["n"] == 21484,
+            "partition size")
+    for name, trial in book["policy"]["probes"].items():
+        for cut, stat in ((0, "net"), (2, "wide")):
+            hits = [w["hits"][name][cut]-w["hits"]["context"][cut] for w in windows]
+            require(sum(hits) == trial[stat] and (cut or hits == trial["windows"]), "reader totals")
+    for mode in ("shown", "hidden"):
+        history = book[mode]
+        require(len(history["trail"]) == len(history["proposals"]) == 4, "wrong round count")
+        active = "context"
+        for i, decision in enumerate(history["trail"], 1):
+            trials = decision["trials"]
+            keys = ["context", *(key for batch in history["proposals"][:i] for key in batch)]
+            require(set(keys) == set(trials), "candidate eligibility")
+            for key, trial in trials.items():
+                counts = trial["windows"]
+                expected = 2*i if key == "context" else 2*(i-int(key[1]))
+                require(len(counts) == expected and sum(counts) == trial["net"], "prospective window count")
+                ok = sum(counts) > 0 and trial["wide"] >= 0 and 2*sum(v >= 0 for v in counts) >= len(counts)
+                estimate = (sum(counts)-.5*math.sqrt(trial["variation"]))/(len(counts)+2) if ok else 0.
+                equal(estimate, trial["score"], "training criterion")
+            require(decision["selected"] == max(keys, key=lambda name: trials[name]["score"]),
+                    "proposal selection")
+            require(history["deployed"][2*i-2:2*i] == trials[active]["windows"][-2:], "delayed use")
+            active = decision["selected"]
+    require(set(result["splits"]) == set(signed["splits"]) == {"test", "val"}, "paired splits")
+    for name, part in result["splits"].items():
+        arm = signed["splits"][name]
+        n = part["n"]
+        values = part["scores"]
+        require([n, part["patients"]] == signed["audit"]["n"][name] and n == arm["n"]
+                and set(values) == set(arm["rankings"]) | set(arm["public"]), "cohort mismatch")
+        require(set(arm["public"]) == ({"B1", "B2", "B3", "B4", "R0"} if name == "test" else set()),
+                "publisher sets")
+        for key, scores in values.items():
+            published = key in arm["public"]
+            require(set(scores) == ({"15"} if published else {"5", "10", "15", "20"}), "invalid cutoffs")
+            for cut, cell in scores.items():
+                equal(cell["p"], cell["hits"]/(int(cut)*n), "precision")
+                equal(cell["micro_f"], 2*cell["hits"]/(int(cut)*n+part["positives"]), "micro F1")
+                require(all(0 <= cell[k] <= 1 for k in ("r", "p", "f", "micro_f")), "invalid metric")
+            for k, metric, stat in (("5", "p", "paired_P5"), ("15", "f", "paired_F15")):
+                if key == "agent" or k not in scores:
+                    continue
+                row = part[stat][key]
+                equal(values["agent"][k][metric]-scores[k][metric], row["delta"], "paired effect")
+                require(-1 <= row["ci"][0] <= row["ci"][1] <= 1 and row["wins"]+row["losses"] <= n,
+                        "invalid interval or counts")
+        diag = audit["splits"][name]
+        require(sum(diag["targets"].values()) == part["positives"], "training-frequency totals")
+        for key, row in diag["arms"].items():
+            total = row["hits"]
+            require(total == values[key]["5"]["hits"] == sum(v["hits"] for v in row["bands"].values())
+                    and sum(v["slots"] for v in row["bands"].values()) == 5*n, "exposure")
+            for names in (("overlap", "novel"), ("once", "two_three", "four_plus"), ("short", "long")):
+                require(sum(row["groups"][k] for k in names) == total
+                        and sum(diag["groups"][k] for k in names) == n, "partition totals")
+            if key != "agent":
+                require(row["added"]-row["lost"] == values["agent"]["5"]["hits"]-total,
+                        "counting substitutions")
+                equal(row["equal_patient_delta"], part["patient_P5"]["agent"]-part["patient_P5"][key],
+                      "patient macro delta")
+    return result
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -1283,6 +1361,7 @@ def verify():
     reports["disagreement"] = verify_disagreement(reports["register"])
     reports["renewal"] = verify_renewal(reports["disagreement"])
     reports["conditional"] = verify_conditional(reports["renewal"])
+    reports["outpatient"] = verify_outpatient()
     return reports
 
 
@@ -1345,4 +1424,8 @@ if __name__ == "__main__":
         hit = stats["changes"][arm]["net"]
         metrics = stats["assignment"]["arms"][arm]
         print(f"{arm:26} {100*metrics['matched']:10.4f}% {hit:+6d} {100*metrics['specific']:10.4f}")
+    print("Independent outpatient cohorts / visit P@5 and paired effect vs feedback withheld")
+    for split, cohort in result["outpatient"]["splits"].items():
+        item = cohort["paired_P5"]["hidden"]
+        print(split, *(f"{100*v:.4f}%" for v in (cohort["scores"]["agent"]["5"]["p"], item["delta"], *item["ci"])))
     print("Summary checks passed. This does not rescore raw cases.")

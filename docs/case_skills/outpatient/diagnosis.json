@@ -1,0 +1,819 @@
+{
+  "scores": "07244e8c4923da54ff1eed7bbf1d387f7b79fcaaf3f8401b1953960b42f65def",
+  "splits": {
+    "test": {
+      "arms": {
+        "agent": {
+          "bands": {
+            "first20": {
+              "hits": 5579,
+              "slots": 11357
+            },
+            "next80": {
+              "hits": 1108,
+              "slots": 2230
+            },
+            "rest": {
+              "hits": 136,
+              "slots": 233
+            }
+          },
+          "groups": {
+            "four_plus": 3795,
+            "long": 4414,
+            "novel": 6576,
+            "once": 1469,
+            "overlap": 247,
+            "short": 2409,
+            "two_three": 1559
+          },
+          "hits": 6823
+        },
+        "context": {
+          "added": 1204,
+          "bands": {
+            "first20": {
+              "hits": 5518,
+              "slots": 11527
+            },
+            "next80": {
+              "hits": 1009,
+              "slots": 2078
+            },
+            "rest": {
+              "hits": 118,
+              "slots": 215
+            }
+          },
+          "changed_slots": 2939,
+          "different_rows": 1942,
+          "equal_patient_delta": 0.009843678018719989,
+          "groups": {
+            "four_plus": 3645,
+            "long": 4286,
+            "novel": 6411,
+            "once": 1448,
+            "overlap": 234,
+            "short": 2359,
+            "two_three": 1552
+          },
+          "hits": 6645,
+          "lost": 1026,
+          "patient_losses": 187,
+          "patient_wins": 230
+        },
+        "error_history": {
+          "added": 1077,
+          "bands": {
+            "first20": {
+              "hits": 5442,
+              "slots": 10801
+            },
+            "next80": {
+              "hits": 1293,
+              "slots": 2716
+            },
+            "rest": {
+              "hits": 162,
+              "slots": 303
+            }
+          },
+          "changed_slots": 2903,
+          "different_rows": 2041,
+          "equal_patient_delta": -0.011473660336899477,
+          "groups": {
+            "four_plus": 3784,
+            "long": 4491,
+            "novel": 6660,
+            "once": 1521,
+            "overlap": 237,
+            "short": 2406,
+            "two_three": 1592
+          },
+          "hits": 6897,
+          "lost": 1151,
+          "patient_losses": 240,
+          "patient_wins": 203
+        },
+        "hidden": {
+          "added": 792,
+          "bands": {
+            "first20": {
+              "hits": 5320,
+              "slots": 10668
+            },
+            "next80": {
+              "hits": 1331,
+              "slots": 2829
+            },
+            "rest": {
+              "hits": 163,
+              "slots": 323
+            }
+          },
+          "changed_slots": 1942,
+          "different_rows": 1491,
+          "equal_patient_delta": -0.004206459228072102,
+          "groups": {
+            "four_plus": 3762,
+            "long": 4450,
+            "novel": 6575,
+            "once": 1496,
+            "overlap": 239,
+            "short": 2364,
+            "two_three": 1556
+          },
+          "hits": 6814,
+          "lost": 783,
+          "patient_losses": 177,
+          "patient_wins": 163
+        },
+        "history": {
+          "added": 285,
+          "bands": {
+            "first20": {
+              "hits": 5554,
+              "slots": 11360
+            },
+            "next80": {
+              "hits": 1073,
+              "slots": 2221
+            },
+            "rest": {
+              "hits": 133,
+              "slots": 239
+            }
+          },
+          "changed_slots": 690,
+          "different_rows": 543,
+          "equal_patient_delta": 0.006087089606482371,
+          "groups": {
+            "four_plus": 3776,
+            "long": 4414,
+            "novel": 6515,
+            "once": 1459,
+            "overlap": 245,
+            "short": 2346,
+            "two_three": 1525
+          },
+          "hits": 6760,
+          "lost": 222,
+          "patient_losses": 41,
+          "patient_wins": 76
+        },
+        "logistic": {
+          "added": 2494,
+          "bands": {
+            "first20": {
+              "hits": 4321,
+              "slots": 8292
+            },
+            "next80": {
+              "hits": 2018,
+              "slots": 4750
+            },
+            "rest": {
+              "hits": 332,
+              "slots": 778
+            }
+          },
+          "changed_slots": 6359,
+          "different_rows": 2678,
+          "equal_patient_delta": -0.0021073966216919892,
+          "groups": {
+            "four_plus": 3626,
+            "long": 4353,
+            "novel": 6435,
+            "once": 1505,
+            "overlap": 236,
+            "short": 2318,
+            "two_three": 1540
+          },
+          "hits": 6671,
+          "lost": 2342,
+          "patient_losses": 301,
+          "patient_wins": 302
+        },
+        "mlp16": {
+          "added": 1967,
+          "bands": {
+            "first20": {
+              "hits": 4866,
+              "slots": 9529
+            },
+            "next80": {
+              "hits": 1757,
+              "slots": 3816
+            },
+            "rest": {
+              "hits": 284,
+              "slots": 475
+            }
+          },
+          "changed_slots": 5149,
+          "different_rows": 2565,
+          "equal_patient_delta": -0.010207642718440017,
+          "groups": {
+            "four_plus": 3819,
+            "long": 4447,
+            "novel": 6670,
+            "once": 1493,
+            "overlap": 237,
+            "short": 2460,
+            "two_three": 1595
+          },
+          "hits": 6907,
+          "lost": 2051,
+          "patient_losses": 301,
+          "patient_wins": 268
+        },
+        "mlp8": {
+          "added": 1681,
+          "bands": {
+            "first20": {
+              "hits": 5111,
+              "slots": 10192
+            },
+            "next80": {
+              "hits": 1513,
+              "slots": 3274
+            },
+            "rest": {
+              "hits": 220,
+              "slots": 354
+            }
+          },
+          "changed_slots": 4472,
+          "different_rows": 2496,
+          "equal_patient_delta": -0.006500208773257005,
+          "groups": {
+            "four_plus": 3758,
+            "long": 4443,
+            "novel": 6621,
+            "once": 1482,
+            "overlap": 223,
+            "short": 2401,
+            "two_three": 1604
+          },
+          "hits": 6844,
+          "lost": 1702,
+          "patient_losses": 286,
+          "patient_wins": 263
+        },
+        "nearest": {
+          "added": 2001,
+          "bands": {
+            "first20": {
+              "hits": 4708,
+              "slots": 9616
+            },
+            "next80": {
+              "hits": 1548,
+              "slots": 3732
+            },
+            "rest": {
+              "hits": 184,
+              "slots": 472
+            }
+          },
+          "changed_slots": 4886,
+          "different_rows": 2412,
+          "equal_patient_delta": 0.0123376804525691,
+          "groups": {
+            "four_plus": 3464,
+            "long": 4111,
+            "novel": 6204,
+            "once": 1469,
+            "overlap": 236,
+            "short": 2329,
+            "two_three": 1507
+          },
+          "hits": 6440,
+          "lost": 1618,
+          "patient_losses": 239,
+          "patient_wins": 303
+        },
+        "no_balance": {
+          "added": 116,
+          "bands": {
+            "first20": {
+              "hits": 5616,
+              "slots": 11415
+            },
+            "next80": {
+              "hits": 1082,
+              "slots": 2167
+            },
+            "rest": {
+              "hits": 134,
+              "slots": 238
+            }
+          },
+          "changed_slots": 329,
+          "different_rows": 306,
+          "equal_patient_delta": 0.001497442012199754,
+          "groups": {
+            "four_plus": 3809,
+            "long": 4414,
+            "novel": 6586,
+            "once": 1462,
+            "overlap": 246,
+            "short": 2418,
+            "two_three": 1561
+          },
+          "hits": 6832,
+          "lost": 125,
+          "patient_losses": 35,
+          "patient_wins": 36
+        },
+        "ptm_cross": {
+          "added": 872,
+          "bands": {
+            "first20": {
+              "hits": 5489,
+              "slots": 11238
+            },
+            "next80": {
+              "hits": 1108,
+              "slots": 2262
+            },
+            "rest": {
+              "hits": 159,
+              "slots": 320
+            }
+          },
+          "changed_slots": 2392,
+          "different_rows": 1629,
+          "equal_patient_delta": -0.0016637110742253696,
+          "groups": {
+            "four_plus": 3699,
+            "long": 4386,
+            "novel": 6511,
+            "once": 1485,
+            "overlap": 245,
+            "short": 2370,
+            "two_three": 1572
+          },
+          "hits": 6756,
+          "lost": 805,
+          "patient_losses": 172,
+          "patient_wins": 199
+        },
+        "ptm_route": {
+          "added": 872,
+          "bands": {
+            "first20": {
+              "hits": 5489,
+              "slots": 11238
+            },
+            "next80": {
+              "hits": 1108,
+              "slots": 2262
+            },
+            "rest": {
+              "hits": 159,
+              "slots": 320
+            }
+          },
+          "changed_slots": 2392,
+          "different_rows": 1629,
+          "equal_patient_delta": -0.0016637110742253696,
+          "groups": {
+            "four_plus": 3699,
+            "long": 4386,
+            "novel": 6511,
+            "once": 1485,
+            "overlap": 245,
+            "short": 2370,
+            "two_three": 1572
+          },
+          "hits": 6756,
+          "lost": 805,
+          "patient_losses": 172,
+          "patient_wins": 199
+        }
+      },
+      "groups": {
+        "four_plus": 1630,
+        "long": 1784,
+        "novel": 2692,
+        "once": 561,
+        "overlap": 72,
+        "short": 980,
+        "two_three": 573
+      },
+      "targets": {
+        "first20": 13273,
+        "next80": 18495,
+        "rest": 9117
+      }
+    },
+    "val": {
+      "arms": {
+        "agent": {
+          "bands": {
+            "first20": {
+              "hits": 5617,
+              "slots": 10856
+            },
+            "next80": {
+              "hits": 1134,
+              "slots": 2284
+            },
+            "rest": {
+              "hits": 131,
+              "slots": 235
+            }
+          },
+          "groups": {
+            "four_plus": 3740,
+            "long": 4240,
+            "novel": 6633,
+            "once": 1449,
+            "overlap": 249,
+            "short": 2642,
+            "two_three": 1693
+          },
+          "hits": 6882
+        },
+        "context": {
+          "added": 1264,
+          "bands": {
+            "first20": {
+              "hits": 5443,
+              "slots": 11058
+            },
+            "next80": {
+              "hits": 966,
+              "slots": 2078
+            },
+            "rest": {
+              "hits": 145,
+              "slots": 239
+            }
+          },
+          "changed_slots": 2893,
+          "different_rows": 1826,
+          "equal_patient_delta": 0.020907022312573346,
+          "groups": {
+            "four_plus": 3533,
+            "long": 4010,
+            "novel": 6316,
+            "once": 1393,
+            "overlap": 238,
+            "short": 2544,
+            "two_three": 1628
+          },
+          "hits": 6554,
+          "lost": 936,
+          "patient_losses": 153,
+          "patient_wins": 254
+        },
+        "error_history": {
+          "added": 1154,
+          "bands": {
+            "first20": {
+              "hits": 5332,
+              "slots": 10233
+            },
+            "next80": {
+              "hits": 1337,
+              "slots": 2828
+            },
+            "rest": {
+              "hits": 166,
+              "slots": 314
+            }
+          },
+          "changed_slots": 2927,
+          "different_rows": 1961,
+          "equal_patient_delta": 0.0005457903871529304,
+          "groups": {
+            "four_plus": 3674,
+            "long": 4208,
+            "novel": 6597,
+            "once": 1435,
+            "overlap": 238,
+            "short": 2627,
+            "two_three": 1726
+          },
+          "hits": 6835,
+          "lost": 1107,
+          "patient_losses": 212,
+          "patient_wins": 219
+        },
+        "hidden": {
+          "added": 858,
+          "bands": {
+            "first20": {
+              "hits": 5294,
+              "slots": 10079
+            },
+            "next80": {
+              "hits": 1492,
+              "slots": 2969
+            },
+            "rest": {
+              "hits": 164,
+              "slots": 327
+            }
+          },
+          "changed_slots": 2067,
+          "different_rows": 1601,
+          "equal_patient_delta": -0.0015351481018250645,
+          "groups": {
+            "four_plus": 3797,
+            "long": 4322,
+            "novel": 6704,
+            "once": 1446,
+            "overlap": 246,
+            "short": 2628,
+            "two_three": 1707
+          },
+          "hits": 6950,
+          "lost": 926,
+          "patient_losses": 182,
+          "patient_wins": 169
+        },
+        "history": {
+          "added": 277,
+          "bands": {
+            "first20": {
+              "hits": 5581,
+              "slots": 10834
+            },
+            "next80": {
+              "hits": 1149,
+              "slots": 2309
+            },
+            "rest": {
+              "hits": 128,
+              "slots": 232
+            }
+          },
+          "changed_slots": 652,
+          "different_rows": 546,
+          "equal_patient_delta": 0.005209215273186327,
+          "groups": {
+            "four_plus": 3750,
+            "long": 4240,
+            "novel": 6608,
+            "once": 1428,
+            "overlap": 250,
+            "short": 2618,
+            "two_three": 1680
+          },
+          "hits": 6858,
+          "lost": 253,
+          "patient_losses": 53,
+          "patient_wins": 70
+        },
+        "logistic": {
+          "added": 2490,
+          "bands": {
+            "first20": {
+              "hits": 4556,
+              "slots": 8248
+            },
+            "next80": {
+              "hits": 2123,
+              "slots": 4489
+            },
+            "rest": {
+              "hits": 317,
+              "slots": 638
+            }
+          },
+          "changed_slots": 6226,
+          "different_rows": 2572,
+          "equal_patient_delta": -0.0113826908887209,
+          "groups": {
+            "four_plus": 3796,
+            "long": 4342,
+            "novel": 6741,
+            "once": 1486,
+            "overlap": 255,
+            "short": 2654,
+            "two_three": 1714
+          },
+          "hits": 6996,
+          "lost": 2604,
+          "patient_losses": 320,
+          "patient_wins": 294
+        },
+        "mlp16": {
+          "added": 1989,
+          "bands": {
+            "first20": {
+              "hits": 4942,
+              "slots": 9155
+            },
+            "next80": {
+              "hits": 1905,
+              "slots": 3765
+            },
+            "rest": {
+              "hits": 269,
+              "slots": 455
+            }
+          },
+          "changed_slots": 5077,
+          "different_rows": 2494,
+          "equal_patient_delta": -0.024032588274105163,
+          "groups": {
+            "four_plus": 3835,
+            "long": 4420,
+            "novel": 6863,
+            "once": 1525,
+            "overlap": 253,
+            "short": 2696,
+            "two_three": 1756
+          },
+          "hits": 7116,
+          "lost": 2223,
+          "patient_losses": 331,
+          "patient_wins": 235
+        },
+        "mlp8": {
+          "added": 1720,
+          "bands": {
+            "first20": {
+              "hits": 5269,
+              "slots": 9936
+            },
+            "next80": {
+              "hits": 1629,
+              "slots": 3142
+            },
+            "rest": {
+              "hits": 186,
+              "slots": 297
+            }
+          },
+          "changed_slots": 4482,
+          "different_rows": 2433,
+          "equal_patient_delta": -0.01483857520024604,
+          "groups": {
+            "four_plus": 3875,
+            "long": 4420,
+            "novel": 6849,
+            "once": 1486,
+            "overlap": 235,
+            "short": 2664,
+            "two_three": 1723
+          },
+          "hits": 7084,
+          "lost": 1922,
+          "patient_losses": 300,
+          "patient_wins": 228
+        },
+        "nearest": {
+          "added": 2048,
+          "bands": {
+            "first20": {
+              "hits": 4619,
+              "slots": 9156
+            },
+            "next80": {
+              "hits": 1616,
+              "slots": 3759
+            },
+            "rest": {
+              "hits": 217,
+              "slots": 460
+            }
+          },
+          "changed_slots": 4680,
+          "different_rows": 2374,
+          "equal_patient_delta": 0.023027382309761313,
+          "groups": {
+            "four_plus": 3437,
+            "long": 3916,
+            "novel": 6205,
+            "once": 1408,
+            "overlap": 247,
+            "short": 2536,
+            "two_three": 1607
+          },
+          "hits": 6452,
+          "lost": 1618,
+          "patient_losses": 220,
+          "patient_wins": 307
+        },
+        "no_balance": {
+          "added": 163,
+          "bands": {
+            "first20": {
+              "hits": 5632,
+              "slots": 10927
+            },
+            "next80": {
+              "hits": 1109,
+              "slots": 2215
+            },
+            "rest": {
+              "hits": 135,
+              "slots": 233
+            }
+          },
+          "changed_slots": 368,
+          "different_rows": 334,
+          "equal_patient_delta": 0.0027498123471956888,
+          "groups": {
+            "four_plus": 3756,
+            "long": 4240,
+            "novel": 6626,
+            "once": 1438,
+            "overlap": 250,
+            "short": 2636,
+            "two_three": 1682
+          },
+          "hits": 6876,
+          "lost": 157,
+          "patient_losses": 28,
+          "patient_wins": 35
+        },
+        "ptm_cross": {
+          "added": 936,
+          "bands": {
+            "first20": {
+              "hits": 5508,
+              "slots": 10701
+            },
+            "next80": {
+              "hits": 1207,
+              "slots": 2406
+            },
+            "rest": {
+              "hits": 151,
+              "slots": 268
+            }
+          },
+          "changed_slots": 2335,
+          "different_rows": 1632,
+          "equal_patient_delta": 0.005730990193331743,
+          "groups": {
+            "four_plus": 3777,
+            "long": 4242,
+            "novel": 6623,
+            "once": 1432,
+            "overlap": 243,
+            "short": 2624,
+            "two_three": 1657
+          },
+          "hits": 6866,
+          "lost": 920,
+          "patient_losses": 165,
+          "patient_wins": 189
+        },
+        "ptm_route": {
+          "added": 940,
+          "bands": {
+            "first20": {
+              "hits": 5504,
+              "slots": 10701
+            },
+            "next80": {
+              "hits": 1207,
+              "slots": 2406
+            },
+            "rest": {
+              "hits": 151,
+              "slots": 268
+            }
+          },
+          "changed_slots": 2335,
+          "different_rows": 1632,
+          "equal_patient_delta": 0.005931793406183149,
+          "groups": {
+            "four_plus": 3773,
+            "long": 4242,
+            "novel": 6619,
+            "once": 1432,
+            "overlap": 243,
+            "short": 2620,
+            "two_three": 1657
+          },
+          "hits": 6862,
+          "lost": 920,
+          "patient_losses": 164,
+          "patient_wins": 190
+        }
+      },
+      "groups": {
+        "four_plus": 1519,
+        "long": 1602,
+        "novel": 2605,
+        "once": 543,
+        "overlap": 70,
+        "short": 1073,
+        "two_three": 613
+      },
+      "targets": {
+        "first20": 13346,
+        "next80": 18287,
+        "rest": 8156
+      }
+    }
+  }
+}
