@@ -1,0 +1,157 @@
+{
+  "citations": {
+    "claims": {
+      "any_D": 15,
+      "available": 14,
+      "known_only_not_none": 13,
+      "not_none": 14,
+      "unavailable": 1
+    },
+    "mentions": {
+      "D01": 4,
+      "D02": 3,
+      "D06": 1,
+      "D07": 3,
+      "D08": 1,
+      "D09": 3,
+      "D11": 3,
+      "D13": 5
+    }
+  },
+  "cited_tokens": {
+    "1": 195,
+    "2": 44,
+    "3": 2
+  },
+  "comparisons": {
+    "all": {
+      "both": 229,
+      "changed_sets": 227,
+      "joint": {
+        "difference": -0.048034934497816595,
+        "loss": 22,
+        "win": 11
+      },
+      "law_exact": {
+        "difference": -0.017467248908296942,
+        "loss": 22,
+        "win": 18
+      },
+      "n": 247,
+      "rx_f1": {
+        "difference": 0.008120242407468146,
+        "loss": 93,
+        "win": 97
+      },
+      "sy_exact": {
+        "difference": -0.07423580786026202,
+        "loss": 26,
+        "win": 9
+      }
+    },
+    "below_two": {
+      "both": 188,
+      "changed_sets": 186,
+      "joint": {
+        "difference": -0.0425531914893617,
+        "loss": 17,
+        "win": 9
+      },
+      "law_exact": {
+        "difference": -0.010638297872340425,
+        "loss": 17,
+        "win": 15
+      },
+      "n": 203,
+      "rx_f1": {
+        "difference": 0.015034739797318297,
+        "loss": 72,
+        "win": 82
+      },
+      "sy_exact": {
+        "difference": -0.07446808510638298,
+        "loss": 19,
+        "win": 5
+      }
+    },
+    "not_none": {
+      "both": 13,
+      "changed_sets": 13,
+      "joint": {
+        "difference": -0.07692307692307693,
+        "loss": 1,
+        "win": 0
+      },
+      "law_exact": {
+        "difference": -0.07692307692307693,
+        "loss": 1,
+        "win": 0
+      },
+      "n": 14,
+      "rx_f1": {
+        "difference": 0.0026880383691529224,
+        "loss": 5,
+        "win": 5
+      },
+      "sy_exact": {
+        "difference": -0.07692307692307693,
+        "loss": 1,
+        "win": 0
+      }
+    },
+    "two": {
+      "both": 41,
+      "changed_sets": 41,
+      "joint": {
+        "difference": -0.07317073170731707,
+        "loss": 5,
+        "win": 2
+      },
+      "law_exact": {
+        "difference": -0.04878048780487805,
+        "loss": 5,
+        "win": 3
+      },
+      "n": 44,
+      "rx_f1": {
+        "difference": -0.02291067270795692,
+        "loss": 21,
+        "win": 15
+      },
+      "sy_exact": {
+        "difference": -0.07317073170731707,
+        "loss": 7,
+        "win": 4
+      }
+    }
+  },
+  "median_terms": 8,
+  "n": 247,
+  "origins": {
+    "R001": 1,
+    "R002": 1,
+    "R008": 3,
+    "R009": 1,
+    "R052": 1,
+    "R082": 1,
+    "R106": 1,
+    "R120": 1,
+    "R121": 1,
+    "R123": 1,
+    "R125": 1,
+    "R140": 1
+  },
+  "pulse": 79,
+  "receipt": "496e447c8ac70a549d25b6dc0aa30045af4af3f5943c4e0d497366907c4e9af4",
+  "source_terms": {
+    "1": 239,
+    "2": 156,
+    "3": 58
+  },
+  "tongue": 49,
+  "training_terms": {
+    "1": 246,
+    "2": 234,
+    "3": 165
+  }
+}

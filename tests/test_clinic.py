@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"src"), str(ROOT/"scripts")]
 from audit_clinic import citations, coverage
 from check_clinic import aggregate, metrics
+from clinic_errors import change as concept_change
 from report_clinic import save_table
 
 from tcm_evo.apprentice import cases
@@ -214,6 +215,14 @@ def test_indexed_citation_from_own_case_only():
     for part in ({"据": ["S3"], "方": "F1"}, {"据": ["S1"], "方": "F2"}, {"据": ["S1", "S1"], "方": "F1"}):
         with pytest.raises(ValueError):
             indexed.verified({**d, "甲": part}, problem)
+
+
+def test_extra_concept_alone_can_break_a_correct_joint_answer():
+    right = {"sy_n": 1, "sy_ref": 1, "sy_hit": 1, "law_n": 2, "law_ref": 2, "law_hit": 2}
+    extra = {**right, "law_n": 3}
+    missed = {**right, "sy_hit": 0}
+    assert concept_change([(right, extra), (right, missed), (extra, right)], ("sy", "law")) == {
+        "loss": 2, "only_added": 1, "gain": 1}
 
 
 def test_screen_for_impossible_attributions_and_distinct_cues():
