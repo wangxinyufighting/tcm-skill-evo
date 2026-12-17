@@ -21,6 +21,45 @@ from tcm_evo.caseskills.reading_stream import schedule
 from tcm_evo.llm.client import JSONResult, LLMTransportError
 
 
+def test_same_id_shuffle_exact_expectation_and_two_finite_sample_limits():
+    from itertools import permutations
+
+    from case_specificity import allocation, analyze
+
+    from tcm_evo.caseskills.benchmark import Record
+
+    vocab = tuple("abcdefghij")
+    rows = [Record(str(i), "test", ("shared",), gt, vocab, text)
+            for i, (gt, text) in enumerate([("0 1 2 3 4", "first"), ("5 6 7 8 9", "second"),
+                                            ("0 1 2 3 4", "first")])]
+    blind = [replace(row, target="") for row in rows]
+    pred = {row.key: list(vocab[5:] if i == 1 else vocab[:5]) for i, row in enumerate(blind)}
+    controls = allocation(blind, pred, [True, False, False])
+    assert controls["novel"][0]["ix"] == [1, 2]
+    block = controls["2-9"][0]
+    values = analyze(block, rows, 5)
+    assert values.sum(0) == pytest.approx([15, 25/3, 10, 15])
+    exact = [[len(set(p) & set(row.herbs)) for p, row in zip(ranks, rows, strict=True)]
+             for ranks in permutations(block["rankings"])]
+    np.testing.assert_allclose(values[:, 1], np.mean(exact, axis=0))
+    with pytest.raises(ValueError, match="unblinded"):
+        allocation(rows, pred, [False]*3)
+
+
+def test_crossover_preserves_positions_and_imports_only_within_group_order():
+    from allocation_renewal import cross
+
+    head = np.array([True, True, False, False, False])
+    before = np.array([[0, 2, 1, 3, 4], [4, 1, 3, 0, 2]])
+    after = np.array([[3, 4, 1, 0, 2], [0, 1, 2, 3, 4]])
+    assert cross(before, after, head).tolist() == [[1, 3, 0, 4, 2], [2, 0, 3, 1, 4]]
+    assert cross(after, before, head).tolist() == [[2, 3, 0, 1, 4], [1, 0, 4, 3, 2]]
+    for mask in (np.zeros(5, bool), np.ones(5, bool)):
+        np.testing.assert_array_equal(cross(before, after, mask), after)
+    with pytest.raises(ValueError, match="mismatched"):
+        cross(before[:, :4], after[:, :4], head)
+
+
 class Voice:
     def __init__(self, fail=False):
         self.calls = []

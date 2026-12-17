@@ -926,6 +926,35 @@ def verify_disagreement(parent):
     return report
 
 
+def verify_allocation(folder, signed, pooled):
+    swaps, audit = [read_json(folder / f"{name}.json") for name in ("swaps", "allocation")]
+    check_sources({"code": {"allocation_renewal.py": swaps["code"]}})
+    require(swaps["source"] == digest(signed) and audit["submitted"] == digest(swaps)
+            and swaps["studies"].keys() == audit["runs"].keys() == pooled["runs"].keys()
+            and audit["n"] == pooled["n_exposures"] and audit["groups"] == pooled["n_groups"],
+            "different crossover data")
+    require(set(audit["results"]) == {"agent", "hidden", "restart", "grid", "online", "pilot", "ordinal",
+                                      "permuted", "stale", "refresh"}, "missing crossover")
+    for arm, summary in audit["results"].items():
+        for name, run in audit["runs"].items():
+            orig = pooled["runs"][name]
+            v = run["effects"][arm]
+            moves = run["moves"][arm]
+            require(set(moves) == {"same", "more", "less"} and moves["same"][1] == 0
+                    and moves["more"][1] >= moves["more"][0] >= 0 and -moves["less"][1] >= moves["less"][0] >= 0
+                    and [sum(col) for col in zip(*moves.values(), strict=True)]
+                    == [orig["n"], v["slots"], v["head5"], v["other5"]], "frequency counts")
+            require(v["total"] == orig["changes"][arm]["net"] == v["head5"]+v["other5"]
+                    == v["allocation"]+v["ordering"] and v["allocation"] == v["count_only"]+v["interaction"]/2
+                    and v["ordering"] == v["order_only"]+v["interaction"]/2, "crossover arithmetic")
+        for key, value in summary.items():
+            n = sum(run["effects"][arm][key] for run in audit["runs"].values())
+            require(n == value["net"], "incorrect total")
+            equal(value["delta"], n/(5*audit["n"]), "crossover denominator")
+        equal(summary["head5"]["delta"], pooled["sensitivity"][arm]["head"]-pooled["sensitivity"]["prior"]["head"],
+              "wrong frequent-label gain")
+
+
 def verify_renewal(parent):
     folder = DOCS / "renewal"
     lock, signed, audit, data = [read_json(folder / (k+".json")) for k in ("lock", "submitted", "audit", "scores")]
@@ -1011,7 +1040,8 @@ def verify_renewal(parent):
     for arm, record in sdpr["author"].items():
         for k, x in record["checked"].items():
             equal(x, sdpr["scores"][arm][k], "inconsistent SDPR metrics")
-    print("renewal: 155 rankings, 72 prompts, 192 windows, 2 generations")
+    verify_allocation(folder, signed, pooled)
+    print("renewal: 155 rankings, 72 prompts, 192 windows, 2 generations, 100 crossover rankings")
     return data
 
 
