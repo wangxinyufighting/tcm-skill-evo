@@ -926,6 +926,88 @@ def verify_disagreement(parent):
     return report
 
 
+def verify_differential_choice(track, paired=True):
+    current = "keep"
+    require(len(track) == 3, "missing decisions")
+    for step in track:
+        trials = step["trials"]
+        require(step["prior"] == current and current in trials and trials["keep"] == [0, 0, 0.], "wrong incumbent")
+        scores = {k: (a+b, min(a, b)) for k, (a, b, gain) in trials.items()
+                  if min(a, b) >= 0 and a+b > 0 and (not paired or gain > 0)}
+        current = step["selected"]
+        require((scores.get(current) == max(scores.values()) if scores else current == "keep"), "incorrect admission")
+
+
+def verify_conditional(parent):
+    folder = DOCS / "conditional"
+    lock, audit, signed, data, pilot = [read_json(folder / f"{k}.json") for k in
+                                        ("lock", "audit", "submitted", "scores", "pilot")]
+    check_sources(lock)
+    check_sources(pilot)
+    check_sources({"code": {"bench_conditional.py": signed["code"], "audit_conditional.py": audit["code"]}})
+    require(digest(lock) == audit["lock"] == signed["lock"] and data["submitted"] == digest(signed)
+            and lock["parent"] == parent["submitted"] and lock["pilot"] == digest(pilot)
+            and lock["answers"] == digest(read_json(folder / "answers.json")), "changed paired experiment")
+    for k, (net, _) in lock["studies"]["42"]["probes"].items():
+        require(net == sum(x["hits"][k]-x["hits"]["keep"] for x in pilot["history"]), "different fixed pilot")
+    require(audit["verified"] == {k: [[516, 121]]*8 for k in ("shown", "hidden")}, "probe matrices")
+    before = read_json(DOCS / "renewal/submitted.json")
+    require(lock["studies"].keys() == before["studies"].keys() == signed["studies"].keys()
+            == audit["studies"].keys(), "changed cases")
+    for s, entry in lock["studies"].items():
+        probes = entry["probes"]
+        require(len(probes) == 121 and probes[entry["grid"]][0] == max(x[0] for x in probes.values())
+                and probes[entry["paired_grid"]][0] == max(x[0] for k, x in probes.items()
+                                                         if k == "keep" or x[1] > 0), "unverified grid")
+        verify_differential_choice(entry["online"])
+        for mode in ("shown", "hidden"):
+            study = entry[mode]
+            pairs = audit["studies"][s][mode]["pairs"]
+            require(len(study["deployed"]) == 8 and len(study["offers"]) == len(pairs) == 3
+                    and all(0 <= v <= (0 if mode == "hidden" else 5) for v in pairs), "unexpected feedback")
+            for name in ("choices", "total_only", "matched"):
+                verify_differential_choice(study[name], name != "total_only")
+        receipt = signed["studies"][s]
+        reference = parent["hba"]["runs"][s] if s.isdigit() else parent[s]
+        row = data["hba"]["runs"][s] if s.isdigit() else data[s]
+        require(receipt["plan"] == before["studies"][s]["plan"] and receipt["n"] == row["n"] == reference["n"]
+                and row["targets"] == reference["targets"] and len(receipt["rankings"]) == (19 if s == "sdpr" else 16),
+                "different differential observations")
+        check_scores(row, receipt["rankings"])
+        for k, source in (("prior", "prior"), ("renewal", "agent"), ("old_online", "online")):
+            require(receipt["rankings"][k] == before["studies"][s]["rankings"][source]
+                    and row["scores"][k] == reference["scores"][source], "changed inherited comparator")
+        for k, v in row["changes"].items():
+            require(v["added"]-v["removed"] == v["net"]
+                    == round(5*row["n"]*(row["scores"][k]["p5"]-row["scores"]["prior"]["p5"]))
+                    and row["scores"][k]["p20"] == row["scores"]["prior"]["p20"], "incorrect edit gains")
+    pooled = data["hba"]
+    differences(pooled["scores"], pooled["deltas"], "agent")
+    for arm in pooled["scores"]:
+        for name, metric in pooled["scores"][arm].items():
+            equal(metric["mean"], fmean(v["scores"][arm][name] for v in pooled["runs"].values()), "mean score")
+        for key, value in pooled["changes"][arm].items():
+            equal(value, sum(v["changes"][arm][key] for v in pooled["runs"].values()), "edit count")
+    for s in ("sdpr", "hba"):
+        arms = data[s]["assignment"]["arms"]
+        for k, v in arms.items():
+            value = data[s]["scores"][k]["p5"]
+            equal(v["matched"], value["mean"] if s == "hba" else value, "different symptom assignment")
+            equal(v["matched"]-v["shuffle"], v["specific"], "different paired gain")
+            for metric, effect in v.get("advantage", {}).items():
+                equal(arms["agent"][metric]-v[metric], effect["delta"], "different paired contrast")
+    controls = ("prior", "hidden", "total_only", "grid", "online", "no_local", "pilot", "renewal", "old_online")
+    require(pooled["passed"] == {k: pooled["deltas"][k]["p5"]["ci95"][0] > 0 for k in controls}
+            and pooled["discriminates"] == {k: pooled["assignment"]["arms"][k]["advantage"]["specific"]["ci95"][0] > 0
+                                            for k in controls}, "incorrect success claim")
+    differences(data["sdpr"]["scores"], data["sdpr"]["multi"], "agent_joint")
+    for arm, record in data["sdpr"]["author"].items():
+        for k, x in record["checked"].items():
+            equal(x, data["sdpr"]["scores"][arm][k], "different author metric")
+    print("differential reading: 131 submissions, 121 matched probes, 48 prompts")
+    return data
+
+
 def verify_specificity(folder, signed, data):
     match, limits, control, release = [read_json(folder / f"{k}.json") for k in
                                        ("matched", "specificity", "controls", "hba_release")]
@@ -1177,6 +1259,7 @@ def verify():
     reports["register"] = verify_register(reports["fragments"], reports["coverage"])
     reports["disagreement"] = verify_disagreement(reports["register"])
     reports["renewal"] = verify_renewal(reports["disagreement"])
+    reports["conditional"] = verify_conditional(reports["renewal"])
     return reports
 
 
@@ -1233,4 +1316,10 @@ if __name__ == "__main__":
     for arm in ("prior", "stale", "refresh", "restart", "hidden", "grid", "online", "agent"):
         stats = result["renewal"]["hba"]
         print(f"{arm:26} {100*stats['scores'][arm]['p5']['mean']:10.4f}% {stats['changes'][arm]['net']:+6d}")
+    print("Differential reading / P@5, net hits and within-ID assignment gain")
+    for arm in ("prior", "hidden", "total_only", "grid", "online", "agent"):
+        stats = result["conditional"]["hba"]
+        hit = stats["changes"][arm]["net"]
+        metrics = stats["assignment"]["arms"][arm]
+        print(f"{arm:26} {100*metrics['matched']:10.4f}% {hit:+6d} {100*metrics['specific']:10.4f}")
     print("Summary checks passed. This does not rescore raw cases.")
