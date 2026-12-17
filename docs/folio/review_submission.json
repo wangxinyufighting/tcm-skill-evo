@@ -1,0 +1,15 @@
+{
+  "code": {
+    "discussion.py": "bf8ad73bca4f3985646c08a3c4d398337f8f42f2eb78100fbdb0c2133dc4cc9f",
+    "review_folio.py": "9571df9f4f12f5c5746dc3cc101f4e9c65fa4823fde691a7dcb41f0922f32421"
+  },
+  "previous": "5188d520231ea48b7855755ef945f26dde38b8a7d926cffa01235d84e9d56281",
+  "replicate": {
+    "plan": "bbc65532b56cc9273380dd840debdb60047cb9c151cb293b32ea0df571319348",
+    "seal": "bff43bd3ab632252ad56fabb95ca38fcbe6241c8355074552353c901c0ea85f3"
+  },
+  "review": {
+    "consult": "d46689413cfc2a48ed3b179b4ef40989faf67f446f7c584a856fe3a1b14bf286",
+    "question": "0b0230297aa09be5a78f84c3ff5e8c031e554a33d80460a5e0243664693e24eb"
+  }
+}
