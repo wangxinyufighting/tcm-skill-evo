@@ -1,0 +1,4082 @@
+{
+  "bootstrap": 10000,
+  "code": "e37e014df8fe71bdd28e118d6860f7d99fd2f7697f97386b69d3cfc143fb0567",
+  "display": "ecda37571134157588023c9c2b789e30921f9104e5bfab4fc58874df69bf7eb6",
+  "original": "d67870186a15c6c89cb17e62175fc02b022158e3abb9578a2d1840501bb2a367",
+  "plans": {
+    "1234": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -3,
+                  -16
+                ]
+              ],
+              [
+                [
+                  -5,
+                  -10
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context1",
+              "exceptions": [
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "仅在非低支持时用辅助背景温和校准，低支持时停用以防辅助历史误导。"
+            },
+            "holdout": "6ab6c273e1ff7a91f8e49fa48777db136e6de778a1a0bf7c69392ec2addde997",
+            "last": [
+              [
+                -16,
+                -12
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "context1",
+              "exceptions": [
+                {
+                  "use": "keep",
+                  "when": "support_low"
+                }
+              ],
+              "why": "仅在非低支持时用辅助背景温和校准，低支持时停用以防辅助历史误导。"
+            },
+            "trial": "a4eb1a0d210556ec32dc7e7b02ad8a559b76dba61af69006632dca82f7f3eab3"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  6,
+                  4
+                ],
+                [
+                  3,
+                  -1
+                ]
+              ],
+              [
+                [
+                  -5,
+                  3
+                ],
+                [
+                  5,
+                  -6
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive2",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "positive2",
+                  "when": "length_high"
+                }
+              ],
+              "why": "positive2整体前五94、前二十219，逐窗均正且前二十突出；support_low下context2前五37、前二十82优于positive2的23，length_high下context1前五9、前二十12优于positive2的6，说明极低支持和长文本时需回到完整上下文证据，其余保留正部均值。"
+            },
+            "holdout": "bf860fcdfe906c5b6361ad16920b91e2c6265abbd6a91bb5fc214bb255baf769",
+            "last": [
+              [
+                -3,
+                -1
+              ],
+              [
+                -2,
+                1
+              ]
+            ],
+            "name": "r3_2",
+            "source": {
+              "default": "positive2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "context1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "positive2整体前五94、前二十219，逐窗均正且前二十突出；support_low下context2前五37、前二十82优于positive2的23，length_high下context1前五9、前二十12优于positive2的6，说明极低支持和长文本时需回到完整上下文证据，其余保留正部均值。"
+            },
+            "trial": "d77ee6cae6b0de8cd0caa5243270de3a11ed953d5e49882c10d73ca83515cdd6"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -2,
+                  -13
+                ],
+                [
+                  0,
+                  -4
+                ]
+              ],
+              [
+                [
+                  -7,
+                  -4
+                ],
+                [
+                  7,
+                  5
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "support_low"
+                },
+                {
+                  "use": "gap1",
+                  "when": "length_low"
+                }
+              ],
+              "why": "近距有序字对在跨窗中提供较稳基线；支持低时主任务信号稀疏，辅助背景率易放大伪片段重叠，停用可避免被误导；原文过短时字对覆盖不足，升到2补偿。若后续支持低窗口停用反而少中，或短文本升2无益，则该经验需修订。"
+            },
+            "holdout": "1e45549a2b8ae83facc91889a5eb31a9a34cb8225dc21ae4bc32049f516e6d0c",
+            "last": [
+              [
+                -13,
+                -14
+              ],
+              [
+                -4,
+                0
+              ]
+            ],
+            "name": "r3_1",
+            "source": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "keep",
+                  "when": "support_low"
+                },
+                {
+                  "use": "gap2",
+                  "when": "length_low"
+                }
+              ],
+              "why": "近距有序字对在跨窗中提供较稳基线；支持低时主任务信号稀疏，辅助背景率易放大伪片段重叠，停用可避免被误导；原文过短时字对覆盖不足，升到2补偿。若后续支持低窗口停用反而少中，或短文本升2无益，则该经验需修订。"
+            },
+            "trial": "d000bfebe01f6fd8c42260460a29f51e4c9a7513b455b374bfd26d3da2948ddb"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -3,
+                  -6
+                ],
+                [
+                  1,
+                  -1
+                ]
+              ],
+              [
+                [
+                  5,
+                  -5
+                ],
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context2",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "context2在整体、低支持、低平衡、低长度、中长度等层前五与前二十领先且逐窗较稳，保留为统一主干；高支持层gap2前五领先但前二十仅+2，需继续观察能否转正，高平衡层span2样本少且前二十仅+5，暂作局部例外。"
+            },
+            "holdout": "806baceb4e020f25b309caf493a89e35edaa7727963ab19046b22878dcc13ff0",
+            "last": [
+              [
+                -4,
+                2
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "name": "r3_1",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "gap2",
+                  "when": "support_high"
+                },
+                {
+                  "use": "span2",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "context2在整体、低支持、低平衡、低长度、中长度等层前五与前二十领先且逐窗较稳，保留为统一主干；高支持层gap2前五领先但前二十仅+2，需继续观察能否转正，高平衡层span2样本少且前二十仅+5，暂作局部例外。"
+            },
+            "trial": "e3d0c642f8225271a5891e552efa4ce0b516fa53d710ba7a36b0e0669ee78f0f"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  3,
+                  3
+                ],
+                [
+                  -4,
+                  2
+                ]
+              ],
+              [
+                [
+                  7,
+                  5
+                ],
+                [
+                  3,
+                  -4
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "length_high"
+                },
+                {
+                  "use": "span2",
+                  "when": "support_low"
+                }
+              ],
+              "why": "连续字串通常比近距字对更能保留有序局部信息；长文本可能稀释其收益，故转均值，低支持时降为最低强度正向证据。若高支持仍被辅助片段重叠误导，则应停用连续字串。"
+            },
+            "holdout": "347f81f121281688966fada94b4b3d32c54a5b33c2a450db1480383cad49d202",
+            "last": [
+              [
+                3,
+                1
+              ],
+              [
+                -3,
+                0
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "length_high"
+                },
+                {
+                  "use": "positive1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "连续字串通常比近距字对更能保留有序局部信息；长文本可能稀释其收益，故转均值，低支持时降为最低强度正向证据。若高支持仍被辅助片段重叠误导，则应停用连续字串。"
+            },
+            "trial": "896f8117611204b2f99c2bb345c8e6b742363f1fb8de68819f6ce6dd19919101"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  7,
+                  -2
+                ],
+                [
+                  6,
+                  5
+                ]
+              ],
+              [
+                [
+                  3,
+                  -6
+                ],
+                [
+                  3,
+                  -17
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "gap2",
+              "exceptions": [
+                {
+                  "use": "gap2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "context2",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "gap2在低长度和高支持条件前五领先，但低平衡和中等长度时context2明显更强，反驳gap2普适。若后续窗口低平衡或中等长度下gap2反超，则删除对应例外。"
+            },
+            "holdout": "485d10de83257e218d6f188480d9294475d714c48e8acf6a3bae8166c712b51c",
+            "last": [
+              [
+                0,
+                -3
+              ],
+              [
+                10,
+                1
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "gap2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "context2",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "gap2在低长度和高支持条件前五领先，但低平衡和中等长度时context2明显更强，反驳gap2普适。若后续窗口低平衡或中等长度下gap2反超，则删除对应例外。"
+            },
+            "trial": "64465608159b4737517406f61c7d9665e5bcf465031e71cc9ccdfd37a5d2fc9d"
+          }
+        }
+      },
+      "repeat": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  3,
+                  -4
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  -1,
+                  -1
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean3",
+              "exceptions": [
+                {
+                  "use": "mean3",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean3",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "以均值中等强度覆盖多数窗口；support_low 或 balance_low 时主任务同文历史或主证据相对辅助较弱，收缩为弱均值，尝试减少辅助背景对排序的误导。"
+            },
+            "holdout": "9067abfb6631a0b3c3a37a651e29f2a347c51991a9fd60f900df80528b8b6c10",
+            "last": [
+              [
+                -2,
+                -4
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "mean3",
+              "exceptions": [
+                {
+                  "use": "mean1",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "以均值中等强度覆盖多数窗口；support_low 或 balance_low 时主任务同文历史或主证据相对辅助较弱，收缩为弱均值，尝试减少辅助背景对排序的误导。"
+            },
+            "trial": "29c7885047ea654b5f36de5276d9473acf2c9a4115d210e366863fd72c548153"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  -2
+                ]
+              ],
+              [
+                [
+                  4,
+                  4
+                ],
+                [
+                  -5,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context5",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "首轮整体中context5前五净命中最高且前二十不亏；support_high下context3领先，balance_mid下keep优于加强证据。待后续窗口检验这些条件例外是否稳定。"
+            },
+            "holdout": "8c23d23d7a9df9ae97545434e6180e033e54ca495994e57689d4402c186738a0",
+            "last": [
+              [
+                4,
+                -2
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "name": "r1_1",
+            "source": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "keep",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "首轮整体中context5前五净命中最高且前二十不亏；support_high下context3领先，balance_mid下keep优于加强证据。待后续窗口检验这些条件例外是否稳定。"
+            },
+            "trial": "211eb773c6e36a029a155a33f8b791c3b6916f7914a8a5e2a41b94d7aaaac63a"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  0,
+                  -1
+                ]
+              ],
+              [
+                [
+                  1,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "span1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "holdout": "75ef8ba54380c3f90b307166a8ee6e5480210b8e368ad27e268496fbfb901ea1",
+            "last": [
+              [
+                -2,
+                -1
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "trial": "9d45400f77fcf82d61973a0364e8492c7603691d2dfd8f82ff478f7bf7e5c01d"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  10,
+                  -2
+                ]
+              ],
+              [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  -4,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context4",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "context4在多数窗口提供次强支持，但在高支持条件下context3略优；balance_mid下context类操作整体为负，应停用。"
+            },
+            "holdout": "3431bb3e35fe64ce13bc5959c0c05cefe1c4be47a30c391088f30f5d229ed883",
+            "last": [
+              [
+                3,
+                -1
+              ],
+              [
+                -2,
+                3
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "keep",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "context4在多数窗口提供次强支持，但在高支持条件下context3略优；balance_mid下context类操作整体为负，应停用。"
+            },
+            "trial": "aae5c1b63b06102c11e3b9685f56cd78b481c17627abebc180b6647a7647d2d5"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  -1,
+                  -1
+                ]
+              ],
+              [
+                [
+                  1,
+                  3
+                ],
+                [
+                  3,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "span2",
+                  "when": "support_high"
+                },
+                {
+                  "use": "span2",
+                  "when": "length_high"
+                }
+              ],
+              "why": "假设短连续片段是较稳的默认证据；高支持时主任务自身证据较多，改用较短正向强度，长文时改用近距有序字对以抵抗跨窗背景。"
+            },
+            "holdout": "bb9684857ff0d07a58e560a72bf338188a635838b9dfbf71916fda0e19046ddc",
+            "last": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_high"
+                },
+                {
+                  "use": "gap3",
+                  "when": "length_high"
+                }
+              ],
+              "why": "假设短连续片段是较稳的默认证据；高支持时主任务自身证据较多，改用较短正向强度，长文时改用近距有序字对以抵抗跨窗背景。"
+            },
+            "trial": "030a10b89074ef56bb7213e4fb42e04789536291971a57e6e7d3c493fb043431"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context4",
+                  "when": "length_low"
+                }
+              ],
+              "why": "context4整体前五18、前二十21，且低长度条件领先；挑战上轮入选方案，若高支持被context3反超则只在高支持换证据，低长度继续加强context4。"
+            },
+            "holdout": "d3d54401de984404f7172e97986a5f223f0ea10dde31c8492bdcb4fb911c2694",
+            "last": [
+              [
+                3,
+                -1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context4",
+                  "when": "length_low"
+                }
+              ],
+              "why": "context4整体前五18、前二十21，且低长度条件领先；挑战上轮入选方案，若高支持被context3反超则只在高支持换证据，低长度继续加强context4。"
+            },
+            "trial": "f27e433166370e2fe6458294d0443f4c07390177b686d2da2caed0acfda0487f"
+          }
+        }
+      }
+    },
+    "2024": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  1,
+                  -4
+                ]
+              ],
+              [
+                [
+                  -3,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "mean1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "holdout": "158bceb8f680064224cfdc0f2953d0f833e1044e75883ca65d7bbf263ef724a0",
+            "last": [
+              [
+                -6,
+                0
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "trial": "55e33304df8072bc49c3b2d95311688b2876a43529bad8952ee0289e2f400d04"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  8,
+                  -8
+                ],
+                [
+                  2,
+                  -5
+                ]
+              ],
+              [
+                [
+                  5,
+                  -23
+                ],
+                [
+                  0,
+                  -6
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context3",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "balance_mid"
+                },
+                {
+                  "use": "positive2",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "context3在整体前二十最高且长原文前二十好；平衡中段所有操作前五偏弱且易负，停用以防误导；高平衡用positive2保留正部证据。"
+            },
+            "holdout": "8705569582b81320157fb0055b309baebf6710c4bd52368bc585d579e7aecdce",
+            "last": [
+              [
+                -20,
+                -16
+              ],
+              [
+                9,
+                0
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "context3",
+              "exceptions": [
+                {
+                  "use": "keep",
+                  "when": "balance_mid"
+                },
+                {
+                  "use": "positive2",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "context3在整体前二十最高且长原文前二十好；平衡中段所有操作前五偏弱且易负，停用以防误导；高平衡用positive2保留正部证据。"
+            },
+            "trial": "5d3ed87375da74603b64c80ebf3bb38cf11cea45d59dde832a334f77b2554b6a"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  4,
+                  -13
+                ],
+                [
+                  -3,
+                  -5
+                ]
+              ],
+              [
+                [
+                  5,
+                  -9
+                ],
+                [
+                  -2,
+                  -2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "support_low"
+                },
+                {
+                  "use": "gap1",
+                  "when": "length_low"
+                }
+              ],
+              "why": "近距有序字对在跨窗中提供较稳基线；支持低时主任务信号稀疏，辅助背景率易放大伪片段重叠，停用可避免被误导；原文过短时字对覆盖不足，升到2补偿。若后续支持低窗口停用反而少中，或短文本升2无益，则该经验需修订。"
+            },
+            "holdout": "a73300c11273521067d3f2db123c11e8452b03f7e0d40e2ec5a34df77e8895e0",
+            "last": [
+              [
+                -11,
+                -14
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "name": "r3_1",
+            "source": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "keep",
+                  "when": "support_low"
+                },
+                {
+                  "use": "gap2",
+                  "when": "length_low"
+                }
+              ],
+              "why": "近距有序字对在跨窗中提供较稳基线；支持低时主任务信号稀疏，辅助背景率易放大伪片段重叠，停用可避免被误导；原文过短时字对覆盖不足，升到2补偿。若后续支持低窗口停用反而少中，或短文本升2无益，则该经验需修订。"
+            },
+            "trial": "ff3c1bd9fd8bf6e086067e574ddf45288457e5c3dd4e2fa7b0f3d2ec8fe41b37"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  5,
+                  -5
+                ],
+                [
+                  -5,
+                  -3
+                ]
+              ],
+              [
+                [
+                  6,
+                  8
+                ],
+                [
+                  -2,
+                  -4
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "support_low"
+                },
+                {
+                  "use": "context2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "gap1整体前五98、前二十164，在support_mid、support_high、length_mid均为最佳，可挑战context默认；support_low下mean1前五43领先，balance_low下context2前五95远超gap1，局部切换。"
+            },
+            "holdout": "dc7e9c222a0a68b7020e4ddf99b8d409628935387ed14018e84fb3c83732dbb8",
+            "last": [
+              [
+                -8,
+                2
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "mean1",
+                  "when": "support_low"
+                },
+                {
+                  "use": "context2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "gap1整体前五98、前二十164，在support_mid、support_high、length_mid均为最佳，可挑战context默认；support_low下mean1前五43领先，balance_low下context2前五95远超gap1，局部切换。"
+            },
+            "trial": "4aaf9f2930fde7cd887108dd2f7434997b70bb8c876285edeb46ca64c01c70dd"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -3,
+                  0
+                ],
+                [
+                  4,
+                  -11
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  -25
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive2",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "balance_high"
+                },
+                {
+                  "use": "positive2",
+                  "when": "support_low"
+                }
+              ],
+              "why": "在缺少逐窗档案时，以扣背景的正向证据作统一操作；只有主证据显著强于辅助时才改用更完整的均值证据，低支持时停用，避免把辅助背景误当命中。若实测被后续窗口反驳，则改用keep或降低强度。"
+            },
+            "holdout": "24f074cf529e650930e9102f39bdfcc08ca285baa2727f35390724356668ab27",
+            "last": [
+              [
+                -3,
+                -4
+              ],
+              [
+                -10,
+                -17
+              ]
+            ],
+            "name": "r3_2",
+            "source": {
+              "default": "positive2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "balance_high"
+                },
+                {
+                  "use": "keep",
+                  "when": "support_low"
+                }
+              ],
+              "why": "在缺少逐窗档案时，以扣背景的正向证据作统一操作；只有主证据显著强于辅助时才改用更完整的均值证据，低支持时停用，避免把辅助背景误当命中。若实测被后续窗口反驳，则改用keep或降低强度。"
+            },
+            "trial": "9a22fab874ef21bb4fced5bd2bbab37e416451dd33690b0d966ac052d5dcaae4"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -10,
+                  1
+                ],
+                [
+                  4,
+                  -2
+                ]
+              ],
+              [
+                [
+                  10,
+                  3
+                ],
+                [
+                  0,
+                  -9
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "context1",
+                  "when": "length_mid"
+                },
+                {
+                  "use": "gap1",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "挑战均值型假设：gap1在中等长度最领先而前二十一般，低平衡时context2全面更强；用条件切换替代单一大串证据。"
+            },
+            "holdout": "72d3f51b501de2093a0e504f6a67bf8961c8d8b17ae7e65fe9a3adbdeb96959a",
+            "last": [
+              [
+                8,
+                -12
+              ],
+              [
+                -3,
+                -6
+              ]
+            ],
+            "name": "r2_4",
+            "source": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "context1",
+                  "when": "length_mid"
+                },
+                {
+                  "use": "context2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "挑战均值型假设：gap1在中等长度最领先而前二十一般，低平衡时context2全面更强；用条件切换替代单一大串证据。"
+            },
+            "trial": "0b798bb32eef811cddadebd528114fbb2b3f4d22693056c464e058953e8dadee"
+          }
+        }
+      },
+      "repeat": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -1,
+                  5
+                ],
+                [
+                  1,
+                  5
+                ]
+              ],
+              [
+                [
+                  -2,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean3",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "中强度均值覆盖多数窗口；support_low 时从首轮更激进的弱值回调到 mean2，balance_low 时仍收敛到 mean1。若后续逐窗显示低支持窗口更适合强均值，可反驳此收缩。"
+            },
+            "holdout": "82074467b17d5ab2a2e4b1e03d6b20e0918fde6c05ad518b354caadb2ee71aae",
+            "last": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "name": "r2_2",
+            "source": {
+              "default": "mean3",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "中强度均值覆盖多数窗口；support_low 时从首轮更激进的弱值回调到 mean2，balance_low 时仍收敛到 mean1。若后续逐窗显示低支持窗口更适合强均值，可反驳此收缩。"
+            },
+            "trial": "a9b2e0afdf0396bf15058d73b5dd1e3b823cc70d9238e410cde435bdb2008ab1"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -3,
+                  4
+                ],
+                [
+                  13,
+                  4
+                ]
+              ],
+              [
+                [
+                  1,
+                  4
+                ],
+                [
+                  4,
+                  7
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span5",
+              "exceptions": [
+                {
+                  "use": "span5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "positive2",
+                  "when": "length_low"
+                }
+              ],
+              "why": "整体与多数条件下span5前五净增最高；低支持时span5仍强但mean3更稳，短文时positive2避免长片段证据波动。"
+            },
+            "holdout": "fe4826be73724e1cd19f3b90a6b25365396c03e2c98f3fe4574bdc1638e94d23",
+            "last": [
+              [
+                -2,
+                5
+              ],
+              [
+                5,
+                -2
+              ]
+            ],
+            "name": "r1_1",
+            "source": {
+              "default": "span5",
+              "exceptions": [
+                {
+                  "use": "mean3",
+                  "when": "support_low"
+                },
+                {
+                  "use": "positive2",
+                  "when": "length_low"
+                }
+              ],
+              "why": "整体与多数条件下span5前五净增最高；低支持时span5仍强但mean3更稳，短文时positive2避免长片段证据波动。"
+            },
+            "trial": "dada72fd8d9eec7fcd680d2f525b4d2e748e3f7273b59f9f8a09c3ec0d2b3b49"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  0,
+                  3
+                ]
+              ],
+              [
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "holdout": "841d9881fd3f9d8f6b49862db18fadc9caf7230aba44fc7b26ddf0ae662904f6",
+            "last": [
+              [
+                1,
+                -2
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "trial": "f48068a4eded3452ada0d7ea97f7c39510091566d7fbc646a9163a1f8697e3d3"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  13,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "context5",
+                  "when": "length_mid"
+                },
+                {
+                  "use": "context5",
+                  "when": "length_low"
+                }
+              ],
+              "why": "首轮证据显示长窗近邻上下文在短原文中易被误导，而中等原文对连续字串最敏感；低长度时改用正向证据均值以压低噪声。"
+            },
+            "holdout": "0c613f279a77c4c09b0341e243bec2a1d677fb98b149907f1c1663b736107a77",
+            "last": [
+              [
+                -3,
+                1
+              ],
+              [
+                -1,
+                -5
+              ]
+            ],
+            "name": "r1_1",
+            "source": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "span5",
+                  "when": "length_mid"
+                },
+                {
+                  "use": "positive2",
+                  "when": "length_low"
+                }
+              ],
+              "why": "首轮证据显示长窗近邻上下文在短原文中易被误导，而中等原文对连续字串最敏感；低长度时改用正向证据均值以压低噪声。"
+            },
+            "trial": "58eaa235d69594c042e6fece360f363fcab5a0702408adabefd2b7ade75f36e1"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -1,
+                  2
+                ],
+                [
+                  0,
+                  -2
+                ]
+              ],
+              [
+                [
+                  2,
+                  5
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "span2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "span2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "先以较稳的短连续片段为默认；低支持时辅助历史少，尝试较强正向证据，低平衡时尝试均值证据，后续看逐窗前五净增是否被辅助背景误导。"
+            },
+            "holdout": "ce0a160d15123a2a7e7ae818ab721238d3ff2689d0ef2780be85d559dd0fbce4",
+            "last": [
+              [
+                -1,
+                -5
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "name": "r2_1",
+            "source": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "positive5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "先以较稳的短连续片段为默认；低支持时辅助历史少，尝试较强正向证据，低平衡时尝试均值证据，后续看逐窗前五净增是否被辅助背景误导。"
+            },
+            "trial": "53323bf2b3349313c3dd0d21800b7dcfd9c6d22cafbbd99da01b674d2db96732"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  13,
+                  3
+                ],
+                [
+                  1,
+                  -1
+                ]
+              ],
+              [
+                [
+                  4,
+                  6
+                ],
+                [
+                  -1,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "half5",
+              "exceptions": [
+                {
+                  "use": "half5",
+                  "when": "length_low"
+                },
+                {
+                  "use": "span5",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "half5整体前五11，但低长度段接近0而positive2领先，中长度段span5领先，按长度切换以挑战统一上下文策略。"
+            },
+            "holdout": "bd3dec2608ff2650178bb427ea4ed7a7264f1e4c4c073a19ec025b04a7e06d01",
+            "last": [
+              [
+                0,
+                4
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "half5",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "length_low"
+                },
+                {
+                  "use": "span5",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "half5整体前五11，但低长度段接近0而positive2领先，中长度段span5领先，按长度切换以挑战统一上下文策略。"
+            },
+            "trial": "8bfd99122d5c2d10520fd1b700e03d87915e69e06c2dc561b99a391618add436"
+          }
+        }
+      }
+    },
+    "3407": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -1,
+                  -1
+                ]
+              ],
+              [
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "mean1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "holdout": "6aac15dd3dcb21746238e99a3bf96945d90772c9b3928fa4527f9f3064e65a99",
+            "last": [
+              [
+                -1,
+                -2
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "trial": "58d5525c0f76feab98c60c9bfa018afa71a4a69ca8de26d021d31b4030de04d5"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  1,
+                  0
+                ],
+                [
+                  -1,
+                  -4
+                ]
+              ],
+              [
+                [
+                  -5,
+                  -6
+                ],
+                [
+                  2,
+                  -3
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "span1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context2",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "第三轮整体中context2前五121、前二十186，仍为统一操作最高档，且逐窗前五除首窗小正外其余四窗均正，前二十各窗均正；support_high时context2前五仅10而span1为11，改读span1；balance_high时多数操作近零或负，停用回keep。"
+            },
+            "holdout": "a58bf5613c457fcd55a089384846eb07da41da75e150dbda2af3fe9888c6d29b",
+            "last": [
+              [
+                3,
+                1
+              ],
+              [
+                -5,
+                -8
+              ]
+            ],
+            "name": "r3_1",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "span1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "keep",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "第三轮整体中context2前五121、前二十186，仍为统一操作最高档，且逐窗前五除首窗小正外其余四窗均正，前二十各窗均正；support_high时context2前五仅10而span1为11，改读span1；balance_high时多数操作近零或负，停用回keep。"
+            },
+            "trial": "fdcc993b270d17644e5e275051eab84be0ebb3d939209ee3d0691fbad81c58ff"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -1,
+                  -7
+                ],
+                [
+                  -2,
+                  1
+                ]
+              ],
+              [
+                [
+                  -2,
+                  -3
+                ],
+                [
+                  2,
+                  4
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive1",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "positive1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "只用正部可减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率保留弱证据。若低支持窗口中context1仍被辅助背景误导，或中等支持升2不增，则改为停用或回退。"
+            },
+            "holdout": "756f9090836dc48d5fe4a9b6baa583711d5358cb21f0ed7bf5bc6736e89c777e",
+            "last": [
+              [
+                4,
+                7
+              ],
+              [
+                -2,
+                0
+              ]
+            ],
+            "name": "r3_4",
+            "source": {
+              "default": "positive1",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "只用正部可减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率保留弱证据。若低支持窗口中context1仍被辅助背景误导，或中等支持升2不增，则改为停用或回退。"
+            },
+            "trial": "79f91b51505e5b3eec622db628989bb1957649537e3e4b871a2fdabcf37489c7"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -1,
+                  -9
+                ],
+                [
+                  -2,
+                  -2
+                ]
+              ],
+              [
+                [
+                  -3,
+                  4
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context3",
+              "exceptions": [
+                {
+                  "use": "context1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context3",
+                  "when": "length_low"
+                }
+              ],
+              "why": "context3整体前五与前二十均高于context2的早期版本，支持高时逐窗仍正且context1在该条件更稳；低长度时context4领先，故以context4替代，保留context3在其余长度和支持条件下的长上下文覆盖。"
+            },
+            "holdout": "5cbf0f901a90ca21f7d0baafdc15f91e9b4061835c67fea9b435b8b54b32e855",
+            "last": [
+              [
+                3,
+                0
+              ],
+              [
+                -1,
+                -1
+              ]
+            ],
+            "name": "r3_2",
+            "source": {
+              "default": "context3",
+              "exceptions": [
+                {
+                  "use": "context1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context4",
+                  "when": "length_low"
+                }
+              ],
+              "why": "context3整体前五与前二十均高于context2的早期版本，支持高时逐窗仍正且context1在该条件更稳；低长度时context4领先，故以context4替代，保留context3在其余长度和支持条件下的长上下文覆盖。"
+            },
+            "trial": "3e35faee4a416ec040531acd995a84f4e596acb83b34be9d40b2e8581440a7f8"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -9,
+                  1
+                ],
+                [
+                  -1,
+                  3
+                ]
+              ],
+              [
+                [
+                  6,
+                  -5
+                ],
+                [
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "span2",
+                  "when": "length_high"
+                },
+                {
+                  "use": "positive1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "连续字串通常比近距字对更能保留有序局部信息；长文本可能稀释其收益，故转均值，低支持时降为最低强度正向证据。若高支持仍被辅助片段重叠误导，则应停用连续字串。"
+            },
+            "holdout": "f310726efc5128a2352ee5a4353908f80d67a1fe9acfb82472687e5bc640400c",
+            "last": [
+              [
+                -11,
+                -5
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "length_high"
+                },
+                {
+                  "use": "positive1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "连续字串通常比近距字对更能保留有序局部信息；长文本可能稀释其收益，故转均值，低支持时降为最低强度正向证据。若高支持仍被辅助片段重叠误导，则应停用连续字串。"
+            },
+            "trial": "d5e5b00148cc41053b1cdc48eca87d66c9e865b46d0a8f0d31ba8b7598312e30"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  8,
+                  14
+                ],
+                [
+                  -7,
+                  1
+                ]
+              ],
+              [
+                [
+                  15,
+                  -2
+                ],
+                [
+                  4,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "length_mid"
+                },
+                {
+                  "use": "keep",
+                  "when": "support_high"
+                }
+              ],
+              "why": "span2整体前五+59、前二十+56，逐行命中优于span1；但length_mid下context3以+61领先，support_high整体多数操作为负且span2仅-3，暂在这些条件停用。"
+            },
+            "holdout": "1de98df7a879d31275915894c1a7690908986879118c0edd6ea6f75661c4d82f",
+            "last": [
+              [
+                3,
+                6
+              ],
+              [
+                4,
+                -7
+              ]
+            ],
+            "name": "r2_2",
+            "source": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "length_mid"
+                },
+                {
+                  "use": "keep",
+                  "when": "support_high"
+                }
+              ],
+              "why": "span2整体前五+59、前二十+56，逐行命中优于span1；但length_mid下context3以+61领先，support_high整体多数操作为负且span2仅-3，暂在这些条件停用。"
+            },
+            "trial": "11acd23236e76ba630b878cc8c2156cdbb5d088e617c31a8068725fd8cf2c93c"
+          }
+        }
+      },
+      "repeat": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  -4
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "support_high"
+                }
+              ],
+              "why": "默认加入少量辅助背景的 context2，检验背景率能否帮助中高支持病例；support_high 时主任务同文历史已较强，改用纯均值避免辅助背景叠加。"
+            },
+            "holdout": "542f25e64ffcd2f594cd5b52e87e64e3ed5c53d4bef986306f82ca65a9073e3e",
+            "last": [
+              [
+                0,
+                0
+              ]
+            ],
+            "name": "r1_3",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_high"
+                }
+              ],
+              "why": "默认加入少量辅助背景的 context2，检验背景率能否帮助中高支持病例；support_high 时主任务同文历史已较强，改用纯均值避免辅助背景叠加。"
+            },
+            "trial": "5ab98d6fd41597c06a57b82c1d4f71d1c55ac50e96164ed7bbb7fc8d47034297"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                [
+                  0,
+                  -2
+                ],
+                [
+                  -2,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean4",
+              "exceptions": [
+                {
+                  "use": "mean4",
+                  "when": "support_high"
+                },
+                {
+                  "use": "positive4",
+                  "when": "length_low"
+                }
+              ],
+              "why": "mean4总前五与逐窗均衡优于mean5，且在中高支持仍有收益；高支持时mean3的逐窗记录更稳，低长度时positive4只取正部可抑制负背景。"
+            },
+            "holdout": "e6f5256c51b288fea723151b0e946c92373bd0debace2c8d3b3a9e0e64aa12cd",
+            "last": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                3
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "mean4",
+              "exceptions": [
+                {
+                  "use": "mean3",
+                  "when": "support_high"
+                },
+                {
+                  "use": "positive4",
+                  "when": "length_low"
+                }
+              ],
+              "why": "mean4总前五与逐窗均衡优于mean5，且在中高支持仍有收益；高支持时mean3的逐窗记录更稳，低长度时positive4只取正部可抑制负背景。"
+            },
+            "trial": "03f3815aa2eca15ea666e8774cdd69c32edb5ceba7fe7f939e8cf6d0aa5c1fe6"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "span1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "holdout": "f6eecdb3bcbae37a78ddd41936d7872e7a51b22d2bbe08a8b4a7f879f402154f",
+            "last": [
+              [
+                -2,
+                -1
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "trial": "1793f99c1300fee8e709454718ac5c7e1cf814da10c200f0c108def5d8ad39f8"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  8
+                ]
+              ],
+              [
+                [
+                  1,
+                  -4
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "half2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "低平衡层half2的前五和前二十都高于context5，提示主证据相对辅助偏弱时应换用半窗字串证据。"
+            },
+            "holdout": "88e6a10affbbc7aeff85f7b07289cdc990e5a6e581661d7eb5d4599d1ecfae70",
+            "last": [
+              [
+                3,
+                -2
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "half2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "低平衡层half2的前五和前二十都高于context5，提示主证据相对辅助偏弱时应换用半窗字串证据。"
+            },
+            "trial": "670d78166b01fdba394db16d4fc76b268813bbee5e99409393cc8b8c3b62f4d1"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  5,
+                  10
+                ],
+                [
+                  3,
+                  3
+                ]
+              ],
+              [
+                [
+                  10,
+                  7
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "keep",
+              "exceptions": [
+                {
+                  "use": "keep",
+                  "when": "support_low"
+                },
+                {
+                  "use": "keep",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "尚无实测成绩，先以停用为基线；低支持时辅助历史少，尝试较强正向证据，低平衡时尝试均值证据，后续用逐窗净增检验是否被误导。"
+            },
+            "holdout": "318f52354b27b214377218971b11e77e39c002bca34cc01a77673bc07d95fc6f",
+            "last": [
+              [
+                -1,
+                -9
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            "name": "r1_1",
+            "source": {
+              "default": "keep",
+              "exceptions": [
+                {
+                  "use": "positive5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean2",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "尚无实测成绩，先以停用为基线；低支持时辅助历史少，尝试较强正向证据，低平衡时尝试均值证据，后续用逐窗净增检验是否被误导。"
+            },
+            "trial": "cf1a48269c501dfc3d3bb9a2afc87dd460e033a5338894f3d4519cfd6535cfa7"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  7,
+                  -3
+                ]
+              ],
+              [
+                [
+                  3,
+                  -7
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive4",
+              "exceptions": [
+                {
+                  "use": "positive4",
+                  "when": "support_low"
+                }
+              ],
+              "why": "positive4整体前五15、前二十5且各长度段非负；但support_low中context5前五15明显更高，故低同文异史时改用context5。"
+            },
+            "holdout": "575709b86b89219133ac0ae0eabd109c5802d7507ffaaf2734c81e86f686502b",
+            "last": [
+              [
+                -1,
+                4
+              ]
+            ],
+            "name": "r1_3",
+            "source": {
+              "default": "positive4",
+              "exceptions": [
+                {
+                  "use": "context5",
+                  "when": "support_low"
+                }
+              ],
+              "why": "positive4整体前五15、前二十5且各长度段非负；但support_low中context5前五15明显更高，故低同文异史时改用context5。"
+            },
+            "trial": "7e80370bf537b8febf7b87ec1239772963b9da417a2cb6cf1190348b9fda2a25"
+          }
+        }
+      }
+    },
+    "42": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  3,
+                  -3
+                ],
+                [
+                  -2,
+                  -15
+                ]
+              ],
+              [
+                [
+                  -1,
+                  -7
+                ],
+                [
+                  -4,
+                  -9
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "mean1",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "温和均值操作兼顾前五与前二十，但在中支持时改取正部可减少冲突证据，在平衡度低时停用可防辅助均值压过主证据；任一例外若使逐窗前五不赚，即应撤销。"
+            },
+            "holdout": "de8b944dd60cd2a9d4cb81bd03fc7333c6514c40b572b1870437920794e6c78a",
+            "last": [
+              [
+                0,
+                0
+              ],
+              [
+                -8,
+                -17
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "keep",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "温和均值操作兼顾前五与前二十，但在中支持时改取正部可减少冲突证据，在平衡度低时停用可防辅助均值压过主证据；任一例外若使逐窗前五不赚，即应撤销。"
+            },
+            "trial": "1aa793e1d89b67bdc4533760ed15f04ac33efcfc37fc51798b17be2ca91312a2"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  4,
+                  5
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                [
+                  16,
+                  -3
+                ],
+                [
+                  -2,
+                  5
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "positive3",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "保留统一均值类保底但改以更稳的 mean2 为主：整体前五66、前二十85，五窗仅末窗小幅为负，优于 r2_2 的 mean2 分段拼凑；support_low 中 positive4 前五24 为该段最佳且前二十57，balance_low 中 positive3 前五73、前二十111 显著领先。若这两段在后续窗口不领先或 mean2 整体回撤则撤销例外。"
+            },
+            "holdout": "26cd5f2e63bd0071cbfe809e71ce8e25fdb24b037e1be0ca177163b37d04c165",
+            "last": [
+              [
+                -6,
+                -2
+              ],
+              [
+                1,
+                8
+              ]
+            ],
+            "name": "r3_4",
+            "source": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "positive4",
+                  "when": "support_low"
+                },
+                {
+                  "use": "positive3",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "保留统一均值类保底但改以更稳的 mean2 为主：整体前五66、前二十85，五窗仅末窗小幅为负，优于 r2_2 的 mean2 分段拼凑；support_low 中 positive4 前五24 为该段最佳且前二十57，balance_low 中 positive3 前五73、前二十111 显著领先。若这两段在后续窗口不领先或 mean2 整体回撤则撤销例外。"
+            },
+            "trial": "995adc5809b65992c0ae6fb4dbc2dfab2c6945cb1024a97f6a7b15cbe176db55"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -2,
+                  12
+                ],
+                [
+                  3,
+                  6
+                ]
+              ],
+              [
+                [
+                  -1,
+                  20
+                ],
+                [
+                  3,
+                  8
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive1",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "只用正部可减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率保留弱证据。若低支持窗口中context1仍被辅助背景误导，或中等支持升2不增，则改为停用或回退。"
+            },
+            "holdout": "8e2dc3e9877a6f5868100354392a0276a32878ed7d4962292dc8009fc39656a1",
+            "last": [
+              [
+                8,
+                -1
+              ],
+              [
+                3,
+                7
+              ]
+            ],
+            "name": "r3_4",
+            "source": {
+              "default": "positive1",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "只用正部可减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率保留弱证据。若低支持窗口中context1仍被辅助背景误导，或中等支持升2不增，则改为停用或回退。"
+            },
+            "trial": "f160ab6031263d2bea60ed92858a4b05317f291c18df66a52fcb6e9fa310a51c"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  7,
+                  4
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              [
+                [
+                  5,
+                  9
+                ],
+                [
+                  -10,
+                  -11
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive4",
+              "exceptions": [
+                {
+                  "use": "positive4",
+                  "when": "support_high"
+                },
+                {
+                  "use": "gap1",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "统一采用中等强度的正部均值，在首窗的前五和前二十都取得稳定净增；高主任务支持度时正部可能被背景拉低，改用近距有序字对；平衡居中时整体证据弱，改用更轻的gap1以减少误导。"
+            },
+            "holdout": "bce7dd30d2482c8db6377c6b5d2944973b88756e361c0e5e58e7320acc47dee7",
+            "last": [
+              [
+                -8,
+                -7
+              ],
+              [
+                4,
+                -7
+              ]
+            ],
+            "name": "r1_1",
+            "source": {
+              "default": "positive4",
+              "exceptions": [
+                {
+                  "use": "gap2",
+                  "when": "support_high"
+                },
+                {
+                  "use": "gap1",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "统一采用中等强度的正部均值，在首窗的前五和前二十都取得稳定净增；高主任务支持度时正部可能被背景拉低，改用近距有序字对；平衡居中时整体证据弱，改用更轻的gap1以减少误导。"
+            },
+            "trial": "cc6b8813204667934bd49cda647a99df566ffe067a21eac6b2d53ff6d7000ca4"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -2,
+                  -5
+                ],
+                [
+                  5,
+                  -4
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  -5,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "span2",
+                  "when": "length_high"
+                }
+              ],
+              "why": "均值证据在多数条件下应比单一字串稳健；若主证据相对辅助偏弱，则改用正向均值，若原文较长，则改用连续字串以避免长文本稀释。"
+            },
+            "holdout": "604db2dc73f048d27201d7a6f1accaa7dc0b4c93e5883bbb4e15c2e40522ad56",
+            "last": [
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "span2",
+                  "when": "length_high"
+                }
+              ],
+              "why": "均值证据在多数条件下应比单一字串稳健；若主证据相对辅助偏弱，则改用正向均值，若原文较长，则改用连续字串以避免长文本稀释。"
+            },
+            "trial": "4343ed7cfa652c6cc054a404dbbc8dbd512bf8b731eefdcaf82c0144b17cb2d4"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  15,
+                  3
+                ],
+                [
+                  -1,
+                  0
+                ]
+              ],
+              [
+                [
+                  7,
+                  14
+                ],
+                [
+                  3,
+                  -2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive5",
+              "exceptions": [
+                {
+                  "use": "positive5",
+                  "when": "support_high"
+                },
+                {
+                  "use": "positive5",
+                  "when": "length_high"
+                }
+              ],
+              "why": "优先保住低平衡与低中长度的强项；高支持停用，长原文改用context4，检验弱背景加分能否补长文短板。"
+            },
+            "holdout": "29b1abe6cdcbf3c640dd8947c3343b7f36544194db9e43da1dac0cfd19de0213",
+            "last": [
+              [
+                -4,
+                6
+              ],
+              [
+                -5,
+                5
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "positive5",
+              "exceptions": [
+                {
+                  "use": "keep",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context4",
+                  "when": "length_high"
+                }
+              ],
+              "why": "优先保住低平衡与低中长度的强项；高支持停用，长原文改用context4，检验弱背景加分能否补长文短板。"
+            },
+            "trial": "edc9bed113efe0411b5736d297a55eee80ddeaf5a66d6e45454275443c2b3e59"
+          }
+        }
+      },
+      "repeat": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -5,
+                  -2
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              [
+                [
+                  -3,
+                  4
+                ],
+                [
+                  -2,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean3",
+              "exceptions": [
+                {
+                  "use": "mean3",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean3",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "中强度均值覆盖多数窗口；support_low 时从首轮更激进的弱值回调到 mean2，balance_low 时仍收敛到 mean1。若后续逐窗显示低支持窗口更适合强均值，可反驳此收缩。"
+            },
+            "holdout": "507a9e3ac4e6785ac50123b8dd157b94cb9ffa952d0b030c66d137c5eef1d984",
+            "last": [
+              [
+                -5,
+                2
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "name": "r2_2",
+            "source": {
+              "default": "mean3",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "中强度均值覆盖多数窗口；support_low 时从首轮更激进的弱值回调到 mean2，balance_low 时仍收敛到 mean1。若后续逐窗显示低支持窗口更适合强均值，可反驳此收缩。"
+            },
+            "trial": "e4b73ca434af88cfbe46eec261243fd030eb23073de4b091844853cc27d9bc7f"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  5
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  7
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean5",
+              "exceptions": [
+                {
+                  "use": "mean5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean5",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "mean5整体前五26、前二十9，强于多数背景均值但后窗衰减；支持度低时half3前五8且窗口较稳，高平衡时context5前五19、前二十15。此技能检验高强度均值是否需要按条件停用。"
+            },
+            "holdout": "fb5cdf51a4c2ff4787c30fea788f41b9a0127cb52d9be73e40e0d23d2f4c5d6f",
+            "last": [
+              [
+                -3,
+                4
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            "name": "r2_2",
+            "source": {
+              "default": "mean5",
+              "exceptions": [
+                {
+                  "use": "half3",
+                  "when": "support_low"
+                },
+                {
+                  "use": "context5",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "mean5整体前五26、前二十9，强于多数背景均值但后窗衰减；支持度低时half3前五8且窗口较稳，高平衡时context5前五19、前二十15。此技能检验高强度均值是否需要按条件停用。"
+            },
+            "trial": "542e5aa8c902bd17a27a26470cd07b5ba36209efea3a7c4f8a010fb494424f8c"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [],
+              []
+            ],
+            "guarded": {
+              "default": "positive1",
+              "exceptions": [],
+              "why": "首轮只提出弱强度正部均值，优先检验正证据是否比背景片段更可靠；若后续窗口不增前五或前二十，则撤销。"
+            },
+            "holdout": "351a180d12bff9e11dc18583eafe42c29735c2bcbf95e2899b976b820de24fe1",
+            "last": [],
+            "name": "r1_2",
+            "source": {
+              "default": "positive1",
+              "exceptions": [],
+              "why": "首轮只提出弱强度正部均值，优先检验正证据是否比背景片段更可靠；若后续窗口不增前五或前二十，则撤销。"
+            },
+            "trial": "9f8f11b65779e7815175f36a33a4be3c762ae06f6ac11d16ac7a8fceabe20e2f"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  2
+                ],
+                [
+                  9,
+                  -2
+                ]
+              ],
+              [
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span5",
+              "exceptions": [
+                {
+                  "use": "span5",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "span5",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "span5整体稳健；支持中等时context5条件实测领先，证据相对强度中等时half2领先，作为局部替换。"
+            },
+            "holdout": "1f2f089420b92971d8e1f8270eb5350127143ed6cb543ed899d0e1989690072e",
+            "last": [
+              [
+                -1,
+                -2
+              ],
+              [
+                -2,
+                1
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "span5",
+              "exceptions": [
+                {
+                  "use": "context5",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "half2",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "span5整体稳健；支持中等时context5条件实测领先，证据相对强度中等时half2领先，作为局部替换。"
+            },
+            "trial": "b6b25f5ea70612db231db09fa87f9fbfaff41d87b19985d00b1897be912da549"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [],
+            "guarded": {
+              "default": "keep",
+              "exceptions": [],
+              "why": "reference"
+            },
+            "holdout": "6105d15c702bac2c7890aade1789115f3b1242f2080cdc6410448630757ec7da",
+            "last": [],
+            "name": "keep",
+            "source": {
+              "default": "keep",
+              "exceptions": [],
+              "why": "reference"
+            },
+            "trial": "bb1545b04e47effdd7149fbc5d9683d0df7c91002c1fb61daa12f99deb6bc847"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  2
+                ],
+                [
+                  -2,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  4
+                ],
+                [
+                  2,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive5",
+              "exceptions": [
+                {
+                  "use": "positive5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "positive5整体前五26但前二十仅1且后窗转负，不能作为无条件统一操作；低支持度改half3，平衡中段改mean1，挑战上一轮仅按高长度停用的做法。"
+            },
+            "holdout": "61a50ace9056f9c2ead66c1cfcda5914f83efa662a43ba778b2fe22cb3722672",
+            "last": [
+              [
+                -2,
+                -7
+              ],
+              [
+                2,
+                -5
+              ]
+            ],
+            "name": "r2_4",
+            "source": {
+              "default": "positive5",
+              "exceptions": [
+                {
+                  "use": "half3",
+                  "when": "support_low"
+                },
+                {
+                  "use": "mean1",
+                  "when": "balance_mid"
+                }
+              ],
+              "why": "positive5整体前五26但前二十仅1且后窗转负，不能作为无条件统一操作；低支持度改half3，平衡中段改mean1，挑战上一轮仅按高长度停用的做法。"
+            },
+            "trial": "bc1fb4aba3370a0867d4acb1206c1d18f99546754cc5a908b0a5b4bdc35820db"
+          }
+        }
+      }
+    },
+    "777": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  0,
+                  2
+                ]
+              ],
+              [
+                [
+                  -3,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "holdout": "faa270c3fe08f9946dce529194efa5204087205e2e051ae999686c91e1e6aaeb",
+            "last": [
+              [
+                3,
+                7
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "trial": "82f6301a7adc7a4361b7dbe007bf74cc25d82d470bad41fb1c0a14e9e3e25119"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -5,
+                  4
+                ],
+                [
+                  5,
+                  -5
+                ]
+              ],
+              [
+                [
+                  -6,
+                  3
+                ],
+                [
+                  -5,
+                  -22
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "support_high"
+                },
+                {
+                  "use": "context2",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "context2在低支持、低平衡条件中领先且整体前二十最高；高支持度时与其转弱不如保守停用或半文证据，中等长度时span2领先。条件交叉不叠加，主要挑战已有完全停用的假设。"
+            },
+            "holdout": "e10027c45fbcc2ad869b33e7d78abd95beb7401ea37f025a93cde8fd08ae3f3b",
+            "last": [
+              [
+                -3,
+                6
+              ],
+              [
+                -2,
+                0
+              ]
+            ],
+            "name": "r3_3",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "half1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "span2",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "context2在低支持、低平衡条件中领先且整体前二十最高；高支持度时与其转弱不如保守停用或半文证据，中等长度时span2领先。条件交叉不叠加，主要挑战已有完全停用的假设。"
+            },
+            "trial": "fc054814ee7f75d51243d7268cceee3c1cf1590547ed233e49ba63ed5ed4290a"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  9,
+                  13
+                ],
+                [
+                  -2,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "只用正部减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率以保留弱证据。"
+            },
+            "holdout": "d9795b3576d12cb9bc317c1aae51e10ad11efe27f99dba9a3462d8f5988709cd",
+            "last": [
+              [
+                -11,
+                -2
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "positive1",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "只用正部减少负项干扰；支持居中时正部较可靠，升到2；支持低时正部可能过窄，改加上下文背景率以保留弱证据。"
+            },
+            "trial": "387867452d261c98680436375a6fd34b94b3b8fb858ba8978b68e63ad078c3f2"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  1,
+                  -6
+                ],
+                [
+                  2,
+                  -3
+                ]
+              ],
+              [
+                [
+                  2,
+                  4
+                ],
+                [
+                  7,
+                  3
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "positive2",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "positive2",
+                  "when": "length_low"
+                }
+              ],
+              "why": "positive2整体前五51、前二十93为最高，三窗为11、20、20，稳定且前二十最强。balance_low下mean2前五56明显高于positive2的50，应换mean2；length_low下positive3前五19、前二十19优于positive2的15，短文本时正部强度需提高。"
+            },
+            "holdout": "37042e162621f54431990431cd43ff12d0f514e627634300c9592de5e0d352ca",
+            "last": [
+              [
+                0,
+                -1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "name": "r2_2",
+            "source": {
+              "default": "positive2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "positive3",
+                  "when": "length_low"
+                }
+              ],
+              "why": "positive2整体前五51、前二十93为最高，三窗为11、20、20，稳定且前二十最强。balance_low下mean2前五56明显高于positive2的50，应换mean2；length_low下positive3前五19、前二十19优于positive2的15，短文本时正部强度需提高。"
+            },
+            "trial": "ec9d4cebf3f1d24abf2a792f5733388c5bc3bccd804aeeec517a9f2252ce0213"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -5,
+                  7
+                ],
+                [
+                  4,
+                  -8
+                ]
+              ],
+              [
+                [
+                  0,
+                  7
+                ],
+                [
+                  0,
+                  5
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "mean2",
+                  "when": "length_high"
+                }
+              ],
+              "why": "均值证据在多数条件下应比单一字串稳健；若主证据相对辅助偏弱，则改用正向均值，若原文较长，则改用连续字串以避免长文本稀释。"
+            },
+            "holdout": "3107e2b689b5238fa396383e3ad4288c711ee27135ff189fa16a95f1b4583c6f",
+            "last": [
+              [
+                0,
+                1
+              ],
+              [
+                -12,
+                -5
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "positive2",
+                  "when": "balance_low"
+                },
+                {
+                  "use": "span2",
+                  "when": "length_high"
+                }
+              ],
+              "why": "均值证据在多数条件下应比单一字串稳健；若主证据相对辅助偏弱，则改用正向均值，若原文较长，则改用连续字串以避免长文本稀释。"
+            },
+            "trial": "118c9f977f80637da74734a767978c40f3df484945d06f4cbe7d63b0f22b4945"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -2,
+                  -2
+                ],
+                [
+                  7,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  -1
+                ],
+                [
+                  -3,
+                  -2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "span2",
+                  "when": "length_low"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "span2在整体前五9、前二十12，但length_low的span2仅2而positive3为11；support_low中context1为18，适合作为局部替换。"
+            },
+            "holdout": "adb6da944a25dd1af21a8228f5da2528f8ad97b83c4bb1d8a62fffb8e0f3eb60",
+            "last": [
+              [
+                -5,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "name": "r1_2",
+            "source": {
+              "default": "span2",
+              "exceptions": [
+                {
+                  "use": "positive3",
+                  "when": "length_low"
+                },
+                {
+                  "use": "context1",
+                  "when": "support_low"
+                }
+              ],
+              "why": "span2在整体前五9、前二十12，但length_low的span2仅2而positive3为11；support_low中context1为18，适合作为局部替换。"
+            },
+            "trial": "64e4dd538e643566c5732d53b23c3eb6cf2d9e6ed0b0da9ee6d759932a102f18"
+          }
+        }
+      },
+      "repeat": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  3,
+                  1
+                ]
+              ],
+              [
+                [
+                  -7,
+                  -2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "support_high"
+                }
+              ],
+              "why": "默认加入少量辅助背景的 context2，检验背景率能否帮助中高支持病例；support_high 时主任务同文历史已较强，改用纯均值避免辅助背景叠加。"
+            },
+            "holdout": "a4ad4b886df2959fa1a24766caff8863d4639caf65288f0a53109dba32874d21",
+            "last": [
+              [
+                -1,
+                -1
+              ]
+            ],
+            "name": "r1_3",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_high"
+                }
+              ],
+              "why": "默认加入少量辅助背景的 context2，检验背景率能否帮助中高支持病例；support_high 时主任务同文历史已较强，改用纯均值避免辅助背景叠加。"
+            },
+            "trial": "6fbb745ebb81cac824f02aab8f656680a1e4ca4bd930efd7bc04f4fe13eef2ce"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  -1,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context4",
+                  "when": "balance_high"
+                },
+                {
+                  "use": "context4",
+                  "when": "support_high"
+                }
+              ],
+              "why": "context4整体前五和前二十均衡；高平衡窗自身更强，高支持窗改走context3以利用其领先前五。"
+            },
+            "holdout": "e4e30e345fc42232014027e1b05aed94fd9208e058418215a74c8509af1d6468",
+            "last": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "name": "r2_2",
+            "source": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context4",
+                  "when": "balance_high"
+                },
+                {
+                  "use": "context3",
+                  "when": "support_high"
+                }
+              ],
+              "why": "context4整体前五和前二十均衡；高平衡窗自身更强，高支持窗改走context3以利用其领先前五。"
+            },
+            "trial": "e95b211e85659b57fb5530d3f6f6a4931ee69d6054d02d0ee14a3a2046765dda"
+          }
+        },
+        "reverse": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  0,
+                  -3
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "holdout": "dec31b157301bedb11955eda3cccc9e71cf6d00ebf4a40cf9a160a005582a796",
+            "last": [
+              [
+                1,
+                1
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "span1",
+              "exceptions": [
+                {
+                  "use": "gap1",
+                  "when": "length_high"
+                }
+              ],
+              "why": "长原文中连续片段容易受片段重叠和背景率影响，改用弱近距有序字对；短中长原文仍以弱连续片段测试。"
+            },
+            "trial": "7dba98bcbbc1c574b48474009856337ebbb7f26a97ae93a782c2dd7dcf75154f"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  -3,
+                  -1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  0
+                ],
+                [
+                  0,
+                  2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context4",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context5",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "context4在前五与前二十综合最强，且前三窗逐窗前五不低；但支持中段context3更稳，中等长度窗口context5优于context4，保留条件替换。"
+            },
+            "holdout": "0bc85026e160ea5610150cc384d9b21ee1a6660dba779fc61d2c3d3c92e4fd12",
+            "last": [
+              [
+                -1,
+                0
+              ],
+              [
+                1,
+                -2
+              ]
+            ],
+            "name": "r2_1",
+            "source": {
+              "default": "context4",
+              "exceptions": [
+                {
+                  "use": "context3",
+                  "when": "support_mid"
+                },
+                {
+                  "use": "context5",
+                  "when": "length_mid"
+                }
+              ],
+              "why": "context4在前五与前二十综合最强，且前三窗逐窗前五不低；但支持中段context3更稳，中等长度窗口context5优于context4，保留条件替换。"
+            },
+            "trial": "fe547245535fc60bd7579c7925c4c826901d679f113284c6667e6ecedb185531"
+          }
+        },
+        "shuffle": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              [
+                [
+                  9,
+                  6
+                ],
+                [
+                  -1,
+                  0
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "balance_high"
+                },
+                {
+                  "use": "half5",
+                  "when": "support_low"
+                }
+              ],
+              "why": "假设均值证据能平衡三类读法；高平衡时加入辅助背景的上下文操作可能更有效，低支持时用前后半分开以削弱辅助历史片段重叠。"
+            },
+            "holdout": "f13efc7a79a7238379b348bdb9f3c32e277d16384063a9316bcc9a1589c07d88",
+            "last": [
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "name": "r1_3",
+            "source": {
+              "default": "mean2",
+              "exceptions": [
+                {
+                  "use": "context2",
+                  "when": "balance_high"
+                },
+                {
+                  "use": "half5",
+                  "when": "support_low"
+                }
+              ],
+              "why": "假设均值证据能平衡三类读法；高平衡时加入辅助背景的上下文操作可能更有效，低支持时用前后半分开以削弱辅助历史片段重叠。"
+            },
+            "trial": "db932dfefb47c1327616bfa6aa7ef217cefe29e5270d317bd8d29d8d177d97d4"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  5,
+                  3
+                ]
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  -3,
+                  1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "context5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "span4",
+                  "when": "support_high"
+                }
+              ],
+              "why": "挑战上下文主导假设：它在低支持成立，但高支持窗口会饱和或受背景率惩罚，需换成较短片段验证。"
+            },
+            "holdout": "e49f8eff90232d292a5557512a0537b0fc59e1fc2ecee6a6998128fbf58ef865",
+            "last": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "name": "r1_4",
+            "source": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "context5",
+                  "when": "support_low"
+                },
+                {
+                  "use": "span4",
+                  "when": "support_high"
+                }
+              ],
+              "why": "挑战上下文主导假设：它在低支持成立，但高支持窗口会饱和或受背景率惩罚，需换成较短片段验证。"
+            },
+            "trial": "b20876eec179c54da05ff3b9298a3cfca0936dc08e183068434faa7a3a27aa31"
+          }
+        }
+      }
+    },
+    "fresh": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  -2,
+                  5
+                ]
+              ],
+              [
+                [
+                  -1,
+                  3
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "mean1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "holdout": "ed4dcd62a4315f1ea5525a69b3f7afef554d177d853f5137c7008a35078b15ca",
+            "last": [
+              [
+                -2,
+                3
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "trial": "bb5d963d74c8cb42164910d4bc86db6e111902ba8924f91b2121a4e45a772b7c"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                [
+                  6,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "context4",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "balance_low下context4前五42、高于context2的40，且前二十56；当主证据相对辅助均值偏弱时改用context4，观察是否只是该窗偶然。"
+            },
+            "holdout": "59ce26b0ca38ff1c586f61f5c0a1178709e05a68b0ed080db01ce7469180f769",
+            "last": [
+              [
+                10,
+                7
+              ]
+            ],
+            "name": "r1_3",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "context4",
+                  "when": "balance_low"
+                }
+              ],
+              "why": "balance_low下context4前五42、高于context2的40，且前二十56；当主证据相对辅助均值偏弱时改用context4，观察是否只是该窗偶然。"
+            },
+            "trial": "e60d61f85b7e783136599cf93939eccd8f051fe3a6ce8dcdde287a5fefce2f70"
+          }
+        }
+      }
+    },
+    "grouped": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [],
+              []
+            ],
+            "guarded": {
+              "default": "positive1",
+              "exceptions": [],
+              "why": "均值正部只使用正支持，强度0.5，优先作为稳健的统一加强候选。"
+            },
+            "holdout": "f31da9dd95ff923011c5e1a0f9c4b87bca750aed772481ee47eed9be00a33ed5",
+            "last": [],
+            "name": "r1_2",
+            "source": {
+              "default": "positive1",
+              "exceptions": [],
+              "why": "均值正部只使用正支持，强度0.5，优先作为稳健的统一加强候选。"
+            },
+            "trial": "9d103dd91fe133b1c6a83fae91537272e94005dea2a184b93d668777d6c15cc5"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  5,
+                  2
+                ],
+                [
+                  -1,
+                  -2
+                ]
+              ],
+              [
+                [
+                  -2,
+                  2
+                ],
+                [
+                  -11,
+                  -4
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context1",
+              "exceptions": [
+                {
+                  "use": "positive3",
+                  "when": "length_low"
+                },
+                {
+                  "use": "context1",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "context1在中段稳定；短原文下positive3前五33领先，高平衡下half3前五13领先，检验分长度与平衡维度换证据。"
+            },
+            "holdout": "686f1d8798197552c4eab1fc975623a2a543fe4d0e28448b08a50ab4055fc18e",
+            "last": [
+              [
+                5,
+                -3
+              ],
+              [
+                -1,
+                -9
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "context1",
+              "exceptions": [
+                {
+                  "use": "positive3",
+                  "when": "length_low"
+                },
+                {
+                  "use": "half3",
+                  "when": "balance_high"
+                }
+              ],
+              "why": "context1在中段稳定；短原文下positive3前五33领先，高平衡下half3前五13领先，检验分长度与平衡维度换证据。"
+            },
+            "trial": "ec5de7eff9e463cd0c43ad76ce5eabbe66191c26b0f3c1509fc686ebcc565a9f"
+          }
+        }
+      }
+    },
+    "sdpr": {
+      "read": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  1,
+                  0
+                ]
+              ],
+              [
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "holdout": "d817d8f2f4ba5b9ea7e8c92d5d43bb317bfa8d483e607d34cbcd174e4f6a5144",
+            "last": [
+              [
+                1,
+                -1
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "mean1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "mean1温和使用三类证据；在中支持时改取正部，检验能否减少辅助背景冲突带来的前二十误增，若前五净增下降则撤销该例外。"
+            },
+            "trial": "b80eaa4fcbbcc7671a8aceb3f2e784f8c281bee8b0af10aa0370d9d15b7151fd"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  6,
+                  -4
+                ],
+                [
+                  3,
+                  -5
+                ]
+              ],
+              [
+                [
+                  3,
+                  1
+                ],
+                [
+                  9,
+                  3
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "gap3",
+                  "when": "support_low"
+                }
+              ],
+              "why": "高支持窗口gap1前五4而positive1前五5、前二十15，且positive1整体前五22、前二十52较稳；低支持窗口gap3前五16、前二十14领先gap1的4，尝试按支持度换证据。"
+            },
+            "holdout": "490a48a5ce3f6502f3f4e934e178f82051cf3d1388594cb10a23ed94669c4b43",
+            "last": [
+              [
+                2,
+                3
+              ],
+              [
+                4,
+                1
+              ]
+            ],
+            "name": "r2_3",
+            "source": {
+              "default": "gap1",
+              "exceptions": [
+                {
+                  "use": "positive1",
+                  "when": "support_high"
+                },
+                {
+                  "use": "gap3",
+                  "when": "support_low"
+                }
+              ],
+              "why": "高支持窗口gap1前五4而positive1前五5、前二十15，且positive1整体前五22、前二十52较稳；低支持窗口gap3前五16、前二十14领先gap1的4，尝试按支持度换证据。"
+            },
+            "trial": "12f03a1e13a38fd99551d036a8c7aab9425dc329bcea714a1542b07e159dca35"
+          }
+        }
+      },
+      "repeat": {
+        "initial": {
+          "hidden": {
+            "admission": [
+              [
+                [
+                  1,
+                  4
+                ]
+              ],
+              [
+                [
+                  -1,
+                  -1
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_high"
+                }
+              ],
+              "why": "默认加入少量辅助背景的 context2，检验背景率能否帮助中高支持病例；support_high 时主任务同文历史已较强，改用纯均值避免辅助背景叠加。"
+            },
+            "holdout": "fd4ffcb41352b4646a71081a0ffd9ea71c1e52ebfc8dda1249c1e701089bcc2f",
+            "last": [
+              [
+                1,
+                -1
+              ]
+            ],
+            "name": "r1_3",
+            "source": {
+              "default": "context2",
+              "exceptions": [
+                {
+                  "use": "mean2",
+                  "when": "support_high"
+                }
+              ],
+              "why": "默认加入少量辅助背景的 context2，检验背景率能否帮助中高支持病例；support_high 时主任务同文历史已较强，改用纯均值避免辅助背景叠加。"
+            },
+            "trial": "c4e029d2e3eccb58e18a4f7d7a873ecbb29f6968cb00a75441eaf42ddd2444a9"
+          },
+          "shown": {
+            "admission": [
+              [
+                [
+                  -4,
+                  -9
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  0
+                ],
+                [
+                  1,
+                  -2
+                ]
+              ]
+            ],
+            "guarded": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "span3",
+                  "when": "balance_mid"
+                },
+                {
+                  "use": "context5",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "逐窗看context5在support_low、balance_high、length_high领先且前五总净命中33最高，前二十也正；但support_mid整体近乎无信号，退到keep避免负分，balance_mid由span3覆盖其前五18的强项。"
+            },
+            "holdout": "52b054ded6ccf16a3db021f8fb8709a5db6bf4cac2bac4e5f94f841761ce39a6",
+            "last": [
+              [
+                7,
+                1
+              ],
+              [
+                0,
+                -5
+              ]
+            ],
+            "name": "r2_1",
+            "source": {
+              "default": "context5",
+              "exceptions": [
+                {
+                  "use": "span3",
+                  "when": "balance_mid"
+                },
+                {
+                  "use": "keep",
+                  "when": "support_mid"
+                }
+              ],
+              "why": "逐窗看context5在support_low、balance_high、length_high领先且前五总净命中33最高，前二十也正；但support_mid整体近乎无信号，退到keep避免负分，balance_mid由span3覆盖其前五18的强项。"
+            },
+            "trial": "385f773627c244d7ea41d8eda195945fe5bd0856776fb34888e2969637cd6ae2"
+          }
+        }
+      }
+    }
+  }
+}

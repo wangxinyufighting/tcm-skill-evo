@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from bench_order_bridge import PRESENTATIONS, combined_outputs
 from bridge_inputs import isolate
+from guard_bridge import contributions, screen
 from learn_bridge import active, inherited, mem
 from order_bridge import ORDERS, Display, reorder
 from test_case_readings import Checked
@@ -168,3 +169,26 @@ def test_display_average_preserves_which_rows_were_edited():
     assert np.array_equal(out["average_agent"], expect)
     assert np.array_equal(original, bank["score"])
     assert all((v[0] == -1).all() for v in out.values())
+
+
+def test_guard_credits_only_consumed_rows_and_preserves_priority():
+    rule = dict(b.base(), exceptions=[{"when": "support_mid", "use": "mean1"},
+                                      {"when": "balance_low", "use": "mean2"}])
+    masks = {name: np.zeros(4, bool) for name in b.SCOPES}
+    masks["support_mid"] = np.array([True, True, False, False])
+    masks["balance_low"] = np.array([False, True, True, True])
+    hits = {"keep": np.array([[1, 2]]*4), "mean1": np.array([[1, 3], [0, 2], [5, 9], [4, 10]]),
+            "mean2": np.array([[0, 0], [5, 6], [2, 3], [2, 4]])}
+    hits["card"] = b.execute(hits, masks, rule)
+    history = {"effects": b.credits(hits, masks)}
+    effect = contributions(history, "card", rule)
+    assert effect == [[-1, 1], [2, 3]]
+    revised = screen(rule, effect)
+    assert rule["exceptions"][0]["use"] == "mean1"
+    assert b.execute(hits, masks, revised).tolist() == [[1, 2], [1, 2], [2, 3], [2, 4]]
+    assert all(r["use"] == "keep" for r in screen(rule, [[0, 7], [1, -16]])["exceptions"])
+    assert contributions(history, "keep", b.base()) == []
+    with pytest.raises(ValueError):
+        contributions(history, "card", dict(rule, exceptions=rule["exceptions"][:1]))
+    with pytest.raises(ValueError):
+        screen(rule, [[1, 0]])
