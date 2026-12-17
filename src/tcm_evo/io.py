@@ -30,6 +30,9 @@ def atomic_text(path: str | Path, text: str) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp, path)
+        if os.name == "nt":
+            # Directory descriptors are unavailable through the Windows CRT.
+            return
         directory = os.open(path.parent, os.O_RDONLY)
         try:
             os.fsync(directory)
@@ -46,11 +49,22 @@ def save_json(path: str | Path, value: object) -> None:
 
 @contextmanager
 def directory_lock(directory: str | Path):
-    import fcntl
-
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    with (directory / ".writer.lock").open("a") as handle:
+    with (directory / ".writer.lock").open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+
+            # Lock byte 0 (also valid beyond EOF). Closing the handle releases it.
+            handle.seek(0)
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                raise RuntimeError(f"another writer is using {directory}") from exc
+            yield
+            return
+        import fcntl
+
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
