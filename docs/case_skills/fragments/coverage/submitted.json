@@ -1,0 +1,167 @@
+{
+  "code": "29b8012d598ae1a18fa53b08a47ec5b30bf1e03e31903e1efda9d33a2ae0b63b",
+  "lock": "297bb7178dd1caa253bbf506ac57fd878f162d934695c8b492b6fc972e438d12",
+  "studies": {
+    "1234": {
+      "inputs": "8bb2af1b56f7ebd3cbde62dcbf5851bf561ec8579e9303ffc139e9996b0f334c",
+      "n": 6753,
+      "rankings": {
+        "agent": "e332eca635c8c28873283d4233c83f252b0e142edab441b83a93cc0b9a4f94e7",
+        "agent_no_evidence": "fcc36e03a54f26b8913b6323d30330c4f414a7c549d410229568fdc3cb144172",
+        "agent_unconditional": "e332eca635c8c28873283d4233c83f252b0e142edab441b83a93cc0b9a4f94e7",
+        "agree": "5492980f227c8fa5753d260c2ca367d7c6c9bab94a65b4f4651723d1d791d434",
+        "base": "fcc36e03a54f26b8913b6323d30330c4f414a7c549d410229568fdc3cb144172",
+        "closed": "e332eca635c8c28873283d4233c83f252b0e142edab441b83a93cc0b9a4f94e7",
+        "costly": "f73a92e0cd15f3c9ce9afd0b4cd8faed1afc4b91a37fd65bb64566ac96445672",
+        "direct": "59ee8d61436745c90acd4b4cc239ea0dc30bc9c12682bf61d49325e1fc987d6d",
+        "first": "4a19b5d61d5a7163904e4cb4096eb3829a7bbc65476671401b00ae88f9f58d28",
+        "full": "c3b3ae78b73a16abc1f7550525507fb9c027244410bcd73714f92322ee5912df",
+        "grid": "10551f962ac93df1a753f088e7d5fa18e8f7f0e044c8bbeff73ff541945da534",
+        "hidden": "6bbf7f6dffe3f863e832ef2ff9fa7d4079828c7026518bf3026d28f27f0d8021",
+        "inside": "10551f962ac93df1a753f088e7d5fa18e8f7f0e044c8bbeff73ff541945da534",
+        "joint": "041280ac815fd1e7d5f08cd45854663cb77749fcb122f0f52781db408e6d6ff2",
+        "main": "18968373ad03c78dc2a19949638e5816f3e9ba7913488509eba0c8a119e2ef52",
+        "no_rate": "4a19b5d61d5a7163904e4cb4096eb3829a7bbc65476671401b00ae88f9f58d28",
+        "positive": "07bd66efea45a1f525b1e8bb248c336e039e9e87573391a32664e5b30b9c3070"
+      }
+    },
+    "2024": {
+      "inputs": "f1fda38e9fb0c480ff336023585c975c8edcbf986a0306ae66aba70d8d7a0255",
+      "n": 6753,
+      "rankings": {
+        "agent": "d90176b991dced7c10a6a87181ff9b20fb513b3b4b1901ad81ac82f605657ef7",
+        "agent_no_evidence": "7252e518d6774850b8323a8d174ff9f6e464d7e869a90c3a5f405563d35e32ba",
+        "agent_unconditional": "d90176b991dced7c10a6a87181ff9b20fb513b3b4b1901ad81ac82f605657ef7",
+        "agree": "d06bec52040d21e76866f4f2075f207c14dbcd727c1437931c31ffb57cb23fc9",
+        "base": "64c2ba1bb4c84359fcf7b13bf19dc1a7605e15c815b087318bbde1285c74a0fd",
+        "closed": "06339a2ee5a39a2111eabc46a5539573150e700e31f390ea9c7f9e309eff8cf3",
+        "costly": "52b57d40af3feee5f6f054157136a84d0ab3043f75aa021825460251462b8ec8",
+        "direct": "c752f7854a27a4a446aad20991c185c20d68a83e9a78b710aff16f998f702247",
+        "first": "d90176b991dced7c10a6a87181ff9b20fb513b3b4b1901ad81ac82f605657ef7",
+        "full": "d90176b991dced7c10a6a87181ff9b20fb513b3b4b1901ad81ac82f605657ef7",
+        "grid": "d90176b991dced7c10a6a87181ff9b20fb513b3b4b1901ad81ac82f605657ef7",
+        "hidden": "93159c75d751490d43df754214058523986e578e48afd781d26d92694dc03199",
+        "inside": "06339a2ee5a39a2111eabc46a5539573150e700e31f390ea9c7f9e309eff8cf3",
+        "joint": "e96b6eb953da8422630b514f83f1d65933eebaa092dc733086b2a2395f71c3cd",
+        "main": "7252e518d6774850b8323a8d174ff9f6e464d7e869a90c3a5f405563d35e32ba",
+        "no_rate": "299dd3d774011a999e3aa496393b28487c87dfbbd6b88bc55d9d8b75988d3815",
+        "positive": "4ef891e1c493f8f1be39f5d217b0c65dc245c032e761bdf6a2b2751d9c93698d"
+      }
+    },
+    "3407": {
+      "inputs": "7b81cde4c2f6530ad46c7f84e53ad1f39eee4c124d7c62468274ab32b440cbe3",
+      "n": 6753,
+      "rankings": {
+        "agent": "40f72d63f66597be7a26b8a2594eee51814b525488f174bea2024bcab0ed5bf1",
+        "agent_no_evidence": "ea250cfd4729d8656a7a7ff885f33444f0a90b124d2d2f2e83f1a077350e05d3",
+        "agent_unconditional": "94b6048eaea77fa59e605b379b98ddb44e6ac95d3e2f63329c5c5d12239cc4a6",
+        "agree": "fd64cc5fc59e03ccb0fa73d4d4fd8728a324016c33d40ea08cf727bbd2df9d42",
+        "base": "ea250cfd4729d8656a7a7ff885f33444f0a90b124d2d2f2e83f1a077350e05d3",
+        "closed": "ba1db84121bfcc2667716b7b35aacbefd432b9505303a09f0e018a1b6959b814",
+        "costly": "1d3dcac975f141f74fb83f2c702f074c9078bd9756e160fe1acb9b1556f2b67b",
+        "direct": "5c5c2d80af643ec878e6671e247908fac4e46f8fa5482910bfacf535bccbe923",
+        "first": "ea250cfd4729d8656a7a7ff885f33444f0a90b124d2d2f2e83f1a077350e05d3",
+        "full": "7949a222d8bd5295f6cec5f04ed2dd8df9aada28cf56a0891ab9702b849bdc63",
+        "grid": "7949a222d8bd5295f6cec5f04ed2dd8df9aada28cf56a0891ab9702b849bdc63",
+        "hidden": "1e21a6daf8f136cfa16ef0e19f2a83b12c93d41388f212a79e0b0ae9112a6ad1",
+        "inside": "cab94b28748c10e070590934af7f58d4c6b850ba67f1181c0776f25567210bb3",
+        "joint": "1468791132c93628b83bb0285555eed1552cb0ff86d889fded4fcda603daf3c3",
+        "main": "ea250cfd4729d8656a7a7ff885f33444f0a90b124d2d2f2e83f1a077350e05d3",
+        "no_rate": "74436707a83e3dacd6ef21e693de53b590e19834008d6be40ca580463296d2a3",
+        "positive": "2b1cacd535e7ff4aa2340fa3a9baa99ab6339f64a076e628d4d6eede94f244d5"
+      }
+    },
+    "42": {
+      "inputs": "8a20fb45939feaafe8a253116f23e4a96ee9ae28430ca26d404dd87d7d461da4",
+      "n": 6753,
+      "rankings": {
+        "agent": "611d43885ab8bf731394bd672f69856d5f02677a6697ee7cfe724e38cb9a9d33",
+        "agent_no_evidence": "549bad21f4e1702af9a18e3ca6b197d61659df2017a9454ae97a68bf7f7bd680",
+        "agent_unconditional": "1bc3b89f5fbb1346d331ba8e67d7bcf83b5b42335e944e043ef5a052d17f4b06",
+        "agree": "3e845e7caf8a7f8cbfd5b29e52ee022248832f5aa66bae4ed38a70e9a7ac4384",
+        "base": "3af5e310f247aa33575cbb23e22f03266b12f91bb86d755b1b5597a6209b3008",
+        "closed": "f74393001026edda0b6663c7ac12c25c7dd8aa2016c119c08fc760afdd1a19eb",
+        "costly": "1bc3b89f5fbb1346d331ba8e67d7bcf83b5b42335e944e043ef5a052d17f4b06",
+        "direct": "efa92eda4d8239711bd15690ec3645774859999256fa3eec490ac883f37d59a2",
+        "first": "3af5e310f247aa33575cbb23e22f03266b12f91bb86d755b1b5597a6209b3008",
+        "full": "8155d87a04414e1d878c182a657ef723e8de772473a682ad080ff5c6e64a6fda",
+        "grid": "f06a145844fd26f24a6db32b56859d208bc9dd9675e0b5e8c203c5e5de61b7ca",
+        "hidden": "783997b38dc9e3302cfbbc9a7f01ec27486f86ab970b6f8bb9867afc707a333d",
+        "inside": "dfbaaa429d6becfdf86f600326c179cc1edda4771138b6b8ce0a526f4b8816a4",
+        "joint": "46804726a59a2834bcefb58a711dacad138eb5748915361f35b247064941124c",
+        "main": "dac8410c36c837a14bc1298a1cd5d4a043a0cd59d109e27350542d40dbe912df",
+        "no_rate": "f06a145844fd26f24a6db32b56859d208bc9dd9675e0b5e8c203c5e5de61b7ca",
+        "positive": "7c2feeec0b46d145990aff592e4d7f975bd15ad15104dfaaa7617720ad14dd5b"
+      }
+    },
+    "777": {
+      "inputs": "30ca9325dd5ff23bdb3fa95e2c110a9c29492ef0ab557021f06dde36b96c8733",
+      "n": 6753,
+      "rankings": {
+        "agent": "ace9b35560797a88ceafdb455bcbfb5dfa9e817b578ea31fc19bd80e56ef493b",
+        "agent_no_evidence": "8e322aa91be28fba9f3596c539024b44d2bfaad078cc46eca6d8601cf4e61329",
+        "agent_unconditional": "ace9b35560797a88ceafdb455bcbfb5dfa9e817b578ea31fc19bd80e56ef493b",
+        "agree": "92855b0eb2d569ea07246e961cb37090be42eb614f0cfe99bc92ef9ebb18b0af",
+        "base": "3a64d500533f6f28cb4019e0220eeac8095b42ff14f64b7452d131cc6c9b45f1",
+        "closed": "e51033dbbc3c516d5b38cb003966c3623abfbba0a242bf1fece83ecd6673c4ba",
+        "costly": "e33d37e42e3e16a5f1f209c72ea379489f7904c644cfd6a793a63880e4ec1bc5",
+        "direct": "642f71913acf52d8f43f9b8e618eeea690e79c9958f7070cbfeca2bc2c92634f",
+        "first": "ace9b35560797a88ceafdb455bcbfb5dfa9e817b578ea31fc19bd80e56ef493b",
+        "full": "b2802672392fa043187dc0fe47158184d06feaaa9153346b3da99b2ac2140550",
+        "grid": "b2802672392fa043187dc0fe47158184d06feaaa9153346b3da99b2ac2140550",
+        "hidden": "cbc3fffd751cede0aa53170007f9a02fefd7cd191c211bba008fb245892c6da8",
+        "inside": "20320ac7f58c48b0e6390ee0a20e1f6e805963d8b0e4f9006fe4ed8538f64451",
+        "joint": "1240e085e202223768e735b87592865c46106219446f4f70155fec874fc80f53",
+        "main": "8e322aa91be28fba9f3596c539024b44d2bfaad078cc46eca6d8601cf4e61329",
+        "no_rate": "ace9b35560797a88ceafdb455bcbfb5dfa9e817b578ea31fc19bd80e56ef493b",
+        "positive": "7e4df8ceac37dcae4dc42bf3d0a9e5ae4391c07c601d1b293c65566d96e12f7c"
+      }
+    },
+    "fresh": {
+      "inputs": "ee5b25ecfad6dee586c72334dc78df18c906162079828c8e1c796321d2417d63",
+      "n": 6728,
+      "rankings": {
+        "agent": "9a36336227529c9163ae6bf6aaa6b3f91e6c87c131e14a47546f86b9e39420a6",
+        "agent_no_evidence": "d12ce6f43cbbecae1004b1c01eaf33412b95500621c1c4c9121289fba19d4ddc",
+        "agent_unconditional": "9a36336227529c9163ae6bf6aaa6b3f91e6c87c131e14a47546f86b9e39420a6",
+        "agree": "d1ee6aadd8cd4c94ec81348c4c4be657dae2b5387f51640483068e6ea8869ce6",
+        "base": "a36d5ccc9b515086f41f293f034bccbfdb29c3a50f5e76742dc2ac2ae9dcb2bd",
+        "closed": "c13cf7cba56061a3d5d3d27e3b4112ebb675bb6087ba84d1705da8a4a23349e4",
+        "costly": "a33a7274209b33daf0f97429cdd36cd2f4810b8154af51d4a6eec65a6381de09",
+        "direct": "885b671582793e9788603722f8bf51f4af67c18cbde491df1998abac14a5599c",
+        "first": "88150a35ba83d6a1578ebbed7a181706c5b70235d46b4ca460b4d1671e7a15cb",
+        "full": "88150a35ba83d6a1578ebbed7a181706c5b70235d46b4ca460b4d1671e7a15cb",
+        "grid": "885b671582793e9788603722f8bf51f4af67c18cbde491df1998abac14a5599c",
+        "hidden": "17af46a5efc22307ca51200a37c4df9144c382c3fa3528229184c5b960f91015",
+        "inside": "32a85ccaf55b16ec874a77814b5bba1521b6a21825e0843a14599991bcac2b22",
+        "joint": "76a76a5bee4fe1acdfe3be0e59abb397349b00522c399ee9ddc791b8296cdb07",
+        "main": "d12ce6f43cbbecae1004b1c01eaf33412b95500621c1c4c9121289fba19d4ddc",
+        "no_rate": "a8a63a6df448d3c470ba52c818b2bce4c6f6b9ae0e232734c8e2ae196aaae8ea",
+        "positive": "e3cd5cd8a99308c9f1d587b39bcb299791b99f1e1460f897d1a6cb89f27cc033"
+      }
+    },
+    "grouped": {
+      "inputs": "a7d64171d958f296a00e5ef07be8913e0751ed51bd930cda3ec6ab8d96178f29",
+      "n": 6665,
+      "rankings": {
+        "agent": "db322f8cd25c8292a211815b11dd3c87a4ee9f5f101e19bda9794bab3d014e16",
+        "agent_no_evidence": "658d0536952ec0f09b605a09ee20134abb4d0b7466b6199306460eeb55013d1b",
+        "agent_unconditional": "db322f8cd25c8292a211815b11dd3c87a4ee9f5f101e19bda9794bab3d014e16",
+        "agree": "db6ff305d4fcfcd68fa69bf4d21908932a993441fe3057fc8e43e4a2721bd81c",
+        "base": "658d0536952ec0f09b605a09ee20134abb4d0b7466b6199306460eeb55013d1b",
+        "closed": "516060006fb9e05a1b4c9550f80f1823170c4ce9c95d66607d68c7fee89a3c9c",
+        "costly": "4933a613f335510bb0b07f80469ed6ee4824d88106e27cb4a95873b0b9515d49",
+        "direct": "866b2dd69a5ca97780b6a05b3cc7583a6ae776f15b8cbfd5bb6e50bf4fbf4356",
+        "first": "f626812cc8febba19be872d0ad7c280095b3aece76bf998c476c4eb397e90a3b",
+        "full": "3cd1c63023062627b42543c84a5e78db7040215854b760d712541ab736d905ee",
+        "grid": "db6ff305d4fcfcd68fa69bf4d21908932a993441fe3057fc8e43e4a2721bd81c",
+        "hidden": "b1723489f145d1c5cfaaa35e6fdbca2575075c010f5fd17327cc14b5a0c75e13",
+        "inside": "fa0665252040a2577815719a11c05c340331e84059b83debb75983d8bea7d253",
+        "joint": "5e89148393132e048d6b95d1e1669a29c25dc133de625c1630dddb4988c75b2a",
+        "main": "658d0536952ec0f09b605a09ee20134abb4d0b7466b6199306460eeb55013d1b",
+        "no_rate": "db322f8cd25c8292a211815b11dd3c87a4ee9f5f101e19bda9794bab3d014e16",
+        "positive": "a56eedd7fead06a01efda810f005188d25b42807e12a0b1941a563fe61d62a0a"
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "config": {
+    "columns": [
+      "荆芥",
+      "淡竹叶",
+      "石榴",
+      "板栗",
+      "五加皮",
+      "金锦香",
+      "功劳木",
+      "守宫",
+      "冬葵果",
+      "苘麻子",
+      "淡竹",
+      "月季花",
+      "鲜地黄",
+      "草莓",
+      "降丹",
+      "榧",
+      "益智仁",
+      "车前草",
+      "车前子",
+      "番石榴",
+      "灶心土",
+      "臭牡丹",
+      "石榴皮",
+      "刺五加",
+      "红丹",
+      "升丹",
+      "牡丹皮",
+      "麻药",
+      "牵牛子",
+      "黑大豆",
+      "黄狗肾",
+      "猪胆汁",
+      "黑种草子",
+      "月季",
+      "甲鱼",
+      "紫贝齿",
+      "桉油",
+      "大麻药",
+      "芫荽",
+      "广金钱草",
+      "石楠藤",
+      "马钱子",
+      "榧子",
+      "五加",
+      "牵牛",
+      "凤尾草",
+      "七叶莲",
+      "臭梧桐",
+      "莳萝",
+      "朱砂根",
+      "鸡眼草",
+      "连钱草",
+      "蓼蓝",
+      "大头陈",
+      "黄藤",
+      "车前",
+      "紫金龙",
+      "马钱",
+      "牡丹"
+    ],
+    "n": 27012,
+    "queries": "877f6162055b3ba49f3b917e2d38f13edfcde3dcd0ebed32c0b77b4f0c168fdd",
+    "recovery": "e9c4bb6b66e2fbcb65adf7e7f9f492e4e8aadfde7c1a327248fc4dea4019bc7e",
+    "script": "8ba666c0ec8379ca7f0be2f52f48f04ffc276108eadda70e567b6505dad18816"
+  },
+  "views": {
+    "gap": {
+      "errors": {
+        "change": 0.0,
+        "prior": 0.0,
+        "width": 0.0
+      },
+      "values": {
+        "change": "a2ae575981818b674979e5b0d8dcdf2cbec9e80644e8fb492265264708dfde05",
+        "prior": "ec3e39a673956e843b4e4bf807cb7b2a58d7bde6b120c98eb6d926f7975deca2",
+        "width": "09f806e20a0bdba672ba9a05271afeda1c357fcc250635ef1b3afd0c0ba8464c"
+      }
+    },
+    "half": {
+      "errors": {
+        "change": 0.0,
+        "prior": 0.0,
+        "width": 0.0
+      },
+      "values": {
+        "change": "f6aa7b522b0f29f752685dd3d880bcff73d63329e54d221693f7959e9b52f954",
+        "prior": "ec3e39a673956e843b4e4bf807cb7b2a58d7bde6b120c98eb6d926f7975deca2",
+        "width": "6667101caa38851d56072ef45d3d54f0766d961de364e3cdb07cba8f8b20d24c"
+      }
+    },
+    "long": {
+      "errors": {
+        "long3": 0.0,
+        "long4": 0.0
+      },
+      "values": {
+        "long3": "d8a6fd65706948e25f6da612a6daaa201ed5bc19f74481fc74891bb4b58a3331",
+        "long4": "69793a1732c3c783188ebe5b5cf33830a4f1adddd3df7454099d6176d5692fb8"
+      }
+    },
+    "near": {
+      "errors": {
+        "near3": 0.0,
+        "near4": 0.0
+      },
+      "values": {
+        "near3": "46312c8cccb7fccd2d11f459d60de58401f2a2a8273c35a59d7b30d75514a607",
+        "near4": "9c59367a9a4ef9ddf3000e1871d3b4f558ce5f9499cef7eb1b5f1cd5fecb6ae7"
+      }
+    },
+    "span": {
+      "errors": {
+        "change": 0.0,
+        "prior": 0.0,
+        "width": 0.0
+      },
+      "values": {
+        "change": "93f0b1ac03278b024268f1c11d1fc155b30d9cf970ad63301e962b4652968431",
+        "prior": "ec3e39a673956e843b4e4bf807cb7b2a58d7bde6b120c98eb6d926f7975deca2",
+        "width": "073c4c41c7b3f12250ade8d00386b5c430ee5e100c7792d044966f1795f638ab"
+      }
+    }
+  }
+}
