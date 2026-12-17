@@ -2,6 +2,8 @@
 
 ## 从病例学习技能的研究记录
 
+**[智能体能否学会有选择地换入候选](docs/case_skills/register/README.md)**　五个 PTM 划分前五少命中 64 项，前二十多命中 228 项，P@5 为 **38.7318%**，P@20 为 **21.3179%**。稀有项命中由 108 增至 117，但总收益来自普通候选。两个主指标都未超过全部同证据对照。[预定判据](docs/case_skills/register/protocol.md) · [配对区间](docs/case_skills/register/effects.png) · [退步分析](docs/case_skills/register/diagnosis.json) · [复算](docs/case_skills/register/reproduce.md)
+
 **[辅助词表补全及标注敏感性](docs/case_skills/fragments/coverage/README.md)**　PTM 有 811 项，辅助历史只有 753 项。保持辅助训练的 48,266 条记录不变，智能体从病例学习如何采用补回的 58 列。五组 PTM 的逐行 P@5 从 38.7531% 至 **38.7697%**，低于直接补全的 38.7703%。净增 28 个命中，其中名称被更长参考名包含的短标签净增 80 个，其他标签净减 52 个。[计分前方案](docs/case_skills/fragments/coverage/protocol.md) · [图示](docs/case_skills/fragments/coverage/labels.png) · [敏感性检查](docs/case_skills/fragments/coverage/sensitivity.json) · [复算](docs/case_skills/fragments/coverage/reproduce.md)
 
 **[低频标签核查](docs/case_skills/fragments/frequency.md)**　下文早期实验的长尾定义为频率前二十以外。按 HBA-Net 使用的训练出现 1 至 10 次分层，1,742 个参考标签中仅 108 个出现在原二十项候选。片段实验及补全后前五都只命中 17 个。SDPR 只评原来的 753 项，表中仍用片段终版。
@@ -17,8 +19,9 @@
 | SDPR，本地训练，症状 ID | 27.279% | 64.351% |
 | 无技能 DeepSeek，主治原文 | 28.574% | 53.848% |
 | 扩充病例 RAG | 35.283% | 59.413% |
-| 本轮原文技能终版 | 40.232% | 64.920% |
-| 同一终版加共识 | 39.396% | 67.923% |
+| 原文片段技能 | 40.232% | 64.920% |
+| 选择性换位技能 | 40.256% | 64.891% |
+| 选择性换位加共识 | 39.402% | 67.958% |
 
 图模型用症状 ID，技能方法可读 PTM 原文及扩充训练历史。SDPR 的[原文还原](docs/case_skills.md#原文还原边界)在离线链接时使用过标签。多个阶段复用划分。结果不足以证明独立 SOTA。
 

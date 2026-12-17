@@ -1,6 +1,8 @@
 # 从病例反馈学习可执行技能
 
-**最新结果**　[补齐 58 个缺标项后，智能体怎样学习取舍](case_skills/fragments/coverage/README.md) · [稀有标签和中频标签的分层核查](case_skills/fragments/frequency.md) · [名称嵌套带来的变化](case_skills/fragments/coverage/labels.png)
+**候选纠错实验**　[何时值得引入稀有项，何时应保留前五](case_skills/register/README.md) · [配对区间](case_skills/register/effects.png) · [逐次晋升与错例分解](case_skills/register/diagnosis.json)
+
+**词表补全**　[补齐 58 个缺标项后，智能体怎样学习取舍](case_skills/fragments/coverage/README.md) · [稀有标签和中频标签的分层核查](case_skills/fragments/frequency.md) · [名称嵌套带来的变化](case_skills/fragments/coverage/labels.png)
 
 **原文片段**　[学习区分原文中的重复与独有证据](case_skills/fragments/README.md) · [同提案上限的随机对照与组合枚举](case_skills/fragments/capacity.md) · [配对区间](case_skills/fragments/effects.png)
 

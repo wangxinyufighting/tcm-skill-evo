@@ -710,6 +710,107 @@ def verify_fragments(previous):
     return scores
 
 
+def verify_register(fragments, coverage):
+    folder = DOCS / "register"
+    lock, signed, audit, training, data = [read_json(folder / f"{key}.json")
+                                          for key in ("lock", "submitted", "audit", "practice", "scores")]
+    check_sources(lock)
+    check_sources({"code": {"bench_register.py": signed["code"], "diagnose_register.py": training["code"]}})
+    require(lock["answers"] == digest(read_json(folder / "answers.json"))
+            and digest(lock) == signed["lock"] == audit["lock"] and data["submitted"] == digest(signed),
+            "unmatched selective edit records")
+    require((audit["windows"], audit["prompts"], audit["rows"], audit["lists"]) == (128, 48, 72120, 3798101),
+            "incomplete selective edit replay")
+    parents = read_json(DOCS / "fragments/coverage/submitted.json")["studies"]
+    prior = read_json(DOCS / "fragments/submitted.json")["studies"]
+    require(lock["studies"].keys() == signed["studies"].keys() == prior.keys(), "changed edit cohorts")
+    pooled = data["hba"]
+    runs = pooled["runs"]
+    diagnosis = read_json(folder / "diagnosis.json")
+    check_sources({"code": {"credit_register.py": diagnosis["code"]}})
+    require(diagnosis["scores"] == digest(data) and diagnosis["studies"].keys() == runs.keys(),
+            "different post-hoc data")
+    for name, item in diagnosis["studies"].items():
+        for mode, changes in item["history"].items():
+            trace = lock["studies"][name][mode]["changes"]
+            for c, expected in zip(changes, trace, strict=True):
+                require(all(c[k] == v for k, v in expected.items()) and c["paired"][2] == c["next"]
+                        and c["paired"] == [a[3]-b[3] for a, b in zip(c["admitted"], c["previous"], strict=True)],
+                        "incorrect credit")
+        edits = item["front"]
+        effect = runs[name]["edits"]["all"]
+        for key in ("in", "out", "n", "net", "only_in", "only_out"):
+            require(all(edits[k][key]+edits["not_"+k][key] == edits["all"][key]
+                        for k in ("both", "near", "short", "higher_frequency", "light")), "front subgroups")
+        require(edits["all"]["net"] == effect.get("front_in", 0)-effect.get("front_out", 0), "different credit")
+    for name, model in lock["studies"].items():
+        for lane, selected in model["grid"].items():
+            trials = model["probes"][lane]
+            require(sum(trials[selected]) == max(map(sum, trials.values())), "wrong full grid control")
+        traces = [model[m][trace] for m in ("shown", "hidden") for trace in ("decisions", "matched")]
+        for trace in [*traces, model["online"]]:
+            active = dict.fromkeys(model["grid"], "keep")
+            require(len(trace) == 3, "missing edit checks")
+            for i, decision in enumerate(trace):
+                require(decision["incumbent"] == active, "incumbent drift")
+                for lane, choices in decision["trials"].items():
+                    eligible = {k: (sum(v), min(v)) for k, v in choices.items() if min(v) >= 0 and sum(v) > 0}
+                    selected = decision["selected"][lane]
+                    require(eligible.get(selected) == max(eligible.values()) if eligible else selected == active[lane],
+                            "unverified edit")
+                active = decision["selected"]
+        for i, limit in enumerate(model["limits"]):
+            for lane, size in limit.items():
+                require(size == min(len(model[c]["offers"][i][lane]) for c in ("shown", "hidden"))
+                        and all(len(model[c]["matched"][i]["trials"][lane]) == size for c in ("shown", "hidden")),
+                        "unequal matched offer counts")
+        proof = signed["studies"][name]
+        arms = proof["rankings"]
+        report = runs[name] if name.isdigit() else data[name]
+        check_scores(report, arms)
+        origin = fragments if name == "sdpr" else coverage
+        ref = origin["hba"]["runs"][name] if name.isdigit() else origin[name]
+        sig = (prior if name == "sdpr" else parents)[name]["rankings"]
+        require(len(arms) == (32 if name == "sdpr" else 20) and arms["base"] == sig["agent"]
+                and arms["phrase"] == prior[name]["rankings"]["agent"] and report["targets"] == ref["targets"]
+                and report["scores"]["base"] == ref["scores"]["agent"] and report["n"] == proof["n"],
+                "changed edit comparator")
+        scores, stats = report["scores"], report["edits"]["all"]
+        for key, value in stats.items():
+            require(value == sum(report["edits"][k].get(key, 0) for k in ("use", "other")), "partition error")
+        for depth, lanes in ((5, ["front"]), (20, ["rare", "general"])):
+            key = "p"+str(depth)
+            hits = round((scores["agent"][key]-scores["base"][key])*report["n"]*depth)
+            net = sum(stats.get(k+"_in", 0)-stats.get(k+"_out", 0) for k in lanes)
+            require(hits == net, "unexplained net hits")
+        for arm, prop in (("base", "before"), ("agent", "after")):
+            require(stats[prop] == round(report["extra"][arm]["hits20"]*report["n"]), "rare hit count")
+    for arm, metrics in pooled["scores"].items():
+        for key, stat in metrics.items():
+            equal(stat["mean"], fmean(v["scores"][arm][key] for v in runs.values()), "edit mean")
+        for key, value in pooled["extra"][arm].items():
+            equal(value, fmean(v["extra"][arm][key] for v in runs.values()), "edit sensitivity mean")
+    for group, stats in pooled["edits"].items():
+        for key, value in stats.items():
+            require(value == sum(r["edits"][group].get(key, 0) for r in runs.values()), "edit totals")
+    for entry in (pooled, data["sdpr"], data["fresh"], data["grouped"]):
+        differences(entry["scores"], entry["deltas"], "agent")
+        differences(entry["scores"], {"hidden_matched": entry["matched_deltas"]}, "matched")
+        differences(entry["extra"], entry["extra_deltas"], "agent")
+    sd = data["sdpr"]
+    differences(sd["scores"], sd["multi"], "agent_joint")
+    differences(sd["scores"], sd["joint_deltas"], "agent_joint")
+    for k, v in sd["author"].items():
+        for m, x in v["checked"].items():
+            equal(x, sd["scores"][k][m], "edit author metrics")
+    passed = {m: {k: pooled["deltas"][k][m]["ci95"][0] > 0 for k in ("base", "grid", "online", "pilot", "hidden")}
+              for m in ("p5", "p20")}
+    require(passed == pooled["passed"] and pooled["rare_passed"] ==
+            (passed["p20"]["base"] and pooled["extra_deltas"]["base"]["hits20"]["ci95"][0] > 0), "edit claim")
+    print("register: 172 rankings, 48 prompts, 128 windows")
+    return data
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -783,6 +884,7 @@ def verify():
     reports["fragments"] = verify_fragments(reports["within"])
     reports["capacity"] = verify_capacity(reports["fragments"])
     reports["coverage"] = verify_coverage(reports["fragments"])
+    reports["register"] = verify_register(reports["fragments"], reports["coverage"])
     return reports
 
 
@@ -825,4 +927,10 @@ if __name__ == "__main__":
         v = result["fragments"]["hba"]["scores"][arm]
         p = result["fragments"]["sdpr"]["scores"][arm]["p5"]
         print(f"{arm:26}", *(f"{100*x:10.3f}%" for x in (v["p5"]["mean"], v["tail5"]["mean"], p)))
+    print("Selective edits / HBA mean P@5, P@20 and rare hits in twenty")
+    for arm in ("base", "pilot", "online", "grid", "hidden", "agent"):
+        summary = result["register"]["hba"]
+        stats = summary["scores"][arm]
+        hits = round(summary["extra"][arm]["hits20"] * summary["n_exposures"])
+        print(f"{arm:26}", *(f"{100*stats[k]['mean']:10.4f}%" for k in ("p5", "p20")), f"{hits:6d}")
     print("Summary checks passed. This does not rescore raw cases.")
