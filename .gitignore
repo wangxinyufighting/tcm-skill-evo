@@ -38,6 +38,7 @@ phase*.sh
 !tests/test_case_portable.py
 !tests/test_case_bridge.py
 !tests/test_case_reopen.py
+!tests/test_case_within.py
 !tests/tcm_evo/
 !tests/tcm_evo/*.py
 !src/tcm_evo/data/
