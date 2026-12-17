@@ -1,5 +1,11 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
+**本分支的研究**　[大模型从方书自学辨证、立法、组方、遣药](docs/apprentice/README.md) · [读三条真实札记及其错误](docs/apprentice/skills.md) · [实验协议](docs/apprentice/protocol.md)
+
+每次先读主治并写出判断，揭晓后再用原方核对和修订。模型自己确定要学的鉴别问题。这里没有对候选药或处方打分的学习器。首轮试验发现，药味重合的改善没有在独立的病机与证候题上重现。全部内容限于方书研究。
+
+## 历史版本
+
 **skill-library-v9.3**：[开方技能库（读题排序 → 按思路开 8 个方案 → 复盘写卡入库；种子卡 S0–S2；先在一个病类块上试跑）](docs/v9_skill_library.md)，入口 `scripts/make_block.py`、`scripts/run_skill_library.py`、`scripts/eval_skill_library.py`、`scripts/export_skill_review.py`。
 
 **set-evolution-v8（第 2 版）**：[agent 为推理主体的集合式开方 + 流内技能整理](docs/v8_set_evolution.md)，入口 `scripts/evolve_sets.py`、`scripts/eval_sets.py`。

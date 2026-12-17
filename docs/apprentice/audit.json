@@ -1,0 +1,328 @@
+{
+  "changed_after_masking": [
+    4,
+    7,
+    14,
+    31
+  ],
+  "concepts_vs_blank": {
+    "病机": {
+      "defended": {
+        "explicit": {
+          "delta": -0.033333333333333326,
+          "losses": 1,
+          "n": 3,
+          "wins": 1
+        },
+        "no_explicit_use": {
+          "delta": -0.03921568627450982,
+          "losses": 5,
+          "n": 17,
+          "wins": 3
+        },
+        "other_rows": {
+          "delta": 0.5,
+          "losses": 0,
+          "n": 1,
+          "wins": 1
+        },
+        "paired": {
+          "delta": -0.038333333333333344,
+          "losses": 6,
+          "n": 20,
+          "wins": 4
+        }
+      },
+      "notebook": {
+        "explicit": {
+          "delta": -0.19999999999999998,
+          "losses": 2,
+          "n": 3,
+          "wins": 0
+        },
+        "no_explicit_use": {
+          "delta": -0.20761904761904765,
+          "losses": 6,
+          "n": 15,
+          "wins": 2
+        },
+        "other_rows": {
+          "delta": -0.10000000000000002,
+          "losses": 1,
+          "n": 3,
+          "wins": 1
+        },
+        "paired": {
+          "delta": -0.20634920634920637,
+          "losses": 8,
+          "n": 18,
+          "wins": 2
+        }
+      }
+    },
+    "证候": {
+      "defended": {
+        "explicit": {
+          "delta": 0.11111111111111112,
+          "losses": 1,
+          "n": 3,
+          "wins": 1
+        },
+        "no_explicit_use": {
+          "delta": -0.09803921568627451,
+          "losses": 6,
+          "n": 17,
+          "wins": 2
+        },
+        "other_rows": {
+          "delta": 0.6666666666666666,
+          "losses": 0,
+          "n": 1,
+          "wins": 1
+        },
+        "paired": {
+          "delta": -0.06666666666666667,
+          "losses": 7,
+          "n": 20,
+          "wins": 3
+        }
+      },
+      "notebook": {
+        "explicit": {
+          "delta": 0.06666666666666665,
+          "losses": 0,
+          "n": 3,
+          "wins": 1
+        },
+        "no_explicit_use": {
+          "delta": -0.1511111111111111,
+          "losses": 8,
+          "n": 15,
+          "wins": 2
+        },
+        "other_rows": {
+          "delta": -0.11111111111111112,
+          "losses": 1,
+          "n": 3,
+          "wins": 1
+        },
+        "paired": {
+          "delta": -0.11481481481481481,
+          "losses": 8,
+          "n": 18,
+          "wins": 3
+        }
+      }
+    }
+  },
+  "invalid": {
+    "blank": {
+      "invalid_diagnosis": 2,
+      "invalid_formula": 2
+    },
+    "first": {
+      "invalid_formula": 1
+    },
+    "names": {
+      "invalid_diagnosis": 2,
+      "invalid_formula": 4
+    },
+    "notebook": {
+      "invalid_diagnosis": 1,
+      "invalid_formula": 1
+    },
+    "principle": {
+      "invalid_diagnosis": 1,
+      "invalid_formula": 1
+    },
+    "rag": {
+      "invalid_diagnosis": 2,
+      "invalid_formula": 2
+    }
+  },
+  "ptm": {
+    "blank": {
+      "explicit": {
+        "delta": 0.02278679017809454,
+        "losses": 1,
+        "n": 4,
+        "wins": 3
+      },
+      "explicit_rows": [
+        {
+          "control_valid": true,
+          "delta": 0.12727272727272732,
+          "row": 4
+        },
+        {
+          "control_valid": true,
+          "delta": -0.14285714285714285,
+          "row": 7
+        },
+        {
+          "control_valid": true,
+          "delta": 0.031055900621118016,
+          "row": 14
+        },
+        {
+          "control_valid": true,
+          "delta": 0.07567567567567568,
+          "row": 31
+        }
+      ],
+      "no_explicit_use": {
+        "delta": 0.0050188250313177455,
+        "losses": 11,
+        "n": 26,
+        "wins": 12
+      },
+      "other_rows": {
+        "delta": 0.16494560994560994,
+        "losses": 2,
+        "n": 6,
+        "wins": 4
+      },
+      "paired": {
+        "delta": 0.007387887050887985,
+        "losses": 12,
+        "n": 30,
+        "wins": 15
+      }
+    },
+    "principle": {
+      "explicit": {
+        "delta": 0.0412470823225972,
+        "losses": 1,
+        "n": 4,
+        "wins": 3
+      },
+      "explicit_rows": [
+        {
+          "control_valid": true,
+          "delta": 0.2,
+          "row": 4
+        },
+        {
+          "control_valid": true,
+          "delta": -0.21052631578947367,
+          "row": 7
+        },
+        {
+          "control_valid": true,
+          "delta": 0.0998389694041868,
+          "row": 14
+        },
+        {
+          "control_valid": true,
+          "delta": 0.07567567567567568,
+          "row": 31
+        }
+      ],
+      "no_explicit_use": {
+        "delta": 0.0,
+        "losses": 0,
+        "n": 30,
+        "wins": 0
+      },
+      "other_rows": {
+        "delta": 0.0,
+        "losses": 0,
+        "n": 2,
+        "wins": 0
+      },
+      "paired": {
+        "delta": 0.004852597920305553,
+        "losses": 1,
+        "n": 34,
+        "wins": 3
+      }
+    },
+    "rag": {
+      "explicit": {
+        "delta": 0.06020531400966185,
+        "losses": 0,
+        "n": 4,
+        "wins": 3
+      },
+      "explicit_rows": [
+        {
+          "control_valid": true,
+          "delta": 0.13913043478260873,
+          "row": 4
+        },
+        {
+          "control_valid": true,
+          "delta": 0.0,
+          "row": 7
+        },
+        {
+          "control_valid": true,
+          "delta": 0.09057971014492754,
+          "row": 14
+        },
+        {
+          "control_valid": true,
+          "delta": 0.011111111111111127,
+          "row": 31
+        }
+      ],
+      "no_explicit_use": {
+        "delta": -0.017196794280556277,
+        "losses": 16,
+        "n": 27,
+        "wins": 11
+      },
+      "other_rows": {
+        "delta": 0.1587024087024087,
+        "losses": 1,
+        "n": 5,
+        "wins": 3
+      },
+      "paired": {
+        "delta": -0.007209425468915229,
+        "losses": 16,
+        "n": 31,
+        "wins": 14
+      }
+    }
+  },
+  "rejected_contrasts": [
+    {
+      "attempt": 1,
+      "difference": [
+        "A42",
+        "A34",
+        "人参"
+      ],
+      "errors": [
+        "药名差异与原方不符，请核对见于和未见于"
+      ],
+      "id": "K03",
+      "observed": true,
+      "supports": [
+        "A42",
+        "A09"
+      ],
+      "within_support": false
+    },
+    {
+      "attempt": 2,
+      "difference": [
+        "A42",
+        "A34",
+        "人参"
+      ],
+      "errors": [
+        "药名差异与原方不符，请核对见于和未见于"
+      ],
+      "id": "K03",
+      "observed": true,
+      "supports": [
+        "A42",
+        "A09"
+      ],
+      "within_support": false
+    }
+  ],
+  "results": "decf89df8dfa924eb46c3687bed1cc256ebad30a60bb83978f5f93e6067e474b"
+}

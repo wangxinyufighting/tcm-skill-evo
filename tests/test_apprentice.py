@@ -11,9 +11,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
+from edit_apprentice import build, sources
+from report_apprentice import contrasts
 from score_apprentice import compare
 
-from tcm_evo.apprentice import cases, concepts, consult, exam, inquiry, stream
+from tcm_evo.apprentice import cases, concepts, consult, exam, inquiry, reread, stream
 from tcm_evo.io import read_json
 from tcm_evo.llm.client import JSONResult, LLMTransportError
 
@@ -166,3 +168,139 @@ def test_validity_and_isolated_quiz(tmp_path):
     raw["Answers of TCM Syndrome"] = "A"
     assert shown == concepts.project(raw)
     assert shown["症状术语"] == ["咳嗽", "症状"] and "secret" not in str(shown)
+
+
+class CloseReading(Offline):
+    def chat_json(self, messages, *, task, **kwargs):
+        if task != "close_reading":
+            return super().chat_json(messages, task=task, **kwargs)
+        self.trace.append((task, messages[-1]["content"].encode()))
+        body = json.loads(messages[-1]["content"])
+        if body["新案号"]:
+            if self.fail:
+                raise LLMTransportError("failure after forecasts")
+            return JSONResult({"动作": "保留", "缘由": "待更多证据"})
+        return JSONResult(contrast())
+
+
+def contrast():
+    d = dict(reading(), **design())
+    d["配伍"][2] = ["A04", "丙药", "参照"]
+    d["尚待核实"] = "待更多证据"
+    d.update({"动作": "改写", "主例": ["A01", "线索0"], "参照": ["A04", "线索3"],
+              "分读": {}, "缘由": "旧说过泛"})
+    return d
+
+
+def test_distinguish_source_clauses_and_contrast(tmp_path):
+    _, _, rows = create(tmp_path)
+    data = {f"A{i:02d}": {"主治": r["desc"], "原方": r["herbs"]} for i, r in enumerate(rows, 1)}
+    reread.check(contrast(), data, list(data), [], [])
+    trailing = contrast()
+    data["A01"]["主治"] = trailing["主例"][1] = trailing["加减取舍"]["引文"] = "线索0。"
+    reread.check(trailing, data, list(data), [], [])
+    assert reread.passages("甲，或时咳嗽；或乙。丙，或丁") == ["甲，或时咳嗽", "或乙", "丙", "或丁"]
+    bad = contrast()
+    bad["分读"] = {"A01": "两种可能"}
+    bad["主例"][1] = data["A01"]["主治"] = "线索0；或另证"
+    with pytest.raises(ValueError, match="跨分段"):
+        reread.check(bad, data, list(data), [], ["A01"])
+    with pytest.raises(ValueError, match="一旧一新"):
+        reread.check(contrast(), data, ["A01", "A04"], ["A05"], [])
+    bad = contrast()
+    bad["配伍"][2][1] = "甲药"
+    with pytest.raises(ValueError):
+        reread.check(bad, data, list(data), [], [])
+
+
+def test_close_reading_blindness_and_recovery(tmp_path, monkeypatch):
+    batches, path, rows = create(tmp_path)
+    prior = []
+    cases.append_history(prior, batches[0], [r["herbs"] for r in rows[:4]])
+    active = {"K01": {**reading(), **design(), "编号": "K01", "版本": 1}}
+    original = cases.reveal
+
+    def guarded(folder, current, stamp, source):
+        saved = read_json(folder / "sealed.json")
+        assert len(saved["predictions"]["study"]) == len(current)
+        return original(folder, current, stamp, source)
+
+    monkeypatch.setattr(cases, "reveal", guarded)
+
+    def run(agent, folder):
+        return reread.run(agent, tmp_path / folder, active, prior, batches[1:], "base", path=path)
+
+    first = CloseReading()
+    expected = run(first, "a")
+    assert expected[0]["K01"]["版本"] == 2
+    with pytest.raises(LLMTransportError):
+        run(CloseReading(fail=1), "b")
+    assert len(read_json(tmp_path / "b/state.json")["steps"]) == 1
+    assert run(CloseReading(), "b") == expected
+    for f in ("state.json", "1/sealed.json", "1/review.json"):
+        assert (tmp_path / "a" / f).read_bytes() == (tmp_path / "b" / f).read_bytes()
+    rows[4]["herbs"] = ["替换药"]
+    path.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf8")
+    second = CloseReading()
+    run(second, "c")
+    assert first.trace[:-1] == second.trace[:-1] and first.trace[-1] != second.trace[-1]
+    assert (tmp_path / "a/1/sealed.json").read_bytes() == (tmp_path / "c/1/sealed.json").read_bytes()
+    for split in ("val", "test"):
+        other = replace(batches[1][0], split=split)
+        with pytest.raises(ValueError):
+            reread.run(None, tmp_path / split, active, prior, [[other]], "base", path=path)
+    with pytest.raises(ValueError):
+        reread.run(None, tmp_path / "self", active, prior, batches[:1], "base", path=path)
+
+
+def test_restate_only_diagnostic_fields(tmp_path):
+    data, _, rows = create(tmp_path)
+    past = []
+    cases.append_history(past, data[0], [r["herbs"] for r in rows[:4]])
+    active = {"K01": {**reading(), **design(), "编号": "K01", "版本": 1}}
+
+    class Repair:
+        def chat_json(self, messages, *, task, **kwargs):
+            if task == "close_reading":
+                return JSONResult({**contrast(), "鉴别边界": "不可据甲药推断", "尚待核实": "乙药是否再现"})
+            assert task == "reread_diagnosis"
+            body = json.loads(messages[-1]["content"])
+            assert body["要求改写"] == ["鉴别边界"] and "原方" not in body
+            return JSONResult({"鉴别边界": "仅凭另证未能确定"})
+
+    changed, logs = reread.revise(Repair(), active, past, [])
+    card = changed["K01"]
+    assert card["鉴别边界"] == "仅凭另证未能确定"
+    assert card["配伍"] == contrast()["配伍"] and card["隔离字段"] == ["尚待核实"]
+    assert "乙药" not in str(consult.diagnostic_face(card))
+    assert "乙药" in str(consult.explanation(card))
+    assert logs["K01"]["rewrites"][0]["errors"] == []
+
+
+def test_reject_spurious_shared_ingredients(tmp_path):
+    _, _, rows = create(tmp_path)
+    data = {f"A{i:02d}": {"主治": r["desc"], "原方": r["herbs"]} for i, r in enumerate(rows, 1)}
+    data["A04"]["原方"].append("乙药")
+    old = {**contrast(), "版本": 2, "编号": "K01", "组方思路": "两案均有甲药"}
+    facts, conflicts = sources(old, data)
+    assert facts["乙药"] == ["A01", "A04"]
+    assert conflicts == {"甲药": ["A01"]}
+    new = {**contrast(), "纠误": "撤回两案均有甲药这一句，只有主例有该味"}
+    new["配伍"].append(["A04", "乙药", "辅"])
+    rebuilt = build(new, old, data, conflicts)
+    assert rebuilt["版本"] == 3 and rebuilt["加减取舍"]["药名"] == "甲药"
+    assert rebuilt["出处勘误"] == conflicts
+    for part in (consult.diagnostic_face(rebuilt), consult.explanation(rebuilt)):
+        assert "纠误" not in part and "两案均有" not in str(part)
+    with pytest.raises(ValueError):
+        build({**new, "组方思路": "两案均有甲药"}, old, data, conflicts)
+    with pytest.raises(ValueError):
+        build({**new, "加减取舍": {**new["加减取舍"], "药名": "乙药"}}, old, data, conflicts)
+
+
+def test_audit_separates_invalid_and_implicit():
+    rows = [{"ok": True, "used": True}, {"ok": True, "used": False}, {"ok": False}]
+    report = contrasts([0.5, -0.2, -1.], rows, [{"ok": True}]*3, lambda d: d["used"])
+    assert report["paired"]["delta"] == pytest.approx(0.15)
+    assert report["explicit"]["wins"] == 1 and report["no_explicit_use"]["losses"] == 1
+    assert report["other_rows"]["delta"] == -1
