@@ -1,0 +1,1820 @@
+{
+  "08fe515a3b0090bcc9678863733179186d42d22af882088a0fa8ae51a28b4abb": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            1,
+            "close"
+          ],
+          [
+            "difference_valley_2",
+            1,
+            "small"
+          ]
+        ],
+        "why": "在第五六分差小或同症状样本少时，同症状组内及跨组负谷值片段更可能对应参考标签，正向增强可提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1,
+            "agree"
+          ],
+          [
+            "within_valley_20",
+            1,
+            "conflict"
+          ]
+        ],
+        "why": "组内均值与全局均值同号时增强均值，冲突时改用组内负谷值纠偏，可减少同症状下反向证据的干扰。"
+      },
+      {
+        "steps": [
+          [
+            "within_peak_20",
+            -1,
+            "far"
+          ],
+          [
+            "within_single_20",
+            -1,
+            "close"
+          ]
+        ],
+        "why": "分差大时正峰值片段和分差小时单字片段若过度正向会放大组内反向病例，反向去重可改善前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "global_single_2",
+            -1,
+            "all"
+          ],
+          [
+            "difference_valley_2",
+            1,
+            "large"
+          ]
+        ],
+        "why": "全局单字短收缩正向关联可能已被原排序吸收，反向去重并在大组内增强跨组负谷值，可提升同症状区分度。"
+      }
+    ]
+  },
+  "0a8a1e5db0ea7a7827ab3bc97883bcfe52c2627d6cded7fbcd6d68a7e32694e3": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            2.0,
+            "far"
+          ],
+          [
+            "within_mean_20",
+            1.0,
+            "agree"
+          ]
+        ],
+        "why": "分差较远的病例中强组内负谷可稳住正确标签，同号时带符号均值补充证据，预期两窗净命中非负且区分净增为正。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_20",
+            1.0,
+            "all"
+          ],
+          [
+            "within_mean_20",
+            2.0,
+            "small"
+          ]
+        ],
+        "why": "全局与组内差异负谷对判别有稳定正贡献，小样本组叠加带符号均值可降低随机重配预期，预期合计净增为正。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_2",
+            1.0,
+            "all"
+          ],
+          [
+            "within_valley_20",
+            1.0,
+            "conflict"
+          ]
+        ],
+        "why": "when within与global冲突时，收缩2的差异负谷和收缩20的组内负谷组合能纠偏被压低的正确标签，预期近两窗合计为正。"
+      },
+      {
+        "steps": [
+          [
+            "difference_mean_2",
+            1.0,
+            "all"
+          ],
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ],
+          [
+            "difference_valley_20",
+            1.0,
+            "far"
+          ]
+        ],
+        "why": "差异均值与组内均值在稀疏与远分差病例中提供互补信号，配合全局负谷可提升前五命中且同症状内区分净增为正。"
+      }
+    ]
+  },
+  "1466dafe15abde75c30f30bd5f7c8d88f4f50a649a3bc4cc9f99de5ee3bfee10": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1,
+            "close"
+          ]
+        ],
+        "why": "假设同症状组内高区分度片段的正均值信号可提升第五六名邻近候选的排序。"
+      },
+      {
+        "steps": [
+          [
+            "within_peak_2",
+            1,
+            "all"
+          ],
+          [
+            "global_mean_20",
+            -1,
+            "conflict"
+          ]
+        ],
+        "why": "假设组内正峰值增强并抑制冲突条件下全局均值带来的反向噪声可改善前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            -1,
+            "small"
+          ],
+          [
+            "within_mean_2",
+            1,
+            "agree"
+          ]
+        ],
+        "why": "假设小样本同症状组中负谷值反向加分会排除伪关联，且一致条件下正均值可正向增强。"
+      },
+      {
+        "steps": [
+          [
+            "global_peak_20",
+            1,
+            "far"
+          ],
+          [
+            "within_mean_2",
+            -1,
+            "conflict"
+          ],
+          [
+            "global_mean_2",
+            1,
+            "large"
+          ]
+        ],
+        "why": "假设远端病例依赖全局峰值、大样本全局均值，并用冲突条件反向抑制组内均值可减少误排。"
+      }
+    ]
+  },
+  "1a4ed4ce67deb142e02ea0d47c06b2e57f79cbd7c6b32fa9908770d572a2593b": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            -1,
+            "close"
+          ]
+        ],
+        "why": "假设第五六名邻近时组内负谷值片段与候选的负向关联被反向抑制后，可减少伪共现带来的误排并提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_peak_2",
+            1,
+            "agree"
+          ],
+          [
+            "within_mean_20",
+            -1,
+            "conflict"
+          ]
+        ],
+        "why": "假设同号一致条件下组内正峰值可正向增强真实线索，而冲突条件下反向削弱组内均值可压低跨组不稳定的噪声通路。"
+      },
+      {
+        "steps": [
+          [
+            "global_mean_20",
+            1,
+            "small"
+          ],
+          [
+            "within_valley_2",
+            -1,
+            "small"
+          ]
+        ],
+        "why": "假设小样本同症状组中全局均值较稳定，可补足局部证据不足；同时反向抑制组内负谷值可排除小样本伪关联。"
+      },
+      {
+        "steps": [
+          [
+            "global_peak_20",
+            1,
+            "large"
+          ],
+          [
+            "within_mean_2",
+            -1,
+            "far"
+          ],
+          [
+            "within_peak_2",
+            1,
+            "close"
+          ]
+        ],
+        "why": "假设大样本远端病例受益于全局正峰值，而远端组内均值反向去噪、邻近窗口组内正峰值正向增强可联合提升前五命中。"
+      }
+    ]
+  },
+  "23287ff80d81a770a2051df947059bc6adba05abf8c2d712ce56529c6ea6610d": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "difference_peak_20",
+            -1,
+            "close"
+          ],
+          [
+            "difference_single_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "同症状组内第五六名分差小时，反向惩罚difference峰线索可减少高频误升；分差大时增强difference单字正峰，假设跨症状组片段对候选的局部对比更可靠。"
+      },
+      {
+        "steps": [
+          [
+            "global_mean_20",
+            1,
+            "close"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "small"
+          ],
+          [
+            "difference_valley_20",
+            1,
+            "large"
+          ]
+        ],
+        "why": "小同症状组内用带符号均值增强正证据，close窗口用全局均值补差，large窗口用difference谷惩罚负证据，假设收缩后均值与谷值分别对应候选的稳定升降。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            1,
+            "far"
+          ],
+          [
+            "difference_valley_2",
+            -1,
+            "close"
+          ],
+          [
+            "global_mean_2",
+            1,
+            "small"
+          ]
+        ],
+        "why": "分差较大时正向使用within短片段负谷作为候选缺失反证，close时反向使用difference谷，小组用global短收缩均值，假设谷值与均值互补且在不同窗口可信度不同。"
+      },
+      {
+        "steps": [
+          [
+            "difference_peak_2",
+            1,
+            "small"
+          ],
+          [
+            "within_single_20",
+            1,
+            "large"
+          ],
+          [
+            "global_mean_20",
+            1,
+            "agree"
+          ]
+        ],
+        "why": "小组用短收缩difference峰捕捉同症状内正峰，large用单字within峰稳定信号，agree时叠加全局均值，假设同号证据避免方差放大并提升前五命中。"
+      }
+    ]
+  },
+  "23c429e4a5874fdfaeff5818955e4ead54b411d4dc133d0623e7096147dd0c49": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            3,
+            "close"
+          ]
+        ],
+        "why": "在第五六名分差小的病例中，强化组内负谷片段可拉开与同症状参考标签的分差，预期近两窗净命中转正。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_20",
+            1,
+            "all"
+          ],
+          [
+            "within_mean_20",
+            2,
+            "small"
+          ]
+        ],
+        "why": "组内谷值片段对判别有稳定正贡献，叠加小样本组的带符号均值可提升前五命中且减少同症状内随机波动。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_2",
+            1,
+            "all"
+          ],
+          [
+            "within_valley_2",
+            1,
+            "conflict"
+          ]
+        ],
+        "why": "当within与global冲突时，组内负谷更可能指向被原排序压低的正确标签，收缩2避免稀疏噪声。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            2,
+            "far"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "agree"
+          ]
+        ],
+        "why": "分差较远的病例依赖强组内负谷，而within与global同号时带符号均值可补足证据，预期净区分增益为正。"
+      }
+    ]
+  },
+  "28da4554a75ce84e56593f5415b7df2d9e6b70ce43f9cb76a902c504ef4c2a53": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_peak_2",
+            0.3,
+            "all"
+          ],
+          [
+            "difference_valley_2",
+            0.3,
+            "all"
+          ],
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ]
+        ],
+        "why": "假设小样本同症状组中带符号均值稳定有效，且全组低倍正向增强短收缩峰与谷可提升前五命中而不引入高方差。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "all"
+          ],
+          [
+            "difference_mean_2",
+            1.0,
+            "close"
+          ],
+          [
+            "difference_single_2",
+            0.3,
+            "far"
+          ]
+        ],
+        "why": "假设长收缩within均值提供基础正信号，close时difference均值补局部对比，far时单字difference峰增强高分差下的区分度。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ],
+          [
+            "within_peak_2",
+            0.3,
+            "large"
+          ],
+          [
+            "global_valley_2",
+            0.3,
+            "agree"
+          ]
+        ],
+        "why": "假设小组依赖within均值，大组增强within峰，且全局谷证据在within与global同号时更可靠，以低倍避免反向去重损伤。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "all"
+          ],
+          [
+            "difference_valley_2",
+            0.3,
+            "close"
+          ],
+          [
+            "within_single_20",
+            0.3,
+            "large"
+          ]
+        ],
+        "why": "假设长收缩within均值与低倍difference谷、单字within峰互补，可在不同分差窗口中稳定提升命中且避免此前高倍惩罚的负效。"
+      }
+    ]
+  },
+  "3b3e475101663431c64beab98e3cb9a79b8587ced41a47c0a923c84e85b46c01": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ],
+          [
+            "within_mean_20",
+            1.0,
+            "large"
+          ],
+          [
+            "difference_valley_2",
+            0.3,
+            "close"
+          ]
+        ],
+        "why": "假设同症状组内带符号均值在不同样本量下用不同收缩更稳定，close窗口低倍正向使用difference谷可补前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "all"
+          ],
+          [
+            "difference_mean_2",
+            1.0,
+            "close"
+          ],
+          [
+            "within_peak_2",
+            0.3,
+            "far"
+          ]
+        ],
+        "why": "假设长收缩within均值提供基础正信号，close时difference均值增强局部候选对比，far时低倍within峰利用组内正峰获得可迁移增益。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ],
+          [
+            "within_mean_20",
+            0.3,
+            "large"
+          ],
+          [
+            "difference_valley_20",
+            1.0,
+            "close"
+          ]
+        ],
+        "why": "假设小组依赖短收缩within均值，大组仅低倍长收缩均值，close时长收缩difference谷可避免短谷高方差并提升前五。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "agree"
+          ],
+          [
+            "within_mean_2",
+            0.3,
+            "small"
+          ],
+          [
+            "within_single_20",
+            0.1,
+            "large"
+          ]
+        ],
+        "why": "假设within与global同号时长收缩within均值更可靠，小组低倍短均值补充，large仅极低倍单字within峰以控制随机重配风险。"
+      }
+    ]
+  },
+  "4d50debdd5c3fc99d3188895b767314cf1de5dcce5a8831638ef15048135d328": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            3,
+            "close"
+          ],
+          [
+            "difference_valley_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "同症状组内片段均值高且组内外差异负谷值大的病例更倾向正向标签，可提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "global_single_20",
+            -1,
+            "close"
+          ],
+          [
+            "within_mean_2",
+            1,
+            "small"
+          ],
+          [
+            "difference_valley_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "单字全局峰值与正向标签负相关，结合组内小样本均值及差异负谷值可区分同症状下不同参考标签。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            3,
+            "agree"
+          ],
+          [
+            "difference_mean_2",
+            1,
+            "far"
+          ]
+        ],
+        "why": "组内与全局均值同号时增强可信度，配合差异均值捕获组内正向模式。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            1,
+            "large"
+          ],
+          [
+            "difference_valley_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "组内负谷值与组内外差异负谷值在大样本组中共同指示正向关联。"
+      }
+    ]
+  },
+  "4db96c01de5075bac2f1ae5b3823caf2f8618cd4293777125f2508b1e0cde638": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1,
+            "close"
+          ]
+        ],
+        "why": "假设在第五六分差小于0.04的病例中，带符号的组内片段均值（收缩20）能稳定正向贡献，预期两窗净命中非负且区分净增为正。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1,
+            "all"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "假设组内带符号均值（收缩20）在全体病例上均有效，对其在远分差病例中加倍强化可进一步拉开正确标签与同症状干扰项的距离，预期合计净增为正。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            0.5,
+            "agree"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "all"
+          ]
+        ],
+        "why": "假设带符号均值在within与global同号时更可靠，收缩2的轻量增强可补充稀疏组内规律，与收缩20的全局组内均值叠加后预期区分净增为正。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_2",
+            0.5,
+            "conflict"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "close"
+          ]
+        ],
+        "why": "假设在within与global冲突时，小收缩的组内负谷能捕捉被原排序压低的正确标签，而在分差小的病例中带符号均值可稳住排序，组合后预期近两窗净命中非负且区分净增为正。"
+      }
+    ]
+  },
+  "52e483683191cd2b377c268b913ed65bd9d3bcfa8fbac189a2e17530401e91d2": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "difference_mean_20",
+            3.0,
+            "close"
+          ],
+          [
+            "difference_mean_2",
+            1.0,
+            "far"
+          ]
+        ],
+        "why": "同症状组内，片段与候选的组内外均值差（正）在近边界病例中应更强指示正向标签，可提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            3.0,
+            "close"
+          ],
+          [
+            "difference_valley_20",
+            1.0,
+            "far"
+          ]
+        ],
+        "why": "同症状组内片段均值高且组内外差异负谷值大的病例更倾向正向标签，可重复提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "difference_mean_2",
+            1.0,
+            "far"
+          ],
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ]
+        ],
+        "why": "组内外均值差与小样本组内均值共同捕获同症状组内正向模式，区分净增为正。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_20",
+            1.0,
+            "far"
+          ],
+          [
+            "within_valley_20",
+            1.0,
+            "large"
+          ]
+        ],
+        "why": "组内外差异负谷值与组内负谷值在大样本组中共同指示正向关联，可提升前五命中。"
+      }
+    ]
+  },
+  "570b81fc061e5c8887b16c37620eb4b19261407607ae943096bf682484b49333": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            3,
+            "all"
+          ],
+          [
+            "global_valley_20",
+            0.3,
+            "small"
+          ]
+        ],
+        "why": "同症状组内均值正向加权可强化局部主治规律，小组中全局负谷正向微调可稳定边界病例。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            3,
+            "close"
+          ],
+          [
+            "difference_peak_20",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "前五接近时用同症状均值正向增强局部规律，分差大时轻微负向差值峰值可去重并保留组内特异性。"
+      },
+      {
+        "steps": [
+          [
+            "difference_peak_20",
+            -1,
+            "all"
+          ],
+          [
+            "within_valley_20",
+            -0.3,
+            "close"
+          ]
+        ],
+        "why": "差值峰值负向可抵消组间泄露，接近边界时负向同症状负谷可抑制不稳定反向线索。"
+      },
+      {
+        "steps": [
+          [
+            "difference_single_20",
+            -0.3,
+            "all"
+          ],
+          [
+            "global_valley_20",
+            0.3,
+            "agree"
+          ]
+        ],
+        "why": "轻抑组间单字峰值可去重，同号一致时正向全局负谷可捕捉跨组仍稳定的反向关联。"
+      }
+    ]
+  },
+  "5fb7486323161b0d54080bfdd28d99a24ee7a542e41e11debe4d3db91401db86": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            2.0,
+            "small"
+          ],
+          [
+            "difference_mean_2",
+            1.0,
+            "large"
+          ]
+        ],
+        "why": "假设小样本同症状组内正向均值能稳定保留组内特异性候选，而大样本组用低收缩差异均值补充同症状与全局的区分信号。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1.0,
+            "close"
+          ],
+          [
+            "within_valley_2",
+            0.5,
+            "far"
+          ]
+        ],
+        "why": "假设第五六名接近时弱正向均值可减少边界误排，分差较大时二收缩负谷值可压掉同症状组内高频但无区分力的候选。"
+      },
+      {
+        "steps": [
+          [
+            "difference_mean_20",
+            2.0,
+            "agree"
+          ],
+          [
+            "global_valley_20",
+            0.5,
+            "conflict"
+          ]
+        ],
+        "why": "假设同号证据病例中差异均值能强化组内特异性排序，而证据冲突病例需弱全局负谷值抑制背景候选的虚假共现。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            0.5,
+            "large"
+          ],
+          [
+            "within_mean_20",
+            0.5,
+            "small"
+          ],
+          [
+            "difference_mean_2",
+            0.3,
+            "close"
+          ]
+        ],
+        "why": "假设大样本用弱负谷值去重、小样本用弱均值稳定组内线索，并在边界病例叠加小权重差异均值以改善前五命中。"
+      }
+    ]
+  },
+  "66bc09474085b3a59158dd5fd47a640be9ce8fc4e40a3ea8efa85fbb8ae22cf4": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_single_2",
+            1,
+            "close"
+          ]
+        ],
+        "why": "在同症状且第五六分差小时，提高单字正峰值片段权重，可改善依赖局部症状特征的排序。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_2",
+            1,
+            "large"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "close"
+          ]
+        ],
+        "why": "大组中用组内与全局差异的负谷值补充特异性线索，并在接近的病例中用组内均值增强排序。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            1,
+            "all"
+          ]
+        ],
+        "why": "组内负谷值片段可能反映排除性鉴别信息，对同症状组内候选有区分力。"
+      },
+      {
+        "steps": [
+          [
+            "global_valley_2",
+            1,
+            "small"
+          ],
+          [
+            "within_peak_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "小组中借用全局负谷值缓解稀疏，大分差病例用组内正峰值增强高置信线索。"
+      }
+    ]
+  },
+  "6eb622761829528f8f2236d02f7958ded8c2debb3d33110c4eabbc2835f26e49": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "difference_valley_20",
+            1.0,
+            "all"
+          ],
+          [
+            "within_single_20",
+            1.0,
+            "all"
+          ],
+          [
+            "difference_peak_20",
+            1.0,
+            "far"
+          ]
+        ],
+        "why": "假设强收缩的组内-全局差值谷值配合组内单字峰值可捕捉同症状组内正例片段，且在远离决策边界时差值峰值仍有正增益。"
+      },
+      {
+        "steps": [
+          [
+            "difference_mean_2",
+            0.3,
+            "all"
+          ],
+          [
+            "within_peak_2",
+            0.3,
+            "only_agree_with_global_single_20"
+          ]
+        ],
+        "why": "假设低幅差值均值正向增强与同症状组内峰值联用，可稳定提升近邻命中并改善后窗净增。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            0.3,
+            "small"
+          ],
+          [
+            "difference_peak_20",
+            1.0,
+            "large"
+          ],
+          [
+            "global_peak_20",
+            -1.0,
+            "close"
+          ]
+        ],
+        "why": "假设小样本组依赖组内均值微调，大样本组以差值峰值补充，且近边界时抑制全局峰值可减少误排。"
+      },
+      {
+        "steps": [
+          [
+            "within_single_2",
+            0.3,
+            "all"
+          ],
+          [
+            "difference_valley_20",
+            1.0,
+            "conflict"
+          ],
+          [
+            "difference_mean_2",
+            0.3,
+            "agree"
+          ]
+        ],
+        "why": "假设单字正峰值提供基础信号，冲突时用差值谷值校正、一致时用差值均值增强，能复现组内可迁移规律。"
+      }
+    ]
+  },
+  "860012a714c4ad25e8dbdcccaa5498376b9a3fa3c194e443e0d1292a8dbcd842": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "global_peak_20",
+            -1.0,
+            "all"
+          ]
+        ],
+        "why": "全局正峰值片段在组间可能已被吸收，反向去重可清理假阳性并提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_20",
+            1.0,
+            "all"
+          ]
+        ],
+        "why": "跨组负谷值片段在组内组外关联差异大时，正向增强可强化同症状下真实判别片段。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "agree"
+          ]
+        ],
+        "why": "组内均值与全局同向时，增强该信号可减少同症状组内反向证据干扰。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            1.0,
+            "small"
+          ],
+          [
+            "global_single_2",
+            -1.0,
+            "large"
+          ]
+        ],
+        "why": "小组内负谷值片段更稳定需增强，大组内全局单字短收缩信号可能冗余需反向去重。"
+      }
+    ]
+  },
+  "8f4ed25dced04b90de74c7613e7e107fc5fa9b1953aa9d8ec34c904ec4922fe7": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            2.0,
+            "close"
+          ],
+          [
+            "within_valley_2",
+            -2.0,
+            "far"
+          ]
+        ],
+        "why": "假设同症状组内高收缩正均值在第五六名贴近时能放大真实组内区分片段；远端病例的组内负谷值多为小样本伪关联，反向压制可减少误排。"
+      },
+      {
+        "steps": [
+          [
+            "difference_peak_20",
+            2.0,
+            "agree"
+          ],
+          [
+            "within_mean_2",
+            1.0,
+            "small"
+          ],
+          [
+            "global_valley_20",
+            -1.0,
+            "conflict"
+          ]
+        ],
+        "why": "假设同号一致条件下组内与全局差值正峰值携带可迁移的组内规律；小样本组内低收缩正均值补足局部证据；冲突条件下全局负谷值反向抑制可去噪。"
+      },
+      {
+        "steps": [
+          [
+            "within_peak_2",
+            2.0,
+            "all"
+          ],
+          [
+            "within_mean_20",
+            -2.0,
+            "small"
+          ]
+        ],
+        "why": "假设组内低收缩正峰值普遍对应高区分度片段，正向增强可直接提升前五；小样本组内高收缩均值易受伪共现干扰，反向削弱可稳定排序。"
+      },
+      {
+        "steps": [
+          [
+            "global_mean_2",
+            2.0,
+            "large"
+          ],
+          [
+            "within_valley_20",
+            -1.0,
+            "agree"
+          ],
+          [
+            "difference_valley_2",
+            1.0,
+            "close"
+          ]
+        ],
+        "why": "假设大样本病例依赖全局低收缩正均值补充跨组证据；一致条件下组内负谷值反向抑制可排除伪负关联；邻近窗口的组内与全局差值负谷值反向增强可区分第五六名。"
+      }
+    ]
+  },
+  "9185442287381668582053174b59247db184cbff9fecc922f13be9013dd00999": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "global_single_20",
+            -1,
+            "all"
+          ],
+          [
+            "difference_valley_2",
+            1,
+            "small"
+          ]
+        ],
+        "why": "全局单字正峰值负向加权可抑制跨症状泛化词，而同症状组内负谷正向加权能捕捉局部反向线索，预期在症状组规模较小时提升区分度。"
+      },
+      {
+        "steps": [
+          [
+            "global_peak_20",
+            -0.3,
+            "all"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "close"
+          ],
+          [
+            "difference_peak_20",
+            -1,
+            "far"
+          ]
+        ],
+        "why": "全局峰值轻微逆向可去重，前五接近时用同症状均值正向增强局部规律，分差大时用差值峰值负向避免对新兴候选过度加分。"
+      },
+      {
+        "steps": [
+          [
+            "difference_peak_20",
+            -1,
+            "large"
+          ],
+          [
+            "within_single_20",
+            1,
+            "small"
+          ],
+          [
+            "global_valley_2",
+            1,
+            "close"
+          ]
+        ],
+        "why": "大组中差值峰值负向可抵消组间泄露，小组内单字正向增强捕捉细分线索，接近边界时全局负谷正向加权可稳定微调。"
+      },
+      {
+        "steps": [
+          [
+            "global_single_20",
+            -0.3,
+            "agree"
+          ],
+          [
+            "difference_peak_2",
+            1,
+            "conflict"
+          ],
+          [
+            "within_valley_20",
+            1,
+            "all"
+          ]
+        ],
+        "why": "一致时轻抑全局单字可减少同义词重复计分，冲突时差值峰值正向保留组内特异性，全程同症状负谷正向可修正反向关联。"
+      }
+    ]
+  },
+  "96ee7a226ad644bc7e6bb94022eb49045e49244c877575dd028c3520b5a69c69": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_2",
+            1,
+            "all"
+          ],
+          [
+            "global_valley_2",
+            3,
+            "small"
+          ]
+        ],
+        "why": "假设同症状组内低频连续片段（谷值）可鉴别候选，且小样本组更依赖全局谷值信号。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            2,
+            "close"
+          ],
+          [
+            "global_valley_20",
+            3,
+            "large"
+          ]
+        ],
+        "why": "假设高分差近邻需强收缩组内谷值微调，大样本组全局谷值提供补充证据。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_2",
+            1,
+            "conflict"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "agree"
+          ]
+        ],
+        "why": "假设组内与全局证据冲突时用差值谷值校正，一致时用组内均值正向增强。"
+      },
+      {
+        "steps": [
+          [
+            "global_valley_2",
+            3,
+            "far"
+          ],
+          [
+            "within_valley_2",
+            1,
+            "close"
+          ],
+          [
+            "within_valley_20",
+            1,
+            "small"
+          ]
+        ],
+        "why": "假设远离决策边界可强化全局谷值，近边界与小样本辅以组内谷值微调。"
+      }
+    ]
+  },
+  "a29102b9ae8bbaf1702347d24595ca4b9598f4a28b1bc65dc4d10a36a3881130": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_2",
+            0.3,
+            "all"
+          ],
+          [
+            "difference_valley_20",
+            1,
+            "all"
+          ]
+        ],
+        "why": "假设低幅组内谷值与强收缩组内-全局差值谷值联用可稳定提升同症状组内正例命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_2",
+            0.3,
+            "small"
+          ],
+          [
+            "difference_peak_20",
+            1,
+            "all"
+          ]
+        ],
+        "why": "假设小样本组依赖低幅组内谷值，而全体组内-全局差值峰值补充正例鉴别。"
+      },
+      {
+        "steps": [
+          [
+            "within_single_2",
+            0.3,
+            "all"
+          ],
+          [
+            "difference_mean_2",
+            0.3,
+            "all"
+          ],
+          [
+            "global_peak_20",
+            -1,
+            "all"
+          ]
+        ],
+        "why": "假设单字正峰值与差值均值正向增强，同时抑制全局负峰值，可改善近邻排序。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1,
+            "agree"
+          ],
+          [
+            "difference_mean_2",
+            0.3,
+            "conflict"
+          ],
+          [
+            "global_peak_20",
+            -1,
+            "far"
+          ]
+        ],
+        "why": "假设一致时组内均值正向增强、冲突时差值均值校正、远离边界时抑制全局峰值。"
+      }
+    ]
+  },
+  "b837f5b4d62dfc31af4f8262948a72bd517a65a9b5c662f28ceedff74d480b6e": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            -0.3,
+            "all"
+          ],
+          [
+            "within_single_2",
+            -0.3,
+            "close"
+          ]
+        ],
+        "why": "组内负谷值强时可能被已有排序过度奖励，温和反向可减少同症状组内错误候选；接近病例中反向压低单字正峰，假设其多为通用症状词。"
+      },
+      {
+        "steps": [
+          [
+            "global_single_2",
+            -0.3,
+            "all"
+          ],
+          [
+            "within_peak_2",
+            0.3,
+            "close"
+          ]
+        ],
+        "why": "全局单字强峰常是通用病名或症状字，反向可降噪；第五六接近时用组内正峰增强局部鉴别片段。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            0.3,
+            "far"
+          ],
+          [
+            "global_mean_2",
+            0.3,
+            "small"
+          ],
+          [
+            "difference_valley_2",
+            0.3,
+            "large"
+          ]
+        ],
+        "why": "大分差病例已较稳定，用组内均值小幅加固；小组借全局均值补稀疏，大组用组内-全局负谷差捕捉排除性线索。"
+      },
+      {
+        "steps": [
+          [
+            "difference_peak_2",
+            -0.3,
+            "large"
+          ],
+          [
+            "within_single_2",
+            -0.3,
+            "far"
+          ],
+          [
+            "within_mean_20",
+            0.3,
+            "close"
+          ]
+        ],
+        "why": "大组中组内外峰值差过强可能偏向高频通用片段，反向抑制；分差大时压低单字通用词，接近时用组内均值强化特异性。"
+      }
+    ]
+  },
+  "ba1ed0068932ab76abb68b8d5286951e7bb9252b0ea0566cc51051efa3b7fd05": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "difference_mean_2",
+            1.0,
+            "all"
+          ]
+        ],
+        "why": "假设全局差异均值在全部病例上可稳定增强组内特异性候选，反馈显示其一阶净命中为正且后窗仍有增益。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1.0,
+            "all"
+          ]
+        ],
+        "why": "假设二收缩同症状均值对边界与普通病例均有正向前五改善，作为单一弱增强可重复。"
+      },
+      {
+        "steps": [
+          [
+            "difference_mean_2",
+            1.0,
+            "all"
+          ],
+          [
+            "global_valley_2",
+            0.3,
+            "all"
+          ]
+        ],
+        "why": "假设差异均值增强组内区分的同时，弱全局负谷值可压掉背景共现候选而不抵消净收益。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1.0,
+            "close"
+          ],
+          [
+            "difference_mean_2",
+            1.0,
+            "far"
+          ]
+        ],
+        "why": "假设第五六名接近时组内均值减少边界误排，分差较大时差异均值补充同症状与全局的区分信号。"
+      }
+    ]
+  },
+  "bfd949da00b7b413a7a50d0b90a15a85d551297f4f4c7507ee8e041db6002b7f": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_peak_2",
+            0.3,
+            "all"
+          ],
+          [
+            "global_mean_2",
+            0.3,
+            "all"
+          ]
+        ],
+        "why": "组内2字正峰值与全局均值均显示正区分净增，联合使用可稳定提升前五命中，且组内正峰提供局部鉴别、全局均值补充稀疏证据。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            0.3,
+            "close"
+          ],
+          [
+            "within_valley_2",
+            0.3,
+            "far"
+          ]
+        ],
+        "why": "接近病例需强化组内均值所反映的整体片段模式，而分差较大时用组内2字负谷值捕捉排除性信息，假设二者互补且组内统计可跨病例重复。"
+      },
+      {
+        "steps": [
+          [
+            "global_mean_2",
+            0.3,
+            "small"
+          ],
+          [
+            "difference_valley_20",
+            0.3,
+            "large"
+          ]
+        ],
+        "why": "同症状历史少的小组借全局均值缓解数据稀疏，大组用组内-全局负谷差识别情境特异性排除线索，假设组别条件化能减少噪声且保持正净增。"
+      },
+      {
+        "steps": [
+          [
+            "within_single_20",
+            -1.0,
+            "far"
+          ],
+          [
+            "within_valley_20",
+            0.3,
+            "close"
+          ],
+          [
+            "within_peak_2",
+            0.3,
+            "all"
+          ]
+        ],
+        "why": "反向压制分差大时的组内单字强信号以减少通用词干扰，接近时正向增强组内负谷值，并在全组温和叠加组内2字正峰，假设单字强信号多泛化而负谷值与正峰具病例特异区分力。"
+      }
+    ]
+  },
+  "cd32ebfc4af9ef54e81d58080b32843bbde208d200c7cf31f8845e0ec8ea15e5": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "close"
+          ],
+          [
+            "difference_peak_20",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "同症状组内均值正向加权可强化局部主治规律，分差较大时轻微负向差值峰值可去重并保留组内特异性。"
+      },
+      {
+        "steps": [
+          [
+            "difference_mean_2",
+            1.0,
+            "small"
+          ],
+          [
+            "within_mean_20",
+            0.3,
+            "all"
+          ]
+        ],
+        "why": "小组中组间差值均值正向加权可捕捉跨组泄露线索，全程轻量同症状均值可稳定局部规律。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1.0,
+            "close"
+          ],
+          [
+            "within_valley_20",
+            0.3,
+            "small"
+          ],
+          [
+            "difference_peak_20",
+            -0.3,
+            "far"
+          ]
+        ],
+        "why": "接近边界时用同症状均值正向增强，小组内负谷正向微调可修正反向关联，分差大时轻抑差值峰值去重。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            0.3,
+            "all"
+          ],
+          [
+            "global_valley_20",
+            0.3,
+            "agree"
+          ]
+        ],
+        "why": "全程轻量同症状均值可稳定局部规律，同号一致时正向全局负谷可捕捉跨组仍稳定的反向关联。"
+      }
+    ]
+  },
+  "e0db6c9beba45ca88a1e00cfc976f57e5e9678efa2e5e0a457b16fa76934d819": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_mean_2",
+            1,
+            "close"
+          ],
+          [
+            "difference_valley_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "在同症状组内，高均值片段且全局与组内差异负谷值大的病例更倾向正向标签，可提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "global_single_20",
+            -1,
+            "close"
+          ],
+          [
+            "within_valley_20",
+            2,
+            "small"
+          ]
+        ],
+        "why": "单字全局峰值负相关于正向标签，结合组内负谷值可区分同症状下不同参考标签。"
+      },
+      {
+        "steps": [
+          [
+            "difference_valley_2",
+            1,
+            "far"
+          ],
+          [
+            "global_valley_2",
+            1,
+            "large"
+          ]
+        ],
+        "why": "全局与组内负谷值均指示正向关联，大样本组中差异负谷值可稳定提升命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            2,
+            "agree"
+          ],
+          [
+            "difference_mean_20",
+            1,
+            "far"
+          ]
+        ],
+        "why": "组内均值与全局均值同号时增强可信度，配合差异均值可捕获同症状组内正向模式。"
+      }
+    ]
+  },
+  "f1b94d383ca8975b295e9452959a1da3f2e72c95ec5f596cdd621941d303828b": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            1,
+            "close"
+          ]
+        ],
+        "why": "在第五六分差小的病例中，同症状组内负谷值片段更可能对应参考标签，正向增强可提高前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_valley_2",
+            1,
+            "small"
+          ],
+          [
+            "within_peak_20",
+            1,
+            "large"
+          ]
+        ],
+        "why": "小同症状组内短收缩负谷值信号更稳定，大同症状组内长收缩正峰值信号更可迁移。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            1,
+            "agree"
+          ],
+          [
+            "within_valley_2",
+            1,
+            "conflict"
+          ]
+        ],
+        "why": "组内均值与同向证据同号时增强均值，冲突时用短收缩负谷值纠偏。"
+      },
+      {
+        "steps": [
+          [
+            "within_peak_20",
+            1,
+            "far"
+          ],
+          [
+            "within_single_20",
+            1,
+            "close"
+          ],
+          [
+            "within_mean_20",
+            1,
+            "small"
+          ]
+        ],
+        "why": "分差大时正峰值片段更可靠，分差小时单字信号补足，小同症状组用均值稳定排序。"
+      }
+    ]
+  },
+  "fe12d3e77588c99214bbd452c2f210bbcf61bbdd91a1424447134bae550c69c0": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "within_valley_20",
+            3,
+            "close"
+          ]
+        ],
+        "why": "假设收窄到第五六名分差小的病例时，同症状组内负向谷值证据能更有效压低误排候选，提升前五命中。"
+      },
+      {
+        "steps": [
+          [
+            "within_peak_2",
+            0.3,
+            "conflict"
+          ]
+        ],
+        "why": "假设在同症状内与全局证据相冲突的病例里，弱正向峰值可补充组内特异性线索，减少因全局背景吸收导致的漏排。"
+      },
+      {
+        "steps": [
+          [
+            "within_mean_20",
+            3,
+            "small"
+          ],
+          [
+            "within_valley_2",
+            1,
+            "large"
+          ]
+        ],
+        "why": "假设小样本同症状组应强化组内均值一致性，大样本组则依赖二收缩负向谷值抑制高频误配。"
+      },
+      {
+        "steps": [
+          [
+            "global_valley_2",
+            1,
+            "far"
+          ],
+          [
+            "difference_mean_20",
+            3,
+            "agree"
+          ]
+        ],
+        "why": "假设第五六名分差较大的病例可用全局负谷值去除明显背景候选，并以同号差异均值增强组内区分信号。"
+      }
+    ]
+  }
+}
