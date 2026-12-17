@@ -22,7 +22,7 @@ $env:OPENBLAS_NUM_THREADS = "1"
 $env:OMP_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 python scripts/bridge_inputs.py
-python scripts/diagnose_bridge.py
+python scripts/diagnose_bridge.py --parent-run runs/exp/procedure_replay
 python scripts/learn_bridge.py --replay runs/exp/bridge_replay
 python scripts/lock_bridge.py --replay runs/exp/bridge_replay --parent-run runs/exp/procedure_replay --restore
 python scripts/bench_bridge.py predict
@@ -37,6 +37,8 @@ python scripts/eval_bridge.py
 python scripts/subset_bridge.py score
 python scripts/bench_order_bridge.py score
 python scripts/plot_bridge.py
+python scripts/guard_bridge.py predict --order-run runs/exp/bridge_order_replay
+python scripts/guard_bridge.py score --order-run runs/exp/bridge_order_replay
 python scripts/check_case_reports.py
 ```
 

@@ -177,6 +177,54 @@ def verify_order(bridge):
     return data
 
 
+def verify_guard(bridge):
+    source = DOCS / "bridge"
+    folder = source / "guard"
+    policy, signed, data = [read_json(folder / f"{k}.json") for k in ("policy", "submitted", "scores")]
+    require(digest(Path("scripts/guard_bridge.py").read_text(encoding="utf8")) == policy["code"], "guard script")
+    require(signed["policy"] == digest(policy) and data["submitted"] == digest(signed), "guard study")
+    original = read_json(source / "submitted.json")
+    order = read_json(source / "order/submitted.json")
+    require(digest(original) == policy["original"] and digest(order) == policy["display"], "guard source")
+    require(original["studies"].keys() == signed["rankings"].keys() == data["studies"].keys(), "guard scope")
+    for s, record in data["studies"].items():
+        signatures = signed["rankings"][s]
+        check_scores(record, signatures)
+        expected = bridge["hba"]["runs"][s] if s.isdigit() else bridge[s]
+        require(expected["targets"] == record["targets"], "different guard targets")
+        require(len(signatures) == (21 if s.isdigit() else 9), "missing guard comparison")
+        for key in ("keep", "grid", "all_context", "uniform"):
+            arm = "initial_shown_default" if key == "uniform" else key
+            require(signatures[arm] == original["studies"][s]["rankings"][key], "guard baseline")
+        displays = ("initial", "reverse", "shuffle") if s.isdigit() else ("initial",)
+        for display in displays:
+            for mode, key in (("shown", "agent"), ("hidden", "hidden")):
+                rank = (original["studies"][s]["rankings"][key] if display == "initial"
+                        else order["rankings"][s][display+"_"+key])
+                require(signatures[display+"_"+mode+"_source"] == rank, "guard intervention source")
+                for course in policy["plans"][s].values():
+                    item = course[display][mode]
+                    a, b = item["source"], item["guarded"]
+                    require(a["default"] == b["default"], "guard changed a default")
+                    for rule, change, (front, total) in zip(a["exceptions"], b["exceptions"], item["last"], strict=True):
+                        action = rule["use"] if front > 0 and 16*front+total > 0 else a["default"]
+                        require(change == dict(rule, use=action), "wrong guard decision")
+        if not s.isdigit():
+            effects = record["effects"]
+            differences(effects["means"], effects["deltas"], "shown_guarded")
+    for report in ("hba", "initial"):
+        section = data[report]
+        differences(section["means"], section["deltas"], "shown_guarded")
+        for key, measures in section["means"].items():
+            arms = ([key] if key in ("keep", "grid", "all_context")
+                    else [order+"_"+key for order in section["displays"]])
+            for m, value in measures.items():
+                equal(value, fmean(data["studies"][s]["scores"][arm][m]
+                                   for s in bridge["hba"]["runs"] for arm in arms), "guard average")
+    print("guard: 132 rankings, 8 partitions")
+    return data
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -242,6 +290,7 @@ def verify():
             equal(value, sdpr["scores"][arm][key], f"author function: {arm} {key}")
     reports["bridge"] = verify_bridge(reports["procedure"])
     reports["order"] = verify_order(reports["bridge"])
+    reports["guard"] = verify_guard(reports["bridge"])
     return reports
 
 
@@ -267,4 +316,7 @@ if __name__ == "__main__":
     for cond in ("initial", "reverse", "shuffle", "average"):
         print(f"{cond:26}", *(f"{100*result['order']['scores'][cond+'_'+arm]['p5']:10.3f}%"
                               for arm in ("agent", "hidden")))
+    print("Exceptions / three display orders / mean row P@5")
+    for arm, row in result["guard"]["hba"]["means"].items():
+        print(f"{arm:26} {100*row['p5']:10.3f}%")
     print("Summary checks passed. This does not rescore raw cases.")

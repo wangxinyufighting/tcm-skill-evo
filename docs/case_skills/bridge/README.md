@@ -4,6 +4,8 @@
 
 [研究问题及预设判据](protocol.md) · [原始模型回复](answers.json) · [技能和准入过程](lock.json) · [计分前提交](submitted.json) · [全部指标与配对区间](scores.json) · [复现命令](reproduce.md)
 
+**后续检验**　[单独计算每条例外相对默认操作的收益](guard/README.md)，原展示顺序下追回上述 226 个命中中的 192 个。
+
 ![五组 PTM 上扩充历史、提案反馈和改变菜单顺序的影响](transfer.png)
 
 ## 从训练现象设计技能

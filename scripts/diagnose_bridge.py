@@ -1,6 +1,9 @@
 """Reproduce the exploratory auxiliary-evidence check on *previously revealed* practice cases only."""
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+
 import _bootstrap  # noqa: F401
 import numpy as np
 from bridge_inputs import DOCS, attach
@@ -15,9 +18,9 @@ from tcm_evo.caseskills.transfer import encoded, plan
 from tcm_evo.io import digest, read_json
 
 
-def explore(study):
+def explore(study, parent_run=OLDER):
     cases, bank = build(study, "practice")
-    folder = OLDER / study / "read/shown"
+    folder = parent_run / study / "read/shown"
     state = read_json(folder / "state.json")
     if (digest(state) != read_json(PARENT / "lock.json")["studies"][study]["read"]["shown"]["state"]
             or any(c.split != "train" for c in cases)):
@@ -59,7 +62,10 @@ def explore(study):
 
 
 if __name__ == "__main__":
-    data = {study: explore(study) for study in ("42", "fresh", "sdpr")}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--parent-run", type=Path, default=OLDER, help="Verified procedure rollouts and states")
+    args = parser.parse_args()
+    data = {study: explore(study, args.parent_run) for study in ("42", "fresh", "sdpr")}
     freeze(DOCS / "pilot.json", data)
     for key, entry in data.items():
         print(key, entry["all"], [group["net"]["context_x1.5"][0] for group in entry["quartiles"]])
