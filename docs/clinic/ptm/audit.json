@@ -1,0 +1,114 @@
+{
+  "citations": {
+    "claims": {
+      "any_D": 81,
+      "available": 81,
+      "known_only_not_none": 80,
+      "not_none": 80
+    },
+    "mentions": {
+      "D01": 32,
+      "D02": 20,
+      "D06": 22,
+      "D07": 11,
+      "D09": 16,
+      "D11": 8,
+      "D13": 20
+    }
+  },
+  "cited_tokens": {
+    "1": 240,
+    "2": 5,
+    "3": 0
+  },
+  "comparisons": {
+    "all": {
+      "both": 1049,
+      "changed_sets": 1046,
+      "n": 1162,
+      "p5": {
+        "difference": -0.00019065776930409883,
+        "loss": 214,
+        "win": 215
+      },
+      "rx_f1": {
+        "difference": 0.0011208065972945378,
+        "loss": 427,
+        "win": 405
+      }
+    },
+    "below_two": {
+      "both": 1045,
+      "changed_sets": 1042,
+      "n": 1157,
+      "p5": {
+        "difference": 0.00019138755980861272,
+        "loss": 212,
+        "win": 215
+      },
+      "rx_f1": {
+        "difference": 0.0012862710516642092,
+        "loss": 424,
+        "win": 404
+      }
+    },
+    "not_none": {
+      "both": 74,
+      "changed_sets": 74,
+      "n": 80,
+      "p5": {
+        "difference": 0.013513513513513514,
+        "loss": 16,
+        "win": 19
+      },
+      "rx_f1": {
+        "difference": 0.0011876148118282292,
+        "loss": 34,
+        "win": 27
+      }
+    },
+    "two": {
+      "both": 4,
+      "changed_sets": 4,
+      "n": 5,
+      "p5": {
+        "difference": -0.09999999999999999,
+        "loss": 2,
+        "win": 0
+      },
+      "rx_f1": {
+        "difference": -0.042106782106782106,
+        "loss": 3,
+        "win": 1
+      }
+    }
+  },
+  "n": 1162,
+  "origins": {
+    "R001": 1,
+    "R002": 1,
+    "R008": 3,
+    "R009": 1,
+    "R052": 1,
+    "R082": 1,
+    "R106": 1,
+    "R120": 1,
+    "R121": 1,
+    "R123": 1,
+    "R125": 1,
+    "R140": 1
+  },
+  "pulse": 102,
+  "receipt": "e6a95371dc32f866bce042c9f2518ef583d9a7f9f376d76c18b70ba4ef2cf973",
+  "source_terms": {
+    "1": 472,
+    "2": 49,
+    "3": 8
+  },
+  "tongue": 78,
+  "training_terms": {
+    "1": 896,
+    "2": 315,
+    "3": 65
+  }
+}

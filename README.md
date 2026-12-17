@@ -1,5 +1,9 @@
 # TCM-SkillEvo：从医案中自我进化的中药开方技能记忆
 
+**专家方解与辨证迁移**　[150 份首诊研习、247 案跨来源检验、SDPR 全验证集结果](docs/clinic/README.md) · [七条心得怎样形成及其证据局限](docs/clinic/lessons.md) · [复现与校验勘误](docs/clinic/reproduce.md)
+
+十五轮组相比无技能组更接近专家原方，证型与治法同时全对的案例却从 49 例降到 41 例。模型在原本答对的题中常额外加上其他证型或治法。以真实初判和分组方解为依据，逐项检查经验如何影响下一案的判断。
+
 **医家案语与跨来源检验**　[40 条古代医案 → 模型主动挑选 9 条训练主治 → 同一批 130 条主治与 SDPR 等对照](docs/folio/README.md) · [三条札记如何修订](docs/folio/lessons.md) · [逐案复算](docs/folio/reproduce.md)
 
 **本分支的研究**　[大模型从方书自学辨证、立法、组方、遣药](docs/apprentice/README.md) · [读三条真实札记及其错误](docs/apprentice/skills.md) · [实验协议](docs/apprentice/protocol.md)

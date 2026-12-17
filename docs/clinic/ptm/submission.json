@@ -30,7 +30,7 @@
     }
   },
   "code": {
-    "check_clinic.py": "c58c87280461d7da023d0cc647f3cb27497e7659202b24cead0e6c7339abe368",
+    "check_clinic.py": "d2544f747de3764c5d4afc112af4559c2aaedaf7e5249456a5fdf6e74745f1bc",
     "corpus.py": "6c23dd39abb3344db8aa3d7bdd744940471405151533530be410bcee296c89af",
     "course.py": "d676fa989d171a4bbc161a8c0b4d7d3749b9586ddee8129919f7704050f97735",
     "indexed.py": "0751cd4bf02dd2758636df5b00b57919f4088a961f02fe4cfacf4bcc1bbdbf9b",

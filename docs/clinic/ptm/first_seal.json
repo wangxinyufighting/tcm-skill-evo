@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "LR": {
+      "source": "b0fb8140a33ee1b15361ea8aeb822d75014bed1c57eedddd1973a12c51e747b0",
+      "subset": "effd2ee928ac9957b5f530db39a8d1a198271cc07fa65ac5383865df8129a3d8"
+    },
+    "SDPR": {
+      "source": "69b02ed50757873d1e33795a32d8da442a67c114249ccd43a4370d94e54ef88c",
+      "subset": "cb7bfd291c519b0b474d40e508b843b866768863787e1433f9fdf07429034f98"
+    },
+    "SMGCN": {
+      "source": "b519741ddf5e6b75fe4b84d15968fa17704d99521f9fecd9232329ab0c6be9e9",
+      "subset": "9a717ab881af29c2171107f3735d715c386ddfb7244cb4b29afbc0375a96783f"
+    },
+    "SMGCN-BCE": {
+      "source": "e392cc0e83fd5b72c67bcf1911604e1bef4b0b567bf69bacc68cf638d1b5a06d",
+      "subset": "9a8d2749ced1a3422d4ebf8b7ae056f6c64764ff38b1998d82a47310c6fd0bb3"
+    },
+    "kNN": {
+      "source": "c9a722db2f015a6f44a352c6d677281c7df6ff93ea16091224df674857394508",
+      "subset": "bf281b5f1236af0ae79476a5815a6b1d62e1c56f9e70f7c97a73f924ba5867ed"
+    },
+    "legacy-RAG": {
+      "source": "38cddc25636d40cb60cd6535c20429b8f3602892678a46f654cd4164c3c81497",
+      "subset": "e173a4148039f3c34eabeae3bb5106185e703eefc2e2502e758b5ff40b0b14ac"
+    },
+    "legacy-agent": {
+      "source": "b1871a832d573a08861a27a0e800f5042e99d704727f4cf6ca4a78d636868610",
+      "subset": "c1dd413b7780d7cef1c3c70ab1a05134352db06467edb92baabae746efe6eee2"
+    }
+  },
+  "code": {
+    "check_clinic.py": "c58c87280461d7da023d0cc647f3cb27497e7659202b24cead0e6c7339abe368",
+    "corpus.py": "6c23dd39abb3344db8aa3d7bdd744940471405151533530be410bcee296c89af",
+    "course.py": "d676fa989d171a4bbc161a8c0b4d7d3749b9586ddee8129919f7704050f97735",
+    "indexed.py": "0751cd4bf02dd2758636df5b00b57919f4088a961f02fe4cfacf4bcc1bbdbf9b",
+    "method.py": "d9e3872070522d8fc8d3efbe917631cc1f639baf8fc850b6f24366e8b38536ad",
+    "readback.py": "6ca1bee676a91ffb29cf519568034fe3d28dc3816f49fcaf2fb5c5331655e093",
+    "report_clinic.py": "6456cb07cfb1dd901343cfd1821552d899c26fc8b4ff718eaa02062c70078518",
+    "report_folio.py": "8bec334d73c9e7514864491a1901e696ef0372f998917fe3f62ea6d4e72a8721",
+    "scoring.py": "d7c96ce2276dc5793befb4d023a31e4d7bfcc281c7b3095f2c77a7433b43f41c",
+    "sitting.py": "09544c1ea4f8795efe842c0ac92715c5b472d575d5e85756a3b3b6bc5e0e6d7a",
+    "tutorial.py": "6fd862cd9334496e112485c4c4aead0d3dcd5d6974c2dbc56b8f6b843ac24291"
+  },
+  "conditions": [
+    "blank",
+    "indexed",
+    "SDPR",
+    "SMGCN",
+    "SMGCN-BCE",
+    "LR",
+    "kNN",
+    "legacy-agent",
+    "legacy-RAG"
+  ],
+  "history": "f1d6c4ca84441fe803e5c404c7236c31efb98890bca224772f052ca0c4589f32",
+  "input": "72ca4e4ee7f05992be41e18c514317bf1a3712a94156521e37264c94eab48a33",
+  "n": 1162,
+  "observations": "2eaffd708c3d5251ec753006364e0f84bd218cb869d10ebd44b186345247bf90",
+  "order": "eb1b1468522420eb64a8c0f4cdcf322d4d60e1f21e208206c3c94012c69dc52f",
+  "seals": {
+    "blank": "ca907527323280c2f1a766f24be11c0b67b151cdfc995deb2b32e4e9d596b84d",
+    "indexed": "3d8d485dc2cc672f58c045c479f2a985f7d0f6b6ce6ca2e7746962db25728b2b"
+  },
+  "subject": "ptm",
+  "unique": 1138
+}

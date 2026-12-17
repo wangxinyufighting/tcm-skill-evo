@@ -70,7 +70,9 @@ def verify(folder):
     for entry in csv.DictReader(io.StringIO(raw)):
         method, i = entry.pop("method"), int(entry.pop("row"))
         item = {k: int(v) for k, v in entry.items() if v}
-        profile = {k: v for k, v in item.items() if k.endswith("_ref") or k in ("cluster", "n5", "n10")}
+        # The author protocol chooses a reference per method AND per K. Its size may
+        # differ. Only the indexed row and its original denominator are common.
+        profile = {k: v for k, v in item.items() if k.endswith("_ref") or k == "cluster"}
         if i in data[method] or alignment.setdefault(i, profile) != profile:
             raise ValueError("case group or denominator changed")
         data[method][i] = item

@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"src"), str(ROOT/"scripts")]
 from audit_clinic import citations, coverage
-from check_clinic import aggregate, metrics
+from check_clinic import aggregate, metrics, verify
 from clinic_errors import change as concept_change
 from report_clinic import save_table
 
@@ -269,6 +269,28 @@ def test_ptm_repeated_text_and_multi_reference(tmp_path):
     values = metrics(item)
     assert values["p5"] == 1/5 and values["multi_p5"] == 2/5
     assert "rx_f1" not in values
+
+
+def test_a_references_size_is_method_specific_only_for_best_of_multiple(tmp_path):
+    sources = [["甲"], ["乙", "丙"]]
+    trial = {"conditions": ["a", "b"], "subject": "ptm", "n": 1}
+    save_json(tmp_path/"submission.json", trial)
+    values = {k: [{**scoring.ptm_counts(rx, sources[0], sources), "cluster": 7}]
+              for k, rx in zip(trial["conditions"], sources, strict=True)}
+    assert values["a"][0]["n5"] != values["b"][0]["n5"]
+    counts = save_table(tmp_path/"counts.csv", values)
+    summary = {"input": digest(trial), "counts": counts, "paired": {},
+               "measures": {k: aggregate(v) for k, v in values.items()}}
+    save_json(tmp_path/"results.json", summary)
+    verify(tmp_path)
+    for field in ("cluster", "rx_ref"):
+        changed = tmp_path/field
+        changed.mkdir()
+        data = {**values, "b": [{**values["b"][0], field: 8}]}
+        save_json(changed/"submission.json", trial)
+        save_json(changed/"results.json", {**summary, "counts": save_table(changed/"counts.csv", data)})
+        with pytest.raises(ValueError, match="denominator"):
+            verify(changed)
 
 
 @pytest.mark.skipif(not HAS_DATA, reason="requires the two pinned public releases and PTM")
