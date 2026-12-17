@@ -2,6 +2,10 @@
 
 ## 从病例学习技能的研究记录
 
+**[辅助词表补全及标注敏感性](docs/case_skills/fragments/coverage/README.md)**　PTM 有 811 项，辅助历史只有 753 项。保持辅助训练的 48,266 条记录不变，智能体从病例学习如何采用补回的 58 列。五组 PTM 的逐行 P@5 从 38.7531% 至 **38.7697%**，低于直接补全的 38.7703%。净增 28 个命中，其中名称被更长参考名包含的短标签净增 80 个，其他标签净减 52 个。[计分前方案](docs/case_skills/fragments/coverage/protocol.md) · [图示](docs/case_skills/fragments/coverage/labels.png) · [敏感性检查](docs/case_skills/fragments/coverage/sensitivity.json) · [复算](docs/case_skills/fragments/coverage/reproduce.md)
+
+**[低频标签核查](docs/case_skills/fragments/frequency.md)**　下文早期实验的长尾定义为频率前二十以外。按 HBA-Net 使用的训练出现 1 至 10 次分层，1,742 个参考标签中仅 108 个出现在原二十项候选。片段实验及补全后前五都只命中 17 个。SDPR 只评原来的 753 项，表中仍用片段终版。
+
 **[智能体能否识别重复证据](docs/case_skills/fragments/README.md)**　冻结的免费 DeepSeek 从换入、挤出的训练病例编写条件程序。五组 PTM 逐行 P@5 为 **38.753%**。比上轮多命中 75 项，其中长尾增加 393，高频减少 318。本轮单项搜索为 38.755%，事后追加的 577 项组合枚举为 38.776%。长尾通过预定检验，总分没有通过全部六项比较。[计分前方案](docs/case_skills/fragments/protocol.md) · [配对区间](docs/case_skills/fragments/effects.png) · [两组随机提案](docs/case_skills/fragments/capacity.md) · [复现](docs/case_skills/fragments/reproduce.md)
 
 **[准入规则回放](docs/case_skills/within/confirmation/README.md)**　多观察一窗在五组 PTM 上只多命中 12 个。单独要求练习期长尾不降能追回 494 个长尾命中，整体少 82 个。以下仍报告预先锁定的终版。

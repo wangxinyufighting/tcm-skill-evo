@@ -2,7 +2,7 @@
 
 **按训练中出现 1 到 10 次来定义稀有标签，前五命中由上轮的 19 项下降到本轮的 17 项。** 先前报告的 393 项增益指频率排行前二十以外的全部标签。不能把这个数当作稀有标签的改善。
 
-[主实验](README.md) · [分层计数](frequency.json) · [辅助词表审计](vocabulary.json) · [补全实验](coverage/protocol.md)
+[主实验](README.md) · [分层计数](frequency.json) · [辅助词表审计](vocabulary.json) · [补全实验](coverage/README.md)
 
 ## 两种频率定义
 

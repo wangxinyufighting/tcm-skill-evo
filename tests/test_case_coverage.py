@@ -73,6 +73,22 @@ def test_frequency_and_coverage_are_separate():
     assert bands["rare"] == set(vocab[20:])
 
 
+def test_short_names_checked_per_row_without_refill():
+    from changes_coverage import changes, nested_counts
+    from sensitivity_coverage import readout
+
+    rows, _ = sample()
+    vocab = ("甲", "甲乙", "丙", "丁", "戊", "己", "庚")
+    group = [replace(rows[0], vocabulary=vocab, target="0 1 2"), replace(rows[1], vocabulary=vocab, target="0 2")]
+    a = {r.key: ["甲乙", "丁", "戊", "己", "庚", "丙"] for r in group}
+    b = {r.key: ["甲乙", "丁", "戊", "己", "甲", "丙"] for r in group}
+    detail = nested_counts(group, a, b, {"甲"}, 5)
+    assert changes(group, a, b, {"甲"}, 5)["net"] == 2
+    assert detail["short_added"] == 1 and detail["other_net"] == 1
+    stats = readout([(r, set(r.herbs)) for r in group], b, {"p5": 3/10, "p20": 5/40})
+    assert np.allclose(stats, [[1/5, 2/20], [1/5, 2/20]])
+
+
 def test_no_shared_reordering_and_gate():
     rows, bank = tiny()
     for proposal in cv.PROBES.values():

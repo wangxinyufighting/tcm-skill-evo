@@ -1,6 +1,8 @@
 # 从病例反馈学习可执行技能
 
-**最新结果**　[学习区分原文中的重复与独有证据](case_skills/fragments/README.md) · [同提案上限的随机对照与组合枚举](case_skills/fragments/capacity.md) · [配对区间](case_skills/fragments/effects.png)
+**最新结果**　[补齐 58 个缺标项后，智能体怎样学习取舍](case_skills/fragments/coverage/README.md) · [稀有标签和中频标签的分层核查](case_skills/fragments/frequency.md) · [名称嵌套带来的变化](case_skills/fragments/coverage/labels.png)
+
+**原文片段**　[学习区分原文中的重复与独有证据](case_skills/fragments/README.md) · [同提案上限的随机对照与组合枚举](case_skills/fragments/capacity.md) · [配对区间](case_skills/fragments/effects.png)
 
 **上一轮**　[固定候选的排序技能及长尾代价](case_skills/within/README.md) · [两轮晋升后的证据](case_skills/within/retention.json)
 

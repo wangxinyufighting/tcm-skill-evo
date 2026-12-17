@@ -1,0 +1,859 @@
+{
+  "scores": "460d19ef9f7c48b7b27e567d530eeeb55605f8f30f47e4c7a6d41a6613b7d213",
+  "studies": {
+    "1234": {
+      "agent": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2667,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -5,
+          "paired_added_extra": 24,
+          "paired_removed": 3,
+          "short_added": 13,
+          "short_added_extra": 13,
+          "short_gold": 2667,
+          "short_removed": 2
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2667,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -5,
+          "paired_added_extra": 24,
+          "paired_removed": 3,
+          "short_added": 13,
+          "short_added_extra": 13,
+          "short_gold": 2667,
+          "short_removed": 2
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": 1,
+          "paired_added_extra": 66,
+          "paired_removed": 3,
+          "short_added": 41,
+          "short_added_extra": 41,
+          "short_gold": 2667,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -5,
+          "paired_added_extra": 29,
+          "paired_removed": 3,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2667,
+          "short_removed": 2
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2667,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -5,
+          "paired_added_extra": 27,
+          "paired_removed": 3,
+          "short_added": 13,
+          "short_added_extra": 13,
+          "short_gold": 2667,
+          "short_removed": 2
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2667,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -6,
+          "paired_added_extra": 24,
+          "paired_removed": 3,
+          "short_added": 13,
+          "short_added_extra": 13,
+          "short_gold": 2667,
+          "short_removed": 2
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2667,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -5,
+          "paired_added_extra": 27,
+          "paired_removed": 3,
+          "short_added": 13,
+          "short_added_extra": 13,
+          "short_gold": 2667,
+          "short_removed": 2
+        }
+      }
+    },
+    "2024": {
+      "agent": {
+        "20": {
+          "other_net": -15,
+          "paired_added_extra": 44,
+          "paired_removed": 3,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2753,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -14,
+          "paired_added_extra": 27,
+          "paired_removed": 6,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2753,
+          "short_removed": 4
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2753,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -14,
+          "paired_added_extra": 25,
+          "paired_removed": 6,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2753,
+          "short_removed": 4
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": -15,
+          "paired_added_extra": 44,
+          "paired_removed": 3,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2753,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -14,
+          "paired_added_extra": 27,
+          "paired_removed": 6,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2753,
+          "short_removed": 4
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": -15,
+          "paired_added_extra": 44,
+          "paired_removed": 3,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2753,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -14,
+          "paired_added_extra": 27,
+          "paired_removed": 6,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2753,
+          "short_removed": 4
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2753,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -11,
+          "paired_added_extra": 23,
+          "paired_removed": 6,
+          "short_added": 12,
+          "short_added_extra": 12,
+          "short_gold": 2753,
+          "short_removed": 4
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2753,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -14,
+          "paired_added_extra": 25,
+          "paired_removed": 6,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2753,
+          "short_removed": 4
+        }
+      }
+    },
+    "3407": {
+      "agent": {
+        "20": {
+          "other_net": 1,
+          "paired_added_extra": 32,
+          "paired_removed": 1,
+          "short_added": 22,
+          "short_added_extra": 22,
+          "short_gold": 2768,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -3,
+          "paired_added_extra": 35,
+          "paired_removed": 3,
+          "short_added": 20,
+          "short_added_extra": 20,
+          "short_gold": 2768,
+          "short_removed": 1
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2768,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -1,
+          "paired_added_extra": 30,
+          "paired_removed": 3,
+          "short_added": 17,
+          "short_added_extra": 17,
+          "short_gold": 2768,
+          "short_removed": 1
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": -1,
+          "paired_added_extra": 40,
+          "paired_removed": 1,
+          "short_added": 24,
+          "short_added_extra": 24,
+          "short_gold": 2768,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -4,
+          "paired_added_extra": 36,
+          "paired_removed": 4,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2768,
+          "short_removed": 2
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": -1,
+          "paired_added_extra": 40,
+          "paired_removed": 1,
+          "short_added": 24,
+          "short_added_extra": 24,
+          "short_gold": 2768,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -4,
+          "paired_added_extra": 36,
+          "paired_removed": 4,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2768,
+          "short_removed": 2
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": -8,
+          "paired_added_extra": 57,
+          "paired_removed": 6,
+          "short_added": 36,
+          "short_added_extra": 36,
+          "short_gold": 2768,
+          "short_removed": 6
+        },
+        "5": {
+          "other_net": -6,
+          "paired_added_extra": 36,
+          "paired_removed": 3,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2768,
+          "short_removed": 1
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2768,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -1,
+          "paired_added_extra": 30,
+          "paired_removed": 4,
+          "short_added": 17,
+          "short_added_extra": 17,
+          "short_gold": 2768,
+          "short_removed": 2
+        }
+      }
+    },
+    "42": {
+      "agent": {
+        "20": {
+          "other_net": -1,
+          "paired_added_extra": 40,
+          "paired_removed": 0,
+          "short_added": 25,
+          "short_added_extra": 25,
+          "short_gold": 2755,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -11,
+          "paired_added_extra": 25,
+          "paired_removed": 2,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2755,
+          "short_removed": 1
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2755,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -10,
+          "paired_added_extra": 23,
+          "paired_removed": 2,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2755,
+          "short_removed": 1
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": -28,
+          "paired_added_extra": 89,
+          "paired_removed": 3,
+          "short_added": 53,
+          "short_added_extra": 53,
+          "short_gold": 2755,
+          "short_removed": 3
+        },
+        "5": {
+          "other_net": -12,
+          "paired_added_extra": 25,
+          "paired_removed": 2,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2755,
+          "short_removed": 1
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": -26,
+          "paired_added_extra": 83,
+          "paired_removed": 2,
+          "short_added": 52,
+          "short_added_extra": 52,
+          "short_gold": 2755,
+          "short_removed": 2
+        },
+        "5": {
+          "other_net": -11,
+          "paired_added_extra": 24,
+          "paired_removed": 2,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2755,
+          "short_removed": 1
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": -19,
+          "paired_added_extra": 75,
+          "paired_removed": 1,
+          "short_added": 48,
+          "short_added_extra": 48,
+          "short_gold": 2755,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -13,
+          "paired_added_extra": 20,
+          "paired_removed": 2,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2755,
+          "short_removed": 1
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2755,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -10,
+          "paired_added_extra": 23,
+          "paired_removed": 2,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2755,
+          "short_removed": 1
+        }
+      }
+    },
+    "777": {
+      "agent": {
+        "20": {
+          "other_net": 3,
+          "paired_added_extra": 33,
+          "paired_removed": 5,
+          "short_added": 20,
+          "short_added_extra": 20,
+          "short_gold": 2764,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -19,
+          "paired_added_extra": 39,
+          "paired_removed": 2,
+          "short_added": 26,
+          "short_added_extra": 26,
+          "short_gold": 2764,
+          "short_removed": 1
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2764,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -17,
+          "paired_added_extra": 38,
+          "paired_removed": 2,
+          "short_added": 25,
+          "short_added_extra": 25,
+          "short_gold": 2764,
+          "short_removed": 1
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": 1,
+          "paired_added_extra": 43,
+          "paired_removed": 5,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2764,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -18,
+          "paired_added_extra": 42,
+          "paired_removed": 2,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2764,
+          "short_removed": 1
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": 1,
+          "paired_added_extra": 43,
+          "paired_removed": 5,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2764,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -18,
+          "paired_added_extra": 42,
+          "paired_removed": 2,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2764,
+          "short_removed": 1
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": -2,
+          "paired_added_extra": 45,
+          "paired_removed": 5,
+          "short_added": 24,
+          "short_added_extra": 24,
+          "short_gold": 2764,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -13,
+          "paired_added_extra": 25,
+          "paired_removed": 1,
+          "short_added": 16,
+          "short_added_extra": 16,
+          "short_gold": 2764,
+          "short_removed": 0
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2764,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -16,
+          "paired_added_extra": 41,
+          "paired_removed": 2,
+          "short_added": 26,
+          "short_added_extra": 26,
+          "short_gold": 2764,
+          "short_removed": 1
+        }
+      }
+    },
+    "fresh": {
+      "agent": {
+        "20": {
+          "other_net": -6,
+          "paired_added_extra": 19,
+          "paired_removed": 1,
+          "short_added": 9,
+          "short_added_extra": 9,
+          "short_gold": 2804,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -20,
+          "paired_added_extra": 26,
+          "paired_removed": 8,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2804,
+          "short_removed": 2
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2804,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -20,
+          "paired_added_extra": 25,
+          "paired_removed": 8,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2804,
+          "short_removed": 2
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": -14,
+          "paired_added_extra": 35,
+          "paired_removed": 2,
+          "short_added": 20,
+          "short_added_extra": 20,
+          "short_gold": 2804,
+          "short_removed": 1
+        },
+        "5": {
+          "other_net": -25,
+          "paired_added_extra": 37,
+          "paired_removed": 9,
+          "short_added": 22,
+          "short_added_extra": 22,
+          "short_gold": 2804,
+          "short_removed": 2
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": -16,
+          "paired_added_extra": 22,
+          "paired_removed": 1,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2804,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -19,
+          "paired_added_extra": 26,
+          "paired_removed": 8,
+          "short_added": 14,
+          "short_added_extra": 14,
+          "short_gold": 2804,
+          "short_removed": 2
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": -17,
+          "paired_added_extra": 37,
+          "paired_removed": 1,
+          "short_added": 22,
+          "short_added_extra": 22,
+          "short_gold": 2804,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -20,
+          "paired_added_extra": 27,
+          "paired_removed": 8,
+          "short_added": 16,
+          "short_added_extra": 16,
+          "short_gold": 2804,
+          "short_removed": 2
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2804,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -24,
+          "paired_added_extra": 36,
+          "paired_removed": 9,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2804,
+          "short_removed": 2
+        }
+      }
+    },
+    "grouped": {
+      "agent": {
+        "20": {
+          "other_net": 5,
+          "paired_added_extra": 25,
+          "paired_removed": 2,
+          "short_added": 15,
+          "short_added_extra": 15,
+          "short_gold": 2701,
+          "short_removed": 2
+        },
+        "5": {
+          "other_net": -9,
+          "paired_added_extra": 44,
+          "paired_removed": 2,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2701,
+          "short_removed": 2
+        }
+      },
+      "closed": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2701,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -10,
+          "paired_added_extra": 42,
+          "paired_removed": 1,
+          "short_added": 20,
+          "short_added_extra": 20,
+          "short_gold": 2701,
+          "short_removed": 1
+        }
+      },
+      "full": {
+        "20": {
+          "other_net": 3,
+          "paired_added_extra": 26,
+          "paired_removed": 2,
+          "short_added": 16,
+          "short_added_extra": 16,
+          "short_gold": 2701,
+          "short_removed": 2
+        },
+        "5": {
+          "other_net": -9,
+          "paired_added_extra": 46,
+          "paired_removed": 2,
+          "short_added": 22,
+          "short_added_extra": 22,
+          "short_gold": 2701,
+          "short_removed": 2
+        }
+      },
+      "grid": {
+        "20": {
+          "other_net": 3,
+          "paired_added_extra": 26,
+          "paired_removed": 2,
+          "short_added": 16,
+          "short_added_extra": 16,
+          "short_gold": 2701,
+          "short_removed": 2
+        },
+        "5": {
+          "other_net": -10,
+          "paired_added_extra": 43,
+          "paired_removed": 1,
+          "short_added": 20,
+          "short_added_extra": 20,
+          "short_gold": 2701,
+          "short_removed": 1
+        }
+      },
+      "hidden": {
+        "20": {
+          "other_net": -9,
+          "paired_added_extra": 44,
+          "paired_removed": 7,
+          "short_added": 27,
+          "short_added_extra": 27,
+          "short_gold": 2701,
+          "short_removed": 4
+        },
+        "5": {
+          "other_net": -11,
+          "paired_added_extra": 43,
+          "paired_removed": 1,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2701,
+          "short_removed": 1
+        }
+      },
+      "inside": {
+        "20": {
+          "other_net": 0,
+          "paired_added_extra": 0,
+          "paired_removed": 0,
+          "short_added": 0,
+          "short_added_extra": 0,
+          "short_gold": 2701,
+          "short_removed": 0
+        },
+        "5": {
+          "other_net": -9,
+          "paired_added_extra": 44,
+          "paired_removed": 1,
+          "short_added": 21,
+          "short_added_extra": 21,
+          "short_gold": 2701,
+          "short_removed": 1
+        }
+      }
+    }
+  }
+}

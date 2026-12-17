@@ -1,0 +1,1027 @@
+{
+  "scores": "460d19ef9f7c48b7b27e567d530eeeb55605f8f30f47e4c7a6d41a6613b7d213",
+  "studies": {
+    "1234": {
+      "agent": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 28,
+          "changed": 76,
+          "entered": 90,
+          "extra_added": 28,
+          "extra_removed": 0,
+          "losses": 11,
+          "net": 6,
+          "removed": 22,
+          "wins": 16
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 28,
+          "changed": 76,
+          "entered": 90,
+          "extra_added": 28,
+          "extra_removed": 0,
+          "losses": 11,
+          "net": 6,
+          "removed": 22,
+          "wins": 16
+        }
+      },
+      "full": {
+        "20": {
+          "added": 76,
+          "changed": 316,
+          "entered": 430,
+          "extra_added": 76,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": 42,
+          "removed": 34,
+          "wins": 43
+        },
+        "5": {
+          "added": 35,
+          "changed": 86,
+          "entered": 100,
+          "extra_added": 35,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 7,
+          "removed": 28,
+          "wins": 20
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 33,
+          "changed": 84,
+          "entered": 98,
+          "extra_added": 33,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 6,
+          "removed": 27,
+          "wins": 19
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 27,
+          "changed": 74,
+          "entered": 88,
+          "extra_added": 27,
+          "extra_removed": 0,
+          "losses": 12,
+          "net": 5,
+          "removed": 22,
+          "wins": 16
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 33,
+          "changed": 84,
+          "entered": 98,
+          "extra_added": 33,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 6,
+          "removed": 27,
+          "wins": 19
+        }
+      }
+    },
+    "2024": {
+      "agent": {
+        "20": {
+          "added": 50,
+          "changed": 382,
+          "entered": 469,
+          "extra_added": 50,
+          "extra_removed": 0,
+          "losses": 29,
+          "net": 12,
+          "removed": 38,
+          "wins": 33
+        },
+        "5": {
+          "added": 35,
+          "changed": 86,
+          "entered": 108,
+          "extra_added": 35,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": -3,
+          "removed": 38,
+          "wins": 15
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 33,
+          "changed": 85,
+          "entered": 106,
+          "extra_added": 33,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": -4,
+          "removed": 37,
+          "wins": 14
+        }
+      },
+      "full": {
+        "20": {
+          "added": 50,
+          "changed": 382,
+          "entered": 469,
+          "extra_added": 50,
+          "extra_removed": 0,
+          "losses": 29,
+          "net": 12,
+          "removed": 38,
+          "wins": 33
+        },
+        "5": {
+          "added": 35,
+          "changed": 86,
+          "entered": 108,
+          "extra_added": 35,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": -3,
+          "removed": 38,
+          "wins": 15
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 50,
+          "changed": 382,
+          "entered": 469,
+          "extra_added": 50,
+          "extra_removed": 0,
+          "losses": 29,
+          "net": 12,
+          "removed": 38,
+          "wins": 33
+        },
+        "5": {
+          "added": 35,
+          "changed": 86,
+          "entered": 108,
+          "extra_added": 35,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": -3,
+          "removed": 38,
+          "wins": 15
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 31,
+          "changed": 78,
+          "entered": 95,
+          "extra_added": 31,
+          "extra_removed": 0,
+          "losses": 18,
+          "net": -3,
+          "removed": 34,
+          "wins": 13
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 33,
+          "changed": 85,
+          "entered": 106,
+          "extra_added": 33,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": -4,
+          "removed": 37,
+          "wins": 14
+        }
+      }
+    },
+    "3407": {
+      "agent": {
+        "20": {
+          "added": 36,
+          "changed": 156,
+          "entered": 200,
+          "extra_added": 36,
+          "extra_removed": 0,
+          "losses": 12,
+          "net": 22,
+          "removed": 14,
+          "wins": 25
+        },
+        "5": {
+          "added": 40,
+          "changed": 73,
+          "entered": 86,
+          "extra_added": 40,
+          "extra_removed": 0,
+          "losses": 8,
+          "net": 16,
+          "removed": 24,
+          "wins": 21
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 35,
+          "changed": 67,
+          "entered": 77,
+          "extra_added": 35,
+          "extra_removed": 0,
+          "losses": 6,
+          "net": 15,
+          "removed": 20,
+          "wins": 18
+        }
+      },
+      "full": {
+        "20": {
+          "added": 45,
+          "changed": 191,
+          "entered": 254,
+          "extra_added": 45,
+          "extra_removed": 0,
+          "losses": 21,
+          "net": 22,
+          "removed": 23,
+          "wins": 30
+        },
+        "5": {
+          "added": 43,
+          "changed": 83,
+          "entered": 98,
+          "extra_added": 42,
+          "extra_removed": 1,
+          "losses": 10,
+          "net": 15,
+          "removed": 28,
+          "wins": 22
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 45,
+          "changed": 191,
+          "entered": 254,
+          "extra_added": 45,
+          "extra_removed": 0,
+          "losses": 21,
+          "net": 22,
+          "removed": 23,
+          "wins": 30
+        },
+        "5": {
+          "added": 43,
+          "changed": 83,
+          "entered": 98,
+          "extra_added": 42,
+          "extra_removed": 1,
+          "losses": 10,
+          "net": 15,
+          "removed": 28,
+          "wins": 22
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 66,
+          "changed": 367,
+          "entered": 483,
+          "extra_added": 66,
+          "extra_removed": 0,
+          "losses": 40,
+          "net": 22,
+          "removed": 44,
+          "wins": 44
+        },
+        "5": {
+          "added": 41,
+          "changed": 77,
+          "entered": 93,
+          "extra_added": 41,
+          "extra_removed": 0,
+          "losses": 10,
+          "net": 14,
+          "removed": 27,
+          "wins": 21
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 37,
+          "changed": 75,
+          "entered": 87,
+          "extra_added": 36,
+          "extra_removed": 1,
+          "losses": 8,
+          "net": 14,
+          "removed": 23,
+          "wins": 19
+        }
+      }
+    },
+    "42": {
+      "agent": {
+        "20": {
+          "added": 51,
+          "changed": 209,
+          "entered": 261,
+          "extra_added": 51,
+          "extra_removed": 0,
+          "losses": 18,
+          "net": 24,
+          "removed": 27,
+          "wins": 33
+        },
+        "5": {
+          "added": 36,
+          "changed": 95,
+          "entered": 117,
+          "extra_added": 36,
+          "extra_removed": 0,
+          "losses": 17,
+          "net": 3,
+          "removed": 33,
+          "wins": 20
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 34,
+          "changed": 94,
+          "entered": 115,
+          "extra_added": 34,
+          "extra_removed": 0,
+          "losses": 17,
+          "net": 3,
+          "removed": 31,
+          "wins": 20
+        }
+      },
+      "full": {
+        "20": {
+          "added": 104,
+          "changed": 716,
+          "entered": 915,
+          "extra_added": 104,
+          "extra_removed": 0,
+          "losses": 55,
+          "net": 22,
+          "removed": 82,
+          "wins": 62
+        },
+        "5": {
+          "added": 36,
+          "changed": 97,
+          "entered": 120,
+          "extra_added": 36,
+          "extra_removed": 0,
+          "losses": 18,
+          "net": 2,
+          "removed": 34,
+          "wins": 20
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 98,
+          "changed": 640,
+          "entered": 808,
+          "extra_added": 98,
+          "extra_removed": 0,
+          "losses": 48,
+          "net": 24,
+          "removed": 74,
+          "wins": 59
+        },
+        "5": {
+          "added": 34,
+          "changed": 96,
+          "entered": 115,
+          "extra_added": 34,
+          "extra_removed": 0,
+          "losses": 16,
+          "net": 3,
+          "removed": 31,
+          "wins": 19
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 89,
+          "changed": 546,
+          "entered": 680,
+          "extra_added": 89,
+          "extra_removed": 0,
+          "losses": 39,
+          "net": 28,
+          "removed": 61,
+          "wins": 56
+        },
+        "5": {
+          "added": 26,
+          "changed": 87,
+          "entered": 102,
+          "extra_added": 26,
+          "extra_removed": 0,
+          "losses": 15,
+          "net": 0,
+          "removed": 26,
+          "wins": 15
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 34,
+          "changed": 94,
+          "entered": 115,
+          "extra_added": 34,
+          "extra_removed": 0,
+          "losses": 17,
+          "net": 3,
+          "removed": 31,
+          "wins": 20
+        }
+      }
+    },
+    "777": {
+      "agent": {
+        "20": {
+          "added": 50,
+          "changed": 315,
+          "entered": 398,
+          "extra_added": 50,
+          "extra_removed": 0,
+          "losses": 21,
+          "net": 22,
+          "removed": 28,
+          "wins": 38
+        },
+        "5": {
+          "added": 42,
+          "changed": 96,
+          "entered": 116,
+          "extra_added": 42,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 6,
+          "removed": 36,
+          "wins": 19
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 41,
+          "changed": 93,
+          "entered": 112,
+          "extra_added": 41,
+          "extra_removed": 0,
+          "losses": 13,
+          "net": 7,
+          "removed": 34,
+          "wins": 18
+        }
+      },
+      "full": {
+        "20": {
+          "added": 60,
+          "changed": 373,
+          "entered": 464,
+          "extra_added": 60,
+          "extra_removed": 0,
+          "losses": 24,
+          "net": 27,
+          "removed": 33,
+          "wins": 46
+        },
+        "5": {
+          "added": 45,
+          "changed": 105,
+          "entered": 128,
+          "extra_added": 45,
+          "extra_removed": 0,
+          "losses": 15,
+          "net": 8,
+          "removed": 37,
+          "wins": 20
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 60,
+          "changed": 373,
+          "entered": 464,
+          "extra_added": 60,
+          "extra_removed": 0,
+          "losses": 24,
+          "net": 27,
+          "removed": 33,
+          "wins": 46
+        },
+        "5": {
+          "added": 45,
+          "changed": 105,
+          "entered": 128,
+          "extra_added": 45,
+          "extra_removed": 0,
+          "losses": 15,
+          "net": 8,
+          "removed": 37,
+          "wins": 20
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 62,
+          "changed": 480,
+          "entered": 601,
+          "extra_added": 62,
+          "extra_removed": 0,
+          "losses": 31,
+          "net": 21,
+          "removed": 41,
+          "wins": 47
+        },
+        "5": {
+          "added": 27,
+          "changed": 72,
+          "entered": 80,
+          "extra_added": 27,
+          "extra_removed": 0,
+          "losses": 11,
+          "net": 3,
+          "removed": 24,
+          "wins": 12
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 44,
+          "changed": 102,
+          "entered": 124,
+          "extra_added": 44,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 9,
+          "removed": 35,
+          "wins": 19
+        }
+      }
+    },
+    "fresh": {
+      "agent": {
+        "20": {
+          "added": 27,
+          "changed": 191,
+          "entered": 241,
+          "extra_added": 27,
+          "extra_removed": 0,
+          "losses": 20,
+          "net": 3,
+          "removed": 24,
+          "wins": 18
+        },
+        "5": {
+          "added": 29,
+          "changed": 86,
+          "entered": 99,
+          "extra_added": 29,
+          "extra_removed": 2,
+          "losses": 18,
+          "net": -7,
+          "removed": 36,
+          "wins": 10
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 28,
+          "changed": 85,
+          "entered": 98,
+          "extra_added": 28,
+          "extra_removed": 2,
+          "losses": 18,
+          "net": -8,
+          "removed": 36,
+          "wins": 9
+        }
+      },
+      "full": {
+        "20": {
+          "added": 48,
+          "changed": 392,
+          "entered": 498,
+          "extra_added": 48,
+          "extra_removed": 0,
+          "losses": 35,
+          "net": 5,
+          "removed": 43,
+          "wins": 32
+        },
+        "5": {
+          "added": 42,
+          "changed": 120,
+          "entered": 143,
+          "extra_added": 42,
+          "extra_removed": 2,
+          "losses": 24,
+          "net": -5,
+          "removed": 47,
+          "wins": 17
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 29,
+          "changed": 262,
+          "entered": 323,
+          "extra_added": 29,
+          "extra_removed": 0,
+          "losses": 26,
+          "net": -2,
+          "removed": 31,
+          "wins": 18
+        },
+        "5": {
+          "added": 32,
+          "changed": 94,
+          "entered": 107,
+          "extra_added": 32,
+          "extra_removed": 2,
+          "losses": 22,
+          "net": -7,
+          "removed": 39,
+          "wins": 13
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 52,
+          "changed": 451,
+          "entered": 574,
+          "extra_added": 52,
+          "extra_removed": 0,
+          "losses": 38,
+          "net": 5,
+          "removed": 47,
+          "wins": 36
+        },
+        "5": {
+          "added": 30,
+          "changed": 83,
+          "entered": 96,
+          "extra_added": 30,
+          "extra_removed": 2,
+          "losses": 18,
+          "net": -6,
+          "removed": 36,
+          "wins": 11
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 41,
+          "changed": 117,
+          "entered": 139,
+          "extra_added": 41,
+          "extra_removed": 2,
+          "losses": 23,
+          "net": -5,
+          "removed": 46,
+          "wins": 16
+        }
+      }
+    },
+    "grouped": {
+      "agent": {
+        "20": {
+          "added": 32,
+          "changed": 161,
+          "entered": 212,
+          "extra_added": 32,
+          "extra_removed": 0,
+          "losses": 13,
+          "net": 18,
+          "removed": 14,
+          "wins": 25
+        },
+        "5": {
+          "added": 48,
+          "changed": 98,
+          "entered": 128,
+          "extra_added": 48,
+          "extra_removed": 1,
+          "losses": 14,
+          "net": 10,
+          "removed": 38,
+          "wins": 19
+        }
+      },
+      "closed": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 46,
+          "changed": 93,
+          "entered": 120,
+          "extra_added": 46,
+          "extra_removed": 1,
+          "losses": 13,
+          "net": 9,
+          "removed": 37,
+          "wins": 17
+        }
+      },
+      "full": {
+        "20": {
+          "added": 33,
+          "changed": 186,
+          "entered": 241,
+          "extra_added": 33,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 17,
+          "removed": 16,
+          "wins": 25
+        },
+        "5": {
+          "added": 50,
+          "changed": 97,
+          "entered": 129,
+          "extra_added": 50,
+          "extra_removed": 1,
+          "losses": 15,
+          "net": 11,
+          "removed": 39,
+          "wins": 20
+        }
+      },
+      "grid": {
+        "20": {
+          "added": 33,
+          "changed": 181,
+          "entered": 233,
+          "extra_added": 33,
+          "extra_removed": 0,
+          "losses": 14,
+          "net": 17,
+          "removed": 16,
+          "wins": 25
+        },
+        "5": {
+          "added": 47,
+          "changed": 89,
+          "entered": 121,
+          "extra_added": 47,
+          "extra_removed": 0,
+          "losses": 15,
+          "net": 9,
+          "removed": 38,
+          "wins": 18
+        }
+      },
+      "hidden": {
+        "20": {
+          "added": 53,
+          "changed": 364,
+          "entered": 486,
+          "extra_added": 53,
+          "extra_removed": 0,
+          "losses": 35,
+          "net": 14,
+          "removed": 39,
+          "wins": 38
+        },
+        "5": {
+          "added": 47,
+          "changed": 93,
+          "entered": 124,
+          "extra_added": 47,
+          "extra_removed": 0,
+          "losses": 15,
+          "net": 9,
+          "removed": 38,
+          "wins": 19
+        }
+      },
+      "inside": {
+        "20": {
+          "added": 0,
+          "changed": 0,
+          "entered": 0,
+          "extra_added": 0,
+          "extra_removed": 0,
+          "losses": 0,
+          "net": 0,
+          "removed": 0,
+          "wins": 0
+        },
+        "5": {
+          "added": 48,
+          "changed": 91,
+          "entered": 120,
+          "extra_added": 48,
+          "extra_removed": 1,
+          "losses": 13,
+          "net": 11,
+          "removed": 37,
+          "wins": 18
+        }
+      }
+    }
+  }
+}

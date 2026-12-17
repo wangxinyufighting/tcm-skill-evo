@@ -454,6 +454,123 @@ def verify_confirmation(prior):
     return data
 
 
+def verify_changes(folder, scores, previous):
+    changes, nested, stress = [read_json(folder / f"{k}.json") for k in ("changes", "nested", "sensitivity")]
+    require(changes["scores"] == nested["scores"] == stress["coverage"] == digest(scores)
+            and stress["original"] == digest(previous), "sensitivity audit")
+    totals = {"agent": {5: 0, 20: 0}, "full": {5: 0, 20: 0}, "grid": {5: 0, 20: 0}}
+    for s, records in changes["studies"].items():
+        report = scores["hba"]["runs"][s] if s.isdigit() else scores[s]
+        for name, arms in records.items():
+            for d, obs in arms.items():
+                short = nested["studies"][s][name][d]
+                values = report["scores"]
+                diff = (values[name]["p"+d]-values["base"]["p"+d])*report["n"]*int(d)
+                require(round(diff) == obs["net"] == obs["added"]-obs["removed"] ==
+                        short["short_added"]-short["short_removed"]+short["other_net"], "nested accounting")
+                if s.isdigit() and name in totals:
+                    totals[name][int(d)] += short["other_net"]
+    for cohort, ref in (("sdpr", "agent"), ("hba", "coverage_agent")):
+        results = stress[cohort]
+        differences(results["means"], results["deltas"], ref)
+        for k, data in results["means"].items():
+            newer = k.startswith("coverage_")
+            registry = (scores if newer else previous)[cohort]["scores"][k.removeprefix("coverage_")]
+            for metric in ("p5", "p20"):
+                raw = registry[metric]["mean"] if cohort == "hba" else registry[metric]
+                require(raw+1e-10 >= data[metric], "increased after deleting short-name credit")
+    hba = stress["hba"]
+    for name, entry in totals.items():
+        for d, v in entry.items():
+            metric = "p"+str(d)
+            delta = hba["means"]["coverage_"+name][metric]-hba["means"]["agent"][metric]
+            require(round(delta*d*hba["n"]) == v, "sensitivity recalc")
+
+
+def verify_coverage(previous):
+    docs = DOCS / "fragments"
+    frequency = read_json(docs / "frequency.json")
+    recovery = read_json(docs / "vocabulary.json")
+    require(frequency["scores"] == digest(previous) and recovery["n"] == 48266
+            and recovery["old"] == 753 and recovery["full"] == 811 and recovery["old_count"] == 301933
+            and recovery["new_count"] == sum(recovery["counts"].values()) == 6472
+            and recovery["affected"] == 3701 and recovery["ambiguous"] == 12, "wrong vocabulary recovery")
+    for band, record in frequency["total"].items():
+        for measure, value in record.items():
+            require(value == sum(r["bands"][band][measure] for r in frequency["runs"].values()), "band count")
+    for k, item in frequency["runs"].items():
+        ref = previous["hba"]["runs"][k]
+        stats = item["bands"]
+        bins = ("head", "other_over_1000", "101_1000", "11_100", "1_10", "zero")
+        require(sum(item["sizes"][b] for b in bins) == 811 and ref["n"] == item["n"], "label distribution")
+        for arm in ("agent", "parent", "grid", "base", "hidden", "pilot"):
+            for depth in (5, 20):
+                key = arm+"_h"+str(depth)
+                total = sum(stats[b][key] for b in bins)
+                require(total == stats["shared"][key]+stats["absent"][key] and
+                        total == round(ref["scores"][arm]["p"+str(depth)]*depth*item["n"]), "bin accuracy")
+                if depth == 5:
+                    require(total-stats["head"][key] == round(ref["scores"][arm]["tail5"]*5*item["n"]),
+                            "non-head definition")
+    folder = docs / "coverage"
+    matrix, locked, signed, replay, scores = [read_json(folder / f"{k}.json")
+                                              for k in ("matrix", "lock", "submitted", "audit", "scores")]
+    check_sources(locked)
+    check_sources({"code": {"bench_coverage.py": signed["code"]}})
+    require(digest(matrix) == locked["matrix"] and matrix["config"]["recovery"] == digest(recovery)
+            and set(matrix["config"]["columns"][1:]) == recovery["counts"].keys(), "matrix provenance")
+    require(not any(e for mode in matrix["views"].values() for e in mode["errors"].values()), "shared column")
+    require(locked["parent"] == previous["submitted"] and locked["answers"] == digest(read_json(folder / "answers.json"))
+            and signed["lock"] == digest(locked) == replay["lock"] and scores["submitted"] == digest(signed),
+            "incomplete coverage records")
+    require(replay["windows"] == 112 and replay["cases"] == 65602 and replay["replies"] == 42,
+            "coverage replay")
+    parents = read_json(docs / "submitted.json")["studies"]
+    require(signed["studies"].keys() == locked["studies"].keys() == set(parents)-{"sdpr"}, "wrong cohorts")
+    for k, sig in signed["studies"].items():
+        model = locked["studies"][k]
+        require(model["probes"][model["grid"]] == max(model["probes"].values()), "wrong training winner")
+        for channel in ("shown", "hidden"):
+            state, current = model[channel], "base"
+            for decision in state["decisions"]:
+                require(decision["incumbent"] == current, "wrong incumbent")
+                eligible = {}
+                for name, ((p, x), (q, y)) in decision["trials"].items():
+                    if min(p, q) >= 0 and p+q > 0 and x+y >= 0:
+                        eligible[name] = (p+q, x+y, min(p, q))
+                current = max(eligible, key=eligible.get, default=current)
+                require(decision["selected"] == current, "wrong admission")
+        ref = previous["hba"]["runs"][k] if k.isdigit() else previous[k]
+        entry = scores["hba"]["runs"][k] if k.isdigit() else scores[k]
+        arms = sig["rankings"]
+        check_scores(entry, arms)
+        require(len(arms) == 17 and arms["base"] == parents[k]["rankings"]["agent"]
+                and entry["scores"]["base"] == ref["scores"]["agent"] and entry["targets"] == ref["targets"],
+                "changed baseline")
+        final = model["shown"]["decisions"][-1]["selected"]
+        if model["shown"]["rules"][final]["cost"] is None:
+            require(arms["agent"] == arms["closed"], "closed intervention")
+        if k.isdigit():
+            for b, data in entry["frequency"].items():
+                old = frequency["runs"][k]["bands"][b]
+                require(old["gold"] == data["gold"] and old["in_rows"] == data["in_rows"]
+                        and all(old["agent_"+m] == data["base_"+m] for m in ("n5", "h5", "n20", "h20")),
+                        "changed strata")
+        else:
+            differences(entry["scores"], entry["deltas"], "agent")
+    pooled = scores["hba"]
+    for arm, metrics in pooled["scores"].items():
+        for k, v in metrics.items():
+            equal(v["mean"], fmean(row["scores"][arm][k] for row in pooled["runs"].values()), "coverage mean")
+    differences(pooled["scores"], pooled["deltas"], "agent")
+    differences(pooled["scores"], {"base": pooled["full_vs_base"]}, "full")
+    require(pooled["passed"] == {k: pooled["deltas"][k]["p5"]["ci95"][0] > 0
+                                 for k in ("base", "full", "hidden", "grid")}, "coverage claim")
+    verify_changes(folder, scores, previous)
+    print("Coverage verified on seven native PTM splits, 119 rankings.")
+    return scores
+
+
 def verify_capacity(primary):
     folder = DOCS / "fragments"
     lock, first, checked, test = [read_json(folder / f"capacity{k}.json")
@@ -665,6 +782,7 @@ def verify():
     reports["confirmation"] = verify_confirmation(reports["within"])
     reports["fragments"] = verify_fragments(reports["within"])
     reports["capacity"] = verify_capacity(reports["fragments"])
+    reports["coverage"] = verify_coverage(reports["fragments"])
     return reports
 
 
