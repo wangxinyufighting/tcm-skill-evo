@@ -2,6 +2,8 @@
 
 ## 从病例学习技能的研究记录
 
+**[同一条技能，为什么换个起点就会退步](docs/case_skills/disagreement/README.md)**　五个 PTM 划分中，新学的前五技能比上轮多命中 62 项，比不换位少 2 项。逐行 P@5 为 **38.7685%**，P@20 为 **21.3179%**。在相同测试病例上，早期排序里靠新技能换回的 247 个正确标签，有 171 个已在当前原始前五中。[同病例对照图](docs/case_skills/disagreement/paired.png) · [逐标签核查](docs/case_skills/disagreement/transitions.json) · [复算](docs/case_skills/disagreement/reproduce.md)
+
 **[智能体能否学会有选择地换入候选](docs/case_skills/register/README.md)**　五个 PTM 划分前五少命中 64 项，前二十多命中 228 项，P@5 为 **38.7318%**，P@20 为 **21.3179%**。稀有项命中由 108 增至 117，但总收益来自普通候选。两个主指标都未超过全部同证据对照。[预定判据](docs/case_skills/register/protocol.md) · [配对区间](docs/case_skills/register/effects.png) · [退步分析](docs/case_skills/register/diagnosis.json) · [复算](docs/case_skills/register/reproduce.md)
 
 **[辅助词表补全及标注敏感性](docs/case_skills/fragments/coverage/README.md)**　PTM 有 811 项，辅助历史只有 753 项。保持辅助训练的 48,266 条记录不变，智能体从病例学习如何采用补回的 58 列。五组 PTM 的逐行 P@5 从 38.7531% 至 **38.7697%**，低于直接补全的 38.7703%。净增 28 个命中，其中名称被更长参考名包含的短标签净增 80 个，其他标签净减 52 个。[计分前方案](docs/case_skills/fragments/coverage/protocol.md) · [图示](docs/case_skills/fragments/coverage/labels.png) · [敏感性检查](docs/case_skills/fragments/coverage/sensitivity.json) · [复算](docs/case_skills/fragments/coverage/reproduce.md)
@@ -22,6 +24,8 @@
 | 原文片段技能 | 40.232% | 64.920% |
 | 选择性换位技能 | 40.256% | 64.891% |
 | 选择性换位加共识 | 39.402% | 67.958% |
+| 本轮分歧技能 | 40.232% | 64.920% |
+| 本轮分歧技能加共识 | 39.390% | 67.935% |
 
 图模型用症状 ID，技能方法可读 PTM 原文及扩充训练历史。SDPR 的[原文还原](docs/case_skills.md#原文还原边界)在离线链接时使用过标签。多个阶段复用划分。结果不足以证明独立 SOTA。
 

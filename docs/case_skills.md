@@ -1,5 +1,7 @@
 # 从病例反馈学习可执行技能
 
+**读法分歧与适用范围**　[固定原文和技能，只更换初始排名](case_skills/disagreement/README.md) · [两种排序器的增量](case_skills/disagreement/paired.png) · [冻结记录和复算](case_skills/disagreement/reproduce.md)
+
 **候选纠错实验**　[何时值得引入稀有项，何时应保留前五](case_skills/register/README.md) · [配对区间](case_skills/register/effects.png) · [逐次晋升与错例分解](case_skills/register/diagnosis.json)
 
 **词表补全**　[补齐 58 个缺标项后，智能体怎样学习取舍](case_skills/fragments/coverage/README.md) · [稀有标签和中频标签的分层核查](case_skills/fragments/frequency.md) · [名称嵌套带来的变化](case_skills/fragments/coverage/labels.png)

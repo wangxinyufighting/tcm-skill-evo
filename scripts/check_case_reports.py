@@ -888,7 +888,41 @@ def verify_disagreement(parent):
     for k, v in sdpr["author"].items():
         for m, x in v["checked"].items():
             equal(x, sdpr["scores"][k][m], "conflict author metrics")
-    print("disagreement: 185 rankings, 48 prompts, 128 windows")
+    extra = read_json(folder / "paired_submission.json")
+    paired = read_json(folder / "paired.json")
+    check_sources({"code": {"paired_disagreement.py": extra["code"]}})
+    early = read_json(DOCS / "scoped/scores.json")["hba"]["test"]["runs"]
+    require(paired["submitted"] == digest(extra) and extra["submitted"] == digest(signed)
+            and extra["lock"] == digest(lock) and paired["counts"].keys() == extra["plans"].keys() == early.keys()
+            and paired["n"] == report["hba"]["n_exposures"] and paired["n_groups"] == report["hba"]["n_groups"],
+            "wrong same-case population")
+    for seed, counts in paired["counts"].items():
+        entry = report["hba"]["runs"][seed]
+        require(counts["hold"][0] == round(early[seed]["scores"]["agent"]["p5"]*5*entry["n"])
+                and all(v[1] == round(entry["scores"][k]["p5"]*5*entry["n"]) for k, v in counts.items()),
+                "changed same-case scores")
+    for k, effect in paired["deltas"].items():
+        x, y = (sum(row[k][j]-row["hold"][j] for row in paired["counts"].values())/(5*paired["n"]) for j in (0, 1))
+        for name, delta in (("early", x), ("current", y), ("interaction", x-y)):
+            equal(effect[name]["delta"], delta, "reader interaction")
+    transitions = read_json(folder / "transitions.json")
+    check_sources({"code": {"trace_disagreement.py": transitions["code"]}})
+    require(transitions["submitted"] == digest(extra) and transitions["counts"].keys() == early.keys(),
+            "changed transition studies")
+    for arm, metrics in transitions["total"].items():
+        for k, value in metrics.items():
+            require(value == sum(row[arm][k] for row in transitions["counts"].values()), "incorrect transitions")
+        for seed, trial in transitions["counts"].items():
+            values = trial[arm]
+            for idx, name in enumerate(("early", "current")):
+                counts = paired["counts"][seed]
+                require(values[name+"_win"]-values[name+"_loss"] == counts[arm][idx]-counts["hold"][idx],
+                        "net wins from different trials")
+                for outcome in ("win", "loss"):
+                    key = name+"_"+outcome
+                    seq = [values[key+"_in_other_"+str(i)] for i in (5, 13, 20)]+[values[key]]
+                    require(seq == sorted(seq), "label rank mismatch")
+    print("disagreement: 185 rankings, 48 prompts, 128 windows, paired reader check")
     return report
 
 
