@@ -454,6 +454,91 @@ def verify_confirmation(prior):
     return data
 
 
+def verify_fragments(previous):
+    folder = DOCS / "fragments"
+    lock, signed, audit, scores, practice = [read_json(folder / f"{k}.json")
+                                             for k in ("lock", "submitted", "audit", "scores", "practice")]
+    check_sources(lock)
+    require(signed["code"] == digest(Path("scripts/bench_fragments.py").read_text(encoding="utf8")), "forecast code")
+    parent = read_json(DOCS / "within/submitted.json")
+    require(lock["parent"] == digest(parent) and scores["submitted"] == digest(signed), "fragment sources")
+    require(digest(lock) == signed["lock"] == audit["lock"], "fragment lock")
+    require(audit["rows"] == 72120 and audit["matched"] == 1759728 and audit["windows"] == 128
+            and len(read_json(folder / "answers.json")) == 27 and audit["prompts"] == 48, "fragment replay")
+    studies, hba = signed["studies"], scores["hba"]
+    require(studies.keys() == parent["studies"].keys() == lock["studies"].keys() == practice["studies"].keys(),
+            "incomplete phrase study")
+    for study, sig in studies.items():
+        current = hba["runs"][study] if study.isdigit() else scores[study]
+        old = previous["hba"]["runs"][study] if study.isdigit() else previous[study]
+        names = sig["rankings"]
+        check_scores(current, names)
+        require(current["targets"] == old["targets"] and len(names) == (38 if study == "sdpr" else 22),
+                "changed targets or controls")
+        require(sig["n"] == old["n"] and sig["same_twenty"] == sig["n"]*17
+                and current["n_repeated"] == sig["repeated"] == old["n_repeated"], "test dispatch")
+        refs = {"base": "equal_prior", "parent": "agent", "old_grid": "grid", "previous_hidden": "hidden",
+                "parent_joint": "agent_joint", "old_grid_joint": "grid_joint"}
+        for k in (*refs, "LR_plus", "kNN50_plus", "SDPR", "RAG", "RAG_plus", "MLkNN", "MLkNN_plus", "SMGCN42",
+                  "DeepSeek", "LR"):
+            if k not in names:
+                continue
+            ref = refs.get(k, k)
+            require(names[k] == parent["studies"][study]["rankings"][ref]
+                    and current["scores"][k] == old["scores"][ref], "changed inherited ranking")
+        for arm, edits in current["edits"].items():
+            if arm in ("parent", "old_grid", "previous_hidden", "base", "grid", "hidden", "pilot", "first", "offer",
+                       "no_brief", "no_contrary", "no_shared", "no_unique", "shared", "all_phrases", "unique",
+                       "unconditional", "repeat", "reverse"):
+                require(edits["20"]["changed"] == 0, "different twenty")
+            for k in ("5", "20"):
+                diff = current["scores"]["agent"]["p"+k]-current["scores"][arm]["p"+k]
+                delta = edits[k]
+                require(delta["added"]-delta["removed"] == delta["net"] == round(int(k)*current["n"]*diff),
+                        "changed displacement")
+        spec = lock["studies"][study]
+        require(spec["probes"][spec["grid"]] == max(spec["probes"].values())
+                and len(spec["probes"]) == 17, "probe selection")
+        for mode in ("shown", "hidden"):
+            state = spec[mode]
+            active, changed = "base", []
+            for i, decision in enumerate(state["decisions"], 1):
+                require(active == decision["incumbent"], "unexpected starting program")
+                eligible = {}
+                for k, (a, b) in decision["trials"].items():
+                    if min(a[0], b[0]) >= 0 and a[0]+b[0] > 0 and a[1]+b[1] >= 0:
+                        eligible[k] = (a[0]+b[0], a[1]+b[1], min(a[0], b[0]))
+                chosen = max(eligible, key=eligible.get, default=active)
+                require(chosen == decision["selected"], "different selection")
+                if chosen != active:
+                    changed.append((i, active, chosen))
+                active = chosen
+            require(changed == [(p["stage"], p["old"], p["new"]) for p in state["changes"]], "incorrect trace")
+            require(len(state["windows"]) == 8 and sum(v[0] for v in state["windows"]) ==
+                    practice["studies"][study]["n"], "practice coverage")
+        if not study.isdigit():
+            differences(current["scores"], current["deltas"], "agent")
+    for arm, metrics in hba["scores"].items():
+        for k, v in metrics.items():
+            equal(v["mean"], fmean(row["scores"][arm][k] for row in hba["runs"].values()), "phrase mean")
+    differences(hba["scores"], hba["deltas"], "agent")
+    differences(hba["novel"]["means"], hba["novel"]["deltas"], "agent")
+    require(hba["passed"] == {k: hba["deltas"][k]["p5"]["ci95"][0] > 0 for k in
+                              ("parent", "old_grid", "base", "grid", "hidden", "pilot")}, "primary controls")
+    require(hba["tail_passed"] == {k: hba["deltas"][k]["tail5"]["ci95"][0] > 0 for k in ("base", "parent")},
+            "tail controls")
+    for key in ("multi", "joint_deltas"):
+        differences(scores["sdpr"]["scores"], scores["sdpr"][key], "agent_joint")
+    clean = scores["sdpr"]["clean"]
+    require(clean["n"] == 2945, "clean cohort")
+    differences(clean["means"], clean["deltas"], "agent")
+    for arm, record in scores["sdpr"]["author"].items():
+        for key, value in record["checked"].items():
+            equal(value, scores["sdpr"]["scores"][arm][key], "author check")
+    print(f"fragments: {sum(len(v['rankings']) for v in studies.values())} rankings, {audit['matched']} lists")
+    return scores
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -524,6 +609,7 @@ def verify():
     reports["within"] = verify_within(reports["reopen"])
     verify_retention(reports["reopen"], reports["within"])
     reports["confirmation"] = verify_confirmation(reports["within"])
+    reports["fragments"] = verify_fragments(reports["within"])
     return reports
 
 
@@ -561,4 +647,9 @@ if __name__ == "__main__":
         v = result["within"]["hba"]["scores"][arm]["p5"]["mean"]
         sd = result["within"]["sdpr"]["scores"][arm]
         print(f"{arm:26}", *(f"{100*x:10.3f}%" for x in (v, sd["p5"], sd["sdpr_p5"])))
+    print("Phrase evidence / HBA P@5, tail P@5 and SDPR row P@5")
+    for arm in ("base", "parent", "old_grid", "hidden", "grid", "pilot", "first", "agent"):
+        v = result["fragments"]["hba"]["scores"][arm]
+        p = result["fragments"]["sdpr"]["scores"][arm]["p5"]
+        print(f"{arm:26}", *(f"{100*x:10.3f}%" for x in (v["p5"]["mean"], v["tail5"]["mean"], p)))
     print("Summary checks passed. This does not rescore raw cases.")
