@@ -41,6 +41,7 @@ phase*.sh
 !tests/test_case_within.py
 !tests/test_case_fragments.py
 !tests/test_case_coverage.py
+!tests/test_case_register.py
 !tests/tcm_evo/
 !tests/tcm_evo/*.py
 !src/tcm_evo/data/
