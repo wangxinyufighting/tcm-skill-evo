@@ -1,0 +1,499 @@
+{
+  "active": [
+    3,
+    2,
+    7
+  ],
+  "books": [
+    "3acfedeffd9d28698e0564eb4d6b33b76f4af235fadc9d0049751549c77411c1",
+    "4c5c8456c5050069fa4b5146ca65e8480713c15260b8e2994418013df7547113",
+    "0a788bbcd87ed2aca3b81a6df1bbc82cf9c4a06e6c6538065274d8cbb01356c0"
+  ],
+  "guide": "b42e5e89dd857ca748b0aac59020294f72c9b5acc910bae54c5d0bebe45157e0",
+  "guide_updates": 12,
+  "ids": [
+    "D01",
+    "D02",
+    "D06",
+    "D07",
+    "D09",
+    "D11",
+    "D13"
+  ],
+  "index": [
+    {
+      "added": true,
+      "errors": [
+        []
+      ],
+      "n": 1
+    },
+    {
+      "added": true,
+      "errors": [
+        []
+      ],
+      "n": 2
+    },
+    {
+      "added": false,
+      "errors": [
+        [
+          "写入时各栏精简，暂缓须说明理由"
+        ],
+        [
+          "写入时各栏精简，暂缓须说明理由"
+        ]
+      ],
+      "n": 5
+    },
+    {
+      "added": true,
+      "errors": [
+        []
+      ],
+      "n": 7
+    },
+    {
+      "added": false,
+      "errors": [
+        [
+          "须指定两侧的证据"
+        ],
+        [
+          "甲请选本案1至4个S编号和一个F编号"
+        ]
+      ],
+      "n": 8
+    },
+    {
+      "added": false,
+      "errors": [
+        [
+          "写入时各栏精简，暂缓须说明理由"
+        ],
+        [
+          "写入时各栏精简，暂缓须说明理由"
+        ]
+      ],
+      "n": 10
+    },
+    {
+      "added": true,
+      "errors": [
+        []
+      ],
+      "n": 11
+    },
+    {
+      "added": true,
+      "errors": [
+        []
+      ],
+      "n": 13
+    }
+  ],
+  "logs": [
+    "49fa486179524a984e7090cf3f0640a4686795421e2858c2b5a7fed605cfbdb4",
+    "d20b825a2dc5d9ec8d7a0ea31120d1184831482235676a62adf2ca716313d3cb",
+    "d01e2ebe18fa47402c083198800103cc7cbf18fe888d833bb04ebf260d011d93",
+    "da1126d264049dc5312f78c2f8a6816b0d06be7843e3151c7919d6c2940485c4"
+  ],
+  "main": [
+    {
+      "action": "新增",
+      "after": "4e7745cb8c08a92e4706cb5b9ac2cf314e7e7d82a6e5c5d1fc8ea8b83718e213",
+      "before": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "errors": [
+        []
+      ],
+      "n": 1,
+      "seal": "94337d40fdfaf5a64ae84c3437db09107cfd2d9c0249891c940c0163d5cdf2e6"
+    },
+    {
+      "action": "改写",
+      "after": "b8f27df3e5913e1583b0ba43e4e052adb0327443352024696ff39bbc807c2dc4",
+      "before": "4e7745cb8c08a92e4706cb5b9ac2cf314e7e7d82a6e5c5d1fc8ea8b83718e213",
+      "errors": [
+        []
+      ],
+      "n": 2,
+      "seal": "44f067b09f67ed9238dffc70cceba076edbc3761b756ff0d442b07bebd457388"
+    },
+    {
+      "action": "invalid",
+      "after": "b8f27df3e5913e1583b0ba43e4e052adb0327443352024696ff39bbc807c2dc4",
+      "before": "b8f27df3e5913e1583b0ba43e4e052adb0327443352024696ff39bbc807c2dc4",
+      "errors": [
+        [
+          "对读须选两个不同的本轮案号"
+        ],
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ]
+      ],
+      "n": 3,
+      "seal": "dcb3a0c90f3b5f85b0a920ffde2c0408457c0ab00f7948e81772301efeeac2ca"
+    },
+    {
+      "action": "改写",
+      "after": "f58dbd3262658809bcb50bd8f2949ca5677db6374c7d546db5dc9e5eb20c9ac4",
+      "before": "b8f27df3e5913e1583b0ba43e4e052adb0327443352024696ff39bbc807c2dc4",
+      "errors": [
+        []
+      ],
+      "n": 4,
+      "seal": "59a7dd08e41659abe1dc1579469d5fc7180858c21a0d7eb4514c13cfa5dc9b75"
+    },
+    {
+      "action": "invalid",
+      "after": "f58dbd3262658809bcb50bd8f2949ca5677db6374c7d546db5dc9e5eb20c9ac4",
+      "before": "f58dbd3262658809bcb50bd8f2949ca5677db6374c7d546db5dc9e5eb20c9ac4",
+      "errors": [
+        [
+          "对读须选两个不同的本轮案号"
+        ],
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ]
+      ],
+      "n": 5,
+      "seal": "6fffe5642b1483ab3d37ab3db9de41b2f446290af2fd94caac4a4c9624694fa3"
+    },
+    {
+      "action": "invalid",
+      "after": "f58dbd3262658809bcb50bd8f2949ca5677db6374c7d546db5dc9e5eb20c9ac4",
+      "before": "f58dbd3262658809bcb50bd8f2949ca5677db6374c7d546db5dc9e5eb20c9ac4",
+      "errors": [
+        [
+          "对读须选两个不同的本轮案号"
+        ],
+        [
+          "对读须选两个不同的本轮案号"
+        ]
+      ],
+      "n": 6,
+      "seal": "96230331430c8a8d7542bd10058faeccd38ca383be9ea61bc3589c9bf31f7b23"
+    },
+    {
+      "action": "新增",
+      "after": "09ce8ec2448d8caadfccaa10442318e2c45b9d951fce82ce73031e4b50c0c977",
+      "before": "f58dbd3262658809bcb50bd8f2949ca5677db6374c7d546db5dc9e5eb20c9ac4",
+      "errors": [
+        []
+      ],
+      "n": 7,
+      "seal": "809182c1a027eb09d78a46e35e6234af53302db6168359bdb5881f97f871d142"
+    },
+    {
+      "action": "invalid",
+      "after": "09ce8ec2448d8caadfccaa10442318e2c45b9d951fce82ce73031e4b50c0c977",
+      "before": "09ce8ec2448d8caadfccaa10442318e2c45b9d951fce82ce73031e4b50c0c977",
+      "errors": [
+        [
+          "请提供真实的旧号"
+        ],
+        [
+          "请提供真实的旧号"
+        ]
+      ],
+      "n": 8,
+      "seal": "5eb17ac3796f9eaed66324b8088b989dcbc1ce461d9fff8ee28c96423e6ddbe6"
+    },
+    {
+      "action": "invalid",
+      "after": "09ce8ec2448d8caadfccaa10442318e2c45b9d951fce82ce73031e4b50c0c977",
+      "before": "09ce8ec2448d8caadfccaa10442318e2c45b9d951fce82ce73031e4b50c0c977",
+      "errors": [
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ],
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ]
+      ],
+      "n": 9,
+      "seal": "3777925273669fafc9ae2b04759306f446d65c17c5f5dc6661874900f44f42dc"
+    },
+    {
+      "action": "改写",
+      "after": "d0a00ef73796f037431085daf1d462a16b263b742f811daa167f81001f329d8b",
+      "before": "09ce8ec2448d8caadfccaa10442318e2c45b9d951fce82ce73031e4b50c0c977",
+      "errors": [
+        []
+      ],
+      "n": 10,
+      "seal": "3f618287bed42dab8c78f1fe93ef99708697eec83235930a9e68b66238fb9db9"
+    },
+    {
+      "action": "invalid",
+      "after": "d0a00ef73796f037431085daf1d462a16b263b742f811daa167f81001f329d8b",
+      "before": "d0a00ef73796f037431085daf1d462a16b263b742f811daa167f81001f329d8b",
+      "errors": [
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ],
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ]
+      ],
+      "n": 11,
+      "seal": "d40bbe12ed49b77dfbfdf4ed77085def70a82193961989799f3575d51b38ff53"
+    },
+    {
+      "action": "invalid",
+      "after": "d0a00ef73796f037431085daf1d462a16b263b742f811daa167f81001f329d8b",
+      "before": "d0a00ef73796f037431085daf1d462a16b263b742f811daa167f81001f329d8b",
+      "errors": [
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ],
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ]
+      ],
+      "n": 12,
+      "seal": "fb7305581356da87b4542ef20a66a62f4fbf4b0570aa16de5a63d09eaa99a426"
+    },
+    {
+      "action": "新增",
+      "after": "3acfedeffd9d28698e0564eb4d6b33b76f4af235fadc9d0049751549c77411c1",
+      "before": "d0a00ef73796f037431085daf1d462a16b263b742f811daa167f81001f329d8b",
+      "errors": [
+        []
+      ],
+      "n": 13,
+      "seal": "c642f67ec1949aab4508179870f4e4698572b4b33c66243d6c9b8219f4af156f"
+    },
+    {
+      "action": "invalid",
+      "after": "3acfedeffd9d28698e0564eb4d6b33b76f4af235fadc9d0049751549c77411c1",
+      "before": "3acfedeffd9d28698e0564eb4d6b33b76f4af235fadc9d0049751549c77411c1",
+      "errors": [
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ],
+        [
+          "对读须选两个不同的本轮案号"
+        ]
+      ],
+      "n": 14,
+      "seal": "92f13b3684394ed8a84c4368e749955d8334271364464b25a2327d38c35b8745"
+    },
+    {
+      "action": "invalid",
+      "after": "3acfedeffd9d28698e0564eb4d6b33b76f4af235fadc9d0049751549c77411c1",
+      "before": "3acfedeffd9d28698e0564eb4d6b33b76f4af235fadc9d0049751549c77411c1",
+      "errors": [
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ],
+        [
+          "题目和辨证、立法、组方、边界请各写一句"
+        ]
+      ],
+      "n": 15,
+      "seal": "dad2ba5fd6e94815da861fc05e770084b0009f1cff94b4415708d76aaf9074e7"
+    }
+  ],
+  "readback": [
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 1
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 2
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [
+          "修订时请标明已有旧号，乙为该条的来源之一；新问题可另立"
+        ],
+        [
+          "修订时请标明已有旧号，乙为该条的来源之一；新问题可另立"
+        ]
+      ],
+      "n": 3
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [
+          "修订时请标明已有旧号，乙为该条的来源之一；新问题可另立"
+        ],
+        []
+      ],
+      "n": 4
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 5
+    },
+    {
+      "changed": "D06",
+      "earlier": true,
+      "errors": [
+        [],
+        [
+          "乙请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        []
+      ],
+      "n": 6
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 7
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 8
+    },
+    {
+      "changed": "D09",
+      "earlier": false,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        []
+      ],
+      "n": 9
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 10
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 11
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        []
+      ],
+      "n": 12
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ],
+        [
+          "甲请核对逐字引文和该案方解编号，编号写字符串"
+        ]
+      ],
+      "n": 13
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [
+          "甲须为当轮，乙须为不同的已揭晓案号"
+        ],
+        [
+          "修订时请标明已有旧号，乙为该条的来源之一；新问题可另立"
+        ]
+      ],
+      "n": 14
+    },
+    {
+      "changed": null,
+      "earlier": null,
+      "errors": [
+        [
+          "修订时请标明已有旧号，乙为该条的来源之一；新问题可另立"
+        ],
+        [
+          "修订时请标明已有旧号，乙为该条的来源之一；新问题可另立"
+        ]
+      ],
+      "n": 15
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"src"), str(ROOT/"scripts")]
+from audit_clinic import citations, coverage
 from check_clinic import aggregate, metrics
 from report_clinic import save_table
 
@@ -213,6 +214,16 @@ def test_indexed_citation_from_own_case_only():
     for part in ({"据": ["S3"], "方": "F1"}, {"据": ["S1"], "方": "F2"}, {"据": ["S1", "S1"], "方": "F1"}):
         with pytest.raises(ValueError):
             indexed.verified({**d, "甲": part}, problem)
+
+
+def test_screen_for_impossible_attributions_and_distinct_cues():
+    samples = [{"ok": True, "answer": {"借鉴": s}} for s in ["D01，D01", "D08", "无，D01不符"]]
+    counts = citations(samples, {"D01": {}})
+    assert counts["claims"]["unavailable"] == 1
+    assert counts["claims"]["known_only_not_none"] == 1
+    assert counts["mentions"] == {"D01": 2, "D08": 1}
+    stats, _ = coverage([row(1)], [["脉细", "脉细"], ["证据1", "未见"]])
+    assert stats == {"1": 1, "2": 0, "3": 0}
 
 
 def test_generic_method_control_requires_two_training_cases():

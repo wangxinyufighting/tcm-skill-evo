@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import _bootstrap  # noqa: F401
+from audit_clinic import audit
 from replay_apprentice import Replay
 from report_clinic import ARMS, REPORTS, freeze, score
 from study_clinic import ROOT
@@ -56,6 +57,7 @@ def replay(source, archive, subjects, reports):
         for subject in subjects:
             freeze(target, archive, subject, out)
             score(target, archive, subject, out)
+            audit(subject, target, archive, out)
         for p in out.rglob("*"):
             if p.is_file() and p.read_text(encoding="utf8") != (reports/p.relative_to(out)).read_text(encoding="utf8"):
                 raise ValueError("different report "+str(p.relative_to(out)))

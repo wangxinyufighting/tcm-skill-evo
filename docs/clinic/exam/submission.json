@@ -1,0 +1,41 @@
+{
+  "baseline": {},
+  "code": {
+    "check_clinic.py": "c58c87280461d7da023d0cc647f3cb27497e7659202b24cead0e6c7339abe368",
+    "corpus.py": "6c23dd39abb3344db8aa3d7bdd744940471405151533530be410bcee296c89af",
+    "course.py": "d676fa989d171a4bbc161a8c0b4d7d3749b9586ddee8129919f7704050f97735",
+    "indexed.py": "0751cd4bf02dd2758636df5b00b57919f4088a961f02fe4cfacf4bcc1bbdbf9b",
+    "method.py": "d9e3872070522d8fc8d3efbe917631cc1f639baf8fc850b6f24366e8b38536ad",
+    "readback.py": "6ca1bee676a91ffb29cf519568034fe3d28dc3816f49fcaf2fb5c5331655e093",
+    "report_clinic.py": "6456cb07cfb1dd901343cfd1821552d899c26fc8b4ff718eaa02062c70078518",
+    "report_folio.py": "8bec334d73c9e7514864491a1901e696ef0372f998917fe3f62ea6d4e72a8721",
+    "scoring.py": "d7c96ce2276dc5793befb4d023a31e4d7bfcc281c7b3095f2c77a7433b43f41c",
+    "sitting.py": "09544c1ea4f8795efe842c0ac92715c5b472d575d5e85756a3b3b6bc5e0e6d7a",
+    "tutorial.py": "6fd862cd9334496e112485c4c4aead0d3dcd5d6974c2dbc56b8f6b843ac24291"
+  },
+  "conditions": [
+    "blank",
+    "early",
+    "final",
+    "rag",
+    "revised",
+    "indexed",
+    "guide"
+  ],
+  "history": "f1d6c4ca84441fe803e5c404c7236c31efb98890bca224772f052ca0c4589f32",
+  "input": "aa9923689e05f351a4750948d3a0ca94a001421e6218882c8012488a96d4434a",
+  "n": 247,
+  "observations": "99476604c0fd62d8a5fd3b5dbdc30492e05e76da40c5280751012e26d999b36c",
+  "order": "555e2fd2bf95f22dfc44200cab9efc682571e332966ae296a267c00d9b3afa52",
+  "seals": {
+    "blank": "a21fe0c007c4e0088d96c802f8abc20d52654c2687dbde9b475f20b4b2373f94",
+    "early": "0058de95a3477878d7e8a479f253526a44f54315bc9f219ab8629faa1f30947b",
+    "final": "b444c97ee91dc70320400059461c72258dbf5212d20bb4d9e3ef75f75bde35c2",
+    "guide": "c63bb370c0ea7986e9aed887471dce9e6a29f2f995a057d3431c44beea8eccb8",
+    "indexed": "bca8f6c6f8ed6284a2ff431751abfe5d225b0b38800342ce3abb06fc8a190dbf",
+    "rag": "e4e5316fdfba363208562a0e5a4073cb183f0cfcb0fea3fd8b8e267dd605c857",
+    "revised": "99e74f30ab41dc10dad8eaad138723380de694c286eabe6a0d3399bdb298001b"
+  },
+  "subject": "exam",
+  "unique": 247
+}
