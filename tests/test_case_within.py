@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from confirm_within import screen
 from test_case_readings import Checked
 from test_case_reopen import sample
 
@@ -98,3 +99,22 @@ def test_hidden_and_invalid(tmp_path):
         assert set(json.loads(call[-1]["content"])) == {"轮次", "探针", "历史提案"}
     for v in ({"gain": True}, {"gain": .3}, {"start": "illegal"}, {"why": ""}, {"bg": float("nan")}):
         assert not within.parse(JSONResult({"skills": [dict(within.PILOT, **v)]}), 1)
+
+
+def test_confirmation_compares_with_last_retained_rule():
+    decisions = [{"incumbent": a, "selected": b} for a, b in
+                 (("parent", "a"), ("a", "b"), ("b", "c"))]
+    # a wins twice then loses against parent. b subsequently beats a but not parent.
+    counts = [{"parent": [10, 5], "a": [12, 4], "b": [13, 4], "c": [14, 5]} for _ in range(8)]
+    counts[3]["a"], counts[3]["b"] = [8, 3], [9, 3]
+    counts[7]["c"] = [9, 2]
+    assert screen(decisions, counts, "original")["selected"] == "c"
+    assert screen(decisions, counts, "tail")["selected"] == "c"
+    for mode in ("confirm", "both"):
+        record = screen(decisions, counts, mode)
+        assert record["selected"] == "parent"
+        assert record["trials"][1]["gate"][0] == [-1, -2]
+    counts[7]["c"] = [10, 5]
+    assert screen(decisions, counts, "both")["selected"] == "c"
+    with pytest.raises(ValueError):
+        screen(decisions, counts[:-1], "both")

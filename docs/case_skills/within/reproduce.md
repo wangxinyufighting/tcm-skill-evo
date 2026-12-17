@@ -23,6 +23,9 @@ python scripts/bench_within.py
 python scripts/eval_within.py
 python scripts/retention_within.py
 python scripts/plot_within.py
+python scripts/confirm_within.py select --replay runs/exp/within_replay
+python scripts/confirm_within.py submit
+python scripts/confirm_within.py score
 python scripts/check_case_reports.py
 ```
 

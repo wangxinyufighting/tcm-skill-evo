@@ -401,6 +401,59 @@ def verify_retention(reopen, within):
                             "different evidence")
 
 
+def verify_confirmation(prior):
+    folder = DOCS / "within/confirmation"
+    selected, signed, data = [read_json(folder / f"{k}.json") for k in ("decisions", "submitted", "scores")]
+    require(selected["code"] == digest(Path("scripts/confirm_within.py").read_text(encoding="utf8")),
+            "confirmation source")
+    require(selected["scores"] == digest(prior) and signed["selection"] == digest(selected)
+            and data["submission"] == digest(signed), "confirmation chain")
+    lock = read_json(DOCS / "within/lock.json")
+    parent = read_json(DOCS / "within/submitted.json")
+    require(selected["lock"] == digest(lock) and selected["studies"].keys() == signed["studies"].keys()
+            == lock["studies"].keys(), "confirmation inputs")
+    for study, modes in selected["studies"].items():
+        record = signed["studies"][study]
+        current = data["hba"]["runs"][study] if study.isdigit() else data[study]
+        before = prior["hba"]["runs"][study] if study.isdigit() else prior[study]
+        require(current["means"].keys() == record.keys() and current["n"] == before["n"], "confirmation cohort")
+        for k in ("parent", "agent", "hidden", "first", "grid", "old_grid", "zero"):
+            require(record[k] == parent["studies"][study]["rankings"][k], "changed original")
+            for metric, value in current["means"][k].items():
+                equal(value, before["scores"][k][metric], "changed baseline")
+        for mode, scenarios in modes.items():
+            decisions = lock["studies"][study][mode]["decisions"]
+            changes = [(i, d["selected"]) for i, d in enumerate(decisions, 1) if d["incumbent"] != d["selected"]]
+            for name, entry in scenarios.items():
+                active = "parent"
+                for trial, (stage, new) in zip(entry["trials"], changes, strict=True):
+                    require(trial["old"] == active and trial["new"] == new and trial["stage"] == stage, "lineage")
+                    first, second = trial["gate"]
+                    passed = min(first[0], second[0]) >= 0 and first[0]+second[0] > 0
+                    if name in ("confirm", "both"):
+                        passed &= trial["next"][0] >= 0
+                    if name in ("tail", "both"):
+                        passed &= first[1]+second[1] >= 0
+                    require(trial["pass"] == passed, "screen decision")
+                    if passed:
+                        active = new
+                require(entry["selected"] == active, "incorrect terminal")
+                if name == "original":
+                    require(active == decisions[-1]["selected"], "different original")
+                else:
+                    equal(current["means"][mode+"_"+name]["p20"], current["means"]["agent"]["p20"],
+                          "changed twenty")
+        if not study.isdigit():
+            differences(current["means"], current["deltas"], "agent")
+    hba = data["hba"]
+    for arm, metrics in hba["means"].items():
+        for k, mean in metrics.items():
+            equal(mean, fmean(x["means"][arm][k] for x in hba["runs"].values()), "pooled mean")
+    differences(hba["means"], hba["deltas"], "agent")
+    print("Admission replay: eight courses with and without proposal feedback")
+    return data
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -470,6 +523,7 @@ def verify():
     reports["reopen"] = verify_reopen(reports["bridge"])
     reports["within"] = verify_within(reports["reopen"])
     verify_retention(reports["reopen"], reports["within"])
+    reports["confirmation"] = verify_confirmation(reports["within"])
     return reports
 
 

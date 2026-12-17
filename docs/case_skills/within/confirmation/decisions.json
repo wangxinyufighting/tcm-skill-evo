@@ -1,0 +1,2855 @@
+{
+  "code": "9f22b094c7276c049949b83296249251e9a68067805f82e784ee3c07c986b7fb",
+  "lock": "6b72dc6d1c072d7c135dda03d69e8175dc6c5da78309b0b3d11a9a03f13770e2",
+  "scores": "fbd68a91f2447f4602db63d89e2e32a4730c348b5dc80cfb0856c44480c5fb8a",
+  "studies": {
+    "1234": {
+      "hidden": {
+        "both": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  26,
+                  -6
+                ],
+                [
+                  45,
+                  24
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -1,
+                -45
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  26,
+                  -6
+                ],
+                [
+                  45,
+                  24
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -1,
+                -45
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            }
+          ]
+        },
+        "original": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  26,
+                  -6
+                ],
+                [
+                  45,
+                  24
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -1,
+                -45
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  26,
+                  -6
+                ],
+                [
+                  45,
+                  24
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -1,
+                -45
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  37,
+                  13
+                ],
+                [
+                  59,
+                  46
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -19
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  7,
+                  -2
+                ],
+                [
+                  5,
+                  -2
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                1,
+                -13
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  37,
+                  13
+                ],
+                [
+                  59,
+                  46
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -19
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  7,
+                  -2
+                ],
+                [
+                  5,
+                  -2
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                1,
+                -13
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  37,
+                  13
+                ],
+                [
+                  59,
+                  46
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -19
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  7,
+                  -2
+                ],
+                [
+                  5,
+                  -2
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                1,
+                -13
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  37,
+                  13
+                ],
+                [
+                  59,
+                  46
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -19
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  7,
+                  -2
+                ],
+                [
+                  5,
+                  -2
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                1,
+                -13
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        }
+      }
+    },
+    "2024": {
+      "hidden": {
+        "both": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  42,
+                  9
+                ],
+                [
+                  4,
+                  -18
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                3,
+                -15
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  24
+                ],
+                [
+                  3,
+                  21
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                -4,
+                -7
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 2
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  42,
+                  9
+                ],
+                [
+                  4,
+                  -18
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                3,
+                -15
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  7,
+                  39
+                ],
+                [
+                  2,
+                  44
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                -17,
+                34
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 2
+            }
+          ]
+        },
+        "original": {
+          "selected": "r2_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  42,
+                  9
+                ],
+                [
+                  4,
+                  -18
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                3,
+                -15
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  7,
+                  39
+                ],
+                [
+                  2,
+                  44
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                -17,
+                34
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r2_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  42,
+                  9
+                ],
+                [
+                  4,
+                  -18
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                3,
+                -15
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  24
+                ],
+                [
+                  3,
+                  21
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                -4,
+                -7
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  46,
+                  26
+                ],
+                [
+                  12,
+                  -9
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                20,
+                -1
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  11,
+                  10
+                ],
+                [
+                  6,
+                  6
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                -18,
+                -6
+              ],
+              "old": "r1_1",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  46,
+                  26
+                ],
+                [
+                  12,
+                  -9
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                20,
+                -1
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  11,
+                  10
+                ],
+                [
+                  6,
+                  6
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                -18,
+                -6
+              ],
+              "old": "r1_1",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_3",
+          "trials": [
+            {
+              "gate": [
+                [
+                  46,
+                  26
+                ],
+                [
+                  12,
+                  -9
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                20,
+                -1
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  11,
+                  10
+                ],
+                [
+                  6,
+                  6
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                -18,
+                -6
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r3_3",
+          "trials": [
+            {
+              "gate": [
+                [
+                  46,
+                  26
+                ],
+                [
+                  12,
+                  -9
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                20,
+                -1
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  11,
+                  10
+                ],
+                [
+                  6,
+                  6
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                -18,
+                -6
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        }
+      }
+    },
+    "3407": {
+      "hidden": {
+        "both": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  1,
+                  -5
+                ],
+                [
+                  33,
+                  13
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -10,
+                -12
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                0,
+                0
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 2
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  1,
+                  -5
+                ],
+                [
+                  33,
+                  13
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -10,
+                -12
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                0,
+                0
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 2
+            }
+          ]
+        },
+        "original": {
+          "selected": "r2_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  1,
+                  -5
+                ],
+                [
+                  33,
+                  13
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -10,
+                -12
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  12
+                ],
+                [
+                  11,
+                  14
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                -2,
+                3
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r2_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  1,
+                  -5
+                ],
+                [
+                  33,
+                  13
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -10,
+                -12
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  12
+                ],
+                [
+                  11,
+                  14
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                -2,
+                3
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r2_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  13,
+                  6
+                ],
+                [
+                  53,
+                  40
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                0,
+                6
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  4,
+                  6
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                5,
+                1
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r2_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  13,
+                  6
+                ],
+                [
+                  53,
+                  40
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                0,
+                6
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  4,
+                  6
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                5,
+                1
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "original": {
+          "selected": "r2_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  13,
+                  6
+                ],
+                [
+                  53,
+                  40
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                0,
+                6
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  4,
+                  6
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                5,
+                1
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r2_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  13,
+                  6
+                ],
+                [
+                  53,
+                  40
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                0,
+                6
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  4,
+                  6
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                5,
+                1
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        }
+      }
+    },
+    "42": {
+      "hidden": {
+        "both": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  10,
+                  6
+                ],
+                [
+                  23,
+                  -1
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -2,
+                -56
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  -12
+                ],
+                [
+                  8,
+                  2
+                ]
+              ],
+              "new": "r2_3",
+              "next": [
+                5,
+                -11
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  22,
+                  2
+                ],
+                [
+                  10,
+                  3
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                6,
+                0
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  10,
+                  6
+                ],
+                [
+                  23,
+                  -1
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -2,
+                -56
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  -12
+                ],
+                [
+                  8,
+                  2
+                ]
+              ],
+              "new": "r2_3",
+              "next": [
+                5,
+                -11
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  17,
+                  13
+                ],
+                [
+                  6,
+                  5
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                7,
+                14
+              ],
+              "old": "r2_3",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  10,
+                  6
+                ],
+                [
+                  23,
+                  -1
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -2,
+                -56
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  3,
+                  44
+                ],
+                [
+                  6,
+                  49
+                ]
+              ],
+              "new": "r2_3",
+              "next": [
+                -16,
+                4
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  17,
+                  13
+                ],
+                [
+                  6,
+                  5
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                7,
+                14
+              ],
+              "old": "r2_3",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  10,
+                  6
+                ],
+                [
+                  23,
+                  -1
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -2,
+                -56
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  3,
+                  44
+                ],
+                [
+                  6,
+                  49
+                ]
+              ],
+              "new": "r2_3",
+              "next": [
+                -16,
+                4
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  17,
+                  13
+                ],
+                [
+                  6,
+                  5
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                7,
+                14
+              ],
+              "old": "r2_3",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  21,
+                  8
+                ],
+                [
+                  30,
+                  5
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                0,
+                -54
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                -1,
+                -1
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                0,
+                0
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  21,
+                  8
+                ],
+                [
+                  30,
+                  5
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                0,
+                -54
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                -1,
+                -1
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                0,
+                0
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  21,
+                  8
+                ],
+                [
+                  30,
+                  5
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                0,
+                -54
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                -1,
+                -1
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  4
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                0,
+                1
+              ],
+              "old": "r2_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r3_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  21,
+                  8
+                ],
+                [
+                  30,
+                  5
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                0,
+                -54
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              "new": "r2_2",
+              "next": [
+                -1,
+                -1
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            },
+            {
+              "gate": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  6,
+                  4
+                ]
+              ],
+              "new": "r3_2",
+              "next": [
+                0,
+                1
+              ],
+              "old": "r2_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        }
+      }
+    },
+    "777": {
+      "hidden": {
+        "both": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  30,
+                  -8
+                ],
+                [
+                  25,
+                  -7
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -44
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  4,
+                  -6
+                ],
+                [
+                  11,
+                  -2
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                5,
+                -2
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r3_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  30,
+                  -8
+                ],
+                [
+                  25,
+                  -7
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -44
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  3,
+                  47
+                ],
+                [
+                  17,
+                  41
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                16,
+                40
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  30,
+                  -8
+                ],
+                [
+                  25,
+                  -7
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -44
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  3,
+                  47
+                ],
+                [
+                  17,
+                  41
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                16,
+                40
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  30,
+                  -8
+                ],
+                [
+                  25,
+                  -7
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -44
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  4,
+                  -6
+                ],
+                [
+                  11,
+                  -2
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                5,
+                -2
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  -12
+                ],
+                [
+                  33,
+                  3
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                14,
+                -42
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  14,
+                  -30
+                ],
+                [
+                  18,
+                  -17
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                10,
+                -20
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  -12
+                ],
+                [
+                  33,
+                  3
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                14,
+                -42
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  3,
+                  15
+                ],
+                [
+                  11,
+                  19
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                -1,
+                4
+              ],
+              "old": "r1_1",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  -12
+                ],
+                [
+                  33,
+                  3
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                14,
+                -42
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  3,
+                  15
+                ],
+                [
+                  11,
+                  19
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                -1,
+                4
+              ],
+              "old": "r1_1",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "parent",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  -12
+                ],
+                [
+                  33,
+                  3
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                14,
+                -42
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  14,
+                  -30
+                ],
+                [
+                  18,
+                  -17
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                10,
+                -20
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        }
+      }
+    },
+    "fresh": {
+      "hidden": {
+        "both": {
+          "selected": "r2_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  65,
+                  6
+                ],
+                [
+                  39,
+                  6
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -4,
+                -28
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  24,
+                  68
+                ],
+                [
+                  9,
+                  69
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                9,
+                35
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r2_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  65,
+                  6
+                ],
+                [
+                  39,
+                  6
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -4,
+                -28
+              ],
+              "old": "parent",
+              "pass": false,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  24,
+                  68
+                ],
+                [
+                  9,
+                  69
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                9,
+                35
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "original": {
+          "selected": "r2_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  65,
+                  6
+                ],
+                [
+                  39,
+                  6
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -4,
+                -28
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  28,
+                  96
+                ],
+                [
+                  0,
+                  98
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                2,
+                81
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r2_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  65,
+                  6
+                ],
+                [
+                  39,
+                  6
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                -4,
+                -28
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  28,
+                  96
+                ],
+                [
+                  0,
+                  98
+                ]
+              ],
+              "new": "r2_4",
+              "next": [
+                2,
+                81
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  63,
+                  24
+                ],
+                [
+                  56,
+                  25
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                32,
+                26
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  63,
+                  24
+                ],
+                [
+                  56,
+                  25
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                32,
+                26
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "original": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  63,
+                  24
+                ],
+                [
+                  56,
+                  25
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                32,
+                26
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r1_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  63,
+                  24
+                ],
+                [
+                  56,
+                  25
+                ]
+              ],
+              "new": "r1_1",
+              "next": [
+                32,
+                26
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        }
+      }
+    },
+    "grouped": {
+      "hidden": {
+        "both": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  32,
+                  -17
+                ],
+                [
+                  50,
+                  27
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                24,
+                -40
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  32,
+                  -17
+                ],
+                [
+                  50,
+                  27
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                24,
+                -40
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "original": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  32,
+                  -17
+                ],
+                [
+                  50,
+                  27
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                24,
+                -40
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  32,
+                  -17
+                ],
+                [
+                  50,
+                  27
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                24,
+                -40
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  -9
+                ],
+                [
+                  64,
+                  43
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -16
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  -24
+                ],
+                [
+                  2,
+                  -20
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                10,
+                3
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 2
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r2_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  -9
+                ],
+                [
+                  64,
+                  43
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -16
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  -24
+                ],
+                [
+                  2,
+                  -20
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                10,
+                3
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "original": {
+          "selected": "r2_1",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  -9
+                ],
+                [
+                  64,
+                  43
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -16
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  -24
+                ],
+                [
+                  2,
+                  -20
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                10,
+                3
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 2
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  -9
+                ],
+                [
+                  64,
+                  43
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                14,
+                -16
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  -24
+                ],
+                [
+                  2,
+                  -20
+                ]
+              ],
+              "new": "r2_1",
+              "next": [
+                10,
+                3
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 2
+            }
+          ]
+        }
+      }
+    },
+    "sdpr": {
+      "hidden": {
+        "both": {
+          "selected": "r3_3",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  1
+                ],
+                [
+                  33,
+                  9
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                8,
+                -25
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  23
+                ],
+                [
+                  10,
+                  22
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                10,
+                16
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r3_3",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  1
+                ],
+                [
+                  33,
+                  9
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                8,
+                -25
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  23
+                ],
+                [
+                  10,
+                  22
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                10,
+                16
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_3",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  1
+                ],
+                [
+                  33,
+                  9
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                8,
+                -25
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  23
+                ],
+                [
+                  10,
+                  22
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                10,
+                16
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r3_3",
+          "trials": [
+            {
+              "gate": [
+                [
+                  20,
+                  1
+                ],
+                [
+                  33,
+                  9
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                8,
+                -25
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  10,
+                  23
+                ],
+                [
+                  10,
+                  22
+                ]
+              ],
+              "new": "r3_3",
+              "next": [
+                10,
+                16
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        }
+      },
+      "shown": {
+        "both": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  7
+                ],
+                [
+                  36,
+                  8
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                10,
+                -24
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  8,
+                  8
+                ],
+                [
+                  5,
+                  9
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                -6,
+                6
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "confirm": {
+          "selected": "r1_2",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  7
+                ],
+                [
+                  36,
+                  8
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                10,
+                -24
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  8,
+                  8
+                ],
+                [
+                  5,
+                  9
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                -6,
+                6
+              ],
+              "old": "r1_2",
+              "pass": false,
+              "stage": 3
+            }
+          ]
+        },
+        "original": {
+          "selected": "r3_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  7
+                ],
+                [
+                  36,
+                  8
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                10,
+                -24
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  8,
+                  8
+                ],
+                [
+                  5,
+                  9
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                -6,
+                6
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        },
+        "tail": {
+          "selected": "r3_4",
+          "trials": [
+            {
+              "gate": [
+                [
+                  23,
+                  7
+                ],
+                [
+                  36,
+                  8
+                ]
+              ],
+              "new": "r1_2",
+              "next": [
+                10,
+                -24
+              ],
+              "old": "parent",
+              "pass": true,
+              "stage": 1
+            },
+            {
+              "gate": [
+                [
+                  8,
+                  8
+                ],
+                [
+                  5,
+                  9
+                ]
+              ],
+              "new": "r3_4",
+              "next": [
+                -6,
+                6
+              ],
+              "old": "r1_2",
+              "pass": true,
+              "stage": 3
+            }
+          ]
+        }
+      }
+    }
+  }
+}
