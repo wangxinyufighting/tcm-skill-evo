@@ -1,0 +1,2115 @@
+{
+  "00d032863263cdfa6fa919a1a56a6f64c52e955061d995f868070bf4d419f91b": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ],
+          [
+            "brief",
+            "all",
+            -0.5
+          ]
+        ],
+        "why": "长短语正向重复计分且反向信号对长尾有利，联合抑制可保留独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "弱支持与重叠重复量均呈正向损害，剩余独立支持可补回信息。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "在长短语扣分下用独有支持与长尾反向片段互补，减少共享重复。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -0.5
+          ],
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "短片段和共享重叠正向均不利，反向片段可在不同窗口独立纠错。"
+      }
+    ]
+  },
+  "0275a091b4f13cccb6a40268c95a5c354d5b6f15e920dba6d08a1234e62d809d": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1
+          ],
+          [
+            "brief",
+            "all",
+            -1
+          ],
+          [
+            "phrase",
+            "all",
+            -1
+          ]
+        ],
+        "why": "weak-在全体和长尾均明显获益，而brief-/phrase-虽全体更优却长尾较弱，按样本反例对强支持降权可测试互补纠错。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1
+          ],
+          [
+            "contrary",
+            "all",
+            -1
+          ],
+          [
+            "unique",
+            "all",
+            1
+          ]
+        ],
+        "why": "weak-与contrary-共同提示弱正支持和反向证据有用，叠加unique+可检验长片段独有信息是否独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1
+          ],
+          [
+            "tail",
+            "all",
+            0
+          ]
+        ],
+        "why": "占位不应输出，需三份不同有效程序。"
+      }
+    ]
+  },
+  "1c2dfa931eb7054315dab8ea4cfad61e140b71899d8513218c16627dec7b7baa": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "tail",
+            -1.6
+          ],
+          [
+            "contrary",
+            "tail",
+            -0.8
+          ],
+          [
+            "brief",
+            "tail",
+            -1.2
+          ]
+        ],
+        "why": "重复支持与反向片段在长尾上负向更稳，叠加尾部短证据可独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "tail",
+            -1.5
+          ],
+          [
+            "weak",
+            "tail",
+            -1.0
+          ],
+          [
+            "unique",
+            "head",
+            1.2
+          ]
+        ],
+        "why": "共享长片段在尾部多计时应减，弱片段与头部独有支持互补。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "tail",
+            -1.4
+          ],
+          [
+            "remaining",
+            "tail",
+            1.0
+          ],
+          [
+            "contrary",
+            "head",
+            -0.6
+          ]
+        ],
+        "why": "短语尾部负向强于剩余片段正向，可保留独立剩余信号并约束头部反向。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "head",
+            -1.3
+          ],
+          [
+            "shared",
+            "tail",
+            -1.2
+          ],
+          [
+            "brief",
+            "tail",
+            -0.8
+          ]
+        ],
+        "why": "头部长重复与尾部共享信号可能重复计算，减二者并用尾部短支持纠偏。"
+      }
+    ]
+  },
+  "1c8fe643fc67ebc54af02d5158f266c907d013c6c8a539404f6410bb42d3818b": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1
+          ],
+          [
+            "phrase",
+            "all",
+            -1
+          ]
+        ],
+        "why": "brief和phrase的单独正负试验显示两者均偏负向过度重计，组合下调可保留独立纠错并减少重复计数。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1
+          ],
+          [
+            "weak",
+            "all",
+            -1
+          ]
+        ],
+        "why": "shared+与weak+在全体与长尾均大幅为负，说明重叠部分和弱长片段常与噪声共现，应同时抑制。"
+      },
+      {
+        "steps": [
+          [
+            "unique",
+            "tail",
+            1
+          ],
+          [
+            "contrary",
+            "tail",
+            1
+          ]
+        ],
+        "why": "unique+略正且长尾受益，contrary-长尾明显为正，取反向contrary加unique可补足孤立证据。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "all",
+            -1
+          ],
+          [
+            "remaining",
+            "tail",
+            1
+          ]
+        ],
+        "why": "repeat_support+全体负向，remaining+虽偏负但尾窗可作小权重正向条件补偿，形成独立假设。"
+      }
+    ]
+  },
+  "30ef10a370a2911ffe350847baf59b37a57be4c06350ac5d35072f8f612fa5e1": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "all",
+            -0.5
+          ]
+        ],
+        "why": "phrase负向与unique正向互补保留独有纠错，contrary轻负向抑制反向误报且不压长尾。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "weak",
+            "all",
+            -0.5
+          ],
+          [
+            "remaining",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "shared与weak负向抑制重叠和泛化误计，remaining尾部正向补足长尾独立支持。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            0.5
+          ]
+        ],
+        "why": "repeat_support负向抑制重复计算，unique轻正向保留独有片段纠错且避免长尾损失。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "head",
+            -1.0
+          ],
+          [
+            "weak",
+            "nested",
+            1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -0.5
+          ]
+        ],
+        "why": "头部brief负向压高频过计，nested weak正向纠错，phrase轻负向降低长片段误算。"
+      }
+    ]
+  },
+  "3cbb60767a2af9db61cf82bfdef46971385011aef3a1bacec87b642addce3cae": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ],
+          [
+            "brief",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "弱长段正支持与反向证据互补，可补长尾；brief整体负向，削减其重复计算。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "tail",
+            1.0
+          ],
+          [
+            "unique",
+            "tail",
+            0.5
+          ],
+          [
+            "brief",
+            "head",
+            -1.0
+          ]
+        ],
+        "why": "长尾更依赖shared/unique的分裂支持，head端的brief呈现负向，避免挤占长尾。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "tail",
+            1.0
+          ],
+          [
+            "contrary",
+            "nested",
+            0.5
+          ],
+          [
+            "repeat_support",
+            "all",
+            0.5
+          ]
+        ],
+        "why": "长尾由weak纠错，nested条件限制重叠型contrary，重复支持提供辅助校准。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "distinct",
+            -1.0
+          ],
+          [
+            "unique",
+            "crowded",
+            1.0
+          ],
+          [
+            "remaining",
+            "all",
+            0.5
+          ]
+        ],
+        "why": "phrase在distinct条件下整体负向，crowded中的unique与剩余长段支持可替代。"
+      }
+    ]
+  },
+  "4220e0152f450da54226d43db3b7d90935f75321b8a6b4edd544e72ed440314f": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "head",
+            1.2
+          ],
+          [
+            "phrase",
+            "distinct",
+            1.0
+          ],
+          [
+            "contrary",
+            "isolated",
+            0.8
+          ]
+        ],
+        "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+      },
+      {
+        "steps": [
+          [
+            "unique",
+            "all",
+            1.0
+          ],
+          [
+            "weak",
+            "isolated",
+            0.8
+          ],
+          [
+            "repeat_support",
+            "crowded",
+            1.0
+          ]
+        ],
+        "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "all",
+            0.8
+          ],
+          [
+            "shared",
+            "tail",
+            0.6
+          ],
+          [
+            "contrary",
+            "all",
+            0.7
+          ]
+        ],
+        "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "tail",
+            1.0
+          ],
+          [
+            "phrase",
+            "nested",
+            0.8
+          ],
+          [
+            "unique",
+            "distinct",
+            0.6
+          ]
+        ],
+        "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+      }
+    ]
+  },
+  "434697c88bcc2c94118f9dd5abd6cc985d756e0c213b2711d8b052b5d07fd69a": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "shared与contrary单独负向均显著提高前五和长尾，组合可同时抑制重叠误计与反向片段误报。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "brief",
+            "head",
+            -1.0
+          ]
+        ],
+        "why": "weak负向长尾收益最高，brief头部负向可压高频重复，二者针对不同条件且互补。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "phrase负向单独提升前五与长尾，unique正向保留独有纠错信号，组合可平衡长片段误算。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "repeat_support负向抑制重叠重复计算，remaining尾部正向补足长尾独立支持。"
+      }
+    ]
+  },
+  "44f2f2334af2c8681bcb2d941d107d1df50b64a9b6a5ea7f41e625d8a17c8a34": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "weak+和contrary+在全体与长尾均为负，反向取正可纠错；phrase-在全体与尾窗均正，负phrase可保留其长尾收益。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ],
+          [
+            "shared",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "weak、contrary的反向信号互补，shared-全体与长尾均正，负shared可叠加纠正重叠片段重复计分。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "phrase、repeat_support、remaining三者减号分别对应正的前五或长尾收益，可检验长片段拆分后的独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "head",
+            1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            1.0
+          ],
+          [
+            "unique",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "按频率分区弱正与反向信号可避免全局混算，unique-在尾窗略正可测试独有长片段是否需降权。"
+      }
+    ]
+  },
+  "4a36e665d5e4b4d98b04eb9ddfd3063d7dde73fbda8981fec85a390c666481ad": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "weak",
+            "tail",
+            -1.0
+          ]
+        ],
+        "why": "brief与phrase正支持重复计负向，weak+全体尤在长尾强负，三者同抑可减少重叠噪声。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "tail",
+            1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "shared+强负而unique+与contrary-在长尾独立正，抑制重叠并补足尾部纠错。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "tail",
+            1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "nested",
+            1.0
+          ]
+        ],
+        "why": "remaining+与contrary-长尾正，repeat_support+全体负，条件区分重叠与剩余可避免冲突。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "isolated",
+            1.0
+          ],
+          [
+            "shared",
+            "crowded",
+            -1.0
+          ],
+          [
+            "unique",
+            "distinct",
+            1.0
+          ]
+        ],
+        "why": "弱长片段在孤立时可能纠错，crowded下shared重叠易重复计数，distinct时unique可独立补足。"
+      }
+    ]
+  },
+  "4c9482148ee4fba7e8f5406d5b716f72a61fc3d09ac0d549670e2927eeb3bed8": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "head",
+            1.2
+          ],
+          [
+            "phrase",
+            "distinct",
+            1.0
+          ],
+          [
+            "contrary",
+            "isolated",
+            0.8
+          ]
+        ],
+        "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+      },
+      {
+        "steps": [
+          [
+            "unique",
+            "all",
+            1.0
+          ],
+          [
+            "weak",
+            "isolated",
+            0.8
+          ],
+          [
+            "repeat_support",
+            "crowded",
+            1.0
+          ]
+        ],
+        "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "all",
+            0.8
+          ],
+          [
+            "shared",
+            "tail",
+            0.6
+          ],
+          [
+            "contrary",
+            "all",
+            0.7
+          ]
+        ],
+        "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "tail",
+            1.0
+          ],
+          [
+            "phrase",
+            "nested",
+            0.8
+          ],
+          [
+            "unique",
+            "distinct",
+            0.6
+          ]
+        ],
+        "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+      }
+    ]
+  },
+  "4ee1d4f9b3f48eb32e0836f680607df4151ad44c4afa27b42b20ce220228fc06": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "全体共享与重复支持是重叠的负向纠错，独有支持可独立补正，组合互补且覆盖高低频。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "tail",
+            -1.0
+          ],
+          [
+            "phrase",
+            "tail",
+            -0.8
+          ],
+          [
+            "contrary",
+            "tail",
+            -0.8
+          ]
+        ],
+        "why": "长尾负向短证据、短语与反向信号分别针对局部重复和异常，合并可纠错且不伤头部。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -0.9
+          ],
+          [
+            "remaining",
+            "all",
+            0.6
+          ],
+          [
+            "unique",
+            "head",
+            0.6
+          ]
+        ],
+        "why": "弱片段负向而剩余与头部独有正向，三者按不同证据层次互补，可减少重叠重复计分。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "tail",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "head",
+            -1.0
+          ],
+          [
+            "remaining",
+            "tail",
+            0.5
+          ]
+        ],
+        "why": "尾部共享与头部重复分别捕捉两尾重叠，尾部剩余保留独立正向以防过度削减。"
+      }
+    ]
+  },
+  "586de2b47aa666e3ba1563e9ee980cc6df934d7689c84041c365abf8cbea560b": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "共享与重复支持在全体负向纠错，独有支持独立补正，避免长片段重叠重复计入。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "tail",
+            -1.5
+          ],
+          [
+            "weak",
+            "tail",
+            -0.8
+          ],
+          [
+            "unique",
+            "head",
+            0.8
+          ]
+        ],
+        "why": "尾部共享和弱片段易重复计算应减，头部独有支持可独立纠错且不拖长尾。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "tail",
+            -1.0
+          ],
+          [
+            "remaining",
+            "tail",
+            0.8
+          ],
+          [
+            "contrary",
+            "head",
+            -0.5
+          ]
+        ],
+        "why": "尾部短语负向强时减分，剩余片段保留独立正向，头部反向信号可独立约束。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "head",
+            -1.2
+          ],
+          [
+            "shared",
+            "tail",
+            -1.0
+          ],
+          [
+            "brief",
+            "tail",
+            -0.7
+          ]
+        ],
+        "why": "头部重复与尾部共享可能被重复算入，减二者并用尾部短支持纠偏而不伤长尾。"
+      }
+    ]
+  },
+  "5c4f2f53d873ce06bcf038ba9001ebd5e11e4a161d6343a871a8a77b3f9a4bc1": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "历史强信号正向反而显著拉低命中，反向使用弱支持与长短语，并以反向片段作独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "共享重叠扣分、独有支持加分，并只在长尾用反向片段保护长尾纠错。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "all",
+            1.0
+          ],
+          [
+            "weak",
+            "tail",
+            -1.0
+          ]
+        ],
+        "why": "减去重叠重复量并补回剩余独立信息，同时在长尾反向使用弱支持以避开过度计分。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "shared",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "短片段、长短语和共享重叠均显示正向有害，三者共同抑制可互补减少重复支持。"
+      }
+    ]
+  },
+  "5e62c0f0db7127278231c2717733a3eddb02fdccf23f544a6fcd78c41de6df06": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "crowded",
+            1.0
+          ]
+        ],
+        "why": "历史试验中weak全局正支持持续大幅负向，拥挤时剩余长片段支持相对独立可补正。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "tail",
+            -1.0
+          ],
+          [
+            "phrase",
+            "tail",
+            -1.0
+          ]
+        ],
+        "why": "brief与phrase尾部正支持在历次窗口长尾净命中偏负，应反向惩罚。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "isolated",
+            1.0
+          ],
+          [
+            "unique",
+            "nested",
+            -1.0
+          ]
+        ],
+        "why": "孤立候选的共享长片段与嵌套候选的独有支持在历史中多被重复计算，应分别反向。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "nested",
+            -1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "嵌套时重复支持与长片段重叠严重，反向抵消；全局反向片段可独立纠错。"
+      }
+    ]
+  },
+  "61e818291bb8b0b289bdcca999a012234a6b540f6993822c5c29794d96e768dd": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "tail",
+            -1.0
+          ]
+        ],
+        "why": "weak-与shared-分别带来全体和长尾净增，叠加unique-可在保留前五的同时纠偏长尾。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "head",
+            1.0
+          ]
+        ],
+        "why": "weak-和repeat_support-正向支持全体与长尾，remaining正向只在高频段补偿独立证据。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "phrase",
+            "tail",
+            -1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            -1.0
+          ]
+        ],
+        "why": "shared-提供高频净增，phrase-与contrary-在长尾反向抑制误报并补长尾。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "brief-和shared-均可增前五，remaining正向限定长尾以利用其独立纠错信号。"
+      }
+    ]
+  },
+  "86200c8e7201a90276c19e06eab2a433c7c64164e2ff11eab1cb4db866a9dc1e": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "unique",
+            "all",
+            1.0
+          ],
+          [
+            "brief",
+            "all",
+            -0.5
+          ],
+          [
+            "contrary",
+            "all",
+            0.5
+          ]
+        ],
+        "why": "unique整体正向且长尾命中，brief整体负向可削减重复，contrary正向但需平滑限制。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "all",
+            1.0
+          ],
+          [
+            "weak",
+            "all",
+            -0.5
+          ],
+          [
+            "phrase",
+            "distinct",
+            -0.5
+          ]
+        ],
+        "why": "remaining整体小幅正向且长尾为正，weak整体负向可减重复，distinct下phrase负向可纠错。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "tail",
+            0.5
+          ],
+          [
+            "contrary",
+            "nested",
+            0.5
+          ]
+        ],
+        "why": "shared整体减分最稳，长尾保留unique分裂支持，nested条件限制反向证据避免挤压长尾。"
+      },
+      {
+        "steps": [
+          [
+            "unique",
+            "crowded",
+            0.5
+          ],
+          [
+            "remaining",
+            "all",
+            0.5
+          ],
+          [
+            "brief",
+            "tail",
+            -0.5
+          ]
+        ],
+        "why": "crowded中unique与remaining互补纠错，长尾brief负向抑制高频片段重复计算。"
+      }
+    ]
+  },
+  "99f1709aeebd4bb57ba38cbd79f3d1d768c6f14edeb1beacdc7d4d98cff25252": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            1
+          ],
+          [
+            "weak",
+            "tail",
+            -1
+          ]
+        ],
+        "why": "简短强支持在头部有效，尾部强片段可能是重叠噪声，需抵消。"
+      },
+      {
+        "steps": [
+          [
+            "contrary",
+            "all",
+            1
+          ],
+          [
+            "phrase",
+            "head",
+            1
+          ]
+        ],
+        "why": "反向片段能纠错，头部强短语提供独立正证据。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "all",
+            1
+          ],
+          [
+            "repeat_support",
+            "crowded",
+            -1
+          ]
+        ],
+        "why": "剩余支持独立于长片段，拥挤时重复支持被重复计算。"
+      },
+      {
+        "steps": [
+          [
+            "unique",
+            "isolated",
+            1
+          ],
+          [
+            "shared",
+            "nested",
+            -1
+          ]
+        ],
+        "why": "独有支持在孤立候选更可靠，嵌套共享支持易被重复计数。"
+      }
+    ]
+  },
+  "a32c3d19291bca34228a7da039160c29bffe44de45a2472af3aeae5b845f53d6": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "weak",
+            "tail",
+            1.0
+          ],
+          [
+            "contrary",
+            "nested",
+            0.5
+          ]
+        ],
+        "why": "brief整体负向且已被验证，长尾用weak与nested反向证据互补纠错，避免同向叠加。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "tail",
+            0.5
+          ],
+          [
+            "contrary",
+            "all",
+            0.5
+          ]
+        ],
+        "why": "shared整体减分最稳，长尾保留unique的正向分裂支持，并加入反向证据纠偏。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "all",
+            0.5
+          ],
+          [
+            "phrase",
+            "distinct",
+            -0.5
+          ]
+        ],
+        "why": "weak整体负向而remaining长段剩余支持正向，distinct下phrase负向可作条件修正。"
+      },
+      {
+        "steps": [
+          [
+            "contrary",
+            "tail",
+            -1.0
+          ],
+          [
+            "brief",
+            "tail",
+            -0.5
+          ],
+          [
+            "shared",
+            "crowded",
+            0.5
+          ]
+        ],
+        "why": "长尾的contrary整体反向后，crowded中shared可提供独立的正向校准，brief负向抑制重复计算。"
+      }
+    ]
+  },
+  "a4e0f4c68e6f5d4e71179c385d156ce4f06185ef2bd2a7f179c6e457c6e5aaa4": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1
+          ],
+          [
+            "brief",
+            "all",
+            1
+          ]
+        ],
+        "why": "弱支持与短片段正向可保留通用措辞线索，避免长片段过度计数。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "tail",
+            1
+          ],
+          [
+            "contrary",
+            "all",
+            1
+          ],
+          [
+            "phrase",
+            "all",
+            -1
+          ]
+        ],
+        "why": "长尾弱支持配合反向片段纠错，并抑制过长短语的重复支持。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            1
+          ],
+          [
+            "shared",
+            "all",
+            -1
+          ],
+          [
+            "unique",
+            "all",
+            1
+          ]
+        ],
+        "why": "短片段与独有支持互补，降低共享重叠对候选的重复计分。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1
+          ],
+          [
+            "remaining",
+            "all",
+            1
+          ]
+        ],
+        "why": "用弱支持保留信号，同时减去重叠重复量并补充剩余独立信息。"
+      }
+    ]
+  },
+  "a8c6c8fb8d8d97a4b87d225b8bdb49a519ef8716723eaebae26fd1fffdcaa77f": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "brief",
+            "head",
+            1.0
+          ]
+        ],
+        "why": "全局弱长片段正支持在样例不稳，头部简短证据可补正。"
+      },
+      {
+        "steps": [
+          [
+            "contrary",
+            "head",
+            -1.0
+          ],
+          [
+            "phrase",
+            "tail",
+            -1.0
+          ]
+        ],
+        "why": "反向与尾部长短语的历史正支持整体偏负，应反向惩罚。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "isolated",
+            -1.0
+          ],
+          [
+            "unique",
+            "distinct",
+            1.0
+          ]
+        ],
+        "why": "孤立候选的共享长片段易重复计算，相反或相等时独有证据更独立。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "crowded",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "nested",
+            -1.0
+          ]
+        ],
+        "why": "拥挤或嵌套时剩余与重复支持重叠，应抵消而非累加。"
+      }
+    ]
+  },
+  "ae7dd3efac4000df4600d48ba9d65918b1905de8c9e7ab85b95e115a4cd5d65f": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            -1.0
+          ],
+          [
+            "remaining",
+            "head",
+            1.0
+          ]
+        ],
+        "why": "沿用首轮最强组合，weak 反向保前五与长尾，contrary 反向补长尾，remaining 正向稳高频。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "phrase",
+            "tail",
+            -1.0
+          ],
+          [
+            "repeat_support",
+            "head",
+            -1.0
+          ]
+        ],
+        "why": "brief 与 phrase 正向会牺牲长尾，改为反向；repeat_support 反向减少重叠片段被重复计分。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "unique",
+            "tail",
+            -1.0
+          ],
+          [
+            "weak",
+            "head",
+            -1.0
+          ]
+        ],
+        "why": "shared 正向伤长尾而反向保前五，unique 反向抑制长尾误报，weak 反向叠加首窗证据。"
+      },
+      {
+        "steps": [
+          [
+            "contrary",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "tail",
+            1.0
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "contrary 与 repeat_support 反向联合压噪声，remaining 正向补偿长尾中独立纠错信号。"
+      }
+    ]
+  },
+  "bf256415ab96d3b0104484bb5487de37b3f1815134d7c025dae5fb029b5f99e2": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            -1
+          ],
+          [
+            "contrary",
+            "tail",
+            -1
+          ],
+          [
+            "remaining",
+            "head",
+            1
+          ]
+        ],
+        "why": "weak 反向在首窗同时提升前五与长尾，contrary 反向补长尾，remaining 正向稳住高频候选。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1
+          ],
+          [
+            "phrase",
+            "tail",
+            -1
+          ],
+          [
+            "repeat_support",
+            "head",
+            -1
+          ]
+        ],
+        "why": "brief 与 phrase 正向会牺牲长尾，改用反向；repeat_support 反向可减少重复片段被重复计分。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1
+          ],
+          [
+            "unique",
+            "tail",
+            -1
+          ],
+          [
+            "weak",
+            "head",
+            -1
+          ]
+        ],
+        "why": "shared 正向伤长尾而反向保前五，unique 反向抑制长尾误报，weak 反向叠加首窗证据。"
+      },
+      {
+        "steps": [
+          [
+            "contrary",
+            "all",
+            -1
+          ],
+          [
+            "remaining",
+            "tail",
+            1
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1
+          ]
+        ],
+        "why": "contrary 与 repeat_support 反向联合压噪声，remaining 正向补偿长尾中独立纠错信号。"
+      }
+    ]
+  },
+  "bfe70f48de705dc0c6ced2e53c3d08ec9e5ca88c417c1ac6c0be4fb7cc27a2da": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1
+          ],
+          [
+            "shared",
+            "all",
+            1
+          ]
+        ],
+        "why": "weak与shared的正向独立支持在历史反馈中净命中高且长尾不亏，联合使用可互补纠错。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1
+          ],
+          [
+            "unique",
+            "all",
+            1
+          ],
+          [
+            "contrary",
+            "all",
+            -1
+          ]
+        ],
+        "why": "phrase负向、unique正向和contrary负向分别对应高长尾净命中，组合可降低长片段误算并保留独有信号。"
+      },
+      {
+        "steps": [
+          [
+            "remaining",
+            "tail",
+            1
+          ],
+          [
+            "repeat_support",
+            "all",
+            -1
+          ]
+        ],
+        "why": "remaining在长尾略有正命中而repeat_support负向可抑制重叠重复计算。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "head",
+            -1
+          ],
+          [
+            "weak",
+            "nested",
+            1
+          ]
+        ],
+        "why": "高频头部的brief信号易过计，配合nested条件下weak正向可独立纠错。"
+      }
+    ]
+  },
+  "ea8929c022194f3f4372a3be0e2ab0a33dc7618224d92150d0deea9ce74c3893": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "shared",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "weak+在全体和长尾均正，phrase-与shared-分别带来全体和长尾增益，三者组合可兼顾前五与长尾并抑制重叠重复计分。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1.0
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ],
+          [
+            "unique",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "weak+和contrary+各自带来正向全体及长尾收益，unique-在尾窗略正，可检验独有长片段降权是否独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "weak",
+            "all",
+            1.0
+          ],
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "weak+主收益明显，brief-尾窗强正而remaining+尾窗正，组合可测试短片段纠错与长片段剩余信息是否互补。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "contrary",
+            "tail",
+            1.0
+          ],
+          [
+            "unique",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "phrase-全体与长尾均强正，contrary在尾窗按条件取正、unique-尾窗略正，可测试分条件反向证据与独有长片段降权的联合作用。"
+      }
+    ]
+  },
+  "f91a17637334622b6514b2d777d05ff521e04bb33372fec2c99f25efc1ed5934": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "head",
+            1.5
+          ],
+          [
+            "contrary",
+            "all",
+            1.0
+          ]
+        ],
+        "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+      },
+      {
+        "steps": [
+          [
+            "phrase",
+            "distinct",
+            1.2
+          ],
+          [
+            "unique",
+            "all",
+            0.8
+          ],
+          [
+            "weak",
+            "isolated",
+            0.7
+          ]
+        ],
+        "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "crowded",
+            1.2
+          ],
+          [
+            "remaining",
+            "all",
+            0.6
+          ],
+          [
+            "shared",
+            "tail",
+            0.5
+          ]
+        ],
+        "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+      },
+      {
+        "steps": [
+          [
+            "brief",
+            "tail",
+            1.0
+          ],
+          [
+            "phrase",
+            "nested",
+            0.8
+          ],
+          [
+            "contrary",
+            "isolated",
+            1.2
+          ]
+        ],
+        "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+      }
+    ]
+  },
+  "fe1e82b5238bae30ec77707d3cb0d4aaa227ee2a94c4e091fca37cdd17f6f8c7": {
+    "skills": [
+      {
+        "steps": [
+          [
+            "brief",
+            "all",
+            -1.0
+          ],
+          [
+            "phrase",
+            "all",
+            -1.0
+          ],
+          [
+            "weak",
+            "all",
+            -1.0
+          ]
+        ],
+        "why": "brief与phrase负向在全体和长尾均正，weak+明确负向，三者同抑可减少重叠噪声。"
+      },
+      {
+        "steps": [
+          [
+            "shared",
+            "all",
+            -1.0
+          ],
+          [
+            "remaining",
+            "tail",
+            1.0
+          ],
+          [
+            "unique",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "shared-强正而remaining+长尾正，用shared抑制配合尾部remaining和unique作独立补足。"
+      },
+      {
+        "steps": [
+          [
+            "contrary",
+            "tail",
+            1.0
+          ],
+          [
+            "unique",
+            "tail",
+            1.0
+          ],
+          [
+            "weak",
+            "tail",
+            1.0
+          ]
+        ],
+        "why": "contrary-和unique+长尾受益，weak-长尾亦正，条件化到tail可避免全体冲突。"
+      },
+      {
+        "steps": [
+          [
+            "repeat_support",
+            "all",
+            -1.0
+          ],
+          [
+            "brief",
+            "tail",
+            -1.0
+          ],
+          [
+            "phrase",
+            "head",
+            -1.0
+          ]
+        ],
+        "why": "repeat_support+全体负向，brief和phrase分频段抑制可测试重复计数的条件差异。"
+      }
+    ]
+  }
+}

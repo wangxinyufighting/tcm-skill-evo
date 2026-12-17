@@ -1,0 +1,7492 @@
+{
+  "bootstrap": 10000,
+  "code": {
+    "fragment_inputs.py": "cb69a6eab013dbefcd396455a34693e27d628cf4b9656008f0b9cc1b4fcf84f9",
+    "fragments.py": "bc5e3b70fded8d53c290d62caec9849d2e361ead83b5e1aa19b621034d06c751",
+    "learn_fragments.py": "fb530d41863f41557a0546aba27644899951d455d94ca7865814e1f78ad0f199",
+    "lock_fragments.py": "3c6311ed8e7e93fae2e1c68206476d9f59d40e51c255684b376b980365622519",
+    "phrase.py": "058d7c7aec07dfbb80e181fe45ea9d752f38d6cb817862d1adf52063002c4477"
+  },
+  "model": "workbuddy-ai/deepseek-v4.1-flash",
+  "parent": "8fd6545fbf36551310302e3af8dfc797141d368d491307c1a34ffbb5fd967dad",
+  "primary": "HBA mean row P@5 vs base, parent, prior grid, hidden, current grid and pilot",
+  "studies": {
+    "1234": {
+      "grid": "phrase-",
+      "hidden": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r2_3",
+            "next": [
+              -3,
+              7
+            ],
+            "old": "base",
+            "stage": 2
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -3,
+                  -35
+                ],
+                [
+                  -13,
+                  -70
+                ]
+              ],
+              "r1_2": [
+                [
+                  -3,
+                  3
+                ],
+                [
+                  3,
+                  3
+                ]
+              ],
+              "r1_3": [
+                [
+                  9,
+                  25
+                ],
+                [
+                  -7,
+                  3
+                ]
+              ],
+              "r1_4": [
+                [
+                  6,
+                  23
+                ],
+                [
+                  -2,
+                  15
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "r2_3",
+            "trials": {
+              "r2_1": [
+                [
+                  1,
+                  -25
+                ],
+                [
+                  -10,
+                  -29
+                ]
+              ],
+              "r2_2": [
+                [
+                  -4,
+                  4
+                ],
+                [
+                  -4,
+                  -3
+                ]
+              ],
+              "r2_3": [
+                [
+                  13,
+                  19
+                ],
+                [
+                  0,
+                  10
+                ]
+              ],
+              "r2_4": [
+                [
+                  -3,
+                  25
+                ],
+                [
+                  -5,
+                  16
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r2_3",
+            "selected": "r2_3",
+            "trials": {
+              "r3_1": [
+                [
+                  3,
+                  -24
+                ],
+                [
+                  1,
+                  -32
+                ]
+              ],
+              "r3_2": [
+                [
+                  1,
+                  -11
+                ],
+                [
+                  -5,
+                  -17
+                ]
+              ],
+              "r3_3": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "r3_4": [
+                [
+                  -5,
+                  4
+                ],
+                [
+                  -4,
+                  1
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "93adf6a4cfbdfd07ab8195fab75a226f250be326b2b393198fba2c7bdd498c3b",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            -3,
+            7
+          ],
+          [
+            512,
+            8,
+            14
+          ],
+          [
+            512,
+            6,
+            14
+          ]
+        ]
+      },
+      "input": "8b424c030c827984f179e91cac4b0899998ed9599a28987e3a46ca82d67042ee",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          4,
+          -20
+        ],
+        "brief-": [
+          6,
+          46
+        ],
+        "contrary+": [
+          -13,
+          -53
+        ],
+        "contrary-": [
+          13,
+          58
+        ],
+        "phrase+": [
+          -4,
+          0
+        ],
+        "phrase-": [
+          28,
+          26
+        ],
+        "remaining+": [
+          7,
+          13
+        ],
+        "remaining-": [
+          -3,
+          -2
+        ],
+        "repeat_support+": [
+          -13,
+          -4
+        ],
+        "repeat_support-": [
+          8,
+          8
+        ],
+        "shared+": [
+          2,
+          -3
+        ],
+        "shared-": [
+          14,
+          26
+        ],
+        "unique+": [
+          -9,
+          -1
+        ],
+        "unique-": [
+          -6,
+          -2
+        ],
+        "weak+": [
+          -13,
+          -13
+        ],
+        "weak-": [
+          19,
+          36
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r1_1",
+            "next": [
+              -4,
+              2
+            ],
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "r1_1",
+            "trials": {
+              "r1_1": [
+                [
+                  1,
+                  5
+                ],
+                [
+                  0,
+                  3
+                ]
+              ],
+              "r1_2": [
+                [
+                  -3,
+                  8
+                ],
+                [
+                  -1,
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_1",
+            "selected": "r1_1",
+            "trials": {
+              "r2_1": [
+                [
+                  12,
+                  -5
+                ],
+                [
+                  -6,
+                  -11
+                ]
+              ],
+              "r2_2": [
+                [
+                  5,
+                  -6
+                ],
+                [
+                  -5,
+                  -10
+                ]
+              ],
+              "r2_3": [
+                [
+                  5,
+                  2
+                ],
+                [
+                  -12,
+                  -3
+                ]
+              ],
+              "r2_4": [
+                [
+                  6,
+                  -22
+                ],
+                [
+                  -3,
+                  -11
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_1",
+            "selected": "r1_1",
+            "trials": {
+              "r3_1": [
+                [
+                  -7,
+                  -5
+                ],
+                [
+                  -4,
+                  -8
+                ]
+              ],
+              "r3_2": [
+                [
+                  -5,
+                  -13
+                ],
+                [
+                  3,
+                  -15
+                ]
+              ],
+              "r3_3": [
+                [
+                  -2,
+                  -4
+                ],
+                [
+                  3,
+                  -5
+                ]
+              ],
+              "r3_4": [
+                [
+                  -6,
+                  -8
+                ],
+                [
+                  -4,
+                  -6
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "weak-在全体和长尾均明显获益，而brief-/phrase-虽全体更优却长尾较弱，按样本反例对强支持降权可测试互补纠错。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "weak-与contrary-共同提示弱正支持和反向证据有用，叠加unique+可检验长片段独有信息是否独立纠错。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "weak+和contrary+在全体与长尾均为负，反向取正可纠错；phrase-在全体与尾窗均正，负phrase可保留其长尾收益。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "weak、contrary的反向信号互补，shared-全体与长尾均正，负shared可叠加纠正重叠片段重复计分。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "phrase、repeat_support、remaining三者减号分别对应正的前五或长尾收益，可检验长片段拆分后的独立纠错。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "weak",
+                "head",
+                1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                1.0
+              ],
+              [
+                "unique",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "按频率分区弱正与反向信号可避免全局混算，unique-在尾窗略正可测试独有长片段是否需降权。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "weak+在全体和长尾均正，phrase-与shared-分别带来全体和长尾增益，三者组合可兼顾前五与长尾并抑制重叠重复计分。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "unique",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "weak+和contrary+各自带来正向全体及长尾收益，unique-在尾窗略正，可检验独有长片段降权是否独立纠错。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "weak+主收益明显，brief-尾窗强正而remaining+尾窗正，组合可测试短片段纠错与长片段剩余信息是否互补。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                1.0
+              ],
+              [
+                "unique",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "phrase-全体与长尾均强正，contrary在尾窗按条件取正、unique-尾窗略正，可测试分条件反向证据与独有长片段降权的联合作用。"
+          }
+        },
+        "state": "cc3e5d90829fe64cd746518055fb12db1158c28b73927df499a19bb411d5791c",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            -4,
+            2
+          ],
+          [
+            512,
+            -1,
+            0
+          ],
+          [
+            512,
+            4,
+            9
+          ],
+          [
+            512,
+            1,
+            12
+          ],
+          [
+            512,
+            3,
+            6
+          ]
+        ]
+      }
+    },
+    "2024": {
+      "grid": "weak-",
+      "hidden": {
+        "changes": [],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -6,
+                  -39
+                ],
+                [
+                  -19,
+                  -55
+                ]
+              ],
+              "r1_2": [
+                [
+                  -3,
+                  -2
+                ],
+                [
+                  -2,
+                  -1
+                ]
+              ],
+              "r1_3": [
+                [
+                  -8,
+                  1
+                ],
+                [
+                  -20,
+                  8
+                ]
+              ],
+              "r1_4": [
+                [
+                  -12,
+                  16
+                ],
+                [
+                  0,
+                  23
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -14,
+                  -46
+                ],
+                [
+                  -21,
+                  -50
+                ]
+              ],
+              "r2_2": [
+                [
+                  -12,
+                  -12
+                ],
+                [
+                  -14,
+                  -6
+                ]
+              ],
+              "r2_3": [
+                [
+                  -4,
+                  5
+                ],
+                [
+                  1,
+                  7
+                ]
+              ],
+              "r2_4": [
+                [
+                  -8,
+                  7
+                ],
+                [
+                  -2,
+                  16
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r3_1": [
+                [
+                  -6,
+                  -35
+                ],
+                [
+                  -9,
+                  -30
+                ]
+              ],
+              "r3_2": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  -6,
+                  1
+                ]
+              ],
+              "r3_3": [
+                [
+                  -5,
+                  3
+                ],
+                [
+                  -1,
+                  10
+                ]
+              ],
+              "r3_4": [
+                [
+                  -18,
+                  18
+                ],
+                [
+                  -6,
+                  16
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "cf449c54a71a82654804c9a2ab32a88b2c199c0474a99b9ac06513f3fee0440b",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ]
+        ]
+      },
+      "input": "d1a749870dcd5ec7231dcf2c84c5e88c062d5f55162058b15edd7e4189904725",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          -32,
+          -48
+        ],
+        "brief-": [
+          -6,
+          26
+        ],
+        "contrary+": [
+          -33,
+          -82
+        ],
+        "contrary-": [
+          4,
+          63
+        ],
+        "phrase+": [
+          -57,
+          -50
+        ],
+        "phrase-": [
+          18,
+          24
+        ],
+        "remaining+": [
+          -7,
+          7
+        ],
+        "remaining-": [
+          -25,
+          -19
+        ],
+        "repeat_support+": [
+          -82,
+          -46
+        ],
+        "repeat_support-": [
+          25,
+          -2
+        ],
+        "shared+": [
+          -66,
+          -54
+        ],
+        "shared-": [
+          21,
+          19
+        ],
+        "unique+": [
+          -8,
+          -3
+        ],
+        "unique-": [
+          -25,
+          -18
+        ],
+        "weak+": [
+          -57,
+          -46
+        ],
+        "weak-": [
+          30,
+          38
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r2_3",
+            "next": [
+              -1,
+              21
+            ],
+            "old": "base",
+            "stage": 2
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  4,
+                  -3
+                ],
+                [
+                  6,
+                  -10
+                ]
+              ],
+              "r1_2": [
+                [
+                  -1,
+                  18
+                ],
+                [
+                  11,
+                  29
+                ]
+              ],
+              "r1_3": [
+                [
+                  -3,
+                  25
+                ],
+                [
+                  8,
+                  23
+                ]
+              ],
+              "r1_4": [
+                [
+                  -3,
+                  12
+                ],
+                [
+                  17,
+                  26
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "r2_3",
+            "trials": {
+              "r2_1": [
+                [
+                  6,
+                  -6
+                ],
+                [
+                  -5,
+                  -12
+                ]
+              ],
+              "r2_2": [
+                [
+                  9,
+                  24
+                ],
+                [
+                  -3,
+                  17
+                ]
+              ],
+              "r2_3": [
+                [
+                  12,
+                  28
+                ],
+                [
+                  5,
+                  25
+                ]
+              ],
+              "r2_4": [
+                [
+                  3,
+                  30
+                ],
+                [
+                  8,
+                  14
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r2_3",
+            "selected": "r2_3",
+            "trials": {
+              "r3_1": [
+                [
+                  10,
+                  -13
+                ],
+                [
+                  4,
+                  -16
+                ]
+              ],
+              "r3_2": [
+                [
+                  4,
+                  -26
+                ],
+                [
+                  1,
+                  -17
+                ]
+              ],
+              "r3_3": [
+                [
+                  6,
+                  -53
+                ],
+                [
+                  0,
+                  -48
+                ]
+              ],
+              "r3_4": [
+                [
+                  -1,
+                  -5
+                ],
+                [
+                  -8,
+                  -14
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                -1.0
+              ],
+              [
+                "remaining",
+                "head",
+                1.0
+              ]
+            ],
+            "why": "weak 反向在首窗同时提升前五与长尾，contrary 反向补长尾，remaining 正向稳住高频候选。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "tail",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "brief 与 phrase 正向会牺牲长尾，改用反向；repeat_support 反向可减少重复片段被重复计分。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "tail",
+                -1.0
+              ],
+              [
+                "weak",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "shared 正向伤长尾而反向保前五，unique 反向抑制长尾误报，weak 反向叠加首窗证据。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "contrary",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "contrary 与 repeat_support 反向联合压噪声，remaining 正向补偿长尾中独立纠错信号。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                -1.0
+              ],
+              [
+                "remaining",
+                "head",
+                1.0
+              ]
+            ],
+            "why": "沿用首轮最强组合，weak 反向保前五与长尾，contrary 反向补长尾，remaining 正向稳高频。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "tail",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "brief 与 phrase 正向会牺牲长尾，改为反向；repeat_support 反向减少重叠片段被重复计分。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "tail",
+                -1.0
+              ],
+              [
+                "weak",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "shared 正向伤长尾而反向保前五，unique 反向抑制长尾误报，weak 反向叠加首窗证据。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "contrary",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "contrary 与 repeat_support 反向联合压噪声，remaining 正向补偿长尾中独立纠错信号。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "weak-与shared-分别带来全体和长尾净增，叠加unique-可在保留前五的同时纠偏长尾。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "head",
+                1.0
+              ]
+            ],
+            "why": "weak-和repeat_support-正向支持全体与长尾，remaining正向只在高频段补偿独立证据。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "tail",
+                -1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "shared-提供高频净增，phrase-与contrary-在长尾反向抑制误报并补长尾。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "brief-和shared-均可增前五，remaining正向限定长尾以利用其独立纠错信号。"
+          }
+        },
+        "state": "621b975dcb500395eca78bbc03e3e84636206ff80ad7abd22d02c23810c5b8aa",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            -1,
+            21
+          ],
+          [
+            512,
+            8,
+            26
+          ],
+          [
+            512,
+            2,
+            17
+          ]
+        ]
+      }
+    },
+    "3407": {
+      "grid": "weak-",
+      "hidden": {
+        "changes": [],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -5,
+                  -51
+                ],
+                [
+                  -14,
+                  -46
+                ]
+              ],
+              "r1_2": [
+                [
+                  1,
+                  -1
+                ],
+                [
+                  -3,
+                  3
+                ]
+              ],
+              "r1_3": [
+                [
+                  -12,
+                  8
+                ],
+                [
+                  1,
+                  15
+                ]
+              ],
+              "r1_4": [
+                [
+                  -5,
+                  25
+                ],
+                [
+                  4,
+                  28
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -13,
+                  -38
+                ],
+                [
+                  -7,
+                  -33
+                ]
+              ],
+              "r2_2": [
+                [
+                  -12,
+                  -4
+                ],
+                [
+                  5,
+                  8
+                ]
+              ],
+              "r2_3": [
+                [
+                  -5,
+                  9
+                ],
+                [
+                  4,
+                  21
+                ]
+              ],
+              "r2_4": [
+                [
+                  -8,
+                  18
+                ],
+                [
+                  -2,
+                  27
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r3_1": [
+                [
+                  4,
+                  -26
+                ],
+                [
+                  4,
+                  -27
+                ]
+              ],
+              "r3_2": [
+                [
+                  -2,
+                  3
+                ],
+                [
+                  -8,
+                  -8
+                ]
+              ],
+              "r3_3": [
+                [
+                  -1,
+                  13
+                ],
+                [
+                  -9,
+                  5
+                ]
+              ],
+              "r3_4": [
+                [
+                  -7,
+                  19
+                ],
+                [
+                  -6,
+                  15
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "04dad2e4d532a304f58c3cc47885ad63eeded7fd0f29ea36f9d9b1c9cda9884a",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ]
+        ]
+      },
+      "input": "652989acb7dc4e903e3a71587db4b72be39277b8ea7d1d0d8b9cc62985911ede",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          -36,
+          -34
+        ],
+        "brief-": [
+          21,
+          52
+        ],
+        "contrary+": [
+          -24,
+          -52
+        ],
+        "contrary-": [
+          -2,
+          75
+        ],
+        "phrase+": [
+          -42,
+          -17
+        ],
+        "phrase-": [
+          14,
+          51
+        ],
+        "remaining+": [
+          9,
+          28
+        ],
+        "remaining-": [
+          -14,
+          -4
+        ],
+        "repeat_support+": [
+          -38,
+          -2
+        ],
+        "repeat_support-": [
+          -21,
+          29
+        ],
+        "shared+": [
+          -43,
+          -23
+        ],
+        "shared-": [
+          4,
+          54
+        ],
+        "unique+": [
+          -4,
+          10
+        ],
+        "unique-": [
+          -16,
+          -10
+        ],
+        "weak+": [
+          -34,
+          -14
+        ],
+        "weak-": [
+          25,
+          48
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r3_3",
+            "next": [
+              -4,
+              -1
+            ],
+            "old": "base",
+            "stage": 3
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -4,
+                  -18
+                ],
+                [
+                  -8,
+                  -15
+                ]
+              ],
+              "r1_2": [
+                [
+                  -2,
+                  -38
+                ],
+                [
+                  -5,
+                  -25
+                ]
+              ],
+              "r1_3": [
+                [
+                  -10,
+                  0
+                ],
+                [
+                  8,
+                  7
+                ]
+              ],
+              "r1_4": [
+                [
+                  -6,
+                  4
+                ],
+                [
+                  13,
+                  13
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -3,
+                  -20
+                ],
+                [
+                  -3,
+                  -25
+                ]
+              ],
+              "r2_2": [
+                [
+                  9,
+                  -3
+                ],
+                [
+                  0,
+                  -11
+                ]
+              ],
+              "r2_3": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  -2,
+                  -2
+                ]
+              ],
+              "r2_4": [
+                [
+                  -9,
+                  2
+                ],
+                [
+                  2,
+                  4
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "r3_3",
+            "trials": {
+              "r3_1": [
+                [
+                  -6,
+                  5
+                ],
+                [
+                  5,
+                  6
+                ]
+              ],
+              "r3_2": [
+                [
+                  8,
+                  -35
+                ],
+                [
+                  7,
+                  -40
+                ]
+              ],
+              "r3_3": [
+                [
+                  3,
+                  2
+                ],
+                [
+                  6,
+                  3
+                ]
+              ],
+              "r3_4": [
+                [
+                  4,
+                  5
+                ],
+                [
+                  1,
+                  -1
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "简短强支持在头部有效，尾部强片段可能是重叠噪声，需抵消。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "phrase",
+                "head",
+                1.0
+              ]
+            ],
+            "why": "反向片段能纠错，头部强短语提供独立正证据。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                1.0
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                -1.0
+              ]
+            ],
+            "why": "剩余支持独立于长片段，拥挤时重复支持被重复计算。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "unique",
+                "isolated",
+                1.0
+              ],
+              [
+                "shared",
+                "nested",
+                -1.0
+              ]
+            ],
+            "why": "独有支持在孤立候选更可靠，嵌套共享支持易被重复计数。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "brief",
+                "head",
+                1.0
+              ]
+            ],
+            "why": "全局弱长片段正支持在样例不稳，头部简短证据可补正。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "contrary",
+                "head",
+                -1.0
+              ],
+              [
+                "phrase",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "反向与尾部长短语的历史正支持整体偏负，应反向惩罚。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "shared",
+                "isolated",
+                -1.0
+              ],
+              [
+                "unique",
+                "distinct",
+                1.0
+              ]
+            ],
+            "why": "孤立候选的共享长片段易重复计算，相反或相等时独有证据更独立。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "remaining",
+                "crowded",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "nested",
+                -1.0
+              ]
+            ],
+            "why": "拥挤或嵌套时剩余与重复支持重叠，应抵消而非累加。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "历史试验中weak全局正支持持续大幅负向，拥挤时剩余长片段支持相对独立可补正。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                -1.0
+              ],
+              [
+                "phrase",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "brief与phrase尾部正支持在历次窗口长尾净命中偏负，应反向惩罚。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "shared",
+                "isolated",
+                1.0
+              ],
+              [
+                "unique",
+                "nested",
+                -1.0
+              ]
+            ],
+            "why": "孤立候选的共享长片段与嵌套候选的独有支持在历史中多被重复计算，应分别反向。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "repeat_support",
+                "nested",
+                -1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "嵌套时重复支持与长片段重叠严重，反向抵消；全局反向片段可独立纠错。"
+          }
+        },
+        "state": "f1a646849aa7307b70381080700e69dd514a7020b97ae0e138a200b3af7bde31",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            -4,
+            -1
+          ]
+        ]
+      }
+    },
+    "42": {
+      "grid": "shared-",
+      "hidden": {
+        "changes": [
+          {
+            "n": 516,
+            "new": "r2_4",
+            "next": [
+              -1,
+              20
+            ],
+            "old": "base",
+            "stage": 2
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -12,
+                  -53
+                ],
+                [
+                  -8,
+                  -56
+                ]
+              ],
+              "r1_2": [
+                [
+                  -4,
+                  -1
+                ],
+                [
+                  1,
+                  11
+                ]
+              ],
+              "r1_3": [
+                [
+                  -14,
+                  11
+                ],
+                [
+                  -14,
+                  7
+                ]
+              ],
+              "r1_4": [
+                [
+                  0,
+                  22
+                ],
+                [
+                  -4,
+                  19
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "r2_4",
+            "trials": {
+              "r2_1": [
+                [
+                  6,
+                  -31
+                ],
+                [
+                  -10,
+                  -31
+                ]
+              ],
+              "r2_2": [
+                [
+                  -7,
+                  -3
+                ],
+                [
+                  0,
+                  10
+                ]
+              ],
+              "r2_3": [
+                [
+                  1,
+                  16
+                ],
+                [
+                  -5,
+                  9
+                ]
+              ],
+              "r2_4": [
+                [
+                  16,
+                  38
+                ],
+                [
+                  3,
+                  38
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r2_4",
+            "selected": "r2_4",
+            "trials": {
+              "r3_1": [
+                [
+                  -15,
+                  -60
+                ],
+                [
+                  -6,
+                  -52
+                ]
+              ],
+              "r3_2": [
+                [
+                  -10,
+                  -29
+                ],
+                [
+                  -11,
+                  -23
+                ]
+              ],
+              "r3_3": [
+                [
+                  2,
+                  -10
+                ],
+                [
+                  -4,
+                  -12
+                ]
+              ],
+              "r3_4": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "e1314ff9a84bf730a62e914a60295fcedee25a520fff9de316c202d724d83f12",
+        "windows": [
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            -1,
+            20
+          ],
+          [
+            516,
+            2,
+            20
+          ],
+          [
+            516,
+            -12,
+            12
+          ]
+        ]
+      },
+      "input": "e7314f0e1efbf82d1398e04ad8f476e323ac4d4ed4771ddb7754c8a675ebf048",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          -14,
+          -12
+        ],
+        "brief-": [
+          5,
+          42
+        ],
+        "contrary+": [
+          -6,
+          -54
+        ],
+        "contrary-": [
+          22,
+          74
+        ],
+        "phrase+": [
+          -61,
+          -25
+        ],
+        "phrase-": [
+          43,
+          50
+        ],
+        "remaining+": [
+          -2,
+          27
+        ],
+        "remaining-": [
+          4,
+          -6
+        ],
+        "repeat_support+": [
+          -40,
+          -18
+        ],
+        "repeat_support-": [
+          36,
+          23
+        ],
+        "shared+": [
+          -38,
+          -10
+        ],
+        "shared-": [
+          43,
+          55
+        ],
+        "unique+": [
+          -7,
+          14
+        ],
+        "unique-": [
+          23,
+          13
+        ],
+        "weak+": [
+          -59,
+          -31
+        ],
+        "weak-": [
+          37,
+          47
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 516,
+            "new": "r1_3",
+            "next": [
+              0,
+              6
+            ],
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "n": 516,
+            "new": "r2_2",
+            "next": [
+              6,
+              10
+            ],
+            "old": "r1_3",
+            "stage": 2
+          },
+          {
+            "n": 516,
+            "new": "r3_2",
+            "next": [
+              -10,
+              0
+            ],
+            "old": "r2_2",
+            "stage": 3
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "r1_3",
+            "trials": {
+              "r1_1": [
+                [
+                  -13,
+                  -4
+                ],
+                [
+                  -15,
+                  -18
+                ]
+              ],
+              "r1_2": [
+                [
+                  1,
+                  12
+                ],
+                [
+                  3,
+                  16
+                ]
+              ],
+              "r1_3": [
+                [
+                  3,
+                  2
+                ],
+                [
+                  10,
+                  5
+                ]
+              ],
+              "r1_4": [
+                [
+                  3,
+                  5
+                ],
+                [
+                  -7,
+                  8
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_3",
+            "selected": "r2_2",
+            "trials": {
+              "r2_1": [
+                [
+                  -1,
+                  -4
+                ],
+                [
+                  3,
+                  4
+                ]
+              ],
+              "r2_2": [
+                [
+                  4,
+                  8
+                ],
+                [
+                  12,
+                  13
+                ]
+              ],
+              "r2_3": [
+                [
+                  9,
+                  -14
+                ],
+                [
+                  13,
+                  -4
+                ]
+              ],
+              "r2_4": [
+                [
+                  -1,
+                  5
+                ],
+                [
+                  2,
+                  13
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r2_2",
+            "selected": "r3_2",
+            "trials": {
+              "r3_1": [
+                [
+                  0,
+                  -4
+                ],
+                [
+                  -7,
+                  -8
+                ]
+              ],
+              "r3_2": [
+                [
+                  7,
+                  7
+                ],
+                [
+                  8,
+                  7
+                ]
+              ],
+              "r3_3": [
+                [
+                  -1,
+                  1
+                ],
+                [
+                  -3,
+                  -3
+                ]
+              ],
+              "r3_4": [
+                [
+                  1,
+                  -8
+                ],
+                [
+                  -7,
+                  -11
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "brief",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "弱支持与短片段正向可保留通用措辞线索，避免长片段过度计数。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "weak",
+                "tail",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "长尾弱支持配合反向片段纠错，并抑制过长短语的重复支持。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                1.0
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短片段与独有支持互补，降低共享重叠对候选的重复计分。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "用弱支持保留信号，同时减去重叠重复量并补充剩余独立信息。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "历史强信号正向反而显著拉低命中，反向使用弱支持与长短语，并以反向片段作独立纠错。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "共享重叠扣分、独有支持加分，并只在长尾用反向片段保护长尾纠错。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "减去重叠重复量并补回剩余独立信息，同时在长尾反向使用弱支持以避开过度计分。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "短片段、长短语和共享重叠均显示正向有害，三者共同抑制可互补减少重复支持。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "brief",
+                "all",
+                -0.5
+              ]
+            ],
+            "why": "长短语正向重复计分且反向信号对长尾有利，联合抑制可保留独立纠错。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "弱支持与重叠重复量均呈正向损害，剩余独立支持可补回信息。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "在长短语扣分下用独有支持与长尾反向片段互补，减少共享重复。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -0.5
+              ],
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短片段和共享重叠正向均不利，反向片段可在不同窗口独立纠错。"
+          }
+        },
+        "state": "51679c5bcee20cea3b34c5393846e3f343b85f0d314e7817c948f74b5e107b19",
+        "windows": [
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            0
+          ],
+          [
+            516,
+            0,
+            6
+          ],
+          [
+            516,
+            4,
+            5
+          ],
+          [
+            516,
+            -3,
+            6
+          ],
+          [
+            516,
+            11,
+            12
+          ],
+          [
+            516,
+            -8,
+            14
+          ]
+        ]
+      }
+    },
+    "777": {
+      "grid": "shared-",
+      "hidden": {
+        "changes": [],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -11,
+                  -56
+                ],
+                [
+                  -10,
+                  -47
+                ]
+              ],
+              "r1_2": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  -1,
+                  0
+                ]
+              ],
+              "r1_3": [
+                [
+                  1,
+                  21
+                ],
+                [
+                  -11,
+                  12
+                ]
+              ],
+              "r1_4": [
+                [
+                  7,
+                  25
+                ],
+                [
+                  -9,
+                  18
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -11,
+                  -29
+                ],
+                [
+                  -3,
+                  -40
+                ]
+              ],
+              "r2_2": [
+                [
+                  -6,
+                  3
+                ],
+                [
+                  -12,
+                  -4
+                ]
+              ],
+              "r2_3": [
+                [
+                  -2,
+                  10
+                ],
+                [
+                  -8,
+                  10
+                ]
+              ],
+              "r2_4": [
+                [
+                  -13,
+                  15
+                ],
+                [
+                  -9,
+                  16
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r3_1": [
+                [
+                  -2,
+                  -32
+                ],
+                [
+                  2,
+                  -28
+                ]
+              ],
+              "r3_2": [
+                [
+                  -12,
+                  -11
+                ],
+                [
+                  -7,
+                  -11
+                ]
+              ],
+              "r3_3": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  -5,
+                  1
+                ]
+              ],
+              "r3_4": [
+                [
+                  -7,
+                  13
+                ],
+                [
+                  -18,
+                  3
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "90be615def952edeb106771a77ddb098847fa5317ba6fbe1378d10c072911317",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ]
+        ]
+      },
+      "input": "57615140f08259d1b4b783b5e486b0cbed32a4f7e021d88311105471b3c273d5",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          -5,
+          -26
+        ],
+        "brief-": [
+          -19,
+          13
+        ],
+        "contrary+": [
+          1,
+          -56
+        ],
+        "contrary-": [
+          -7,
+          51
+        ],
+        "phrase+": [
+          -51,
+          -51
+        ],
+        "phrase-": [
+          41,
+          29
+        ],
+        "remaining+": [
+          9,
+          20
+        ],
+        "remaining-": [
+          -2,
+          -16
+        ],
+        "repeat_support+": [
+          -49,
+          -36
+        ],
+        "repeat_support-": [
+          20,
+          20
+        ],
+        "shared+": [
+          -51,
+          -55
+        ],
+        "shared-": [
+          41,
+          38
+        ],
+        "unique+": [
+          7,
+          8
+        ],
+        "unique-": [
+          5,
+          -2
+        ],
+        "weak+": [
+          -40,
+          -45
+        ],
+        "weak-": [
+          34,
+          45
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r1_2",
+            "next": [
+              9,
+              16
+            ],
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "n": 512,
+            "new": "r2_4",
+            "next": [
+              -4,
+              -1
+            ],
+            "old": "r1_2",
+            "stage": 2
+          },
+          {
+            "n": 512,
+            "new": "r3_2",
+            "next": [
+              -3,
+              2
+            ],
+            "old": "r2_4",
+            "stage": 3
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "r1_2",
+            "trials": {
+              "r1_1": [
+                [
+                  -3,
+                  0
+                ],
+                [
+                  -8,
+                  -8
+                ]
+              ],
+              "r1_2": [
+                [
+                  14,
+                  17
+                ],
+                [
+                  4,
+                  15
+                ]
+              ],
+              "r1_3": [
+                [
+                  3,
+                  6
+                ],
+                [
+                  -5,
+                  15
+                ]
+              ],
+              "r1_4": [
+                [
+                  7,
+                  32
+                ],
+                [
+                  -6,
+                  24
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_2",
+            "selected": "r2_4",
+            "trials": {
+              "r2_1": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              "r2_2": [
+                [
+                  -3,
+                  20
+                ],
+                [
+                  -13,
+                  20
+                ]
+              ],
+              "r2_3": [
+                [
+                  5,
+                  -2
+                ],
+                [
+                  5,
+                  -10
+                ]
+              ],
+              "r2_4": [
+                [
+                  5,
+                  6
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r2_4",
+            "selected": "r3_2",
+            "trials": {
+              "r3_1": [
+                [
+                  6,
+                  -3
+                ],
+                [
+                  4,
+                  3
+                ]
+              ],
+              "r3_2": [
+                [
+                  10,
+                  8
+                ],
+                [
+                  10,
+                  15
+                ]
+              ],
+              "r3_3": [
+                [
+                  4,
+                  -7
+                ],
+                [
+                  2,
+                  -7
+                ]
+              ],
+              "r3_4": [
+                [
+                  -6,
+                  9
+                ],
+                [
+                  -11,
+                  5
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "shared",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "weak与shared的正向独立支持在历史反馈中净命中高且长尾不亏，联合使用可互补纠错。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "phrase负向、unique正向和contrary负向分别对应高长尾净命中，组合可降低长片段误算并保留独有信号。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "remaining",
+                "tail",
+                1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "remaining在长尾略有正命中而repeat_support负向可抑制重叠重复计算。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                -1.0
+              ],
+              [
+                "weak",
+                "nested",
+                1.0
+              ]
+            ],
+            "why": "高频头部的brief信号易过计，配合nested条件下weak正向可独立纠错。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "shared与contrary单独负向均显著提高前五和长尾，组合可同时抑制重叠误计与反向片段误报。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "brief",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "weak负向长尾收益最高，brief头部负向可压高频重复，二者针对不同条件且互补。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "phrase负向单独提升前五与长尾，unique正向保留独有纠错信号，组合可平衡长片段误算。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "repeat_support负向抑制重叠重复计算，remaining尾部正向补足长尾独立支持。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                -0.5
+              ]
+            ],
+            "why": "phrase负向与unique正向互补保留独有纠错，contrary轻负向抑制反向误报且不压长尾。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "weak",
+                "all",
+                -0.5
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "shared与weak负向抑制重叠和泛化误计，remaining尾部正向补足长尾独立支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                0.5
+              ]
+            ],
+            "why": "repeat_support负向抑制重复计算，unique轻正向保留独有片段纠错且避免长尾损失。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                -1.0
+              ],
+              [
+                "weak",
+                "nested",
+                1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -0.5
+              ]
+            ],
+            "why": "头部brief负向压高频过计，nested weak正向纠错，phrase轻负向降低长片段误算。"
+          }
+        },
+        "state": "6b0770daeac11e9ec458a62c8b85f125c9fc8830a4b87f67bb5e52e55ff8b39c",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            9,
+            16
+          ],
+          [
+            512,
+            -9,
+            10
+          ],
+          [
+            512,
+            3,
+            8
+          ],
+          [
+            512,
+            -10,
+            -2
+          ],
+          [
+            512,
+            1,
+            7
+          ]
+        ]
+      }
+    },
+    "fresh": {
+      "grid": "shared-",
+      "hidden": {
+        "changes": [],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -13,
+                  -97
+                ],
+                [
+                  2,
+                  -75
+                ]
+              ],
+              "r1_2": [
+                [
+                  -6,
+                  5
+                ],
+                [
+                  2,
+                  1
+                ]
+              ],
+              "r1_3": [
+                [
+                  -7,
+                  18
+                ],
+                [
+                  -4,
+                  17
+                ]
+              ],
+              "r1_4": [
+                [
+                  -16,
+                  23
+                ],
+                [
+                  -9,
+                  34
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -2,
+                  -75
+                ],
+                [
+                  -14,
+                  -70
+                ]
+              ],
+              "r2_2": [
+                [
+                  -9,
+                  -14
+                ],
+                [
+                  -11,
+                  -2
+                ]
+              ],
+              "r2_3": [
+                [
+                  -6,
+                  16
+                ],
+                [
+                  3,
+                  24
+                ]
+              ],
+              "r2_4": [
+                [
+                  -8,
+                  34
+                ],
+                [
+                  -6,
+                  44
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r3_1": [
+                [
+                  -10,
+                  -64
+                ],
+                [
+                  -7,
+                  -57
+                ]
+              ],
+              "r3_2": [
+                [
+                  3,
+                  9
+                ],
+                [
+                  -14,
+                  -1
+                ]
+              ],
+              "r3_3": [
+                [
+                  -8,
+                  6
+                ],
+                [
+                  0,
+                  15
+                ]
+              ],
+              "r3_4": [
+                [
+                  -7,
+                  39
+                ],
+                [
+                  -11,
+                  29
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "9ca68cbc2fbd02d7a35d0d07bbdbf378edecefdfc18b3a48e66e9680d5e9c676",
+        "windows": [
+          [
+            1025,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ]
+        ]
+      },
+      "input": "ffabb6d173fa51d86bc837c15cb207049fcbc03d29731c27a08a4223353a8c5b",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          14,
+          -45
+        ],
+        "brief-": [
+          8,
+          64
+        ],
+        "contrary+": [
+          -22,
+          -125
+        ],
+        "contrary-": [
+          36,
+          121
+        ],
+        "phrase+": [
+          -52,
+          -52
+        ],
+        "phrase-": [
+          54,
+          65
+        ],
+        "remaining+": [
+          24,
+          47
+        ],
+        "remaining-": [
+          -4,
+          -32
+        ],
+        "repeat_support+": [
+          -55,
+          -41
+        ],
+        "repeat_support-": [
+          39,
+          34
+        ],
+        "shared+": [
+          -59,
+          -68
+        ],
+        "shared-": [
+          62,
+          67
+        ],
+        "unique+": [
+          -5,
+          16
+        ],
+        "unique-": [
+          1,
+          -3
+        ],
+        "weak+": [
+          -43,
+          -54
+        ],
+        "weak-": [
+          41,
+          71
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 1024,
+            "new": "r1_4",
+            "next": [
+              -2,
+              2
+            ],
+            "old": "base",
+            "stage": 1
+          },
+          {
+            "n": 1024,
+            "new": "r2_4",
+            "next": [
+              -2,
+              9
+            ],
+            "old": "r1_4",
+            "stage": 2
+          },
+          {
+            "n": 1024,
+            "new": "r3_4",
+            "next": [
+              17,
+              36
+            ],
+            "old": "r2_4",
+            "stage": 3
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "r1_4",
+            "trials": {
+              "r1_1": [
+                [
+                  -32,
+                  -197
+                ],
+                [
+                  6,
+                  -155
+                ]
+              ],
+              "r1_2": [
+                [
+                  -12,
+                  -110
+                ],
+                [
+                  23,
+                  -78
+                ]
+              ],
+              "r1_3": [
+                [
+                  16,
+                  -29
+                ],
+                [
+                  17,
+                  -28
+                ]
+              ],
+              "r1_4": [
+                [
+                  3,
+                  29
+                ],
+                [
+                  29,
+                  38
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_4",
+            "selected": "r2_4",
+            "trials": {
+              "r2_1": [
+                [
+                  8,
+                  0
+                ],
+                [
+                  1,
+                  -3
+                ]
+              ],
+              "r2_2": [
+                [
+                  -14,
+                  -110
+                ],
+                [
+                  -13,
+                  -102
+                ]
+              ],
+              "r2_3": [
+                [
+                  2,
+                  -42
+                ],
+                [
+                  -2,
+                  -34
+                ]
+              ],
+              "r2_4": [
+                [
+                  1,
+                  6
+                ],
+                [
+                  7,
+                  13
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r2_4",
+            "selected": "r3_4",
+            "trials": {
+              "r3_1": [
+                [
+                  2,
+                  -7
+                ],
+                [
+                  6,
+                  -2
+                ]
+              ],
+              "r3_2": [
+                [
+                  -18,
+                  -116
+                ],
+                [
+                  -7,
+                  -83
+                ]
+              ],
+              "r3_3": [
+                [
+                  -11,
+                  -29
+                ],
+                [
+                  3,
+                  3
+                ]
+              ],
+              "r3_4": [
+                [
+                  6,
+                  29
+                ],
+                [
+                  8,
+                  33
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "repeat_support",
+                "tail",
+                -1.6
+              ],
+              [
+                "contrary",
+                "tail",
+                -0.8
+              ],
+              [
+                "brief",
+                "tail",
+                -1.2
+              ]
+            ],
+            "why": "重复支持与反向片段在长尾上负向更稳，叠加尾部短证据可独立纠错。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "shared",
+                "tail",
+                -1.5
+              ],
+              [
+                "weak",
+                "tail",
+                -1.0
+              ],
+              [
+                "unique",
+                "head",
+                1.2
+              ]
+            ],
+            "why": "共享长片段在尾部多计时应减，弱片段与头部独有支持互补。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "phrase",
+                "tail",
+                -1.4
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ],
+              [
+                "contrary",
+                "head",
+                -0.6
+              ]
+            ],
+            "why": "短语尾部负向强于剩余片段正向，可保留独立剩余信号并约束头部反向。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "repeat_support",
+                "head",
+                -1.3
+              ],
+              [
+                "shared",
+                "tail",
+                -1.2
+              ],
+              [
+                "brief",
+                "tail",
+                -0.8
+              ]
+            ],
+            "why": "头部长重复与尾部共享信号可能重复计算，减二者并用尾部短支持纠偏。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "共享与重复支持在全体负向纠错，独有支持独立补正，避免长片段重叠重复计入。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "shared",
+                "tail",
+                -1.5
+              ],
+              [
+                "weak",
+                "tail",
+                -0.8
+              ],
+              [
+                "unique",
+                "head",
+                0.8
+              ]
+            ],
+            "why": "尾部共享和弱片段易重复计算应减，头部独有支持可独立纠错且不拖长尾。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "phrase",
+                "tail",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                0.8
+              ],
+              [
+                "contrary",
+                "head",
+                -0.5
+              ]
+            ],
+            "why": "尾部短语负向强时减分，剩余片段保留独立正向，头部反向信号可独立约束。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "repeat_support",
+                "head",
+                -1.2
+              ],
+              [
+                "shared",
+                "tail",
+                -1.0
+              ],
+              [
+                "brief",
+                "tail",
+                -0.7
+              ]
+            ],
+            "why": "头部重复与尾部共享可能被重复算入，减二者并用尾部短支持纠偏而不伤长尾。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "全体共享与重复支持是重叠的负向纠错，独有支持可独立补正，组合互补且覆盖高低频。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                -1.0
+              ],
+              [
+                "phrase",
+                "tail",
+                -0.8
+              ],
+              [
+                "contrary",
+                "tail",
+                -0.8
+              ]
+            ],
+            "why": "长尾负向短证据、短语与反向信号分别针对局部重复和异常，合并可纠错且不伤头部。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -0.9
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "unique",
+                "head",
+                0.6
+              ]
+            ],
+            "why": "弱片段负向而剩余与头部独有正向，三者按不同证据层次互补，可减少重叠重复计分。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "shared",
+                "tail",
+                -1.0
+              ],
+              [
+                "repeat_support",
+                "head",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "尾部共享与头部重复分别捕捉两尾重叠，尾部剩余保留独立正向以防过度削减。"
+          }
+        },
+        "state": "cc46524933daed7675c86bf4946ec5ddae9fa2b36b0e91fb2aed96d33222af9e",
+        "windows": [
+          [
+            1025,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            0,
+            0
+          ],
+          [
+            1024,
+            -2,
+            2
+          ],
+          [
+            1024,
+            -9,
+            8
+          ],
+          [
+            1024,
+            1,
+            26
+          ],
+          [
+            1024,
+            -12,
+            2
+          ],
+          [
+            1024,
+            6,
+            62
+          ]
+        ]
+      }
+    },
+    "grouped": {
+      "grid": "shared-",
+      "hidden": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r3_3",
+            "next": [
+              0,
+              13
+            ],
+            "old": "base",
+            "stage": 3
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  0,
+                  -39
+                ],
+                [
+                  -9,
+                  -59
+                ]
+              ],
+              "r1_2": [
+                [
+                  0,
+                  4
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "r1_3": [
+                [
+                  -16,
+                  1
+                ],
+                [
+                  -16,
+                  -4
+                ]
+              ],
+              "r1_4": [
+                [
+                  -18,
+                  9
+                ],
+                [
+                  -21,
+                  2
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -10,
+                  -38
+                ],
+                [
+                  7,
+                  -28
+                ]
+              ],
+              "r2_2": [
+                [
+                  0,
+                  -1
+                ],
+                [
+                  -5,
+                  -2
+                ]
+              ],
+              "r2_3": [
+                [
+                  -10,
+                  9
+                ],
+                [
+                  2,
+                  5
+                ]
+              ],
+              "r2_4": [
+                [
+                  -3,
+                  14
+                ],
+                [
+                  2,
+                  22
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "r3_3",
+            "trials": {
+              "r3_1": [
+                [
+                  4,
+                  -41
+                ],
+                [
+                  -7,
+                  -38
+                ]
+              ],
+              "r3_2": [
+                [
+                  -8,
+                  -1
+                ],
+                [
+                  -7,
+                  -9
+                ]
+              ],
+              "r3_3": [
+                [
+                  3,
+                  12
+                ],
+                [
+                  3,
+                  8
+                ]
+              ],
+              "r3_4": [
+                [
+                  -17,
+                  16
+                ],
+                [
+                  -1,
+                  16
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "e9caa67fb83e3031c6c28f5830f73f083871749641ed42ef1a897f519ae77acc",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            13
+          ]
+        ]
+      },
+      "input": "e1f537d3b16b454b8bfec29584cd778213335aaa1c99eeaa331a198c006c6a34",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          -40,
+          -67
+        ],
+        "brief-": [
+          6,
+          37
+        ],
+        "contrary+": [
+          -30,
+          -68
+        ],
+        "contrary-": [
+          2,
+          46
+        ],
+        "phrase+": [
+          -36,
+          -46
+        ],
+        "phrase-": [
+          23,
+          22
+        ],
+        "remaining+": [
+          18,
+          13
+        ],
+        "remaining-": [
+          -5,
+          -19
+        ],
+        "repeat_support+": [
+          -63,
+          -51
+        ],
+        "repeat_support-": [
+          19,
+          35
+        ],
+        "shared+": [
+          -44,
+          -64
+        ],
+        "shared-": [
+          29,
+          30
+        ],
+        "unique+": [
+          15,
+          12
+        ],
+        "unique-": [
+          -1,
+          -10
+        ],
+        "weak+": [
+          -44,
+          -62
+        ],
+        "weak-": [
+          16,
+          45
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 512,
+            "new": "r3_2",
+            "next": [
+              4,
+              3
+            ],
+            "old": "base",
+            "stage": 3
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -9,
+                  -8
+                ],
+                [
+                  -8,
+                  -7
+                ]
+              ],
+              "r1_2": [
+                [
+                  5,
+                  67
+                ],
+                [
+                  -14,
+                  48
+                ]
+              ],
+              "r1_3": [
+                [
+                  -13,
+                  1
+                ],
+                [
+                  -23,
+                  2
+                ]
+              ],
+              "r1_4": [
+                [
+                  3,
+                  0
+                ],
+                [
+                  -2,
+                  -3
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -13,
+                  18
+                ],
+                [
+                  -6,
+                  14
+                ]
+              ],
+              "r2_2": [
+                [
+                  -6,
+                  9
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              "r2_3": [
+                [
+                  -4,
+                  7
+                ],
+                [
+                  -1,
+                  7
+                ]
+              ],
+              "r2_4": [
+                [
+                  -2,
+                  -16
+                ],
+                [
+                  -8,
+                  -15
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "r3_2",
+            "trials": {
+              "r3_1": [
+                [
+                  -1,
+                  -4
+                ],
+                [
+                  -2,
+                  -4
+                ]
+              ],
+              "r3_2": [
+                [
+                  7,
+                  5
+                ],
+                [
+                  5,
+                  2
+                ]
+              ],
+              "r3_3": [
+                [
+                  3,
+                  -1
+                ],
+                [
+                  1,
+                  -4
+                ]
+              ],
+              "r3_4": [
+                [
+                  1,
+                  -14
+                ],
+                [
+                  -5,
+                  -18
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                1.0
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ],
+              [
+                "brief",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "弱长段正支持与反向证据互补，可补长尾；brief整体负向，削减其重复计算。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "shared",
+                "tail",
+                1.0
+              ],
+              [
+                "unique",
+                "tail",
+                0.5
+              ],
+              [
+                "brief",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "长尾更依赖shared/unique的分裂支持，head端的brief呈现负向，避免挤占长尾。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "weak",
+                "tail",
+                1.0
+              ],
+              [
+                "contrary",
+                "nested",
+                0.5
+              ],
+              [
+                "repeat_support",
+                "all",
+                0.5
+              ]
+            ],
+            "why": "长尾由weak纠错，nested条件限制重叠型contrary，重复支持提供辅助校准。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                -1.0
+              ],
+              [
+                "unique",
+                "crowded",
+                1.0
+              ],
+              [
+                "remaining",
+                "all",
+                0.5
+              ]
+            ],
+            "why": "phrase在distinct条件下整体负向，crowded中的unique与剩余长段支持可替代。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "weak",
+                "tail",
+                1.0
+              ],
+              [
+                "contrary",
+                "nested",
+                0.5
+              ]
+            ],
+            "why": "brief整体负向且已被验证，长尾用weak与nested反向证据互补纠错，避免同向叠加。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "tail",
+                0.5
+              ],
+              [
+                "contrary",
+                "all",
+                0.5
+              ]
+            ],
+            "why": "shared整体减分最稳，长尾保留unique的正向分裂支持，并加入反向证据纠偏。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "weak",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "all",
+                0.5
+              ],
+              [
+                "phrase",
+                "distinct",
+                -0.5
+              ]
+            ],
+            "why": "weak整体负向而remaining长段剩余支持正向，distinct下phrase负向可作条件修正。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "contrary",
+                "tail",
+                -1.0
+              ],
+              [
+                "brief",
+                "tail",
+                -0.5
+              ],
+              [
+                "shared",
+                "crowded",
+                0.5
+              ]
+            ],
+            "why": "长尾的contrary整体反向后，crowded中shared可提供独立的正向校准，brief负向抑制重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "brief",
+                "all",
+                -0.5
+              ],
+              [
+                "contrary",
+                "all",
+                0.5
+              ]
+            ],
+            "why": "unique整体正向且长尾命中，brief整体负向可削减重复，contrary正向但需平滑限制。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "all",
+                -0.5
+              ],
+              [
+                "phrase",
+                "distinct",
+                -0.5
+              ]
+            ],
+            "why": "remaining整体小幅正向且长尾为正，weak整体负向可减重复，distinct下phrase负向可纠错。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "tail",
+                0.5
+              ],
+              [
+                "contrary",
+                "nested",
+                0.5
+              ]
+            ],
+            "why": "shared整体减分最稳，长尾保留unique分裂支持，nested条件限制反向证据避免挤压长尾。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "unique",
+                "crowded",
+                0.5
+              ],
+              [
+                "remaining",
+                "all",
+                0.5
+              ],
+              [
+                "brief",
+                "tail",
+                -0.5
+              ]
+            ],
+            "why": "crowded中unique与remaining互补纠错，长尾brief负向抑制高频片段重复计算。"
+          }
+        },
+        "state": "835b71fd6e3b87b885278791816dbba577d1f020283fd250d1e6622c64e5c857",
+        "windows": [
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            0,
+            0
+          ],
+          [
+            512,
+            4,
+            3
+          ]
+        ]
+      }
+    },
+    "sdpr": {
+      "grid": "shared-",
+      "hidden": {
+        "changes": [],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r1_1": [
+                [
+                  -11,
+                  -42
+                ],
+                [
+                  -2,
+                  -42
+                ]
+              ],
+              "r1_2": [
+                [
+                  -4,
+                  -4
+                ],
+                [
+                  1,
+                  4
+                ]
+              ],
+              "r1_3": [
+                [
+                  0,
+                  8
+                ],
+                [
+                  0,
+                  8
+                ]
+              ],
+              "r1_4": [
+                [
+                  -7,
+                  16
+                ],
+                [
+                  0,
+                  17
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r2_1": [
+                [
+                  -7,
+                  -21
+                ],
+                [
+                  -9,
+                  -31
+                ]
+              ],
+              "r2_2": [
+                [
+                  -3,
+                  2
+                ],
+                [
+                  0,
+                  3
+                ]
+              ],
+              "r2_3": [
+                [
+                  -2,
+                  9
+                ],
+                [
+                  -1,
+                  1
+                ]
+              ],
+              "r2_4": [
+                [
+                  5,
+                  16
+                ],
+                [
+                  -4,
+                  18
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "base",
+            "selected": "base",
+            "trials": {
+              "r3_1": [
+                [
+                  2,
+                  -19
+                ],
+                [
+                  0,
+                  -17
+                ]
+              ],
+              "r3_2": [
+                [
+                  -4,
+                  2
+                ],
+                [
+                  -1,
+                  -1
+                ]
+              ],
+              "r3_3": [
+                [
+                  0,
+                  9
+                ],
+                [
+                  -5,
+                  5
+                ]
+              ],
+              "r3_4": [
+                [
+                  -1,
+                  13
+                ],
+                [
+                  -8,
+                  7
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.5
+              ],
+              [
+                "contrary",
+                "all",
+                1.0
+              ]
+            ],
+            "why": "短正证据配合反向片段可提高前五命中且避免重复长片段。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "phrase",
+                "distinct",
+                1.2
+              ],
+              [
+                "unique",
+                "all",
+                0.8
+              ],
+              [
+                "weak",
+                "isolated",
+                0.7
+              ]
+            ],
+            "why": "长片段独有支持在非重叠记录中更能独立纠错。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "repeat_support",
+                "crowded",
+                1.2
+              ],
+              [
+                "remaining",
+                "all",
+                0.6
+              ],
+              [
+                "shared",
+                "tail",
+                0.5
+              ]
+            ],
+            "why": "重叠支持高时降低共享长片段权重，保留剩余证据补长尾。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "contrary",
+                "isolated",
+                1.2
+              ]
+            ],
+            "why": "尾部短信号与嵌套长片段互补，孤立反向证据可防止误加。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "head",
+                1.2
+              ],
+              [
+                "phrase",
+                "distinct",
+                1.0
+              ],
+              [
+                "contrary",
+                "isolated",
+                0.8
+              ]
+            ],
+            "why": "高频短正证据与独有长片段互补，孤立反向信号抑制重复加证。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "unique",
+                "all",
+                1.0
+              ],
+              [
+                "weak",
+                "isolated",
+                0.8
+              ],
+              [
+                "repeat_support",
+                "crowded",
+                1.0
+              ]
+            ],
+            "why": "独有支持独立纠错，弱证据仅在非堆叠记录中增权，拥挤记录依赖重复支持。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "all",
+                0.8
+              ],
+              [
+                "shared",
+                "tail",
+                0.6
+              ],
+              [
+                "contrary",
+                "all",
+                0.7
+              ]
+            ],
+            "why": "剩余长片段支持覆盖长尾，尾部共享支持与全局反向证据平衡误报。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "brief",
+                "tail",
+                1.0
+              ],
+              [
+                "phrase",
+                "nested",
+                0.8
+              ],
+              [
+                "unique",
+                "distinct",
+                0.6
+              ]
+            ],
+            "why": "尾部短信号补长尾，嵌套长片段依赖其独有拆分避免共享重复计算。"
+          }
+        },
+        "state": "a073aace85ca7280d01a599edbb14f6899f19b1c115ee275564f7f6e7a1f91c9",
+        "windows": [
+          [
+            408,
+            0,
+            0
+          ],
+          [
+            408,
+            0,
+            0
+          ],
+          [
+            408,
+            0,
+            0
+          ],
+          [
+            407,
+            0,
+            0
+          ],
+          [
+            407,
+            0,
+            0
+          ],
+          [
+            407,
+            0,
+            0
+          ],
+          [
+            407,
+            0,
+            0
+          ],
+          [
+            407,
+            0,
+            0
+          ]
+        ]
+      },
+      "input": "26d6777c269fe6b1c99bd33ad1a1e7ff0c59ae45ecdcfb41d684df5a7d15d8c5",
+      "probes": {
+        "base": [
+          0,
+          0
+        ],
+        "brief+": [
+          -30,
+          -45
+        ],
+        "brief-": [
+          1,
+          31
+        ],
+        "contrary+": [
+          5,
+          -50
+        ],
+        "contrary-": [
+          -3,
+          40
+        ],
+        "phrase+": [
+          -31,
+          -12
+        ],
+        "phrase-": [
+          14,
+          25
+        ],
+        "remaining+": [
+          3,
+          6
+        ],
+        "remaining-": [
+          -11,
+          -22
+        ],
+        "repeat_support+": [
+          -27,
+          -7
+        ],
+        "repeat_support-": [
+          0,
+          2
+        ],
+        "shared+": [
+          -29,
+          -9
+        ],
+        "shared-": [
+          15,
+          22
+        ],
+        "unique+": [
+          2,
+          4
+        ],
+        "unique-": [
+          -8,
+          -13
+        ],
+        "weak+": [
+          -33,
+          -20
+        ],
+        "weak-": [
+          9,
+          27
+        ]
+      },
+      "shown": {
+        "changes": [
+          {
+            "n": 407,
+            "new": "r1_1",
+            "next": [
+              2,
+              9
+            ],
+            "old": "base",
+            "stage": 1
+          }
+        ],
+        "decisions": [
+          {
+            "incumbent": "base",
+            "selected": "r1_1",
+            "trials": {
+              "r1_1": [
+                [
+                  11,
+                  9
+                ],
+                [
+                  4,
+                  8
+                ]
+              ],
+              "r1_2": [
+                [
+                  4,
+                  7
+                ],
+                [
+                  11,
+                  9
+                ]
+              ],
+              "r1_3": [
+                [
+                  1,
+                  6
+                ],
+                [
+                  0,
+                  5
+                ]
+              ],
+              "r1_4": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  -1,
+                  5
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_1",
+            "selected": "r1_1",
+            "trials": {
+              "r2_1": [
+                [
+                  -12,
+                  -6
+                ],
+                [
+                  8,
+                  2
+                ]
+              ],
+              "r2_2": [
+                [
+                  -3,
+                  2
+                ],
+                [
+                  10,
+                  22
+                ]
+              ],
+              "r2_3": [
+                [
+                  -6,
+                  7
+                ],
+                [
+                  1,
+                  22
+                ]
+              ],
+              "r2_4": [
+                [
+                  -4,
+                  -2
+                ],
+                [
+                  4,
+                  -1
+                ]
+              ]
+            }
+          },
+          {
+            "incumbent": "r1_1",
+            "selected": "r1_1",
+            "trials": {
+              "r3_1": [
+                [
+                  9,
+                  -8
+                ],
+                [
+                  -6,
+                  -15
+                ]
+              ],
+              "r3_2": [
+                [
+                  3,
+                  4
+                ],
+                [
+                  -10,
+                  -7
+                ]
+              ],
+              "r3_3": [
+                [
+                  7,
+                  1
+                ],
+                [
+                  -7,
+                  -5
+                ]
+              ],
+              "r3_4": [
+                [
+                  0,
+                  -3
+                ],
+                [
+                  -16,
+                  -14
+                ]
+              ]
+            }
+          }
+        ],
+        "offer": "r1_1",
+        "rules": {
+          "base": {
+            "steps": [],
+            "why": "probe"
+          },
+          "r1_1": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "brief和phrase的单独正负试验显示两者均偏负向过度重计，组合下调可保留独立纠错并减少重复计数。"
+          },
+          "r1_2": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "weak",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "shared+与weak+在全体与长尾均大幅为负，说明重叠部分和弱长片段常与噪声共现，应同时抑制。"
+          },
+          "r1_3": {
+            "steps": [
+              [
+                "unique",
+                "tail",
+                1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "unique+略正且长尾受益，contrary-长尾明显为正，取反向contrary加unique可补足孤立证据。"
+          },
+          "r1_4": {
+            "steps": [
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "repeat_support+全体负向，remaining+虽偏负但尾窗可作小权重正向条件补偿，形成独立假设。"
+          },
+          "r2_1": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "weak",
+                "all",
+                -1.0
+              ]
+            ],
+            "why": "brief与phrase负向在全体和长尾均正，weak+明确负向，三者同抑可减少重叠噪声。"
+          },
+          "r2_2": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "remaining",
+                "tail",
+                1.0
+              ],
+              [
+                "unique",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "shared-强正而remaining+长尾正，用shared抑制配合尾部remaining和unique作独立补足。"
+          },
+          "r2_3": {
+            "steps": [
+              [
+                "contrary",
+                "tail",
+                1.0
+              ],
+              [
+                "unique",
+                "tail",
+                1.0
+              ],
+              [
+                "weak",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "contrary-和unique+长尾受益，weak-长尾亦正，条件化到tail可避免全体冲突。"
+          },
+          "r2_4": {
+            "steps": [
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "brief",
+                "tail",
+                -1.0
+              ],
+              [
+                "phrase",
+                "head",
+                -1.0
+              ]
+            ],
+            "why": "repeat_support+全体负向，brief和phrase分频段抑制可测试重复计数的条件差异。"
+          },
+          "r3_1": {
+            "steps": [
+              [
+                "brief",
+                "all",
+                -1.0
+              ],
+              [
+                "phrase",
+                "all",
+                -1.0
+              ],
+              [
+                "weak",
+                "tail",
+                -1.0
+              ]
+            ],
+            "why": "brief与phrase正支持重复计负向，weak+全体尤在长尾强负，三者同抑可减少重叠噪声。"
+          },
+          "r3_2": {
+            "steps": [
+              [
+                "shared",
+                "all",
+                -1.0
+              ],
+              [
+                "unique",
+                "tail",
+                1.0
+              ],
+              [
+                "contrary",
+                "tail",
+                1.0
+              ]
+            ],
+            "why": "shared+强负而unique+与contrary-在长尾独立正，抑制重叠并补足尾部纠错。"
+          },
+          "r3_3": {
+            "steps": [
+              [
+                "remaining",
+                "tail",
+                1.0
+              ],
+              [
+                "repeat_support",
+                "all",
+                -1.0
+              ],
+              [
+                "contrary",
+                "nested",
+                1.0
+              ]
+            ],
+            "why": "remaining+与contrary-长尾正，repeat_support+全体负，条件区分重叠与剩余可避免冲突。"
+          },
+          "r3_4": {
+            "steps": [
+              [
+                "weak",
+                "isolated",
+                1.0
+              ],
+              [
+                "shared",
+                "crowded",
+                -1.0
+              ],
+              [
+                "unique",
+                "distinct",
+                1.0
+              ]
+            ],
+            "why": "弱长片段在孤立时可能纠错，crowded下shared重叠易重复计数，distinct时unique可独立补足。"
+          }
+        },
+        "state": "1fa6d8936214f69e9637f630d082455e9df8ed7d7e211bf1b72417af62bfea56",
+        "windows": [
+          [
+            408,
+            0,
+            0
+          ],
+          [
+            408,
+            0,
+            0
+          ],
+          [
+            408,
+            0,
+            0
+          ],
+          [
+            407,
+            2,
+            9
+          ],
+          [
+            407,
+            -11,
+            -8
+          ],
+          [
+            407,
+            -2,
+            4
+          ],
+          [
+            407,
+            4,
+            3
+          ],
+          [
+            407,
+            11,
+            10
+          ]
+        ]
+      }
+    }
+  },
+  "tail": "HBA tail hits per five slots against base and parent"
+}
