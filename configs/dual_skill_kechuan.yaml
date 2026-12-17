@@ -1,0 +1,62 @@
+# Dual-Process Autonomous Skill Evolution (DP-ASE) — KECHUAN Disease Block Config
+# Strictly clean zero-handcrafted-prior config; never overlays configs/default.yaml.
+
+seed: 42
+data:
+  cases: data/processed/cases.jsonl
+  ptm_dir: data/raw/PTM/data
+  aliases: kb/herb_aliases.json
+  incompatibility: kb/incompatibility.json
+  merge_processed: true
+  block_terms: [咳嗽, 咳逆, 咳血, 喘, 哮, 肺痿, 肺痈]
+  val_fraction: 0.15
+  test_fraction: 0.15
+  n_train: 0
+  n_val: 0
+  n_test: 0
+  rich_min_chars: 20
+
+kb:
+  kg_dir: kb/tcm_kg_clean
+  external_kb_path: null
+  external_clean_mode: ultra
+  use_frozen_semantic: false
+
+llm:
+  provider: openai_compatible
+  base_url: http://127.0.0.1:3425/v1
+  model: workbuddy-ai/deepseek-v4.1-flash
+  api_key_env: DEEPSEEK_API_KEY
+  workers: 6
+  timeout: 300
+  retries: 10
+  max_tokens: 2048
+  reasoning_effort: none
+  json_mode: false
+  strip_fences: true
+  input_cost_per_million: 0.0
+  output_cost_per_million: 0.0
+
+dual_skill:
+  batch_size: 25
+  consolidate_every: 25
+  reflect_every: 100
+  min_concept_cases: 3
+  max_pos_per_skill: 15
+  max_neg_per_skill: 10
+  min_skill_weight: 0.05
+  max_sub_targets: 8
+  lr: 0.18
+  l2: 0.015
+  recall_alpha: 0.25
+  replay_epochs: 10
+  include_llm_concepts: true
+  include_conjunctions: true
+  include_substitutions: true
+  include_pairs: true
+  include_self_cal: true
+  episodic_weight: 0.35
+  episodic_k: 20
+  tail_preserve: 0.0
+  use_system2_skills: true
+  use_system1_exec: true

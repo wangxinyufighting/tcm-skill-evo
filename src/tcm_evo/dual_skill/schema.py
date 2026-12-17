@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+
+
+@dataclass
+class DeliberativeOutput:
+    """System-2 structured Li-Fa-Fang-Yao perception & rich candidate plan."""
+
+    register: str = "历代古方"
+    population: str = "通用"
+    pathogenesis_tags: list[str] = field(default_factory=list)
+    syndrome: str = ""
+    principle: str = ""
+    formula: str = ""
+    primary_herbs: list[dict] = field(default_factory=list)  # [{"herb": str, "role": str}]
+    alt_syndrome: str = ""
+    alt_herbs: list[str] = field(default_factory=list)
+    reasoning: str = ""
+    ok: bool = True
+    error: str = ""
+    oov: list[str] = field(default_factory=list)
+
+    @property
+    def herbs(self) -> list[str]:
+        out: list[str] = []
+        seen: set[str] = set()
+        for item in self.primary_herbs:
+            h = item.get("herb", "") if isinstance(item, dict) else str(item)
+            if h and h not in seen:
+                seen.add(h)
+                out.append(h)
+        return out
+
+    @property
+    def all_candidates(self) -> list[str]:
+        out = list(self.herbs)
+        seen = set(out)
+        for h in self.alt_herbs:
+            if h and h not in seen:
+                seen.add(h)
+                out.append(h)
+        return out
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> DeliberativeOutput:
+        allowed = {
+            "register", "population", "pathogenesis_tags", "syndrome", "principle",
+            "formula", "primary_herbs", "alt_syndrome", "alt_herbs", "reasoning",
+            "ok", "error", "oov",
+        }
+        clean = {k: v for k, v in data.items() if k in allowed}
+        return cls(**clean)
+
+
+@dataclass
+class PlaybookBullet:
+    """ACE-style itemized clinical principle autonomously evolved by the agent."""
+
+    bid: str
+    category: str  # register | differentiation | substitution | pitfall
+    text: str
+    evidence_cids: list[str] = field(default_factory=list)
+    status: str = "active"  # provisional | active | pruned
+    uses: int = 0
+    alpha: float = 1.0
+    beta: float = 1.0
+    delta_p5_sum: float = 0.0
+    created_step: int = 0
+
+    def prompt_view(self) -> dict:
+        return {"bid": self.bid, "category": self.category, "rule": self.text}
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> PlaybookBullet:
+        return cls(**data)
+
+
+@dataclass
+class SyndromeSkill:
+    """System-2 structured differential syndrome & formula archetype skill."""
+
+    sid: str
+    triggers: list[str]
+    pathogenesis: list[str]
+    syndrome: str
+    principle: str
+    formula: str
+    core_herbs: list[str]
+    modifications: list[dict] = field(default_factory=list)
+    differential_note: str = ""
+    avoid_herbs: list[str] = field(default_factory=list)
+    evidence_cids: list[str] = field(default_factory=list)
+    status: str = "provisional"  # provisional | active | pruned
+    uses: int = 0
+    alpha: float = 1.0
+    beta: float = 1.0
+    delta_p5_sum: float = 0.0
+    created_step: int = 0
+
+    def prompt_view(self) -> dict:
+        out: dict = {
+            "sid": self.sid,
+            "triggers": self.triggers[:5],
+            "syndrome": self.syndrome,
+            "principle": self.principle,
+            "formula": self.formula,
+            "core_herbs": self.core_herbs[:6],
+        }
+        if self.differential_note:
+            out["differential"] = self.differential_note[:160]
+        if self.modifications:
+            out["modifications"] = self.modifications[:3]
+        if self.avoid_herbs:
+            out["avoid_herbs"] = self.avoid_herbs[:4]
+        return out
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> SyndromeSkill:
+        return cls(**data)
+
+
+@dataclass
+class SkillAuditTrace:
+    """Full per-case explainable clinical trace linking recommendations to learned skills."""
+
+    concepts: list[str] = field(default_factory=list)
+    playbook_ids: list[str] = field(default_factory=list)
+    syndrome_skill_ids: list[str] = field(default_factory=list)
+    top_herb_explanations: list[dict] = field(default_factory=list)
+    safety_blocked: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> SkillAuditTrace:
+        return cls(**data)
