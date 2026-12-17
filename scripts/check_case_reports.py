@@ -926,6 +926,95 @@ def verify_disagreement(parent):
     return report
 
 
+def verify_renewal(parent):
+    folder = DOCS / "renewal"
+    lock, signed, audit, data = [read_json(folder / (k+".json")) for k in ("lock", "submitted", "audit", "scores")]
+    check_sources(lock)
+    check_sources({"code": {"bench_renewal.py": signed["code"]}})
+    for i, (k, source) in enumerate((("pilot", "pilot_renewal.py"), ("margin", "margin_renewal.py"))):
+        detail = read_json(folder / (k+".json"))
+        require(digest(detail) == lock["pilot"][i] and detail["n"] == 4128 and len(detail["history"]) == 8,
+                "changed training pilot")
+        check_sources({"code": {source: detail["code"]}})
+    require(digest(lock) == signed["lock"] == audit["lock"] and digest(signed) == data["submitted"]
+            and lock["answers"] == digest(read_json(folder / "answers.json")) and lock["parent"] == parent["submitted"],
+            "unverified renewal lock")
+    require((audit["prompts"], audit["windows"], audit["n"], audit["trials"], audit["saved"])
+            == (72, 192, 108180, 11899680, 9714732), "renewal audit")
+    previous = read_json(DOCS / "disagreement/submitted.json")["studies"]
+    require(set(signed["studies"]) == lock["studies"].keys() == {k for k in previous if not k.endswith("_valid")},
+            "different renewal cases")
+    for name, model in lock["studies"].items():
+        grid = {k: sum(v) for k, v in model["probes"]["new"].items()}
+        require(len(grid) == 49 and grid[model["grid"]] == max(grid.values()), "calibration control")
+        for mode in ("shown", "hidden", "restart"):
+            state = model[mode]
+            require(len(state["deployed"]) == 8 and len(state["choices"]) == 3
+                    and len(state["offers"]) == 3 and model["limits"] == list(map(len, state["offers"]))
+                    and state["choices"] == state["matched"], "unmatched number of programs")
+            require(state["offers"][0] == model["shown"]["offers"][0] or mode == "hidden", "different warm start")
+        for label, trace in [("online", model["online"]), ("retain", model["shown"]["retain"])] + [
+                (k, model[k]["choices"]) for k in ("shown", "restart", "hidden")]:
+            active = "keep"
+            for i, decision in enumerate(trace):
+                if label == "restart" and i == 1:
+                    active = "keep"
+                trials = decision["trials"]
+                require(decision["prior"] == active and trials["keep"] == [0, 0] and active in trials,
+                        "wrong update comparator")
+                good = {k: (sum(v), min(v)) for k, v in trials.items() if sum(v) > 0 and min(v) >= 0}
+                selected = decision["selected"]
+                if good:
+                    require(good.get(selected) == max(good.values()), "wrong program promotion")
+                else:
+                    require(selected == (active if label == "retain" else "keep"), "failed retirement")
+                active = selected
+        info = signed["studies"][name]
+        record = data["hba"]["runs"][name] if name.isdigit() else data[name]
+        old = parent["hba"]["runs"][name] if name.isdigit() else parent[name]
+        check_scores(record, info["rankings"])
+        require(record["targets"] == old["targets"] and info["n"] == record["n"]
+                and info["rankings"]["prior"] == previous[name]["rankings"]["agent"]
+                and record["scores"]["prior"] == old["scores"]["agent"]
+                and len(info["rankings"]) == (22 if name == "sdpr" else 19), "changed renewal inputs")
+        for k, counts in record["changes"].items():
+            delta = record["scores"][k]["p5"]-record["scores"]["prior"]["p5"]
+            require(counts["net"] == counts["added"]-counts["removed"] == round(delta*record["n"]*5)
+                    and record["scores"][k]["p20"] == record["scores"]["prior"]["p20"]
+                    and 0 <= counts["changed5"] <= counts["changed"] <= record["n"]-record["repeat"],
+                    "wrong renewal edits")
+        if model["shown"]["choices"][-1]["selected"] == "keep":
+            require(info["rankings"]["agent"] == info["rankings"]["prior"], "wrong retirement")
+    for k in ("sdpr", "fresh", "grouped", "hba"):
+        result = data[k]
+        differences(result["scores"], result["deltas"], "agent")
+        differences(result["sensitivity"], result["extra"], "agent")
+        for arm, diff in result["contrasts"].items():
+            differences(result["scores"], diff, arm)
+        for arm, v in result["sensitivity"].items():
+            score = result["scores"][arm]
+            a, b = score["p5"], score["tail5"]
+            if k == "hba":
+                a, b = a["mean"], b["mean"]
+            equal(a-b, v["head"], "wrong head statistic")
+    pooled = data["hba"]
+    for arm, metrics in pooled["scores"].items():
+        for k, value in metrics.items():
+            equal(value["mean"], fmean(q["scores"][arm][k] for q in pooled["runs"].values()), "wrong mean")
+        for k, value in pooled["changes"][arm].items():
+            require(sum(q["changes"][arm][k] for q in pooled["runs"].values()) == value, "wrong renewal counts")
+    require(pooled["passed"] == {k: pooled["deltas"][k]["p5"]["ci95"][0] > 0
+                                 for k in ("prior", "stale", "refresh", "hidden", "restart", "online", "grid", "pilot")},
+            "incorrect renewal claim")
+    sdpr = data["sdpr"]
+    differences(sdpr["scores"], sdpr["multi"], "agent_joint")
+    for arm, record in sdpr["author"].items():
+        for k, x in record["checked"].items():
+            equal(x, sdpr["scores"][arm][k], "inconsistent SDPR metrics")
+    print("renewal: 155 rankings, 72 prompts, 192 windows, 2 generations")
+    return data
+
+
 def verify():
     prior = digest(read_json(DOCS / "interventions/submitted.json"))
     ids, sources, targets, reports = {}, {}, {}, {}
@@ -1001,6 +1090,7 @@ def verify():
     reports["coverage"] = verify_coverage(reports["fragments"])
     reports["register"] = verify_register(reports["fragments"], reports["coverage"])
     reports["disagreement"] = verify_disagreement(reports["register"])
+    reports["renewal"] = verify_renewal(reports["disagreement"])
     return reports
 
 
@@ -1053,4 +1143,8 @@ if __name__ == "__main__":
     for arm in ("hold", "prior", "prior_agree", "grid", "online", "hidden", "agent"):
         print(f"{arm:26}", *(f"{100*result['disagreement'][k]['scores'][arm]['p5']['mean']:10.4f}%"
                               for k in ("hba", "transfer")))
+    print("Versioned feedback / P@5 and net hits")
+    for arm in ("prior", "stale", "refresh", "restart", "hidden", "grid", "online", "agent"):
+        stats = result["renewal"]["hba"]
+        print(f"{arm:26} {100*stats['scores'][arm]['p5']['mean']:10.4f}% {stats['changes'][arm]['net']:+6d}")
     print("Summary checks passed. This does not rescore raw cases.")
