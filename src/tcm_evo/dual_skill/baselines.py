@@ -270,6 +270,135 @@ def fit_predict_smgcn_sdpr(
     return smgcn_scores, sdpr_scores
 
 
+class _KDHRNet(nn.Module):
+    """KDHR (Knowledge-enhanced Dual-layer Heterogeneous Graph Recommendation, Yang et al. 2022).
+
+    Propagates symptom & herb representations across the bipartite symptom-herb graph plus
+    a herb-property/efficacy Knowledge Graph (KG) herb-herb adjacency matrix and symptom-symptom
+    co-occurrence graph, concatenating multi-layer GCN representations for prescription scoring.
+    """
+
+    def __init__(
+        self,
+        n_sym: int,
+        n_herb: int,
+        sh_adj: torch.Tensor,
+        ss_adj: torch.Tensor,
+        hh_kg_adj: torch.Tensor,
+        emb_dim: int = 64,
+        hidden: int = 96,
+    ):
+        super().__init__()
+        self.n_sym, self.n_herb = n_sym, n_herb
+        self.register_buffer("sh_adj", sh_adj)
+        self.register_buffer("ss_adj", ss_adj)
+        self.register_buffer("hh_kg_adj", hh_kg_adj)
+
+        self.sym_emb = nn.Parameter(torch.empty(n_sym, emb_dim))
+        self.herb_emb = nn.Parameter(torch.empty(n_herb, emb_dim))
+        nn.init.xavier_uniform_(self.sym_emb)
+        nn.init.xavier_uniform_(self.herb_emb)
+
+        self.gcn1 = nn.Linear(emb_dim, hidden)
+        self.gcn2 = nn.Linear(hidden, hidden)
+        self.ss_lin = nn.Linear(emb_dim, hidden)
+        self.hh_lin = nn.Linear(emb_dim, hidden)
+        self.sym_fuse = nn.Sequential(nn.Linear(emb_dim + 2 * hidden, hidden), nn.ReLU(), nn.Dropout(0.15))
+        self.herb_fuse = nn.Sequential(nn.Linear(emb_dim + 2 * hidden, hidden), nn.ReLU(), nn.Dropout(0.15))
+        self.herb_bias = nn.Parameter(torch.full((n_herb,), -3.0))
+        self.logit_scale = nn.Parameter(torch.tensor(3.5))
+
+    def forward(self, sym_multi: torch.Tensor) -> torch.Tensor:
+        x0 = torch.cat([self.sym_emb, self.herb_emb], dim=0)
+        x1 = F.relu(self.gcn1(torch.sparse.mm(self.sh_adj, x0)))
+        x2 = F.relu(self.gcn2(torch.sparse.mm(self.sh_adj, x1)))
+        s1, h1 = torch.split(x1, [self.n_sym, self.n_herb], dim=0)
+        s2, h2 = torch.split(x2, [self.n_sym, self.n_herb], dim=0)
+        s_kg = F.relu(self.ss_lin(torch.sparse.mm(self.ss_adj, self.sym_emb)))
+        h_kg = F.relu(self.hh_lin(torch.sparse.mm(self.hh_kg_adj, self.herb_emb)))
+
+        s_repr = self.sym_fuse(torch.cat([self.sym_emb, s1 + s2, s_kg], dim=1))
+        h_repr = self.herb_fuse(torch.cat([self.herb_emb, h1 + h2, h_kg], dim=1))
+        u_mean = torch.matmul(sym_multi, s_repr) / sym_multi.sum(dim=1, keepdim=True).clamp(min=1.0)
+        return self.logit_scale * torch.matmul(F.normalize(u_mean, p=2, dim=1), F.normalize(h_repr, p=2, dim=1).t()) + self.herb_bias
+
+
+def fit_predict_kdhr(
+    train_pairs: list[tuple[list[int], list[int]]],
+    eval_pairs: list[tuple[list[int], list[int]]],
+    n_sym: int,
+    n_herb: int,
+    herb_categories: list[str] | None = None,
+    *,
+    epochs: int = 55,
+    batch_size: int = 256,
+    sym_pair_min: int = 2,
+    herb_pair_min: int = 3,
+    seed: int = 42,
+) -> np.ndarray:
+    """Train & evaluate KDHR (Knowledge-enhanced Dual-layer Heterogeneous Graph Recommendation)."""
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    device = torch.device("cpu")
+
+    sh_adj, ss_adj, hh_co = _build_sdpr_graphs(train_pairs, n_sym, n_herb, sym_pair_min, herb_pair_min)
+    # Build Knowledge-Enhanced Herb-Herb Graph combining co-occurrence + shared TCM efficacy property class
+    hh_mat = sp.dok_matrix((n_herb, n_herb), dtype=np.float32)
+    co_coo = hh_co.coalesce()
+    if co_coo._nnz() > 0:
+        for r, c in zip(co_coo.indices()[0].tolist(), co_coo.indices()[1].tolist()):
+            hh_mat[r, c] = 1.0
+    if herb_categories:
+        by_cat: dict[str, list[int]] = collections.defaultdict(list)
+        for hi, cat in enumerate(herb_categories):
+            if cat:
+                by_cat[cat].append(hi)
+        for members in by_cat.values():
+            # Connect herbs sharing TCM pharmacological efficacy class (bounded weight 0.5)
+            for i in range(len(members)):
+                for j in range(i + 1, len(members)):
+                    a, b = members[i], members[j]
+                    hh_mat[a, b] = max(hh_mat[a, b], 0.5)
+                    hh_mat[b, a] = max(hh_mat[b, a], 0.5)
+    for i in range(n_herb):
+        hh_mat[i, i] = 1.0
+    hh_kg_adj = _normalize_adj_tensor(hh_mat)
+
+    def _to_mats(pairs):
+        S = np.zeros((len(pairs), n_sym), dtype=np.float32)
+        Y = np.zeros((len(pairs), n_herb), dtype=np.float32)
+        for i, (ss, hs) in enumerate(pairs):
+            if ss:
+                S[i, list(set(ss))] = 1.0
+            if hs:
+                Y[i, list(set(hs))] = 1.0
+        return S, Y
+
+    S_tr, Y_tr = _to_mats(train_pairs)
+    S_ev, _ = _to_mats(eval_pairs)
+    model = _KDHRNet(n_sym, n_herb, sh_adj, ss_adj, hh_kg_adj).to(device)
+    with torch.no_grad():
+        freq = np.clip(Y_tr.mean(axis=0), 1e-4, 1.0 - 1e-4)
+        model.herb_bias.copy_(torch.tensor(np.log(freq / (1.0 - freq)), dtype=torch.float32))
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-4)
+    n_tr = len(train_pairs)
+    for _ in range(epochs):
+        model.train()
+        perm = np.random.permutation(n_tr)
+        for st in range(0, n_tr, batch_size):
+            idx = perm[st:st + batch_size]
+            sb = torch.tensor(S_tr[idx], device=device)
+            yb = torch.tensor(Y_tr[idx], device=device)
+            opt.zero_grad()
+            loss = F.binary_cross_entropy_with_logits(model(sb), yb)
+            loss.backward()
+            opt.step()
+    model.eval()
+    with torch.no_grad():
+        scores = torch.sigmoid(model(torch.tensor(S_ev, device=device))).cpu().numpy()
+    return scores
+
+
 def run_supervised_baselines(
     train_cases: list,
     eval_cases: list,
@@ -383,6 +512,15 @@ def run_supervised_baselines(
     )
     results["SMGCN"] = _eval_mat(smgcn_s)
     results["SDPR"] = _eval_mat(sdpr_s)
+
+    # 7. KDHR (Knowledge-enhanced Dual-layer Heterogeneous Graph Recommendation, Yang et al. 2022)
+    herb_cats = [kb.categories.get(h, "") if hasattr(kb, "categories") else "" for h in vocab]
+    kdhr_s = fit_predict_kdhr(
+        _enc_sym(train_cases), _enc_sym(eval_cases), n_sym, H, herb_cats,
+        epochs=55, batch_size=min(256, max(64, len(train_cases) // 4)),
+        sym_pair_min=2, herb_pair_min=3 if len(train_cases) <= 600 else 8, seed=seed,
+    )
+    results["KDHR"] = _eval_mat(kdhr_s)
 
     return results
 
@@ -622,5 +760,161 @@ def run_llm_agent_baselines(
                 return {"case_text": c.text, "strategies": strats} if strats else {"case_text": c.text}
 
             out[m] = eval_single_arm(m, _rb_pl)
+        elif m == "Reflexion":
+            # Shinn et al. (NeurIPS 2023): episodic verbal self-reflection on failure cases
+            mem_file = out_root / m / "reflections.json"
+            if mem_file.exists():
+                refl_bank = read_json(mem_file)["reflections"]
+            else:
+                sample = train_cases[: min(160, len(train_cases))]
+                s0_tr = get_train_s0(sample)
+                failures = [c for c in sample if (len(set(s0_tr[c.cid][:5]) & set(c.herbs)) / 5.0) < 0.4]
+
+                def reflect_one(c):
+                    pl = {"text": c.text[:140], "pred": s0_tr[c.cid][:8], "gold": list(c.herbs)[:10]}
+                    resp = llm.chat_json(
+                        prompts.build_json_messages(prompts.REFLEXION_PROMPT, pl),
+                        temperature=0.0, sample_key=f"reflexion:{c.cid}", task="reflexion",
+                    )
+                    if resp.ok and isinstance(resp.data, dict) and str(resp.data.get("reflection", "")).strip():
+                        return {"cid": c.cid, "text": c.text[:140], "reflection": str(resp.data["reflection"]).strip()[:140]}
+                    return None
+
+                if eff_w > 1 and len(failures) > 1:
+                    with ThreadPoolExecutor(max_workers=eff_w) as pool:
+                        items = list(pool.map(reflect_one, failures))
+                else:
+                    items = [reflect_one(c) for c in failures]
+                refl_bank = [x for x in items if x is not None]
+                save_json(mem_file, {"reflections": refl_bank})
+
+            if refl_bank:
+                r_vec = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), sublinear_tf=True, min_df=1)
+                r_mat = r_vec.fit_transform([f"{x['text']} {x['reflection']}" for x in refl_bank])
+            else:
+                r_vec, r_mat = None, None
+
+            def _refl_pl(c):
+                if r_mat is None:
+                    return {"case_text": c.text}
+                sims = (r_mat @ r_vec.transform([c.text]).T).toarray().ravel()
+                top_idx = np.argsort(-sims)[:4]
+                rules = [refl_bank[int(i)]["reflection"] for i in top_idx if sims[i] > 0.05]
+                return {"case_text": c.text, "rules": rules} if rules else {"case_text": c.text}
+
+            out[m] = eval_single_arm(m, _refl_pl)
+        elif m == "ExpeL":
+            # Zhao et al. (AAAI 2024): extracted contrastive insights + top-3 successful trajectories
+            mem_file = out_root / m / "expel.json"
+            if mem_file.exists():
+                expel_obj = read_json(mem_file)
+                insights = expel_obj["insights"]
+                succ_cases = expel_obj["successes"]
+            else:
+                sample = train_cases[: min(200, len(train_cases))]
+                s0_tr = get_train_s0(sample)
+                insights: list[str] = []
+                for st in range(0, len(sample), 25):
+                    batch = sample[st:st + 25]
+                    examples = [
+                        {
+                            "text": c.text[:120],
+                            "pred": s0_tr[c.cid][:8],
+                            "gold": list(c.herbs)[:10],
+                            "outcome": "success" if (len(set(s0_tr[c.cid][:5]) & set(c.herbs)) / 5.0) >= 0.4 else "failure",
+                        }
+                        for c in batch[:10]
+                    ]
+                    resp = llm.chat_json(
+                        prompts.build_json_messages(prompts.EXPEL_INSIGHT_PROMPT, {"insights": insights, "cases": examples}),
+                        temperature=0.0, sample_key=f"expel_ins:{st}", task="expel_insight",
+                    )
+                    if resp.ok and isinstance(resp.data.get("ops"), list):
+                        for op in resp.data["ops"][:4]:
+                            if not isinstance(op, dict):
+                                continue
+                            kind = str(op.get("op", "")).upper()
+                            txt = str(op.get("text", "")).strip()[:80]
+                            idx = int(op.get("idx", 0)) if str(op.get("idx", "")).isdigit() else -1
+                            if kind == "DELETE" and 0 <= idx < len(insights):
+                                insights.pop(idx)
+                            elif kind == "EDIT" and txt and 0 <= idx < len(insights):
+                                insights[idx] = txt
+                            elif kind == "ADD" and txt and len(insights) < 12 and txt not in insights:
+                                insights.append(txt)
+                succ_cases = [
+                    {"cid": c.cid, "text": c.text[:120], "herbs": list(c.herbs)[:10]}
+                    for c in sample
+                    if (len(set(s0_tr[c.cid][:5]) & set(c.herbs)) / 5.0) >= 0.4
+                ]
+                save_json(mem_file, {"insights": insights, "successes": succ_cases})
+
+            if succ_cases:
+                ex_vec = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), sublinear_tf=True, min_df=1)
+                ex_mat = ex_vec.fit_transform([x["text"] for x in succ_cases])
+            else:
+                ex_vec, ex_mat = None, None
+
+            def _expel_pl(c):
+                pl: dict = {"case_text": c.text}
+                if insights:
+                    pl["rules"] = insights[:10]
+                if ex_mat is not None:
+                    sims = (ex_mat @ ex_vec.transform([c.text]).T).toarray().ravel()
+                    top_idx = np.argsort(-sims)[:3]
+                    ex_cs = [{"text": succ_cases[int(i)]["text"], "herbs": succ_cases[int(i)]["herbs"]} for i in top_idx if sims[i] > 0.05]
+                    if ex_cs:
+                        pl["cases"] = ex_cs
+                return pl
+
+            out[m] = eval_single_arm(m, _expel_pl)
+        elif m == "MemRL":
+            # MemRL (2026): Two-Phase Retrieval (semantic top-15 -> Q-value utility rerank top-4)
+            # Q-values learned strictly on revealed train_cases via LOO utility TD update!
+            mem_file = out_root / m / "memrl_q.json"
+            if mem_file.exists():
+                q_vals = np.array(read_json(mem_file)["q_values"], dtype=np.float64)
+            else:
+                n_tr = len(train_cases)
+                q_vals = np.full(n_tr, 0.30, dtype=np.float64)
+                if tr_mat is not None and n_tr >= 2:
+                    sim_tr = (tr_mat @ tr_mat.T).toarray()
+                    np.fill_diagonal(sim_tr, -1.0)
+                    gold_sets = [set(c.herbs) for c in train_cases]
+                    # 3 TD passes: reward of memory j when retrieved for neighbor i is precision@5 overlap with gold_i
+                    for _ in range(3):
+                        for i in range(n_tr):
+                            top_nb = np.argsort(-sim_tr[i])[:8]
+                            for j in top_nb:
+                                if sim_tr[i, j] <= 0.08:
+                                    continue
+                                r_ij = len(set(train_cases[int(j)].herbs[:5]) & gold_sets[i]) / 5.0
+                                q_vals[int(j)] += 0.15 * (r_ij - q_vals[int(j)])
+                save_json(mem_file, {"q_values": [round(float(x), 4) for x in q_vals]})
+
+            def _memrl_pl(c):
+                if tr_mat is None or len(q_vals) != len(train_cases):
+                    return {"case_text": c.text}
+                sims = (tr_mat @ vec.transform([c.text]).T).toarray().ravel()
+                # Phase 1: semantic candidate pool (top-15)
+                cand_idx = [int(i) for i in np.argsort(-sims)[:15] if sims[i] > 0.05]
+                if not cand_idx:
+                    return {"case_text": c.text}
+                # Phase 2: utility-weighted reranking (0.5 * sim + 0.5 * Q)
+                s_arr = np.array([sims[i] for i in cand_idx], dtype=np.float64)
+                q_arr = np.array([q_vals[i] for i in cand_idx], dtype=np.float64)
+                s_norm = (s_arr - s_arr.min()) / max(1e-6, s_arr.max() - s_arr.min())
+                q_norm = (q_arr - q_arr.min()) / max(1e-6, q_arr.max() - q_arr.min())
+                comb = 0.5 * s_norm + 0.5 * q_norm
+                best = [cand_idx[int(k)] for k in np.argsort(-comb)[:5]]
+                return {
+                    "case_text": c.text,
+                    "cases": [
+                        {"text": train_cases[i].text[:120], "herbs": list(train_cases[i].herbs)[:10], "utility_q": round(float(q_vals[i]), 3)}
+                        for i in best
+                    ],
+                }
+
+            out[m] = eval_single_arm(m, _memrl_pl)
 
     return out

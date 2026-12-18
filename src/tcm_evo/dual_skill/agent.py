@@ -95,12 +95,20 @@ def install_mock_handlers(llm) -> None:
             "strategy": "先定寒热虚实主证，再按君臣佐使排布前五骨干药。",
         }
 
+    def _h_reflexion(data, key):
+        return {"reflection": "遇到古方咳喘应先辨虚实寒热，优先保留经典核心君臣药。"}
+
+    def _h_expel_insight(data, key):
+        return {"ops": [{"op": "ADD", "idx": 0, "text": "优先对齐主症寒热虚实与古今文风，精选前五核心药。"}]}
+
     llm._h_deliberate = _h_deliberate
     llm._h_reflect_evolve = _h_reflect_evolve
     llm._h_baseline_prescribe = _h_baseline_prescribe
     llm._h_dc_update = _h_dc_update
     llm._h_ace_curate = _h_ace_curate
     llm._h_rb_extract = _h_rb_extract
+    llm._h_reflexion = _h_reflexion
+    llm._h_expel_insight = _h_expel_insight
 
 
 def parse_deliberative_output(response, kb, max_herbs: int = 16) -> DeliberativeOutput:

@@ -27,7 +27,7 @@ from tcm_evo.cli import make_llm
 from tcm_evo.config import load_config
 from tcm_evo.data.lexicon import HerbLexicon, IncompatibilityChecker
 from tcm_evo.dual_skill.agent import install_mock_handlers, parse_deliberative_output
-from tcm_evo.dual_skill.baselines import fit_predict_smgcn_sdpr
+from tcm_evo.dual_skill.baselines import fit_predict_kdhr, fit_predict_smgcn_sdpr
 from tcm_evo.dual_skill.concepts import PATHOGENESIS_VOCAB, clean_formula_name
 from tcm_evo.dual_skill.memory import DualSkillMemory
 from tcm_evo.dual_skill import prompts
@@ -181,6 +181,14 @@ def main(argv: list[str] | None = None) -> None:
     results["SMGCN"] = _eval_sdpr_ranked([np.argsort(-smgcn_s[i])[:20].tolist() for i in range(len(te_pairs))], te_pairs, unseen_mask)
     results["SDPR"] = _eval_sdpr_ranked([np.argsort(-sdpr_s[i])[:20].tolist() for i in range(len(te_pairs))], te_pairs, unseen_mask)
 
+    t_k = time.monotonic()
+    kdhr_s = fit_predict_kdhr(
+        tr_pairs, te_pairs, n_sym, n_herb,
+        epochs=args.epochs_s1, batch_size=512, sym_pair_min=5, herb_pair_min=40, seed=42,
+    )
+    print(f"[sdpr_bench] Trained KDHR in {time.monotonic()-t_k:.1f}s", flush=True)
+    results["KDHR"] = _eval_sdpr_ranked([np.argsort(-kdhr_s[i])[:20].tolist() for i in range(len(te_pairs))], te_pairs, unseen_mask)
+
     # 4. LLM Deliberation over unique symptom sets (S0_clean + DP-ASE)
     cfg = load_dual_config(args.config, list(args.set) + [f"llm.provider={args.llm}"])
     lex = HerbLexicon(herb_names, aliases={}, merge_processed=False)
@@ -287,21 +295,29 @@ def main(argv: list[str] | None = None) -> None:
     for (a, b), cnt in pair_cnt.items():
         if cnt < 10:
             continue
-        lift = (cnt / n_tr) / max(1e-7, (herb_cnt[a] / n_tr) * (herb_cnt[b] / n_tr))
-        if lift >= 1.25:
-            sc = min(2.0, math.log1p(lift))
-            pair_aff[a].append((b, (cnt / herb_cnt[a]) * sc))
-            pair_aff[b].append((a, (cnt / herb_cnt[b]) * sc))
+        pa, pb = herb_cnt[a] / n_tr, herb_cnt[b] / n_tr
+        lift = (cnt / n_tr) / max(1e-7, pa * pb)
+        if lift >= 1.4:
+            ls = min(2.0, math.log(lift))
+            if pa < 0.35 and (cnt / herb_cnt[a] - pb) >= 0.08:
+                pair_aff[a].append((b, (cnt / herb_cnt[a] - pb) * ls))
+            if pb < 0.35 and (cnt / herb_cnt[b] - pa) >= 0.08:
+                pair_aff[b].append((a, (cnt / herb_cnt[b] - pa) * ls))
 
     def pair_vec(anchors: list[int]) -> np.ndarray:
         v = np.zeros(n_herb, dtype=np.float64)
         if not anchors:
             return v
-        top_a = anchors[:6]
-        for a in top_a:
-            for nb, sc in pair_aff.get(a, ()):
+        active = 0
+        for a in anchors[:6]:
+            nbs = pair_aff.get(a)
+            if not nbs:
+                continue
+            active += 1
+            for nb, sc in nbs:
                 v[nb] += sc
-        v /= len(top_a)
+        if active > 0:
+            v /= math.sqrt(active)
         return v
 
     # Pre-extract pure clinical concepts + aggregate empirical herb distribution per unique train symset (for CLS Episodic Memory)

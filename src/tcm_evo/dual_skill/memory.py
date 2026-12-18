@@ -100,14 +100,15 @@ class DualSkillMemory:
         )
         # Role calibration: 君, 臣, 佐, 使
         self.w_role: np.ndarray = np.array([0.25, 0.15, 0.05, 0.0], dtype=np.float64)
-        # Per-herb self-calibration residual: (H, 3) -> [top5, rank6+, alt]
-        self.w_self_herb: np.ndarray = np.zeros((self.H, 3), dtype=np.float64)
+        # Per-herb register-conditioned self-calibration residual: (2, H, 3) -> [ancient/modern] x [top5, rank6+, alt]
+        self.w_self_herb: np.ndarray = np.zeros((2, self.H, 3), dtype=np.float64)
         # Sparse compositional concept skills: concept -> np.ndarray(H)
         self.w_concept: dict[str, np.ndarray] = {}
         self.concept_counts: dict[str, int] = {}
-        # Register-conditioned habit substitution skills: "reg::from_herb" -> np.ndarray(H)
+        # Register-conditioned error-gated habit substitution skills: "reg::from_herb" -> np.ndarray(H)
         self.w_sub: dict[str, np.ndarray] = {}
         self.sub_counts: dict[str, int] = {}
+        self.sub_hits: dict[str, int] = {}
         # Classical herb-pair synergy
         self.w_pair: float = 0.0
         self.gold_counts: dict[str, int] = {}
@@ -134,6 +135,7 @@ class DualSkillMemory:
         return 1 if register == "现代药典" else 0
 
     def _rebuild_pair_affinity(self) -> None:
+        """Excess-PMI distinctive-anchor herb-pair affinity (excludes ubiquitous >35% hubs)."""
         aff: dict[str, dict[str, float]] = collections.defaultdict(dict)
         n = max(1, self.n_cases)
         min_co = 3 if n < 150 else 4
@@ -146,11 +148,18 @@ class DualSkillMemory:
                 cb = self.gold_counts.get(b, 0)
                 if ca < min_co or cb < min_co:
                     continue
-                lift = (cnt / n) / max(1e-6, (ca / n) * (cb / n))
-                if lift >= 1.25:
-                    scale = min(2.0, math.log1p(lift))
-                    aff[a][b] = (cnt / ca) * scale
-                    aff[b][a] = (cnt / cb) * scale
+                pa, pb = ca / n, cb / n
+                lift = (cnt / n) / max(1e-6, pa * pb)
+                if lift >= 1.4:
+                    lscale = min(2.0, math.log(lift))
+                    if pa < 0.35:
+                        ex = max(0.0, (cnt / ca) - pb)
+                        if ex >= 0.08:
+                            aff[a][b] = ex * lscale
+                    if pb < 0.35:
+                        ex = max(0.0, (cnt / cb) - pa)
+                        if ex >= 0.08:
+                            aff[b][a] = ex * lscale
         self._pair_aff_cache = dict(aff)
         self._pair_aff_dirty = False
 
@@ -161,13 +170,26 @@ class DualSkillMemory:
         if not anchors or not self._pair_aff_cache:
             return syn
         top_a = anchors[:6]
+        active = 0
         for a in top_a:
-            for nb, sc in self._pair_aff_cache.get(a, {}).items():
+            nb_map = self._pair_aff_cache.get(a)
+            if not nb_map:
+                continue
+            active += 1
+            for nb, sc in nb_map.items():
                 ni = self.h2i.get(nb)
                 if ni is not None:
                     syn[ni] += sc
-        syn /= max(1, len(top_a))
+        if active > 0:
+            syn /= math.sqrt(active)
         return syn
+
+    def _sub_is_chronic(self, skey: str) -> bool:
+        """Error-gate habit substitutions to truly low-precision (<30%) chronic habits."""
+        cnt = self.sub_counts.get(skey, 0)
+        if cnt < max(5, self.min_concept_cases):
+            return False
+        return (self.sub_hits.get(skey, 0) / cnt) < 0.30
 
     def _rebuild_episodic_index(self) -> None:
         """Build pure clinical-concept + System-2 candidate episodic precedent index (zero raw char n-grams)."""
@@ -299,16 +321,17 @@ class DualSkillMemory:
         active_pb.sort(key=lambda b: (-_beta_lcb(b.alpha, b.beta), b.bid))
         pb_out = active_pb[:max_playbook]
 
-        # Retrieve only Bayesian-verified active syndrome skills matching observable triggers
+        # Retrieve only Bayesian-verified active syndrome skills matching observable triggers / pathogenesis
         cues = set(kb.match_kg_ontology(case_text) if hasattr(kb, "match_kg_ontology") else kb.match_symptoms(case_text))
         scored_syn: list[tuple[float, SyndromeSkill]] = []
         for card in self.syndrome_skills.values():
             if card.status != "active" or not card.triggers:
                 continue
-            hits = sum(1 for t in card.triggers if t in case_text or t in cues)
-            if hits < min(2, len(card.triggers)):
+            trig_hits = sum(1 for t in card.triggers if t in case_text or t in cues)
+            path_hits = sum(1 for p in card.pathogenesis if p and p in case_text)
+            if trig_hits < 1 or (trig_hits + path_hits) < min(2, len(card.triggers)):
                 continue
-            ratio = hits / max(1, len(card.triggers))
+            ratio = (trig_hits + 0.5 * path_hits) / max(1, len(card.triggers))
             lcb = _beta_lcb(card.alpha, card.beta, z=1.0)
             scored_syn.append((ratio + 0.5 * lcb, card))
         scored_syn.sort(key=lambda x: (-x[0], x[1].sid))
@@ -336,11 +359,11 @@ class DualSkillMemory:
         for c in act_c:
             logits += scale * self.w_concept[c]
 
-        # 2. Metacognitive Self-Calibration + Habit-Substitution skills
+        # 2. Register-Conditioned Metacognitive Self-Calibration + Error-Gated Habit Substitutions
         act_subs: list[str] = []
         if self.include_self_cal and prop_slots:
             for hi, tier5, sb3, ri, hname in prop_slots:
-                logits[hi] += self.w_tier[reg_i, tier5] + self.w_self_herb[hi, sb3]
+                logits[hi] += self.w_tier[reg_i, tier5] + self.w_self_herb[reg_i, hi, sb3]
                 if ri >= 0:
                     logits[hi] += self.w_role[ri]
                 if self.tail_preserve > 0.0 and sb3 == 0:
@@ -350,9 +373,12 @@ class DualSkillMemory:
                         logits[hi] += self.tail_preserve
                 if self.include_substitutions and sb3 == 0:
                     skey = f"{reg_label}::{hname}"
-                    if skey in self.w_sub and (not use_sparse_only or self.sub_counts.get(skey, 0) >= self.min_concept_cases):
-                        logits += 0.35 * self.w_sub[skey]
+                    if skey in self.w_sub and self._sub_is_chronic(skey):
                         act_subs.append(skey)
+            if act_subs:
+                sub_sc = 0.25 / math.sqrt(len(act_subs))
+                for skey in act_subs:
+                    logits += sub_sc * self.w_sub[skey]
 
         # 3. Classical herb-pair synergy
         if self.include_pairs and abs(self.w_pair) > 1e-6 and prop_slots:
@@ -409,11 +435,14 @@ class DualSkillMemory:
         )
         probs = _sigmoid(logits)
         ep_precs: list[tuple[str, float]] = []
-        eff_ep_w = (
-            self.episodic_weight * min(1.0, max(0.0, len(self.episodes) - 10) / 100.0)
-            if self.episodic_weight > 0.0
-            else 0.0
-        )
+        if self.episodic_weight > 0.0:
+            n_ep = len(self.episodes)
+            # Smooth cold-start ramp + density-aware CLS scaling as episode library grows (0.35@500 -> 0.45@2000+)
+            ramp = min(1.0, max(0.0, n_ep - 10) / 100.0)
+            density_bonus = 0.05 * math.log2(max(1.0, n_ep / 500.0)) if n_ep > 500 else 0.0
+            eff_ep_w = min(0.45, self.episodic_weight + density_bonus) * ramp
+        else:
+            eff_ep_w = 0.0
         if eff_ep_w > 0.0 and len(self.episodes) >= 15:
             ep_p, ep_precs = self._episodic_probs(concepts, delib, exclude_cid=exclude_cid)
             final_scores = (1.0 - eff_ep_w) * probs + eff_ep_w * ep_p
@@ -435,16 +464,17 @@ class DualSkillMemory:
 
         # Build transparent per-herb explanation for Top-5
         prop_by_h = {hname: (tier5, sb3, ri) for _, tier5, sb3, ri, hname in prop_slots}
+        sub_sc = (0.25 / math.sqrt(len(act_subs))) if act_subs else 0.0
         explanations: list[dict] = []
         for h in chosen[:5]:
             hi = self.h2i[h]
             reasons: list[dict] = []
             if h in prop_by_h and self.include_self_cal:
                 t5, sb3, ri = prop_by_h[h]
-                sc_val = float(self.w_tier[reg_i, t5] + self.w_self_herb[hi, sb3] + (self.w_role[ri] if ri >= 0 else 0.0))
+                sc_val = float(self.w_tier[reg_i, t5] + self.w_self_herb[reg_i, hi, sb3] + (self.w_role[ri] if ri >= 0 else 0.0))
                 reasons.append({"skill": f"SelfCal(tier={t5})", "weight": round(sc_val, 3)})
             for skey in act_subs:
-                v = float(0.35 * self.w_sub[skey][hi])
+                v = float(sub_sc * self.w_sub[skey][hi])
                 if abs(v) >= 0.05:
                     reasons.append({"skill": f"Sub({skey})", "weight": round(v, 3)})
             c_contribs = []
@@ -509,22 +539,27 @@ class DualSkillMemory:
                 self.w_concept[c] = vec
             vec += step_lr * (scale * err - self.l2 * vec)
 
-        # 3. Metacognitive Self-Calibration + Habit-Substitution skills
+        # 3. Register-Conditioned Self-Calibration + Error-Gated Normalized Habit-Substitution skills
         reg_label = "现代药典" if reg_i == 1 else "历代古方"
         if self.include_self_cal and prop_slots:
+            chronic_subs: list[str] = []
             for hi, tier5, sb3, ri, hname in prop_slots:
                 self.w_tier[reg_i, tier5] += 0.04 * step_lr * (err[hi] - 0.02 * self.w_tier[reg_i, tier5])
                 if ri >= 0:
                     self.w_role[ri] += 0.03 * step_lr * (err[hi] - 0.02 * self.w_role[ri])
-                self.w_self_herb[hi, sb3] += step_lr * (err[hi] - 0.05 * self.w_self_herb[hi, sb3])
+                self.w_self_herb[reg_i, hi, sb3] += step_lr * (err[hi] - 0.05 * self.w_self_herb[reg_i, hi, sb3])
                 if self.include_substitutions and sb3 == 0:
                     skey = f"{reg_label}::{hname}"
-                    if self.sub_counts.get(skey, 0) >= self.min_concept_cases:
-                        svec = self.w_sub.get(skey)
-                        if svec is None:
-                            svec = np.zeros(self.H, dtype=np.float64)
-                            self.w_sub[skey] = svec
-                        svec += 0.35 * step_lr * (err - 0.06 * svec)
+                    if self._sub_is_chronic(skey):
+                        chronic_subs.append(skey)
+            if chronic_subs:
+                sub_sc = 0.25 / math.sqrt(len(chronic_subs))
+                for skey in chronic_subs:
+                    svec = self.w_sub.get(skey)
+                    if svec is None:
+                        svec = np.zeros(self.H, dtype=np.float64)
+                        self.w_sub[skey] = svec
+                    svec += sub_sc * step_lr * (err - 0.06 * svec)
 
         # 4. Classical herb-pair synergy gate
         if self.include_pairs and prop_slots and self.n_cases >= 12:
@@ -577,11 +612,13 @@ class DualSkillMemory:
             self.pair_counts[pkey] = self.pair_counts.get(pkey, 0) + 1
         self._pair_aff_dirty = True
 
-        # Track System-2 mistakes for habit substitution & Reflector error audit
+        # Track System-2 empirical precision & mistakes for error-gated substitution + Reflector audit
         raw_top5 = delib.herbs[:5] if delib.ok else []
         for h in raw_top5:
             skey = f"{reg_name}::{h}"
             self.sub_counts[skey] = self.sub_counts.get(skey, 0) + 1
+            if h in gold_set:
+                self.sub_hits[skey] = self.sub_hits.get(skey, 0) + 1
         fps = [h for h in raw_top5 if h not in gold_set]
         fns = [h for h in gold_set if h not in set(raw_top5)]
         for fp in fps:
@@ -616,8 +653,9 @@ class DualSkillMemory:
         for scard in self.syndrome_skills.values():
             if scard.status != "provisional" or case.cid in scard.evidence_cids:
                 continue
-            hits = sum(1 for t in scard.triggers if t in case.text or t in cues)
-            if hits >= min(2, len(scard.triggers)):
+            trig_hits = sum(1 for t in scard.triggers if t in case.text or t in cues)
+            path_hits = sum(1 for p in scard.pathogenesis if p and p in case.text)
+            if trig_hits >= 1 and (trig_hits + path_hits) >= min(2, len(scard.triggers)):
                 card_p5 = len(set(scard.core_herbs[:5]) & gold_set) / 5.0
                 scard.uses += 1
                 scard.alpha += card_p5
@@ -674,7 +712,7 @@ class DualSkillMemory:
             dtype=np.float64,
         )
         self.w_role = np.array([0.25, 0.15, 0.05, 0.0], dtype=np.float64)
-        self.w_self_herb = np.zeros((self.H, 3), dtype=np.float64)
+        self.w_self_herb = np.zeros((2, self.H, 3), dtype=np.float64)
         self.w_concept = {}
         self.w_sub = {}
         self.w_pair = 0.0
@@ -682,9 +720,10 @@ class DualSkillMemory:
 
         # Re-extract concepts if new discovered_cues were added during reflection
         rng = np.random.default_rng(self.seed + len(self.episodes))
-        # Adaptive learning rate scaling smoothly with dataset size (50..25,000+)
+        # Adaptive Bayesian scaling smoothly with dataset size (50..25,000+):
+        # shrinkage decays as 1/sqrt(N) as empirical evidence accumulates!
         base_lr = self.lr / math.sqrt(max(1.0, len(self.episodes) / 500.0))
-        eff_l2 = self.l2 * math.sqrt(max(1.0, 500.0 / max(50, len(self.episodes))))
+        eff_l2 = self.l2 * math.sqrt(500.0 / max(50.0, float(len(self.episodes))))
         saved_l2 = self.l2
         self.l2 = eff_l2
         try:
@@ -995,9 +1034,9 @@ class DualSkillMemory:
 
         self_herb_sparse = {}
         for i in range(self.H):
-            row = self.w_self_herb[i]
-            if np.any(np.abs(row) >= 1e-4):
-                self_herb_sparse[self.vocab[i]] = [round(float(x), 5) for x in row]
+            mat = self.w_self_herb[:, i, :]
+            if np.any(np.abs(mat) >= 1e-4):
+                self_herb_sparse[self.vocab[i]] = [[round(float(x), 5) for x in mat[0]], [round(float(x), 5) for x in mat[1]]]
 
         return {
             "vocab": self.vocab,
@@ -1035,6 +1074,7 @@ class DualSkillMemory:
             "concept_counts": dict(self.concept_counts),
             "w_sub": _sparse_map(self.w_sub),
             "sub_counts": dict(self.sub_counts),
+            "sub_hits": dict(self.sub_hits),
             "w_pair": round(float(self.w_pair), 5),
             "gold_counts": dict(self.gold_counts),
             "pair_counts": dict(sorted(self.pair_counts.items(), key=lambda x: (-x[1], x[0]))[:4000]),
@@ -1064,7 +1104,13 @@ class DualSkillMemory:
         for h, row in data.get("w_self_herb", {}).items():
             hi = mem.h2i.get(h)
             if hi is not None:
-                mem.w_self_herb[hi] = np.array(row, dtype=np.float64)
+                arr = np.array(row, dtype=np.float64)
+                if arr.ndim == 2 and arr.shape == (2, 3):
+                    mem.w_self_herb[:, hi, :] = arr
+                elif arr.ndim == 1 and arr.shape == (3,):
+                    # Backward compatibility with v1–v3 register-shared checkpoints
+                    mem.w_self_herb[0, hi, :] = arr
+                    mem.w_self_herb[1, hi, :] = arr
         for c, mp in data.get("w_concept", {}).items():
             vec = np.zeros(mem.H, dtype=np.float64)
             for h, w in mp.items():
@@ -1081,6 +1127,7 @@ class DualSkillMemory:
                     vec[hi] = float(w)
             mem.w_sub[skey] = vec
         mem.sub_counts = {k: int(v) for k, v in data.get("sub_counts", {}).items()}
+        mem.sub_hits = {k: int(v) for k, v in data.get("sub_hits", {}).items()}
         mem.w_pair = float(data.get("w_pair", 0.0))
         mem.gold_counts = {k: int(v) for k, v in data.get("gold_counts", {}).items()}
         mem.pair_counts = {k: int(v) for k, v in data.get("pair_counts", {}).items()}
@@ -1093,6 +1140,16 @@ class DualSkillMemory:
             ep_copy["delib_obj"] = DeliberativeOutput.from_dict(ep_copy["delib"])
             mem.episodes.append(ep_copy)
             mem._revealed_cids.add(ep_copy["cid"])
+        # Reconstruct sub_hits from episodes if loading a legacy checkpoint without sub_hits
+        if not mem.sub_hits and mem.episodes:
+            for ep in mem.episodes:
+                d = ep["delib_obj"]
+                reg = d.register if (d and d.ok and d.register in {"历代古方", "现代药典"}) else ep["style"]
+                gs = set(ep["gold"])
+                for h in (d.herbs[:5] if (d and d.ok) else []):
+                    if h in gs:
+                        sk = f"{reg}::{h}"
+                        mem.sub_hits[sk] = mem.sub_hits.get(sk, 0) + 1
         mem._pair_aff_dirty = True
         mem._ep_index_dirty = True
         return mem

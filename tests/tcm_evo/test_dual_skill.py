@@ -171,11 +171,11 @@ def test_safety_blocking_and_baselines_offline(tmp_path):
     assert not kb.safety.violations(herbs)
     assert "乌头" in trace.safety_blocked
 
-    # Offline baselines smoke test (supervised incl. SMGCN/SDPR + LLM memory baselines)
+    # Offline baselines smoke test (supervised incl. SMGCN/SDPR/KDHR + 9 LLM memory baselines)
     sup = run_supervised_baselines(train_cases, val_cases, kb, ["咳嗽", "恶寒", "肺热", "痰多", "咳血", "气喘"])
-    assert {"Global_Freq", "CharTFIDF_kNN25", "TFIDF_Ridge", "TFIDF_LR", "Text_NeuralMLP", "SMGCN", "SDPR"} <= set(sup)
+    assert {"Global_Freq", "CharTFIDF_kNN25", "TFIDF_Ridge", "TFIDF_LR", "Text_NeuralMLP", "SMGCN", "SDPR", "KDHR"} <= set(sup)
     llm_b = run_llm_agent_baselines(
         train_cases[:10], val_cases, kb, MockLLM(), tmp_path / "llm_b",
-        methods=["S0_clean", "Case_RAG", "KG_RAG", "Dynamic_Cheatsheet", "ACE_Playbook", "ReasoningBank"],
+        methods=["S0_clean", "Case_RAG", "KG_RAG", "Reflexion", "ExpeL", "Dynamic_Cheatsheet", "ACE_Playbook", "ReasoningBank", "MemRL"],
     )
-    assert len(llm_b) == 6
+    assert len(llm_b) == 9

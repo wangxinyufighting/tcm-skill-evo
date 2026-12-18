@@ -72,6 +72,14 @@ REASONINGBANK_EXTRACT_PROMPT = """你是 ReasoningBank 记忆提炼模块。
 若该案例无明显可迁移教训，返回空字符串。
 输出 JSON：{"title": "策略标题(≤18字)", "description": "适用临床场景(≤40字)", "strategy": "具体可执行的辨证与遣药策略(≤120字)"}"""
 
+REFLEXION_PROMPT = """你是 Reflexion 自我反思模块。
+给定一例预测失误的临床处方（病例原文、你的预测 `pred` 与真实原方 `gold`），请用 1~2 句话总结本次辨证或遣药偏差的根本原因及下次遇到类似症状时的具体纠正方案（≤100字，严禁照抄整例药单）。
+输出 JSON：{"reflection": "简明可迁移的纠错反思"}"""
+
+EXPEL_INSIGHT_PROMPT = """你是 ExpeL 洞察提炼模块。
+给定当前通用经验洞察列表 `insights`（每条不超过 70 字），以及最近一批包含成功案例与失败案例的对比记录（`cases`），请通过增量操作（`ADD` / `EDIT` / `UPVOTE` / `DOWNVOTE`）维护最多 12 条高信噪比中医辨证选药洞察。
+输出 JSON：{"ops": [{"op": "ADD|EDIT|DELETE", "idx": 0, "text": "不超过70字的可迁移临床洞察"}]}"""
+
 
 def build_deliberate_messages(payload: dict, vocab_text: str | None = None) -> list[dict]:
     system = DELIBERATE_CLEAN if not vocab_text else f"{DELIBERATE_CLEAN}\n\n【规范药名词表】\n{vocab_text}"
