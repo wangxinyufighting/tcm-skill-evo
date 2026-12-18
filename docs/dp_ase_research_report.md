@@ -1,7 +1,7 @@
 # Dual-Process Autonomous Skill Evolution (DP-ASE): Overcoming the Verbalized Skill Bottleneck in Self-Evolving TCM Clinical Agents
 
 > **Research Branch**: `research/autonomous-skill-sota`  
-> **Frozen Backbones Evaluated**: `workbuddy-ai/deepseek-v4.1-flash` (primary) & `workbuddy-ai/hy4flash-free` / Tencent Hunyuan-4-Flash (zero-shot cross-backbone skill transfer); **zero weight fine-tuning**.  
+> **Frozen Backbones Evaluated**: `deepseek-v4.1-flash` (primary, via WorkBuddy AI & OpenCode Go) & `workbuddy-ai/hy4flash-free` / Tencent Hunyuan-4-Flash (zero-shot cross-backbone skill transfer); **zero weight fine-tuning**.  
 > **Core Paradigm**: Strictly causal, zero-leakage autonomous skill learning from clinical cases (*predict & persist before gold reveal $\rightarrow$ evaluate $\rightarrow$ reflect, consolidate, and evolve interpretable clinical skills*).
 
 ---
@@ -33,6 +33,7 @@ We introduce **DP-ASE v4 (Dual-Process Autonomous Skill Evolution with Complemen
 | **KECHUAN Blind Test (`N=3556`, Full)** | `test[200:847]` (647 / 467 grp) | 31.25% | 31.41% | 25.97% | 37.28% (`LR`) | 30.36% (`MemRL`) | **39.07%** (`F1@5 29.42%`) | **`+7.82pp`** / **`+1.79pp`** / **`+8.71pp`** (**`p ≤ 0.0096` ALL**) |
 | **PTM-FULL 10 Specialties (`N=500`)** | `test[0:300]` (300 / 231 grp) | 26.47% | 25.47% | — | 32.33% (`Ridge`) | 27.07% (`Case_RAG`) | **34.27%** (`Tail 9.67%`) | **`+7.80pp`** / **`+1.93pp`** / **`+7.20pp`** (`p ≤ 0.0473`) |
 | **PTM-FULL 10 Specialties (`N=2000`)** | `test[0:1000]` (1,000 / 794 grp) | 27.04% | 26.94% | 23.76% | 33.58% (`Ridge`) | 31.06% (`MemRL`) | **36.22%** (`Tail 11.16%`) | **`+9.18pp`** / **`+2.64pp`** / **`+5.16pp`** (**`p = 0.0001` ALL**) |
+| **PTM-FULL 10 Specialties (`N=3000`, Full Test)** | `test[0:5001]` (**5,001** / **4,024 grp**) | 27.92% | 27.96% | 27.45% | 34.11% (`Ridge`) | 30.72% (`MemRL`) | **36.16%** (`F1@1 30.15%`) | **`+8.24pp`** / **`+2.05pp`** / **`+5.44pp`** (**`p = 0.0001` ALL 12**) |
 | **Zero-Shot Transfer (`DeepSeek → Hunyuan-4`)** | `test[200:300]` (100 / 91 grp) | 32.80% | 33.20% | 28.60% | 39.40% (`LR`, N=3556) | 27.00% (`Hunyuan S0`) | **40.40%** (`F1@5 31.21%`) | **`+7.60pp`** / **`+1.00pp`** / **`+13.40pp`** (`p=0.0001` vs S0) |
 | **Official `SDPR/data/Herb` (`single_case`)** | 21,755 $\rightarrow$ 3,443 | 29.10% | 29.15% | 28.31% | 29.42% (`Ridge`) | 14.71% (`S0_clean`) | **29.63%** | **`+0.53pp`** / **`+0.21pp`** / **`+14.92pp`** (`#1` overall) |
 | **Official `SDPR/data/Herb` (`unseen`, n=451)** | Unseen sym sets | 32.64% | 33.70% | 32.46% | 33.35% (`Ridge`) | 18.67% (`S0_clean`) | **34.81%** | **`+2.17pp`** / **`+1.11pp`** / **`+16.14pp`** (`#1` overall) |
@@ -235,6 +236,29 @@ Grounded in Dual-Process Theory and **Complementary Learning Systems (McClelland
 
 **Full-Specialty `0 → 3,000` Monotonic Continual Learning Curve on `PTM-FULL test[0:1000]`**:
 `N=0 (27.96%) → 50 (30.88%) → 100 (31.68%) → 150 (32.76%) → 250 (33.58%) → 500 (33.70%) → 1000 (35.32%) → 2000 (36.22%) → 3000 (36.24%, F1@1 30.19%, Safety 100.0%)`. All 9 component ablations at `N=3000` are strictly positive (`w/o System-1: -8.28pp p=0.0001`, `w/o System-2: -5.66pp p=0.0001`, `w/o Self-Calibration: -1.28pp p=0.0010`, `w/o Concept Skills: -1.00pp p=0.0023`).
+
+#### Table 2C: Entire Full-Specialty Test Set (`PTM-FULL`, `N=3000 → ALL 5,001 test cases`, 4,024 Text Groups)
+*Sources*: [bench_planB_full_3000_test5001](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/bench_planB_full_3000_test5001/benchmark_report.md) & [ablate_planB_full_3000_test5001](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/ablate_planB_full_3000_test5001/ablation_report.md)
+
+| Method (`PTM-FULL`, `N=3000`, `n=5,001`) | P@5 | R@5 | F1@5 | F1@1 | NDCG@5 | Tail P@5 | Safety | `ΔP@5` (`DP-ASE − Base`, 95% CI, `p`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `Global_Freq` | 23.78% | 14.20% | 16.77% | 19.06% | 18.11% | 0.00% | 100.00% | `+12.39pp [+11.63, +13.10]` (`p=0.0001`) |
+| `KDHR` (Yang et al.'22) | 27.45% | 16.76% | 19.54% | 22.49% | 20.51% | 3.44% | 100.00% | **`+8.71pp [+8.03, +9.38]` (`p=0.0001`)** |
+| `SDPR` (IEEE JBHI'25) | 27.92% | 17.86% | 20.31% | 23.23% | 21.70% | 5.26% | 97.88% | **`+8.24pp [+7.62, +8.90]` (`p=0.0001`)** |
+| `SMGCN` (WWW'20) | 27.96% | 18.02% | 20.40% | 23.32% | 21.85% | 6.23% | 96.06% | **`+8.20pp [+7.53, +8.86]` (`p=0.0001`)** |
+| `CharTFIDF_kNN25` | 31.76% | 20.78% | 23.31% | 26.32% | 25.28% | 8.02% | 96.88% | **`+4.40pp [+3.83, +4.99]` (`p=0.0001`)** |
+| `Text_NeuralMLP` | 32.18% | 21.08% | 23.58% | 26.84% | 25.67% | 8.89% | 96.16% | **`+3.98pp [+3.38, +4.60]` (`p=0.0001`)** |
+| `TFIDF_LR` | 33.83% | 21.83% | 24.71% | 28.05% | 26.81% | 5.97% | 96.96% | **`+2.33pp [+1.78, +2.88]` (`p=0.0001`)** |
+| `TFIDF_Ridge` | 34.11% | 22.14% | 24.97% | 28.30% | 26.91% | 6.92% | 97.14% | **`+2.05pp [+1.49, +2.61]` (`p=0.0001`)** |
+| `S0_clean` | 27.37% | 18.78% | 20.46% | 24.80% | 23.94% | 13.47% | 99.52% | **`+8.79pp [+8.08, +9.57]` (`p=0.0001`)** |
+| `DP-ASE_Sys2_Only` | 28.60% | 19.41% | 21.23% | 26.57% | 25.28% | 14.26% | 98.46% | `+7.56pp [+6.92, +8.23]` (`p=0.0001`) |
+| `Case_RAG` | 30.37% | 20.79% | 22.68% | 27.43% | 26.72% | 15.28% | 99.38% | **`+5.79pp [+5.11, +6.47]` (`p=0.0001`)** |
+| `MemRL` (2026 SOTA) | 30.72% | 21.06% | 22.98% | 27.67% | 27.05% | 15.25% | 99.20% | **`+5.44pp [+4.79, +6.10]` (`p=0.0001`)** |
+| **`DP-ASE v4 Full` (Ours)** | **36.16%** | **23.84%** | **26.65%** | **30.15%** | **29.17%** | **9.97%** | **100.00%** | **Clean Sweep ALL 12 (`p = 0.0001`!)** |
+
+**All-5,001 Full-Specialty `0 → 3,000` Evolution & Component Ablation**:
+- **Evolution (`test[0:5001]`)**: `N=0 (28.60%) → 50 (30.58%) → 100 (31.56%) → 150 (32.35%) → 250 (33.46%) → 500 (33.19%, F1@1 27.89%) → 1000 (34.91%) → 2000 (35.86%) → 3000 (36.16%, F1@1 30.15%, Tail 9.97%, Safety 100.0%)`. Notably, **`DP-ASE v4` at `N=1,000` (`34.91%`) already outperforms EVERY supervised baseline trained on `3×` as many cases (`N=3,000`, strongest `TFIDF_Ridge = 34.11%`)**.
+- **Statistically Significant Component Ablations (`n=5,001`)**: `w/o System-1 (-7.56pp, p=0.0001)`, `w/o System-2 (-5.13pp, p=0.0001)`, `w/o Self-Calibration (-1.13pp, p=0.0001)`, `w/o CLS Episodic Analogy (-0.61pp, p=0.0008)`, `w/o Concept Skills (-0.44pp, p=0.0038)`, and `w/o Conjunctions (-0.32pp, p=0.0065)`.
 
 ---
 

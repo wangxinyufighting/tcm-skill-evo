@@ -4,12 +4,16 @@ import hashlib
 import json
 import os
 import tempfile
+import urllib.parse
+import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
 import yaml
 
 from ..config import Cfg
+from ..llm.client import LLMClient
+from ..llm.mock import MockLLM
 
 
 def load_dual_config(path: str | Path, overrides: list[str] = ()) -> Cfg:
@@ -107,3 +111,48 @@ def dir_lock(directory: str | Path):
             finally:
                 handle.seek(0)
                 msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+class DualSkillLLMClient(LLMClient):
+    """LLMClient subclass supporting documented custom headers (e.g. OpenCode Go session routing)."""
+
+    def __init__(
+        self,
+        cfg,
+        cache_path: str | Path,
+        *,
+        extra_headers: dict[str, str] | None = None,
+        transport=None,
+    ):
+        self._extra_headers = dict(extra_headers or {})
+        super().__init__(cfg, cache_path, transport=transport)
+
+    def _http(self, payload: dict) -> dict:
+        key = os.environ.get(self.cfg.api_key_env, "")
+        headers = {"Content-Type": "application/json", "User-Agent": "tcm-skill-evo/1.0"}
+        headers.update(self._extra_headers)
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
+        url = self.cfg.base_url.rstrip("/") + "/chat/completions"
+        request = urllib.request.Request(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers)
+        host = urllib.parse.urlparse(url).hostname
+        if host in {"127.0.0.1", "localhost", "::1"}:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(request, timeout=self.cfg.timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
+        with urllib.request.urlopen(request, timeout=self.cfg.timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+
+def make_dual_llm(cfg, cache_path: str | Path, *, session_id: str | None = None):
+    """Instantiate MockLLM or DualSkillLLMClient without modifying legacy hash-locked LLM modules."""
+    if cfg.llm.provider == "mock":
+        return MockLLM(cfg.llm)
+    extra_headers: dict[str, str] = {}
+    base_url = str(getattr(cfg.llm, "base_url", "") or "")
+    sid = session_id or getattr(cfg.llm, "session_id", None) or os.environ.get("OPENCODE_SESSION_ID")
+    if sid:
+        extra_headers["x-opencode-session"] = str(sid)
+    elif "opencode.ai" in base_url:
+        extra_headers["x-opencode-session"] = f"tcm-skill-evo-{Path(cache_path).stem}"
+    return DualSkillLLMClient(cfg.llm, cache_path, extra_headers=extra_headers)

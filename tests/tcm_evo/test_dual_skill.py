@@ -179,3 +179,33 @@ def test_safety_blocking_and_baselines_offline(tmp_path):
         methods=["S0_clean", "Case_RAG", "KG_RAG", "Reflexion", "ExpeL", "Dynamic_Cheatsheet", "ACE_Playbook", "ReasoningBank", "MemRL"],
     )
     assert len(llm_b) == 9
+
+
+def test_make_dual_llm_headers_offline(tmp_path):
+    from tcm_evo.config import Cfg
+    from tcm_evo.dual_skill.io_utils import DualSkillLLMClient, make_dual_llm
+
+    cfg_mock = Cfg({"llm": Cfg({"provider": "mock"})})
+    assert isinstance(make_dual_llm(cfg_mock, tmp_path / "c1.sqlite"), MockLLM)
+
+    cfg_oc = Cfg({
+        "llm": Cfg({
+            "provider": "openai_compatible",
+            "base_url": "https://opencode.ai/inference/go/openai/v1",
+            "model": "deepseek-v4.1-flash",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "workers": 2,
+            "timeout": 30,
+            "retries": 1,
+            "max_tokens": 256,
+            "input_cost_per_million": 0.0,
+            "output_cost_per_million": 0.0,
+        })
+    })
+    client = make_dual_llm(cfg_oc, tmp_path / "c2.sqlite")
+    try:
+        assert isinstance(client, DualSkillLLMClient)
+        assert client._extra_headers.get("x-opencode-session") == "tcm-skill-evo-c2"
+        assert client.transport == client._http
+    finally:
+        client.close()

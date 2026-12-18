@@ -18,8 +18,8 @@ from pathlib import Path
 import numpy as np
 
 import _bootstrap  # noqa: F401
-from tcm_evo.cli import make_llm, resources_from_config
-from tcm_evo.dual_skill.io_utils import load_dual_config, read_json, save_json
+from tcm_evo.cli import resources_from_config
+from tcm_evo.dual_skill.io_utils import load_dual_config, make_dual_llm, read_json, save_json
 from tcm_evo.dual_skill.agent import (
     DualSkillStreamRunner,
     evaluate_dual_skill_frozen,
@@ -90,7 +90,7 @@ def _cmd_train(args) -> None:
     train_cases = splits["train"][: args.n_stream] if args.n_stream > 0 else splits["train"]
     out = Path(args.out) if args.out else Path("runs") / args.run_name
     cache_path = Path(args.cache_path) if args.cache_path else (out / "llm_cache.sqlite")
-    llm = make_llm(cfg, cache_path)
+    llm = make_dual_llm(cfg, cache_path)
     try:
         runner = DualSkillStreamRunner(
             kb,
@@ -130,7 +130,7 @@ def _cmd_eval(args) -> None:
 
     out = Path(args.out)
     cache_path = Path(args.cache_path) if args.cache_path else (out / "llm_cache.sqlite")
-    llm = make_llm(cfg, cache_path)
+    llm = make_dual_llm(cfg, cache_path)
     try:
         res = evaluate_dual_skill_frozen(
             kb,
@@ -183,7 +183,7 @@ def _cmd_benchmark(args) -> None:
 
     # 2. Fair same-model LLM baselines
     cache_path = Path(args.cache_path) if args.cache_path else (out / "llm_cache.sqlite")
-    llm = make_llm(cfg, cache_path)
+    llm = make_dual_llm(cfg, cache_path)
     try:
         llm_methods = [] if args.llm_baselines.strip().lower() in {"", "none"} else [m.strip() for m in args.llm_baselines.split(",") if m.strip()]
         if llm_methods:
