@@ -80,6 +80,24 @@ EXPEL_INSIGHT_PROMPT = """你是 ExpeL 洞察提炼模块。
 给定当前通用经验洞察列表 `insights`（每条不超过 70 字），以及最近一批包含成功案例与失败案例的对比记录（`cases`），请通过增量操作（`ADD` / `EDIT` / `UPVOTE` / `DOWNVOTE`）维护最多 12 条高信噪比中医辨证选药洞察。
 输出 JSON：{"ops": [{"op": "ADD|EDIT|DELETE", "idx": 0, "text": "不超过70字的可迁移临床洞察"}]}"""
 
+DUAL_TRACK_LFFY_PROMPT = """你是中医临床辨证与遣药专家。请严格按照中医【理—法—方—药】四层临床思维，对当前患者进行“初诊独立辨证 + 经验方证技能会诊核验”双轨合参开方（不知道真实原方）。
+
+请严格按以下两步在同一 JSON 中输出：
+1. 第一步：初诊独立理法方药（防锚定偏倚）：
+   - 先不依赖 `lffy_consultation`，仅凭 `case_text` 原文（及通用 `playbook` 心法）判断文风（`历代古方` 或 `现代药典`）、人群、核心病机（`pathogenesis_tags`）、主证候（`syndrome`）、治法（`principle`）与代表方骨（`formula`）；
+   - 开出 **10~12 味** 初诊主方 `primary_herbs`（标注 `君|臣|佐|使`，最核心必中 5 味排前 5 位），若有鉴别备选证则填 `alt_syndrome` 与 4~5 味 `alt_herbs`。切勿因下文的会诊卡而删改你在 `primary_herbs` 中独立判断的特异主药。
+2. 第二步：经验理法方证技能会诊核验（`consultation_fit`、`adopted_cards`、`consulted_herbs`）：
+   - 若 payload 中提供了 `lffy_consultation`（系统从既往已揭晓医案自主归纳出的候选病机 `inferred_li`、候选治法 `inferred_fa`、毕业方证技能卡 `matched_formula_cards` 及常见随症加减药 `empirical_jiajian`），请结合本例原文寒热虚实与古今用药传统逐一审视核验：
+   - 给出核验结论 `consultation_fit`：
+     - `"high"`：会诊方证卡/加减药高度契合本例主症与语体（尤其是历代古方专病传统配伍）；
+     - `"partial"`：部分药味或治法契合，可作加减补充；
+     - `"mismatch"`：会诊卡与本例主症或寒热虚实相悖（或无会诊卡），应予驳回。
+   - 填入采纳的方证卡编号 `adopted_cards`（如 `["F012"]`，驳回则填 `[]`），并在 `consulted_herbs` 中输出结合会诊核验校准后的 **8~10 味** 最终推荐中药（按核心必中度降序排好前 5 位；若 `mismatch` 则保持与初诊核心药一致）。
+3. 只用规范词表内中药正名，不写剂量与炮制前缀，严守十八反十九畏。
+
+直接输出合法 JSON 对象（不要 Markdown 代码块）：
+{"register":"历代古方或现代药典","population":"通用|小儿|妇人|产后|妊娠|老年","pathogenesis_tags":["病机1","病机2"],"syndrome":"主证候","principle":"治法","formula":"代表方骨","primary_herbs":[{"herb":"药1","role":"君"},{"herb":"药2","role":"臣"}],"alt_syndrome":"","alt_herbs":[],"consultation_fit":"high|partial|mismatch","adopted_cards":[],"consulted_herbs":["药1","药2","药3","药4","药5"],"reasoning":"不超过80字的理→法→方→药及会诊核验推理"}"""
+
 
 def build_deliberate_messages(payload: dict, vocab_text: str | None = None) -> list[dict]:
     system = DELIBERATE_CLEAN if not vocab_text else f"{DELIBERATE_CLEAN}\n\n【规范药名词表】\n{vocab_text}"
@@ -105,6 +123,14 @@ def build_baseline_messages(payload: dict, vocab_text: str | None = None) -> lis
 
 
 def build_json_messages(system: str, payload: dict) -> list[dict]:
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False, sort_keys=True)},
+    ]
+
+
+def build_lffy_consult_messages(payload: dict, vocab_text: str | None = None) -> list[dict]:
+    system = DUAL_TRACK_LFFY_PROMPT if not vocab_text else f"{DUAL_TRACK_LFFY_PROMPT}\n\n【规范药名词表】\n{vocab_text}"
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False, sort_keys=True)},

@@ -3,7 +3,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
+import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 from contextlib import contextmanager
@@ -114,7 +117,7 @@ def dir_lock(directory: str | Path):
 
 
 class DualSkillLLMClient(LLMClient):
-    """LLMClient subclass supporting documented custom headers (e.g. OpenCode Go session routing)."""
+    """LLMClient subclass supporting documented custom headers & multi-key pool failover."""
 
     def __init__(
         self,
@@ -125,16 +128,28 @@ class DualSkillLLMClient(LLMClient):
         transport=None,
     ):
         self._extra_headers = dict(extra_headers or {})
+        self._rr_lock = threading.Lock()
+        self._rr_idx = 0
+        self._dead_keys: set[str] = set()
         super().__init__(cfg, cache_path, transport=transport)
 
-    def _http(self, payload: dict) -> dict:
-        key = os.environ.get(self.cfg.api_key_env, "")
-        headers = {"Content-Type": "application/json", "User-Agent": "tcm-skill-evo/1.0"}
-        headers.update(self._extra_headers)
-        if key:
-            headers["Authorization"] = f"Bearer {key}"
-        url = self.cfg.base_url.rstrip("/") + "/chat/completions"
-        request = urllib.request.Request(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers)
+    def _active_keys(self) -> list[str]:
+        raw = os.environ.get(self.cfg.api_key_env, "").strip()
+        if not raw:
+            return [""]
+        parts = [p.strip() for p in re.split(r"[,;\s]+", raw) if p.strip()]
+        if len(parts) <= 1:
+            return parts or [""]
+        with self._rr_lock:
+            alive = [k for k in parts if k not in self._dead_keys]
+            if not alive:
+                alive = parts
+            start = self._rr_idx % len(alive)
+            self._rr_idx += 1
+            return alive[start:] + alive[:start]
+
+    def _send_once(self, url: str, body: bytes, headers: dict[str, str]) -> dict:
+        request = urllib.request.Request(url, body, headers)
         host = urllib.parse.urlparse(url).hostname
         if host in {"127.0.0.1", "localhost", "::1"}:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -142,6 +157,33 @@ class DualSkillLLMClient(LLMClient):
                 return json.loads(response.read().decode("utf-8"))
         with urllib.request.urlopen(request, timeout=self.cfg.timeout) as response:
             return json.loads(response.read().decode("utf-8"))
+
+    def _http(self, payload: dict) -> dict:
+        url = self.cfg.base_url.rstrip("/") + "/chat/completions"
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        keys = self._active_keys()
+        last_exc: BaseException | None = None
+        for idx, key in enumerate(keys):
+            headers = {"Content-Type": "application/json", "User-Agent": "tcm-skill-evo/1.0"}
+            headers.update(self._extra_headers)
+            if key:
+                headers["Authorization"] = f"Bearer {key}"
+                if len(keys) > 1 and "x-opencode-session" in headers:
+                    k_tag = hashlib.sha256(key.encode("utf-8")).hexdigest()[:6]
+                    headers["x-opencode-session"] = f"{headers['x-opencode-session']}-{k_tag}"
+            try:
+                return self._send_once(url, body, headers)
+            except urllib.error.HTTPError as exc:
+                last_exc = exc
+                if key and len(keys) > 1 and exc.code in {401, 403}:
+                    with self._rr_lock:
+                        self._dead_keys.add(key)
+                    continue
+                if key and len(keys) > 1 and exc.code == 429 and idx + 1 < len(keys):
+                    continue
+                raise
+        assert last_exc is not None
+        raise last_exc
 
 
 def make_dual_llm(cfg, cache_path: str | Path, *, session_id: str | None = None):

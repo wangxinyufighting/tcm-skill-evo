@@ -145,3 +145,74 @@ class SkillAuditTrace:
     @classmethod
     def from_dict(cls, data: dict) -> SkillAuditTrace:
         return cls(**data)
+
+
+@dataclass
+class FormulaSyndromeCard:
+    """Explicit Hierarchical Li-Fa-Fang-Yao Formula-Syndrome Skill Card graduated via Group-KFold OOF."""
+
+    fid: str
+    name: str
+    kind: str  # "named" | "macro" | "micro"
+    n_cases: int
+    li: str
+    fa: str
+    triggers: list[str] = field(default_factory=list)
+    jun_herbs: list[str] = field(default_factory=list)
+    chen_herbs: list[str] = field(default_factory=list)
+    zuoshi_herbs: list[str] = field(default_factory=list)
+    oof_p5: float = 0.0
+    baseline_p5: float = 0.0
+    status: str = "active"
+
+    @property
+    def core_herbs(self) -> list[str]:
+        return (self.jun_herbs + self.chen_herbs + self.zuoshi_herbs)[:6]
+
+    def consultation_view(self) -> dict:
+        return {
+            "fid": self.fid,
+            "card": self.name,
+            "li_fa": f"{self.li} → {self.fa}",
+            "triggers": self.triggers[:4],
+            "jun_chen": (self.jun_herbs + self.chen_herbs)[:5],
+            "zuo_shi": self.zuoshi_herbs[:3],
+        }
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> FormulaSyndromeCard:
+        allowed = {
+            "fid", "name", "kind", "n_cases", "li", "fa", "triggers",
+            "jun_herbs", "chen_herbs", "zuoshi_herbs", "oof_p5", "baseline_p5", "status",
+        }
+        return cls(**{k: v for k, v in data.items() if k in allowed})
+
+
+@dataclass
+class LFFYAuditTrace:
+    """Doctor-readable 4-stage Hierarchical Li-Fa-Fang-Yao reasoning & skill attribution trace."""
+
+    clinical_signs: list[str] = field(default_factory=list)
+    inferred_li: list[dict] = field(default_factory=list)
+    inferred_fa: list[dict] = field(default_factory=list)
+    activated_formula_cards: list[dict] = field(default_factory=list)
+    consultation_audit: dict = field(default_factory=dict)
+    playbook_ids: list[str] = field(default_factory=list)
+    top_precedents: list[dict] = field(default_factory=list)
+    top_herb_explanations: list[dict] = field(default_factory=list)
+    safety_blocked: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> LFFYAuditTrace:
+        allowed = {
+            "clinical_signs", "inferred_li", "inferred_fa", "activated_formula_cards",
+            "consultation_audit", "playbook_ids", "top_precedents",
+            "top_herb_explanations", "safety_blocked",
+        }
+        return cls(**{k: v for k, v in data.items() if k in allowed})

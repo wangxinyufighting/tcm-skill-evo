@@ -1,0 +1,56 @@
+# Hierarchical Li-Fa-Fang-Yao Autonomous Skill Evolution (H-LFFY / DP-ASE v5) — KECHUAN Specialty Config
+# Strictly clean zero-handcrafted-prior config; never modifies configs/default.yaml.
+
+seed: 42
+data:
+  cases: data/processed/cases.jsonl
+  ptm_dir: data/raw/PTM/data
+  aliases: kb/herb_aliases.json
+  incompatibility: kb/incompatibility.json
+  merge_processed: true
+  block_terms: [咳嗽, 咳逆, 咳血, 喘, 哮, 肺痿, 肺痈]
+  val_fraction: 0.15
+  test_fraction: 0.15
+  n_train: 0
+  n_val: 0
+  n_test: 0
+  rich_min_chars: 20
+
+kb:
+  kg_dir: kb/tcm_kg_clean
+  external_kb_path: null
+  external_clean_mode: ultra
+  use_frozen_semantic: false
+
+llm:
+  provider: openai_compatible
+  base_url: http://127.0.0.1:3425/v1
+  model: workbuddy-ai/deepseek-v4.1-flash
+  api_key_env: DEEPSEEK_API_KEY
+  workers: 8
+  timeout: 120
+  retries: 6
+  max_tokens: 2048
+  reasoning_effort: none
+  json_mode: false
+  strip_fences: true
+  input_cost_per_million: 0.0
+  output_cost_per_million: 0.0
+
+hlffy:
+  batch_size: 25
+  consolidate_every: 50
+  reflect_every: 100
+  consult_mode: 1call
+  max_learned_signs: 3800
+  min_sign_df: 3
+  max_named_cards: 85
+  macro_clusters: 24
+  max_micro_clusters: 180
+  phase1_epochs: 7
+  phase2_epochs: 9
+  lr: 0.18
+  l2: 0.015
+  episodic_k: 30
+  episodic_power: 3.2
+  episodic_floor_ratio: 0.45

@@ -101,7 +101,34 @@ def install_mock_handlers(llm) -> None:
     def _h_expel_insight(data, key):
         return {"ops": [{"op": "ADD", "idx": 0, "text": "优先对齐主症寒热虚实与古今文风，精选前五核心药。"}]}
 
+    def _h_deliberate_dual_lffy(data, key):
+        base = _h_deliberate(data, key)
+        consult = data.get("lffy_consultation")
+        if isinstance(consult, dict):
+            cards = consult.get("matched_formula_cards") or []
+            adopted = [c["fid"] for c in cards[:2] if isinstance(c, dict) and c.get("fid")]
+            cons_h = []
+            for c in cards[:2]:
+                if isinstance(c, dict):
+                    cons_h.extend(c.get("jun_chen") or [])
+            for h in (consult.get("empirical_jiajian") or []):
+                if h not in cons_h:
+                    cons_h.append(h)
+            for item in base.get("primary_herbs", []):
+                h = item.get("herb", "") if isinstance(item, dict) else str(item)
+                if h and h not in cons_h:
+                    cons_h.append(h)
+            base["consultation_fit"] = "high" if adopted else "partial"
+            base["adopted_cards"] = adopted
+            base["consulted_herbs"] = cons_h[:8]
+        else:
+            base["consultation_fit"] = "mismatch"
+            base["adopted_cards"] = []
+            base["consulted_herbs"] = [x["herb"] for x in base.get("primary_herbs", [])[:6]]
+        return base
+
     llm._h_deliberate = _h_deliberate
+    llm._h_deliberate_dual_lffy = _h_deliberate_dual_lffy
     llm._h_reflect_evolve = _h_reflect_evolve
     llm._h_baseline_prescribe = _h_baseline_prescribe
     llm._h_dc_update = _h_dc_update
