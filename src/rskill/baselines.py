@@ -2,13 +2,123 @@
 from __future__ import annotations
 
 import collections
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
+from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from .data import HerbNormalizer
 from .schema import BaseAgent, CaseInput, MemoryRecord, MemoryState, Prediction
+
+
+def estimate_tokens(text: str) -> int:
+    """Deterministic CJK-aware token estimator (~1 token/CJK char, ~0.35 token/ASCII char)."""
+    if not text:
+        return 0
+    total = 0.0
+    for ch in text:
+        if ord(ch) > 127:
+            total += 1.0
+        elif not ch.isspace():
+            total += 0.35
+        else:
+            total += 0.1
+    return int(round(total))
+
+
+def clip_text(text: str, max_chars: int = 320) -> str:
+    s = str(text or "").strip()
+    if len(s) <= max_chars:
+        return s
+    return s[:max_chars] + "..."
+
+
+def select_kmeans_prototypes(
+    train_cases: Sequence[CaseInput],
+    m: int,
+    *,
+    random_state: int = 42,
+    n_init: int = 10,
+) -> list[int]:
+    """Select `m` real training cases closest to TF-IDF KMeans(`n_clusters=m`) centroids.
+
+    Shared deterministic prototype selector reused identically across P2-A2 and Stage 7.
+    Returns sorted indices into `train_cases`.
+    """
+    n = len(train_cases)
+    if m <= 0:
+        return []
+    if m >= n:
+        return list(range(n))
+    vec = TfidfVectorizer(
+        analyzer="char_wb",
+        ngram_range=(2, 4),
+        sublinear_tf=True,
+        min_df=2 if n >= 20 else 1,
+        max_features=80000,
+    )
+    X = vec.fit_transform([c.text for c in train_cases])
+    km = KMeans(n_clusters=m, random_state=random_state, n_init=n_init)
+    labels = km.fit_predict(X)
+    centers = km.cluster_centers_  # shape (m, d)
+    # Squared Euclidean distance on L2-normalized rows: ||x - c||^2 = ||x||^2 + ||c||^2 - 2 x.c
+    x_norm2 = np.asarray(X.multiply(X).sum(axis=1)).ravel()
+    c_norm2 = np.sum(centers * centers, axis=1)
+    dots = np.asarray(X @ centers.T)
+
+    selected: list[int] = []
+    used: set[int] = set()
+    for ci in range(m):
+        members = np.where(labels == ci)[0]
+        if len(members) > 0:
+            dists = x_norm2[members] + c_norm2[ci] - 2.0 * dots[members, ci]
+            order = members[np.argsort(dists, kind="mergesort")]
+            chosen = None
+            for idx in order:
+                if int(idx) not in used:
+                    chosen = int(idx)
+                    break
+            if chosen is not None:
+                selected.append(chosen)
+                used.add(chosen)
+                continue
+        # Fallback for any degenerate empty cluster: closest unused training point to centroid
+        all_dists = x_norm2 + c_norm2[ci] - 2.0 * dots[:, ci]
+        for idx in np.argsort(all_dists, kind="mergesort"):
+            if int(idx) not in used:
+                selected.append(int(idx))
+                used.add(int(idx))
+                break
+    assert len(selected) == m
+    return sorted(selected)
+
+
+def select_kmeans_prototype_cases(
+    train_cases: Sequence[CaseInput],
+    m: int,
+    *,
+    random_state: int = 42,
+    n_init: int = 10,
+) -> list[CaseInput]:
+    """Return the `m` deterministic TF-IDF k-means prototype `CaseInput` objects in stream order."""
+    idxs = select_kmeans_prototypes(train_cases, m, random_state=random_state, n_init=n_init)
+    return [train_cases[i] for i in idxs]
+
+
+def memory_records_tokens(
+    records: Sequence[MemoryRecord],
+    *,
+    clipped: bool = False,
+    max_chars: int = 320,
+) -> int:
+    """Compute memory token count using the exact P2-A2 `estimate_tokens(text + herbs)` scale."""
+    total = 0
+    for rec in records:
+        txt = clip_text(rec.text, max_chars) if clipped else rec.text
+        herbs_str = "、".join(rec.herbs)
+        total += estimate_tokens(f"{txt}\n{herbs_str}")
+    return int(total)
 
 
 class GlobalFrequentBaseline(BaseAgent):
@@ -42,20 +152,41 @@ class GlobalFrequentBaseline(BaseAgent):
 
 
 class _TfidfMemoryIndex:
-    """Lazy TF-IDF index over MemoryState, automatically rebuilt when memory changes."""
+    """Lazy TF-IDF index over MemoryState, automatically rebuilt when memory changes.
 
-    def __init__(self, ngram_range: tuple[int, int] = (2, 4), max_features: int = 80000) -> None:
+    When `allowed_case_ids` is supplied, the index is strictly restricted to those
+    training records (preserving deterministic order) and NEVER reads outside records.
+    """
+
+    def __init__(
+        self,
+        ngram_range: tuple[int, int] = (2, 4),
+        max_features: int = 80000,
+        allowed_case_ids: Sequence[str] | None = None,
+    ) -> None:
         self.ngram_range = ngram_range
         self.max_features = max_features
+        self.allowed_case_ids: tuple[str, ...] | None = (
+            tuple(str(cid) for cid in allowed_case_ids) if allowed_case_ids is not None else None
+        )
         self._cached_ver: int = -1
         self._recs: list[MemoryRecord] = []
         self._vec: TfidfVectorizer | None = None
         self._mat = None
 
+    def pool_records(self, memory: MemoryState) -> list[MemoryRecord]:
+        self.ensure(memory)
+        return list(self._recs)
+
     def ensure(self, memory: MemoryState) -> None:
         if memory.version == self._cached_ver:
             return
-        recs = memory.records()
+        all_recs = memory.records()
+        if self.allowed_case_ids is not None:
+            by_id = {r.case_id: r for r in all_recs}
+            recs = [by_id[cid] for cid in self.allowed_case_ids if cid in by_id]
+        else:
+            recs = all_recs
         self._recs = recs
         if recs:
             self._vec = TfidfVectorizer(
@@ -382,6 +513,246 @@ class CaseRAGBaseline(BaseAgent):
         }
         if self.include_doctor_profile:
             base_meta["profile_n_train"] = len(memory)
+        if not res.ok or not isinstance(res.data, dict):
+            return Prediction(
+                case_id=case_input.case_id,
+                ok=False,
+                error=res.error or "invalid_json",
+                raw_response=res.raw,
+                meta=base_meta,
+            )
+        herbs = self.normalizer.normalize_list(_extract_list(res.data.get("herbs")))[: self.max_herbs]
+        syn = _extract_list(res.data.get("syndrome"))
+        trt = _extract_list(res.data.get("treatment"))
+        frm = _extract_list(res.data.get("formula"))
+        if not herbs:
+            return Prediction(
+                case_id=case_input.case_id,
+                syndrome=syn,
+                treatment=trt,
+                formula=frm,
+                ok=False,
+                error="empty_prescription",
+                raw_response=res.raw,
+                meta=base_meta,
+            )
+        base_meta["top_sim"] = round(neighbors[0][0], 4) if neighbors else 0.0
+        return Prediction(
+            case_id=case_input.case_id,
+            herbs=herbs,
+            syndrome=syn,
+            treatment=trt,
+            formula=frm,
+            ok=True,
+            raw_response=res.raw,
+            meta=base_meta,
+        )
+
+
+class CasebookBaseline(BaseAgent):
+    """Low-budget Casebook reference baseline (`casebook_{10,25,50}`).
+
+    Injects ALL `m` k-means prototype `(x, y)` cases directly into the prompt in
+    deterministic order WITHOUT retrieval, strictly hiding physician rationales
+    (`syndrome` / `treatment` / `formula` / `disease`).
+    """
+
+    name = "casebook"
+
+    def __init__(
+        self,
+        llm_client,
+        *,
+        pool_case_ids: Sequence[str] | None = None,
+        normalizer: HerbNormalizer | None = None,
+        task_name: str = "casebook",
+        temperature: float = 0.0,
+        max_herbs: int = 30,
+        max_case_chars: int | None = None,
+    ) -> None:
+        self.llm = llm_client
+        self.pool_case_ids: tuple[str, ...] | None = (
+            tuple(str(cid) for cid in pool_case_ids) if pool_case_ids is not None else None
+        )
+        self.normalizer = normalizer or HerbNormalizer()
+        self.name = task_name
+        self.temperature = float(temperature)
+        self.max_herbs = int(max_herbs)
+        self.max_case_chars = int(max_case_chars) if max_case_chars is not None else None
+
+    def _select_pool_records(self, case_input: CaseInput, memory: MemoryState) -> list[MemoryRecord]:
+        all_recs = memory.records()
+        if self.pool_case_ids is not None:
+            by_id = {r.case_id: r for r in all_recs}
+            pool = [by_id[cid] for cid in self.pool_case_ids if cid in by_id]
+        else:
+            pool = all_recs
+        return [
+            r
+            for r in pool
+            if (r.case_id != case_input.case_id) and (r.text_key != case_input.text_key)
+        ]
+
+    def _build_messages(
+        self,
+        case_input: CaseInput,
+        pool_records: list[MemoryRecord],
+    ) -> list[dict[str, str]]:
+        blocks: list[str] = []
+        for idx, rec in enumerate(pool_records, 1):
+            txt = clip_text(rec.text, self.max_case_chars) if self.max_case_chars is not None else rec.text
+            # Strictly show ONLY symptom text + expert herbs (NEVER expose hidden rationale!)
+            blocks.append(f"[原型病例{idx}]\n病历：{txt}\n专家处方：{'、'.join(rec.herbs)}")
+        ref_section = "\n\n".join(blocks) if blocks else "（暂无历史原型病例）"
+        user_msg = (
+            f"以下是该主治医生的 {len(pool_records)} 例代表性原型历史病例及其专家处方"
+            "（按固定顺序完整提供，不做检索；请结合该医生的用药习惯与当前患者具体症状辨证开方）：\n\n"
+            f"{ref_section}\n\n"
+            f"当前患者病历：\n{case_input.text}\n\n"
+            "请给出当前患者的中医证候、治法、基础方剂及按重要性排序的完整中药处方（至少15味）JSON。"
+        )
+        return [
+            {"role": "system", "content": _PRESCRIBE_SYSTEM_PROMPT},
+            {"role": "user", "content": user_msg},
+        ]
+
+    def predict(self, case_input: CaseInput, memory: MemoryState) -> Prediction:
+        pool_recs = self._select_pool_records(case_input, memory)
+        messages = self._build_messages(case_input, pool_recs)
+        mem_tok_full = memory_records_tokens(pool_recs, clipped=False)
+        mem_tok_clip = memory_records_tokens(pool_recs, clipped=True)
+        prompt_est_tok = estimate_tokens(messages[0]["content"]) + estimate_tokens(messages[1]["content"])
+
+        skey = f"{self.name}:{case_input.case_id}:m{len(pool_recs)}"
+        res = self.llm.chat_json(
+            messages,
+            task=self.name,
+            sample_key=skey,
+            temperature=self.temperature,
+        )
+        usage = dict(getattr(res, "usage", None) or {})
+        base_meta: dict[str, Any] = {
+            "method": self.name,
+            "pool_size": len(pool_recs),
+            "pool_case_ids": [r.case_id for r in pool_recs],
+            "memory_tokens": mem_tok_full,
+            "memory_tokens_clipped": mem_tok_clip,
+            "prompt_est_tokens": prompt_est_tok,
+            "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
+            "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
+            "total_tokens": int(usage.get("total_tokens", 0) or 0),
+            "cached": bool(res.cached),
+            "finish_reason": str(getattr(res, "finish_reason", "")),
+        }
+        if not res.ok or not isinstance(res.data, dict):
+            return Prediction(
+                case_id=case_input.case_id,
+                ok=False,
+                error=res.error or "invalid_json",
+                raw_response=res.raw,
+                meta=base_meta,
+            )
+        herbs = self.normalizer.normalize_list(_extract_list(res.data.get("herbs")))[: self.max_herbs]
+        syn = _extract_list(res.data.get("syndrome"))
+        trt = _extract_list(res.data.get("treatment"))
+        frm = _extract_list(res.data.get("formula"))
+        if not herbs:
+            return Prediction(
+                case_id=case_input.case_id,
+                syndrome=syn,
+                treatment=trt,
+                formula=frm,
+                ok=False,
+                error="empty_prescription",
+                raw_response=res.raw,
+                meta=base_meta,
+            )
+        return Prediction(
+            case_id=case_input.case_id,
+            herbs=herbs,
+            syndrome=syn,
+            treatment=trt,
+            formula=frm,
+            ok=True,
+            raw_response=res.raw,
+            meta=base_meta,
+        )
+
+
+class CaseRAGPoolBaseline(CaseRAGBaseline):
+    """Low-budget Case-RAG baseline (`case_rag_k5_pool_{10,25,50}`).
+
+    Strictly restricts TF-IDF retrieval to the `m` k-means prototype cases (NEVER reads
+    outside the pool), retrieves top-`k` (default 5) neighbors by TF-IDF cosine similarity,
+    and uses the exact same `(x, y)` prompt format as `CaseRAGBaseline` (0 hidden rationale).
+    """
+
+    name = "case_rag_pool"
+
+    def __init__(
+        self,
+        llm_client,
+        *,
+        k: int = 5,
+        pool_case_ids: Sequence[str] | None = None,
+        normalizer: HerbNormalizer | None = None,
+        task_name: str = "case_rag_pool",
+        temperature: float = 0.0,
+        max_herbs: int = 30,
+        max_neighbor_chars: int = 320,
+    ) -> None:
+        super().__init__(
+            llm_client,
+            k=k,
+            normalizer=normalizer,
+            include_doctor_profile=False,
+            task_name=task_name,
+            temperature=temperature,
+            max_herbs=max_herbs,
+            max_neighbor_chars=max_neighbor_chars,
+        )
+        self.pool_case_ids: tuple[str, ...] | None = (
+            tuple(str(cid) for cid in pool_case_ids) if pool_case_ids is not None else None
+        )
+        self._index = _TfidfMemoryIndex(allowed_case_ids=self.pool_case_ids)
+
+    def predict(self, case_input: CaseInput, memory: MemoryState) -> Prediction:
+        pool_recs = self._index.pool_records(memory)
+        neighbors = self._index.query(case_input, memory, k=self.k)
+        # Belt-and-suspenders guard: retrieved neighbors must strictly belong to the pool
+        pool_id_set = {r.case_id for r in pool_recs}
+        for _, rec in neighbors:
+            if rec.case_id not in pool_id_set:
+                raise RuntimeError(f"CaseRAGPoolBaseline retrieved out-of-pool case {rec.case_id}")
+
+        messages = self._build_messages(case_input, neighbors, memory=None)
+        mem_tok_full = memory_records_tokens(pool_recs, clipped=False)
+        mem_tok_clip = memory_records_tokens(pool_recs, clipped=True)
+        prompt_est_tok = estimate_tokens(messages[0]["content"]) + estimate_tokens(messages[1]["content"])
+
+        skey = f"{self.name}:{case_input.case_id}:m{len(pool_recs)}:k{self.k}"
+        res = self.llm.chat_json(
+            messages,
+            task=self.name,
+            sample_key=skey,
+            temperature=self.temperature,
+        )
+        usage = dict(getattr(res, "usage", None) or {})
+        base_meta: dict[str, Any] = {
+            "method": self.name,
+            "k": self.k,
+            "pool_size": len(pool_recs),
+            "pool_case_ids": [r.case_id for r in pool_recs],
+            "neighbor_ids": [r.case_id for _, r in neighbors],
+            "memory_tokens": mem_tok_full,
+            "memory_tokens_clipped": mem_tok_clip,
+            "prompt_est_tokens": prompt_est_tok,
+            "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
+            "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
+            "total_tokens": int(usage.get("total_tokens", 0) or 0),
+            "cached": bool(res.cached),
+            "finish_reason": str(getattr(res, "finish_reason", "")),
+        }
         if not res.ok or not isinstance(res.data, dict):
             return Prediction(
                 case_id=case_input.case_id,

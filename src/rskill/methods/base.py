@@ -13,7 +13,7 @@ import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from ..baselines import _PRESCRIBE_SYSTEM_PROMPT, _extract_list
+from ..baselines import _PRESCRIBE_SYSTEM_PROMPT, _extract_list, clip_text, estimate_tokens
 from ..data import HerbNormalizer
 from ..metrics import f1_at_k, precision_at_k
 from ..schema import BaseAgent, CaseGold, CaseInput, MemoryState, Prediction
@@ -21,31 +21,9 @@ from ..schema import BaseAgent, CaseGold, CaseInput, MemoryState, Prediction
 UNIFIED_PRESCRIBE_SYSTEM_PROMPT = _PRESCRIBE_SYSTEM_PROMPT
 
 
-def estimate_tokens(text: str) -> int:
-    """Deterministic CJK-aware token estimator (~1 token/CJK char, ~0.35 token/ASCII char)."""
-    if not text:
-        return 0
-    total = 0.0
-    for ch in text:
-        if ord(ch) > 127:
-            total += 1.0
-        elif not ch.isspace():
-            total += 0.35
-        else:
-            total += 0.1
-    return int(round(total))
-
-
 def format_herb_list(herbs: Sequence[str], max_items: int = 30) -> str:
     items = [str(h).strip() for h in herbs if str(h).strip()][:max_items]
     return "、".join(items)
-
-
-def clip_text(text: str, max_chars: int = 320) -> str:
-    s = str(text or "").strip()
-    if len(s) <= max_chars:
-        return s
-    return s[:max_chars] + "..."
 
 
 def gold_herbs_only(gold: CaseGold) -> tuple[str, ...]:

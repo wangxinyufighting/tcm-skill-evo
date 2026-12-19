@@ -35,6 +35,7 @@ phase*.sh
 !reports/p1_t0_and_smoke_report.md
 !reports/p1_interim_report.md
 !reports/p2_zero_api_diagnostics_report.md
+!reports/p2_a5_substitution_and_stage7_report.md
 !reports/figures/
 !reports/figures/p2_memory_budget_frontier.png
 !reports/figures/p2_memory_budget_frontier.pdf

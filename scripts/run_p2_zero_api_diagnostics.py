@@ -50,7 +50,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from rskill.baselines import format_doctor_herb_profile
+from rskill.baselines import format_doctor_herb_profile, select_kmeans_prototypes
 from rskill.data import HerbNormalizer, apply_saved_splits, load_gancao_emr
 from rskill.methods.base import clip_text, estimate_tokens
 from rskill.metrics import compute_core_herbs, f1_at_k, noncore_metrics_at_k, precision_at_k
@@ -443,50 +443,7 @@ def _cases_memory_tokens(cases: Sequence[CaseInput], golds: dict[str, CaseGold],
 
 def _select_kmeans_prototypes(train_cases: list[CaseInput], m: int) -> list[int]:
     """Select m real training cases closest to KMeans(n_clusters=m) centroids on TF-IDF."""
-    n = len(train_cases)
-    if m >= n:
-        return list(range(n))
-    vec = TfidfVectorizer(
-        analyzer="char_wb",
-        ngram_range=(2, 4),
-        sublinear_tf=True,
-        min_df=2 if n >= 20 else 1,
-        max_features=80000,
-    )
-    X = vec.fit_transform([c.text for c in train_cases])
-    km = KMeans(n_clusters=m, random_state=42, n_init=10)
-    labels = km.fit_predict(X)
-    centers = km.cluster_centers_  # shape (m, d)
-    # Squared Euclidean distance on L2-normalized rows: ||x - c||^2 = ||x||^2 + ||c||^2 - 2 x.c
-    x_norm2 = np.asarray(X.multiply(X).sum(axis=1)).ravel()
-    c_norm2 = np.sum(centers * centers, axis=1)
-    dots = np.asarray(X @ centers.T)
-
-    selected: list[int] = []
-    used: set[int] = set()
-    for ci in range(m):
-        members = np.where(labels == ci)[0]
-        if len(members) > 0:
-            dists = x_norm2[members] + c_norm2[ci] - 2.0 * dots[members, ci]
-            order = members[np.argsort(dists, kind="mergesort")]
-            chosen = None
-            for idx in order:
-                if int(idx) not in used:
-                    chosen = int(idx)
-                    break
-            if chosen is not None:
-                selected.append(chosen)
-                used.add(chosen)
-                continue
-        # Fallback for any degenerate empty cluster: closest unused training point to centroid
-        all_dists = x_norm2 + c_norm2[ci] - 2.0 * dots[:, ci]
-        for idx in np.argsort(all_dists, kind="mergesort"):
-            if int(idx) not in used:
-                selected.append(int(idx))
-                used.add(int(idx))
-                break
-    assert len(selected) == m
-    return sorted(selected)
+    return select_kmeans_prototypes(train_cases, m)
 
 
 def _eval_knn_on_subset(

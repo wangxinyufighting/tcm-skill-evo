@@ -12,7 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from rskill.baselines import CaseRAGBaseline, ZeroShotLLMBaseline
+from rskill.baselines import (
+    CasebookBaseline,
+    CaseRAGBaseline,
+    CaseRAGPoolBaseline,
+    ZeroShotLLMBaseline,
+    memory_records_tokens,
+    select_kmeans_prototype_cases,
+    select_kmeans_prototypes,
+)
 from rskill.data import text_key
 from rskill.engine import OnlineEngine
 from rskill.llm import BudgetExceededError, CostLedger, MockRSkillLLM, RSkillLLMClient
@@ -733,4 +741,266 @@ def test_b2_reasoning_bank_ablation_items_plus_source_and_zero_rationale_leak(tm
         )
     _, _, cap_src_mut, raw_src_mut = _run_rb_mode("items_plus_source", mem_eval_clean, mut_val_golds, "mut")
     assert cap_src == cap_src_mut and raw_src_orig == raw_src_mut
+
+
+def test_stage7_casebook_prompt_zero_rationale_leak_and_counterfactual_blindness(tmp_path: Path):
+    """Stage 7: CasebookBaseline must inject ALL m prototype (x, y) cases in deterministic order
+    WITHOUT retrieval, leak 0 hidden rationales even on adversarial MemoryState, record exact
+    memory_tokens / usage / finish_reason, and stay byte-for-byte invariant to val gold mutation."""
+    tr_cases, va_cases, base_golds = _make_single_doctor_cases()
+    engine = OnlineEngine(fsync=False)
+
+    # Inject unique secret markers into every train case's hidden rationale fields
+    secret_golds: dict[str, CaseGold] = {}
+    for cid, g in base_golds.items():
+        secret_golds[cid] = CaseGold(
+            case_id=g.case_id,
+            herbs=g.herbs,
+            raw_herbs=g.raw_herbs,
+            disease=(f"SECRET_DIS_{cid}",),
+            syndrome=(f"SECRET_SYN_{cid}",),
+            treatment=(f"SECRET_TRT_{cid}",),
+            formula=(f"SECRET_FRM_{cid}",),
+        )
+
+    m = 3
+    proto_cases = select_kmeans_prototype_cases(tr_cases, m)
+    proto_ids = [c.case_id for c in proto_cases]
+    outside_ids = [c.case_id for c in tr_cases if c.case_id not in set(proto_ids)]
+    assert len(proto_cases) == m and len(outside_ids) == len(tr_cases) - m
+
+    # Build restricted clean memory AND full adversarial memory (containing ALL 6 train cases + rationales!)
+    mem_proto_clean = MemoryState()
+    for c in proto_cases:
+        mem_proto_clean.add(c, secret_golds[c.case_id], include_rationale=False)
+
+    mem_full_adv = MemoryState()
+    for c in tr_cases:
+        mem_full_adv.add(c, secret_golds[c.case_id], include_rationale=True)
+
+    expected_mem_tok = memory_records_tokens(mem_proto_clean.records(), clipped=False)
+
+    def _run_cb(eval_mem: MemoryState, eval_golds: dict[str, CaseGold], tag: str):
+        captured: list[str] = []
+
+        def transport(payload, api_key):
+            captured.append(payload["messages"][-1]["content"])
+            content = json.dumps(
+                {
+                    "syndrome": ["风寒袭肺证"],
+                    "treatment": ["疏风通窍"],
+                    "formula": ["苍耳子散"],
+                    "herbs": ["柴胡", "黄芩", "甘草", "辛夷", "苍耳子", "防风"],
+                },
+                ensure_ascii=False,
+            )
+            return {
+                "model": payload["model"],
+                "choices": [{"finish_reason": "stop", "message": {"content": content}}],
+                "usage": {"prompt_tokens": 321, "completion_tokens": 64, "total_tokens": 385},
+            }
+
+        client = RSkillLLMClient(model="ds-s7", cache_path=tmp_path / f"cb_{tag}.sqlite", transport=transport)
+        agent = CasebookBaseline(client, pool_case_ids=proto_ids, task_name=f"casebook_{m}")
+        pf = tmp_path / f"cb_{tag}.jsonl"
+        preds, _ = engine.run(va_cases, GoldStore(eval_golds), agent, eval_mem, pf, update=False, resume=False)
+        client.close()
+        return preds, captured, pf.read_bytes()
+
+    p_clean, cap_clean, raw_clean = _run_cb(mem_proto_clean, secret_golds, "clean")
+    p_adv, cap_adv, raw_adv = _run_cb(mem_full_adv, secret_golds, "adv")
+
+    # Even when passed the full adversarial MemoryState, CasebookBaseline MUST read ONLY proto_ids & 0 rationales
+    assert cap_clean == cap_adv and raw_clean == raw_adv
+
+    for idx, c in enumerate(va_cases):
+        prompt = cap_clean[idx]
+        # All m prototype cases must appear in exact deterministic order with their herbs
+        positions = []
+        for k_idx, pc in enumerate(proto_cases, 1):
+            marker = f"[原型病例{k_idx}]"
+            assert marker in prompt
+            positions.append(prompt.index(marker))
+            assert pc.text in prompt
+            assert "、".join(secret_golds[pc.case_id].herbs) in prompt
+        assert positions == sorted(positions)
+        # Outside cases must NOT appear in prompt
+        for oc in tr_cases:
+            if oc.case_id not in set(proto_ids):
+                assert oc.text not in prompt
+        # 0 hidden rationale leakage
+        for secret_prefix in ("SECRET_DIS_", "SECRET_SYN_", "SECRET_TRT_", "SECRET_FRM_"):
+            assert secret_prefix not in prompt
+        # Meta accounting
+        pr = p_clean[c.case_id]
+        assert pr.ok
+        assert pr.meta["pool_size"] == m
+        assert pr.meta["pool_case_ids"] == proto_ids
+        assert pr.meta["memory_tokens"] == expected_mem_tok
+        assert pr.meta["prompt_tokens"] == 321
+        assert pr.meta["completion_tokens"] == 64
+        assert pr.meta["finish_reason"] == "stop"
+
+    # Counterfactual val gold mutation MUST yield byte-for-byte identical prompts & predictions
+    mut_val_golds = dict(secret_golds)
+    for c in va_cases:
+        mut_val_golds[c.case_id] = CaseGold(
+            case_id=c.case_id,
+            herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            raw_herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            syndrome=("篡改验证证候",),
+            treatment=("篡改验证治法",),
+            formula=("篡改验证方剂",),
+        )
+    _, cap_mut, raw_mut = _run_cb(mem_proto_clean, mut_val_golds, "mut")
+    assert cap_clean == cap_mut and raw_clean == raw_mut
+
+
+def test_stage7_case_rag_pool_strict_pool_isolation_format_and_blindness(tmp_path: Path):
+    """Stage 7: CaseRAGPoolBaseline must strictly restrict retrieval to the m-case prototype pool
+    (even when near-identical outside decoy cases exist in MemoryState), match CaseRAGBaseline prompt
+    format with 0 rationale leakage, and stay byte-for-byte invariant to val gold mutation."""
+    tr_cases, va_cases, base_golds = _make_single_doctor_cases()
+    engine = OnlineEngine(fsync=False)
+
+    # Add an adversarial outside decoy case whose text is nearly identical to va_cases[0]
+    decoy_txt = va_cases[0].text + " 伴轻微咽干。"
+    decoy_case = CaseInput("tr_decoy_outside", decoy_txt, text_key(decoy_txt), "train", "doc_A", "pg_decoy")
+    all_tr = list(tr_cases) + [decoy_case]
+    secret_golds: dict[str, CaseGold] = {
+        cid: CaseGold(
+            case_id=g.case_id,
+            herbs=g.herbs,
+            raw_herbs=g.raw_herbs,
+            disease=(f"SECRET_DIS_{cid}",),
+            syndrome=(f"SECRET_SYN_{cid}",),
+            treatment=(f"SECRET_TRT_{cid}",),
+            formula=(f"SECRET_FRM_{cid}",),
+        )
+        for cid, g in base_golds.items()
+    }
+    secret_golds["tr_decoy_outside"] = CaseGold(
+        case_id="tr_decoy_outside",
+        herbs=("诱饵药甲", "诱饵药乙", "诱饵药丙"),
+        raw_herbs=("诱饵药甲", "诱饵药乙", "诱饵药丙"),
+        disease=("SECRET_DIS_DECOY",),
+        syndrome=("SECRET_SYN_DECOY",),
+        treatment=("SECRET_TRT_DECOY",),
+        formula=("SECRET_FRM_DECOY",),
+    )
+
+    proto_cases = select_kmeans_prototype_cases(tr_cases, 3)
+    proto_ids = [c.case_id for c in proto_cases]
+    proto_id_set = set(proto_ids)
+    assert "tr_decoy_outside" not in proto_id_set
+
+    # Full memory contains the near-identical decoy + adversarial rationales
+    mem_full_with_decoy = MemoryState()
+    for c in all_tr:
+        mem_full_with_decoy.add(c, secret_golds[c.case_id], include_rationale=True)
+
+    # Pure restricted memory contains ONLY proto_cases (no rationales)
+    mem_proto_only = MemoryState()
+    for c in proto_cases:
+        mem_proto_only.add(c, secret_golds[c.case_id], include_rationale=False)
+
+    def _run_pool(eval_mem: MemoryState, eval_golds: dict[str, CaseGold], tag: str):
+        captured: list[str] = []
+
+        def capturing_handler(messages, task, sample_id):
+            captured.append(messages[-1]["content"])
+            return _smart_mock_handler(messages, task, sample_id)
+
+        ag = CaseRAGPoolBaseline(
+            MockRSkillLLM(handler=capturing_handler),
+            k=2,
+            pool_case_ids=proto_ids,
+            task_name="case_rag_k5_pool_3",
+        )
+        pf = tmp_path / f"pool_{tag}.jsonl"
+        preds, _ = engine.run(va_cases, GoldStore(eval_golds), ag, eval_mem, pf, update=False, resume=False)
+        return preds, captured, pf.read_bytes()
+
+    p_full, cap_full, raw_full = _run_pool(mem_full_with_decoy, secret_golds, "full_decoy")
+    p_only, cap_only, raw_only = _run_pool(mem_proto_only, secret_golds, "proto_only")
+
+    # Retrieval over full memory with decoy MUST produce byte-for-byte identical prompts & outputs
+    # to retrieval over the pure m-case prototype memory!
+    assert cap_full == cap_only and raw_full == raw_only
+
+    # Verify prompt format matches CaseRAGBaseline identically when given the same proto_only memory
+    cap_std: list[str] = []
+    std_rag = CaseRAGBaseline(
+        MockRSkillLLM(handler=lambda m, t, s: (cap_std.append(m[-1]["content"]) or _smart_mock_handler(m, t, s))),
+        k=2,
+        include_doctor_profile=False,
+        task_name="case_rag_std",
+    )
+    engine.run(va_cases, GoldStore(secret_golds), std_rag, mem_proto_only, tmp_path / "std_rag.jsonl", update=False, resume=False)
+    assert cap_only == cap_std
+
+    for idx, c in enumerate(va_cases):
+        pr = p_full[c.case_id]
+        assert pr.ok
+        assert pr.meta["pool_size"] == 3
+        assert pr.meta["pool_case_ids"] == proto_ids
+        assert len(pr.meta["neighbor_ids"]) == 2
+        assert set(pr.meta["neighbor_ids"]).issubset(proto_id_set)
+        assert "tr_decoy_outside" not in pr.meta["neighbor_ids"]
+        assert "诱饵药甲" not in cap_full[idx]
+        for secret_prefix in ("SECRET_DIS_", "SECRET_SYN_", "SECRET_TRT_", "SECRET_FRM_"):
+            assert secret_prefix not in cap_full[idx]
+
+    # Counterfactual val gold mutation -> byte-for-byte identical
+    mut_val_golds = dict(secret_golds)
+    for c in va_cases:
+        mut_val_golds[c.case_id] = CaseGold(
+            case_id=c.case_id,
+            herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            raw_herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            syndrome=("篡改验证证候",),
+            treatment=("篡改验证治法",),
+            formula=("篡改验证方剂",),
+        )
+    _, cap_mut, raw_mut = _run_pool(mem_proto_only, mut_val_golds, "mut")
+    assert cap_only == cap_mut and raw_only == raw_mut
+
+
+def test_stage7_kmeans_prototypes_match_a2_deterministically():
+    """Shared `select_kmeans_prototypes` must be deterministic and 100% identical to P2-A2."""
+    tr_cases, _, _ = _make_single_doctor_cases()
+    idx1 = select_kmeans_prototypes(tr_cases, 3)
+    idx2 = select_kmeans_prototypes(tr_cases, 3)
+    assert idx1 == idx2 == sorted(idx1)
+    assert len(idx1) == 3
+
+    # Verify scripts/run_p2_zero_api_diagnostics.py delegates to the exact same selector
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "p2_diag_mod", ROOT / "scripts" / "run_p2_zero_api_diagnostics.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod._select_kmeans_prototypes(tr_cases, 3) == idx1
+
+    # Verify stage ordering in scripts/run_p1_experiment.py puts Stage 7 strictly after Stage 6
+    spec_p1 = importlib.util.spec_from_file_location(
+        "p1_exp_mod", ROOT / "scripts" / "run_p1_experiment.py"
+    )
+    assert spec_p1 is not None and spec_p1.loader is not None
+    mod_p1 = importlib.util.module_from_spec(spec_p1)
+    spec_p1.loader.exec_module(mod_p1)
+    stage_names = [s[0] for s in mod_p1.RESUME_PRIORITY_STAGES]
+    assert stage_names[-2:] == ["stage6_b1_b2_ablations", "stage7_low_budget_llm"]
+    assert mod_p1.STAGE7_ARMS == (
+        "casebook_10",
+        "casebook_25",
+        "casebook_50",
+        "case_rag_k5_pool_10",
+        "case_rag_k5_pool_25",
+        "case_rag_k5_pool_50",
+    )
+
 

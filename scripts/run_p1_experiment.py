@@ -32,7 +32,9 @@ Upgraded Protocol (v2 — Full P1):
       5) Fixed `dynamic_cheatsheet` from step 0 -> 500 + evals + Judge
       6) B1 (`ExpeL` 3-arm: `expel_full` reused + `expel_insights_only` + `expel_retrieval_only`) &
          B2 (`ReasoningBank` 2-arm: `reasoning_bank_items_only` reused + `reasoning_bank_items_plus_source`)
-         at `step=max(checkpoints)` (default 500) + their `LLMRationaleJudge` (last)
+         at `step=max(checkpoints)` (default 500) + their `LLMRationaleJudge`
+      7) Low-budget LLM case-reading references (`casebook_{10,25,50}` + `case_rag_k5_pool_{10,25,50}`)
+         strictly over A2 k-means prototype pools (`3 doctors x 100 val x 6 arms = 1,800` calls, no Judge)
   - Strict invariants:
       * Never touches `test` split.
       * Sequential online training (`workers=1`) via `OnlineEngine`: predict -> flush+fsync -> reveal -> update.
@@ -54,10 +56,14 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from rskill.baselines import (
+    CasebookBaseline,
     CaseRAGBaseline,
+    CaseRAGPoolBaseline,
     GlobalFrequentBaseline,
     KNNVotingBaseline,
     ZeroShotLLMBaseline,
+    memory_records_tokens,
+    select_kmeans_prototype_cases,
 )
 from rskill.data import HerbNormalizer, apply_saved_splits, load_gancao_emr
 from rskill.engine import OnlineEngine
@@ -103,6 +109,16 @@ NON_ORACLE_LLM_METHODS: tuple[str, ...] = (
 ) + GENERAL_METHODS
 
 # Strict budget-priority resume order (OpenCode disabled; free local Magpie only)
+STAGE7_BUDGETS: tuple[int, ...] = (10, 25, 50)
+STAGE7_ARMS: tuple[str, ...] = (
+    "casebook_10",
+    "casebook_25",
+    "casebook_50",
+    "case_rag_k5_pool_10",
+    "case_rag_k5_pool_25",
+    "case_rag_k5_pool_50",
+)
+
 RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("stage0_completed_refs_and_methods", ("star_rationale", "expel", "hypogenic", "htt")),
     ("stage1_ace_eval", ("ace",)),
@@ -114,6 +130,7 @@ RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
         "stage6_b1_b2_ablations",
         ("expel_insights_only", "expel_retrieval_only", "reasoning_bank_items_plus_source"),
     ),
+    ("stage7_low_budget_llm", STAGE7_ARMS),
 )
 
 STAGE6_B1_ARMS: tuple[str, ...] = ("expel_full", "expel_insights_only", "expel_retrieval_only")
@@ -1481,6 +1498,385 @@ def _run_stage6_ablations(
     return stage6_payload
 
 
+def _run_stage7_low_budget_llm(
+    target_doctors: list[str],
+    base_step: int,
+    *,
+    manifest: dict[str, Any],
+    train_by_id: dict[str, CaseInput],
+    val_by_id: dict[str, CaseInput],
+    canon_train: list[CaseInput],
+    gc_golds: dict[str, CaseGold],
+    out_dir: Path,
+    norm: HerbNormalizer,
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    """Stage 7: Low-budget LLM case-reading references strictly over A2 k-means prototype pools.
+
+    Runs `casebook_{10,25,50}` (no retrieval, full m prototypes in prompt) and
+    `case_rag_k5_pool_{10,25,50}` (TF-IDF k=5 restricted strictly to those m prototypes).
+    Uses free local Magpie (`reasoning_effort="none"`, `max_tokens=1024`, 0 OpenCode, 0 Judge).
+    Fully crash-resumable per-case via independent JSONL files and SQLite caches.
+    """
+    t0 = time.monotonic()
+    engine = OnlineEngine(fsync=True)
+    extra_body = {"reasoning_effort": "none"} if not args.mock else None
+    print(
+        f"\n>>> [Stage 7] Running low-budget LLM references {list(STAGE7_ARMS)} at base_step={base_step} "
+        f"across doctors={target_doctors} (no Judge)",
+        flush=True,
+    )
+
+    per_doc_report: dict[str, Any] = {}
+    pooled_groups: dict[str, str] = {}
+    pooled_per_case: dict[str, dict[str, dict[str, float]]] = {}
+    pooled_ref_per_case: dict[str, dict[str, dict[str, float]]] = {"global_freq": {}, "zero_shot_profile": {}}
+    pooled_mem_tokens: dict[str, list[int]] = {arm: [] for arm in STAGE7_ARMS}
+    pooled_mem_tokens_clip: dict[str, list[int]] = {arm: [] for arm in STAGE7_ARMS}
+    pooled_prompt_toks: dict[str, list[float]] = {arm: [] for arm in STAGE7_ARMS}
+    pooled_comp_toks: dict[str, list[float]] = {arm: [] for arm in STAGE7_ARMS}
+
+    eval_metrics_list = (
+        "p@5",
+        "f1@5",
+        "f1@10",
+        "f1@15",
+        "ndcg@5",
+        "noncore_p@15",
+        "noncore_r@15",
+        "noncore_f1@15",
+        "noncore_0.30_f1@15",
+        "noncore_0.50_f1@15",
+    )
+    contrast_metrics = ("p@5", "f1@15", "noncore_f1@15", "noncore_0.30_f1@15", "noncore_0.50_f1@15")
+
+    for doc_id in target_doctors:
+        d_info = manifest["doctors"][doc_id]
+        tr_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][:base_step]]
+        va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+        doc_train_full = [c for c in canon_train if c.doctor_id == doc_id]
+        doc_vocab = {h for c in doc_train_full for h in gc_golds[c.case_id].herbs}
+        full_herb_lists = [gc_golds[c.case_id].herbs for c in doc_train_full]
+        core_by_thr = {f"{thr:.2f}": compute_core_herbs(full_herb_lists, threshold=thr)[0] for thr in (0.30, 0.40, 0.50)}
+
+        grp = {c.case_id: c.text_key for c in va_cases}
+        for c in va_cases:
+            pooled_groups[f"{doc_id}:{c.case_id}"] = f"{doc_id}:{c.text_key}"
+
+        meta_dir = out_dir / "meta" / doc_id
+        meta_dir.mkdir(parents=True, exist_ok=True)
+
+        # Load reference predictions (global_freq & zero_shot_profile) at base_step for paired tests
+        doc_ref_evals: dict[str, dict[str, Any]] = {}
+        for ref_name in ("global_freq", "zero_shot_profile"):
+            rpf = out_dir / "preds" / doc_id / f"{ref_name}_step{base_step}_val.jsonl"
+            rpreds = _load_preds_map(rpf)
+            if len(rpreds) == len(va_cases):
+                rev = evaluate_predictions(
+                    va_cases,
+                    rpreds,
+                    gc_golds,
+                    active_vocab_size=len(doc_vocab),
+                    k=5,
+                    core_herbs=core_by_thr["0.40"],
+                    core_herbs_by_threshold=core_by_thr,
+                    n_boot=5000,
+                    seed=42,
+                )
+                doc_ref_evals[ref_name] = rev
+                for cid, row in rev["per_case"].items():
+                    pooled_ref_per_case[ref_name][f"{doc_id}:{cid}"] = row
+
+        # Pre-select A2 k-means prototype pools deterministically for m in (10, 25, 50)
+        pools_by_m: dict[int, tuple[list[CaseInput], MemoryState, int, int]] = {}
+        proto_manifest: dict[str, Any] = {}
+        for m in STAGE7_BUDGETS:
+            proto_cases = select_kmeans_prototype_cases(tr_stream, m)
+            proto_mem = MemoryState()
+            for c in proto_cases:
+                # Strictly include_rationale=False: NEVER expose hidden syndrome/treatment/formula!
+                proto_mem.add(c, gc_golds[c.case_id], include_rationale=False)
+            proto_mem.assert_disjoint_from(va_cases)
+            mem_tok_full = memory_records_tokens(proto_mem.records(), clipped=False)
+            mem_tok_clip = memory_records_tokens(proto_mem.records(), clipped=True)
+            pools_by_m[m] = (proto_cases, proto_mem, mem_tok_full, mem_tok_clip)
+            proto_manifest[str(m)] = {
+                "budget_m": m,
+                "actual_pool_size": len(proto_cases),
+                "memory_tokens": mem_tok_full,
+                "memory_tokens_clipped": mem_tok_clip,
+                "prototype_case_ids": [c.case_id for c in proto_cases],
+            }
+
+        arm_specs: list[tuple[str, str, int]] = [
+            ("casebook_10", "casebook", 10),
+            ("casebook_25", "casebook", 25),
+            ("casebook_50", "casebook", 50),
+            ("case_rag_k5_pool_10", "case_rag_pool", 10),
+            ("case_rag_k5_pool_25", "case_rag_pool", 25),
+            ("case_rag_k5_pool_50", "case_rag_pool", 50),
+        ]
+
+        doc_arms: dict[str, Any] = {}
+        doc_evals: dict[str, dict[str, Any]] = {}
+
+        for arm_name, kind, m in arm_specs:
+            proto_cases, proto_mem, mem_tok_full, mem_tok_clip = pools_by_m[m]
+            pool_ids = [c.case_id for c in proto_cases]
+
+            ledger = CostLedger()
+            llm = _make_llm(
+                mock=args.mock,
+                base_url=args.base_url,
+                model=args.model,
+                cache_path=out_dir / "caches" / f"{doc_id}_{arm_name}.sqlite",
+                max_tokens=args.max_tokens,
+                temperature=0.0,
+                ledger=ledger,
+                extra_body=extra_body,
+            )
+            if kind == "casebook":
+                agent = CasebookBaseline(
+                    llm,
+                    pool_case_ids=pool_ids,
+                    normalizer=norm,
+                    task_name=arm_name,
+                    temperature=0.0,
+                )
+            else:
+                agent = CaseRAGPoolBaseline(
+                    llm,
+                    k=5,
+                    pool_case_ids=pool_ids,
+                    normalizer=norm,
+                    task_name=arm_name,
+                    temperature=0.0,
+                )
+                agent._index.ensure(proto_mem)
+
+            t_a0 = time.monotonic()
+            pred_file = out_dir / "preds" / doc_id / f"{arm_name}_step{base_step}_val.jsonl"
+            preds, _ = engine.run(
+                va_cases,
+                GoldStore(gc_golds),
+                agent,
+                proto_mem,
+                pred_file,
+                update=False,
+                workers=1 if args.mock else args.eval_workers,
+                resume=True,
+            )
+            wall = round(time.monotonic() - t_a0, 2)
+            ev_cost = _ledger_delta(ledger.summary(), CostLedger().summary())
+            mp = meta_dir / f"{arm_name}_step{base_step}_eval_meta.json"
+            if ev_cost["calls"] == 0 and mp.exists():
+                saved = json.loads(mp.read_text(encoding="utf-8"))
+                ev_cost = saved.get("eval_cost", ev_cost)
+                wall = saved.get("eval_wall_sec", wall)
+            else:
+                mp.write_text(
+                    json.dumps({"eval_wall_sec": wall, "eval_cost": ev_cost}, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+            if hasattr(llm, "close"):
+                llm.close()
+
+            ev = evaluate_predictions(
+                va_cases,
+                preds,
+                gc_golds,
+                active_vocab_size=len(doc_vocab),
+                k=5,
+                core_herbs=core_by_thr["0.40"],
+                core_herbs_by_threshold=core_by_thr,
+                n_boot=5000,
+                seed=42,
+            )
+            doc_evals[arm_name] = ev
+            pooled_per_case.setdefault(arm_name, {})
+            for cid, row in ev["per_case"].items():
+                pooled_per_case[arm_name][f"{doc_id}:{cid}"] = row
+
+            p_toks = [int(p.meta.get("prompt_tokens", 0) or 0) for p in preds.values()]
+            c_toks = [int(p.meta.get("completion_tokens", 0) or 0) for p in preds.values()]
+            mean_pt = float(sum(p_toks)) / float(max(1, len(p_toks)))
+            mean_ct = float(sum(c_toks)) / float(max(1, len(c_toks)))
+            pooled_mem_tokens[arm_name].append(mem_tok_full)
+            pooled_mem_tokens_clip[arm_name].append(mem_tok_clip)
+            pooled_prompt_toks[arm_name].append(mean_pt)
+            pooled_comp_toks[arm_name].append(mean_ct)
+
+            eval_trunc = sum(
+                1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
+            )
+            vs_gf = None
+            if "global_freq" in doc_ref_evals:
+                vs_gf = paired_win_tie_loss(
+                    {cid: ev["per_case"][cid]["f1@15"] for cid in grp},
+                    {cid: doc_ref_evals["global_freq"]["per_case"][cid]["f1@15"] for cid in grp},
+                    grp,
+                    n_boot=5000,
+                    seed=42,
+                )
+
+            doc_arms[arm_name] = {
+                "kind": kind,
+                "budget_m": m,
+                "actual_pool_size": len(proto_cases),
+                "memory_tokens": mem_tok_full,
+                "memory_tokens_clipped": mem_tok_clip,
+                "mean_prompt_tokens": round(mean_pt, 1),
+                "mean_completion_tokens": round(mean_ct, 1),
+                "eval_wall_sec": wall,
+                "eval_cost": ev_cost,
+                "eval_truncated_preds": eval_trunc,
+                "metrics": ev["summary"],
+                "vs_global_freq_f1@15": vs_gf,
+            }
+            print(
+                f"  [Stage7][{doc_id}][{arm_name}] Done in {wall:.1f}s | mem_tok={mem_tok_full} | "
+                f"calls={ev_cost['calls']} trunc={eval_trunc} | "
+                f"F1@15={ev['summary']['f1@15']*100:.2f}% NC_F1@15={ev['summary']['noncore_f1@15']*100:.2f}%",
+                flush=True,
+            )
+
+        # Per-doctor paired contrasts vs global_freq & zero_shot_profile + casebook vs case_rag_pool
+        doc_contrasts: dict[str, Any] = {}
+        for ref_name in ("global_freq", "zero_shot_profile"):
+            if ref_name not in doc_ref_evals:
+                continue
+            ref_pc = doc_ref_evals[ref_name]["per_case"]
+            doc_contrasts[f"vs_{ref_name}"] = {}
+            for met in contrast_metrics:
+                raw_c: dict[str, Any] = {}
+                pvals: dict[str, float] = {}
+                for arm_name in STAGE7_ARMS:
+                    res = cluster_paired_bootstrap(
+                        {cid: doc_evals[arm_name]["per_case"][cid][met] for cid in grp},
+                        {cid: ref_pc[cid][met] for cid in grp},
+                        grp,
+                        n_boot=5000,
+                        seed=42,
+                    )
+                    raw_c[arm_name] = res
+                    pvals[arm_name] = res["p_value"]
+                for arm_name, apv in holm_bonferroni(pvals).items():
+                    raw_c[arm_name]["p_holm"] = apv
+                doc_contrasts[f"vs_{ref_name}"][met] = raw_c
+
+        doc_contrasts["casebook_vs_case_rag_pool"] = {}
+        for m in STAGE7_BUDGETS:
+            cb_arm = f"casebook_{m}"
+            rag_arm = f"case_rag_k5_pool_{m}"
+            doc_contrasts["casebook_vs_case_rag_pool"][f"m{m}"] = {
+                met: cluster_paired_bootstrap(
+                    {cid: doc_evals[cb_arm]["per_case"][cid][met] for cid in grp},
+                    {cid: doc_evals[rag_arm]["per_case"][cid][met] for cid in grp},
+                    grp,
+                    n_boot=5000,
+                    seed=42,
+                )
+                for met in ("f1@15", "noncore_f1@15")
+            }
+
+        per_doc_report[doc_id] = {
+            "base_step": base_step,
+            "prototypes": proto_manifest,
+            "arms": doc_arms,
+            "contrasts": doc_contrasts,
+        }
+
+    # Pooled summary & paired contrasts across target_doctors
+    pooled_summary: dict[str, Any] = {}
+    for arm_name in STAGE7_ARMS:
+        pc_map = pooled_per_case.get(arm_name, {})
+        if len(pc_map) == len(pooled_groups) and pooled_groups:
+            pooled_summary[arm_name] = {
+                "memory_tokens_mean": float(sum(pooled_mem_tokens[arm_name])) / float(max(1, len(pooled_mem_tokens[arm_name]))),
+                "memory_tokens_clipped_mean": float(sum(pooled_mem_tokens_clip[arm_name])) / float(max(1, len(pooled_mem_tokens_clip[arm_name]))),
+                "mean_prompt_tokens": round(
+                    float(sum(pooled_prompt_toks[arm_name])) / float(max(1, len(pooled_prompt_toks[arm_name]))), 1
+                ),
+                "mean_completion_tokens": round(
+                    float(sum(pooled_comp_toks[arm_name])) / float(max(1, len(pooled_comp_toks[arm_name]))), 1
+                ),
+                "metrics": {
+                    met: cluster_bootstrap_ci({cid: pc_map[cid][met] for cid in pooled_groups}, pooled_groups, n_boot=5000, seed=42)
+                    for met in eval_metrics_list
+                },
+            }
+
+    pooled_contrasts: dict[str, Any] = {}
+    for ref_name in ("global_freq", "zero_shot_profile"):
+        ref_pc = pooled_ref_per_case[ref_name]
+        if len(ref_pc) != len(pooled_groups) or not pooled_groups:
+            continue
+        pooled_contrasts[f"vs_{ref_name}"] = {}
+        for met in contrast_metrics:
+            raw_c = {}
+            pvals = {}
+            for arm_name in STAGE7_ARMS:
+                if arm_name not in pooled_summary:
+                    continue
+                res = cluster_paired_bootstrap(
+                    {cid: pooled_per_case[arm_name][cid][met] for cid in pooled_groups},
+                    {cid: ref_pc[cid][met] for cid in pooled_groups},
+                    pooled_groups,
+                    n_boot=5000,
+                    seed=42,
+                )
+                raw_c[arm_name] = res
+                pvals[arm_name] = res["p_value"]
+            for arm_name, apv in holm_bonferroni(pvals).items():
+                raw_c[arm_name]["p_holm"] = apv
+            pooled_contrasts[f"vs_{ref_name}"][met] = raw_c
+        pooled_contrasts[f"vs_{ref_name}"]["win_tie_loss_f1@15"] = {
+            arm_name: paired_win_tie_loss(
+                {cid: pooled_per_case[arm_name][cid]["f1@15"] for cid in pooled_groups},
+                {cid: ref_pc[cid]["f1@15"] for cid in pooled_groups},
+                pooled_groups,
+                n_boot=5000,
+                seed=42,
+            )
+            for arm_name in STAGE7_ARMS
+            if arm_name in pooled_summary
+        }
+
+    pooled_contrasts["casebook_vs_case_rag_pool"] = {}
+    for m in STAGE7_BUDGETS:
+        cb_arm = f"casebook_{m}"
+        rag_arm = f"case_rag_k5_pool_{m}"
+        if cb_arm in pooled_summary and rag_arm in pooled_summary:
+            pooled_contrasts["casebook_vs_case_rag_pool"][f"m{m}"] = {
+                met: cluster_paired_bootstrap(
+                    {cid: pooled_per_case[cb_arm][cid][met] for cid in pooled_groups},
+                    {cid: pooled_per_case[rag_arm][cid][met] for cid in pooled_groups},
+                    pooled_groups,
+                    n_boot=5000,
+                    seed=42,
+                )
+                for met in ("f1@15", "noncore_f1@15")
+            }
+
+    stage7_payload = {
+        "base_step": base_step,
+        "doctors": target_doctors,
+        "budgets": list(STAGE7_BUDGETS),
+        "arms": list(STAGE7_ARMS),
+        "judge_skipped": True,
+        "wall_sec": round(time.monotonic() - t0, 2),
+        "pooled_summary": pooled_summary,
+        "pooled_contrasts": pooled_contrasts,
+        "per_doctor": per_doc_report,
+    }
+    s7_path = out_dir / "stage7_low_budget_llm.json"
+    tmp = s7_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(stage7_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(s7_path)
+    print(f"[Stage 7 DONE] Saved low-budget LLM results to {s7_path} in {stage7_payload['wall_sec']:.1f}s", flush=True)
+    return stage7_payload
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", default="runs/p1_full")
@@ -1496,7 +1892,7 @@ def main() -> None:
     ap.add_argument(
         "--resume_priority",
         action="store_true",
-        help="Run strictly in 6-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations)",
+        help="Run strictly in 7-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations -> Stage 7 low-budget LLM)",
     )
     ap.add_argument("--doctor_workers", type=int, default=1, help="Number of doctors to run concurrently")
     ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods in parallel per doctor")
@@ -1585,14 +1981,15 @@ def main() -> None:
 
     if args.resume_priority:
         print(
-            "[P1 PRIORITY RESUME] Executing strictly in 6-stage budget-priority order across all doctors:\n"
+            "[P1 PRIORITY RESUME] Executing strictly in 7-stage budget-priority order across all doctors:\n"
             "  Stage 0: Verify/load 10 reference baselines & completed (star_rationale, expel, hypogenic, htt)\n"
             "  Stage 1: ace remaining val evals\n"
             "  Stage 2: training_free_grpo remaining train & val evals\n"
             "  Stage 3: reasoning_bank (BAAI/bge-m3) remaining train & val evals\n"
             "  Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods\n"
             "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n"
-            f"  Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={max(checkpoints)} + Judge\n",
+            f"  Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={max(checkpoints)} + Judge\n"
+            f"  Stage 7: Low-budget LLM references (casebook_{{10,25,50}} + case_rag_k5_pool_{{10,25,50}}) at step={max(checkpoints)} (no Judge)\n",
             flush=True,
         )
         dw = 1 if args.mock else min(args.doctor_workers, len(target_doctors))
@@ -1774,6 +2171,7 @@ def main() -> None:
         }
 
     # Stage 6 (strictly after Stage 1-5 & DC-Cu Judge): B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations
+    # Stage 7 (strictly after Stage 6): Low-budget LLM case-reading references (casebook_{10,25,50} + case_rag_k5_pool_{10,25,50}, no Judge)
     if args.resume_priority:
         final_report["stage6_ablations"] = _run_stage6_ablations(
             target_doctors,
@@ -1786,6 +2184,18 @@ def main() -> None:
             out_dir=out_dir,
             norm=norm,
             shared_embedder=shared_embedder,
+            args=args,
+        )
+        final_report["stage7_low_budget_llm"] = _run_stage7_low_budget_llm(
+            target_doctors,
+            max(checkpoints),
+            manifest=manifest,
+            train_by_id=train_by_id,
+            val_by_id=val_by_id,
+            canon_train=canon_splits["train"],
+            gc_golds=gc_golds,
+            out_dir=out_dir,
+            norm=norm,
             args=args,
         )
 
