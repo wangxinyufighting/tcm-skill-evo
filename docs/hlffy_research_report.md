@@ -23,7 +23,7 @@
 
 ## 2. Methodology: Zero-Rule Hierarchical `H-LFFY` (`src/tcm_evo/dual_skill/hlffy.py`)
 
-Implemented in [hlffy.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/src/tcm_evo/dual_skill/hlffy.py), `H-LFFY` eliminates all handwritten `if-else` clinical text heuristics (`li_mode: autonomous` default in [hlffy.yaml](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/configs/hlffy.yaml), [hlffy_kechuan.yaml](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/configs/hlffy_kechuan.yaml), and [hlffy_gancao_emr.yaml](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/configs/hlffy_gancao_emr.yaml)) and self-organizes revealed `train` cases into a **5-stage causal skill graph**:
+Implemented in [hlffy.py](../src/tcm_evo/dual_skill/hlffy.py), `H-LFFY` eliminates all handwritten `if-else` clinical text heuristics (`li_mode: autonomous` default in [hlffy.yaml](../configs/hlffy.yaml), [hlffy_kechuan.yaml](../configs/hlffy_kechuan.yaml), and [hlffy_gancao_emr.yaml](../configs/hlffy_gancao_emr.yaml)) and self-organizes revealed `train` cases into a **5-stage causal skill graph**:
 
 1. **Stage 0 — Autonomous Clinical Sign Lexicon (`induce_autonomous_sign_lexicon`)**:
    Suppresses grammatical split-noise (`GARBAGE_SYM_STOP`) and mines doctor-readable `1..4`-character medical terms (`TCM_MEDICAL_ROOT_CHARS`) ranked by prescription excess-lift specificity strictly from revealed training episodes.
@@ -46,12 +46,12 @@ Implemented in [hlffy.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pu
 
 ## 3. Multi-Backbone, Compute-Matched SOTA Benchmarks Across Three Datasets
 
-All evaluations enforce strict pre-reveal rollout persistence and 10,000-resample `text_key`-clustered paired bootstrap significance testing. Compute-matched 2-call baselines (`Self_Consistency_2Call` and `Case_RAG_2Call` in [baselines.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/src/tcm_evo/dual_skill/baselines.py)) run at the exact `2.00 calls/case` ceiling of `H-LFFY_Dual_Consult`.
+All evaluations enforce strict pre-reveal rollout persistence and 10,000-resample `text_key`-clustered paired bootstrap significance testing. Compute-matched 2-call baselines (`Self_Consistency_2Call` and `Case_RAG_2Call` in [baselines.py](../src/tcm_evo/dual_skill/baselines.py)) run at the exact `2.00 calls/case` ceiling of `H-LFFY_Dual_Consult`.
 
 ### 3.1 Classical 10-Specialty Benchmark (`PTM-FULL`, `n_train = 3,000 → test[0:1000]`, `794` text groups)
 Reports:
-- `DeepSeek-v4.1-Flash` Zero-Rule: [hlffy_neurips_deepseek_full_test1000/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_neurips_deepseek_full_test1000/benchmark_report.md) (Full `n=5,001` 1-Call report: [hlffy_planB_full_3000_test5001/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_planB_full_3000_test5001/benchmark_report.md) — **`36.27% P@5 / 100.0% Safety`**, $p=0.0001$ vs all 12 baselines)
-- `Qwen2.5-7B-Instruct` Native Closed-Loop + `LoRA SFT`: [qwen7b_bench_full_test1000/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_bench_full_test1000/benchmark_report.md)
+- `DeepSeek-v4.1-Flash` Zero-Rule: [hlffy_neurips_deepseek_full_test1000/benchmark_report.md](hlffy_results/hlffy_neurips_deepseek_full_test1000/benchmark_report.md) (Full `n=5,001` 1-Call report: [hlffy_planB_full_3000_test5001/benchmark_report.md](hlffy_results/hlffy_planB_full_3000_test5001/benchmark_report.md) — **`36.27% P@5 / 100.0% Safety`**, $p=0.0001$ vs all 12 baselines)
+- `Qwen2.5-7B-Instruct` Native Closed-Loop + `LoRA SFT`: [qwen7b_bench_full_test1000/benchmark_report.md](hlffy_results/qwen7b_bench_full_test1000/benchmark_report.md)
 
 | Method | Paradigm / Calls | `DeepSeek` P@5 | `DeepSeek` F1@5 | `DeepSeek` $\Delta$P@5 ($p$) | `Qwen2.5-7B` P@5 | `Qwen2.5-7B` F1@5 | `Qwen2.5-7B` $\Delta$P@5 ($p$) | Safety |
 |---|---:|---:|---:|---|---:|---:|---|---:|
@@ -79,8 +79,8 @@ Reports:
 
 ### 3.2 Specialty Disease-Block Benchmark (`KECHUAN` Cough/Asthma, `n_train = 3,556 → test[200:847]`, `n = 647`, `467` text groups)
 Reports:
-- `DeepSeek-v4.1-Flash` Zero-Rule: [hlffy_neurips_deepseek_kechuan_blind647/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_neurips_deepseek_kechuan_blind647/benchmark_report.md)
-- `Qwen2.5-7B-Instruct` Native Closed-Loop + `LoRA SFT`: [qwen7b_bench_kechuan_blind647/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_bench_kechuan_blind647/benchmark_report.md)
+- `DeepSeek-v4.1-Flash` Zero-Rule: [hlffy_neurips_deepseek_kechuan_blind647/benchmark_report.md](hlffy_results/hlffy_neurips_deepseek_kechuan_blind647/benchmark_report.md)
+- `Qwen2.5-7B-Instruct` Native Closed-Loop + `LoRA SFT`: [qwen7b_bench_kechuan_blind647/benchmark_report.md](hlffy_results/qwen7b_bench_kechuan_blind647/benchmark_report.md)
 
 | Method | Paradigm / Calls | `DeepSeek` P@5 | `DeepSeek` F1@5 | `DeepSeek` $\Delta$P@5 ($p$) | `Qwen2.5-7B` P@5 | `Qwen2.5-7B` F1@5 | `Qwen2.5-7B` $\Delta$P@5 ($p$) | Safety |
 |---|---:|---:|---:|---|---:|---:|---|---:|
@@ -106,7 +106,7 @@ Reports:
 ---
 
 ### 3.3 Frozen Autonomous Skill Evolution vs Same-Data `LoRA SFT` Sample-Efficiency Curve (`Qwen2.5-7B-Instruct`, `PTM-FULL`)
-Trainer/evaluator: [train_eval_lora_sft.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/scripts/train_eval_lora_sft.py) | Report: [qwen7b_bench_full_test1000/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_bench_full_test1000/benchmark_report.md)
+Trainer/evaluator: [train_eval_lora_sft.py](../scripts/train_eval_lora_sft.py) | Report: [qwen7b_bench_full_test1000/benchmark_report.md](hlffy_results/qwen7b_bench_full_test1000/benchmark_report.md)
 
 | Training Stream Size ($N$) | `Qwen2.5-7B LoRA SFT` (`40.37M` Trained Params) P@5 | `Qwen2.5-7B LoRA SFT` F1@5 | Frozen `Qwen2.5-7B + H-LFFY` (`0` Trained Params) P@5 | Frozen `Qwen2.5-7B + H-LFFY` F1@5 | Graduated `FormulaSyndromeCard`s | Margin (`H-LFFY − LoRA SFT`) |
 |---:|---:|---:|---:|---:|---:|---|
@@ -123,10 +123,10 @@ To test whether `H-LFFY` discovers **genuine, model-agnostic clinical knowledge*
 2. **`HuatuoGPT-o1-8B`** (FreedomIntelligence medical reasoning o1 model built on **Meta Llama-3.1-8B**).
 
 Reports:
-- [qwen7b_transfer_from_deepseek_kechuan/transfer_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_transfer_from_deepseek_kechuan/transfer_report.md)
-- [qwen7b_transfer_from_deepseek_full/transfer_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_transfer_from_deepseek_full/transfer_report.md)
-- [huatuo8b_transfer_from_deepseek_kechuan/transfer_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/huatuo8b_transfer_from_deepseek_kechuan/transfer_report.md)
-- [huatuo8b_transfer_from_deepseek_full/transfer_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/huatuo8b_transfer_from_deepseek_full/transfer_report.md)
+- [qwen7b_transfer_from_deepseek_kechuan/transfer_report.md](hlffy_results/qwen7b_transfer_from_deepseek_kechuan/transfer_report.md)
+- [qwen7b_transfer_from_deepseek_full/transfer_report.md](hlffy_results/qwen7b_transfer_from_deepseek_full/transfer_report.md)
+- [huatuo8b_transfer_from_deepseek_kechuan/transfer_report.md](hlffy_results/huatuo8b_transfer_from_deepseek_kechuan/transfer_report.md)
+- [huatuo8b_transfer_from_deepseek_full/transfer_report.md](hlffy_results/huatuo8b_transfer_from_deepseek_full/transfer_report.md)
 
 | Source $\rightarrow$ Target Backbone (Cross-Family) | Benchmark | Exported Cards | Zero-Shot P@5 (`1.0` call) | + 1-Call Symbolic Cards P@5 | + **2-Call Orthogonal Symbolic Cards** P@5 | 2-Call Orthogonal $\Delta$P@5 (95% CI, $p$) | 2-Call $\Delta$F1@5 ($p$) |
 |---|---|---:|---:|---:|---:|---|---|
@@ -141,13 +141,13 @@ Reports:
 
 ## 5. Second Real-World Hospital Outpatient EMR Benchmark (`Gancao-EMR`) & Physician `理—法—方` Alignment
 
-### 5.1 Leak-Free Outpatient EMR Construction ([prepare_gancao_emr.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/scripts/prepare_gancao_emr.py))
+### 5.1 Leak-Free Outpatient EMR Construction ([prepare_gancao_emr.py](../scripts/prepare_gancao_emr.py))
 Constructed from `7,999` real hospital outpatient visits (`822` canonical herbs after hospital pharmacy Granule/decoction-piece normalization):
 - **Zero-Hint Leak Prevention**: Strips all system doctor-preference prompt tables and intermediate diagnostic instructions; model input contains **only** `主诉 + 现病史 + 既往史 + 四诊舌脉`. `text_key` grouping (`seed=42`) is partitioned *prior* to train-only vocabulary construction.
 - **External Physician Ground-Truth Isolation**: Attending physicians' real clinical `证候 (理)`, `治法 (法)`, and `基础方 (方)` annotations are stored strictly outside `cases.jsonl` (`data/gancao_emr/physician_lffy_annotations.json`) and **never revealed during training or inference**, enabling completely label-free evaluation of intermediate `理—法—方` reasoning accuracy.
 
 ### 5.2 `Gancao-EMR` Blind-Test Benchmark (`Qwen2.5-7B-Instruct`, `n_train = 3,000 → test[0:1000]`)
- Reports: [qwen7b_bench_gancao_test1000/benchmark_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_bench_gancao_test1000/benchmark_report.md) & [qwen7b_ablate_gancao_test1000/ablation_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_ablate_gancao_test1000/ablation_report.md)
+ Reports: [qwen7b_bench_gancao_test1000/benchmark_report.md](hlffy_results/qwen7b_bench_gancao_test1000/benchmark_report.md) & [qwen7b_ablate_gancao_test1000/ablation_report.md](hlffy_results/qwen7b_ablate_gancao_test1000/ablation_report.md)
 
 | Method | Paradigm / Calls | P@5 | R@5 | F1@5 | F1@1 | NDCG@5 | Tail P@5 | Safety | $\Delta$P@5 vs `H-LFFY_Dual_Consult` ($p$) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -171,7 +171,7 @@ Constructed from `7,999` real hospital outpatient visits (`822` canonical herbs 
 > **Transparent Clinical-vs-Boilerplate Analysis on `Gancao-EMR`**: Using the exact untouched `H-LFFY` hyperparameters from 25-character `PTM`, `H-LFFY_Dual_Consult` (`64.68%`) defeats all 13 LLM agent, RAG, fine-tuning, GNN, contrastive sequence (`SDPR +9.00pp`), and kNN baselines, achieving `100.00%` pharmacological safety and higher `Tail P@5` than `TFIDF_Ridge` (`8.76% vs 8.40%`). Unconstrained 20,000-feature character `TFIDF_Ridge/LR` edges `H-LFFY` by `1.4pp` on `Gancao-EMR` because hospital outpatient clinics exhibit strong clinic-specific boilerplate phrasing templates (e.g., stylized `"平素体质尚可，纳眠可"` headers correlating with clinic formularies) that `H-LFFY` intentionally filters via `TCM_MEDICAL_ROOT_CHARS` to keep every learned skill clinically grounded—while black-box `TFIDF` outputs **zero** `理—法—方` clinical reasoning.
 
 ### 5.3 Quantitative Alignment Against Real Hospital Physicians' `证候(理) — 治法(法) — 基础方(方)`
-Evaluator: [eval_gancao_lffy_alignment.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/scripts/eval_gancao_lffy_alignment.py) | Report: [lffy_alignment_report.md](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_gancao_lffy_alignment/lffy_alignment_report.md)
+Evaluator: [eval_gancao_lffy_alignment.py](../scripts/eval_gancao_lffy_alignment.py) | Report: [lffy_alignment_report.md](hlffy_results/qwen7b_gancao_lffy_alignment/lffy_alignment_report.md)
 
 | Method (`Qwen2.5-7B-Instruct`, Zero Intermediate Supervision) | `辨理` Alignment (Physician `证候` F1) | `立法` Alignment (Physician `治法` F1) | `选方` Alignment (Physician `基础方` Hit) | **Overall `理—法—方` Physician Alignment** |
 |---|---:|---:|---:|---:|
@@ -187,7 +187,7 @@ Evaluator: [eval_gancao_lffy_alignment.py](file:///C:/Users/yyzy/orca/workspaces
 ## 6. Continual Autonomous Skill Evolution Curves & Four-Stage `理—法—方—药` Ablations
 
 ### 6.1 Continual Autonomous Skill Growth (`0 → 3,000 / 3,556` Revealed Cases, 1-Call Frozen Snapshots)
-Reports: [hlffy_ablate_zero_rule_full_test1000](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_ablate_zero_rule_full_test1000/ablation_report.md), [hlffy_ablate_zero_rule_kechuan_blind647](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_ablate_zero_rule_kechuan_blind647/ablation_report.md), [qwen7b_ablate_full_test1000](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_ablate_full_test1000/ablation_report.md), [qwen7b_ablate_kechuan_blind647](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_ablate_kechuan_blind647/ablation_report.md), [qwen7b_ablate_gancao_test1000](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_ablate_gancao_test1000/ablation_report.md)
+Reports: [hlffy_ablate_zero_rule_full_test1000](hlffy_results/hlffy_ablate_zero_rule_full_test1000/ablation_report.md), [hlffy_ablate_zero_rule_kechuan_blind647](hlffy_results/hlffy_ablate_zero_rule_kechuan_blind647/ablation_report.md), [qwen7b_ablate_full_test1000](hlffy_results/qwen7b_ablate_full_test1000/ablation_report.md), [qwen7b_ablate_kechuan_blind647](hlffy_results/qwen7b_ablate_kechuan_blind647/ablation_report.md), [qwen7b_ablate_gancao_test1000](hlffy_results/qwen7b_ablate_gancao_test1000/ablation_report.md)
 
 | Stream Cases ($N$) | `DeepSeek` `PTM-FULL` (Cards / P@5) | `DeepSeek` `KECHUAN` (Cards / P@5) | `Qwen2.5-7B` `PTM-FULL` (Cards / P@5) | `Qwen2.5-7B` `KECHUAN` (Cards / P@5) | `Qwen2.5-7B` `Gancao-EMR` (Cards / P@5) |
 |---:|---:|---:|---:|---:|---:|
@@ -227,9 +227,9 @@ Reports: [hlffy_ablate_zero_rule_full_test1000](file:///C:/Users/yyzy/orca/works
 ## 7. Doctor-Verifiable Qualitative Skills & Clinical Audit Traces
 
 Exported Zero-Rule human-readable skill libraries:
-- Classical `KECHUAN` (`DeepSeek` & `Qwen2.5-7B`): [hlffy_zero_rule_kechuan_3556/skills_lffy_readable.json](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_zero_rule_kechuan_3556/skills_lffy_readable.json), [qwen7b_hlffy_kechuan_3556/skills_lffy_readable.json](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_hlffy_kechuan_3556/skills_lffy_readable.json)
-- Classical `PTM-FULL` (`DeepSeek` & `Qwen2.5-7B`): [hlffy_zero_rule_full_3000/skills_lffy_readable.json](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/hlffy_zero_rule_full_3000/skills_lffy_readable.json), [qwen7b_hlffy_full_3000/skills_lffy_readable.json](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_hlffy_full_3000/skills_lffy_readable.json)
-- Modern Hospital `Gancao-EMR` (`Qwen2.5-7B`): [qwen7b_hlffy_gancao_3000/skills_lffy_readable.json](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/runs/qwen7b_hlffy_gancao_3000/skills_lffy_readable.json)
+- Classical `KECHUAN` (`DeepSeek` & `Qwen2.5-7B`): [hlffy_zero_rule_kechuan_3556/skills_lffy_readable.json](hlffy_results/hlffy_neurips_deepseek_kechuan_blind647/skills_lffy_readable.json), [qwen7b_hlffy_kechuan_3556/skills_lffy_readable.json](hlffy_results/qwen7b_bench_kechuan_blind647/skills_lffy_readable.json)
+- Classical `PTM-FULL` (`DeepSeek` & `Qwen2.5-7B`): [hlffy_zero_rule_full_3000/skills_lffy_readable.json](hlffy_results/hlffy_neurips_deepseek_full_test1000/skills_lffy_readable.json), [qwen7b_hlffy_full_3000/skills_lffy_readable.json](hlffy_results/qwen7b_bench_full_test1000/skills_lffy_readable.json)
+- Modern Hospital `Gancao-EMR` (`Qwen2.5-7B`): [qwen7b_hlffy_gancao_3000/skills_lffy_readable.json](hlffy_results/qwen7b_bench_gancao_test1000/skills_lffy_readable.json)
 
 ### Sample Zero-Rule Self-Induced Skills (`Gancao-EMR` Outpatient Hospital Stream)
 - **Stage-1 Self-Induced Pathogenesis Polarity (`理:自悟·*`)**:
@@ -245,4 +245,4 @@ Exported Zero-Rule human-readable skill libraries:
 ## 8. Reproducibility, Protocol Isolation & Verification Suite
 
 - **Zero Hash-Lock Contamination**: Zero hash-locked legacy files (`configs/default.yaml`, `src/tcmskill/*`, `src/tcm_evo/{config,io}.py`, `src/tcm_evo/llm/*`) were modified.
-- **Offline Deterministic Test Suite (`88 / 88` Passed)**: [test_hlffy.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/tests/tcm_evo/test_hlffy.py), [test_dual_skill.py](file:///C:/Users/yyzy/orca/workspaces/tcm-skill-evo/pure-skill-stage4-2/tests/tcm_evo/test_dual_skill.py), and all `v7/v8/v9` suites (`tests/test_knowledge_audit.py`, `tests/test_foundation.py`, `tests/test_sets.py`, `tests/test_skilllib_*.py`) pass deterministically offline, verifying counterfactual gold-label blindness, `_GuardCase` pre-reveal disk persistence, zero-rule autonomous `理/法` induction, cross-backbone symbolic card transfer, 2-call baseline parity, split isolation, crash/resume equivalence, and 100% 十八反/十九畏 safety blocking.
+- **Offline Deterministic Test Suite (`88 / 88` Passed)**: [test_hlffy.py](../tests/tcm_evo/test_hlffy.py), [test_dual_skill.py](../tests/tcm_evo/test_dual_skill.py), and all `v7/v8/v9` suites (`tests/test_knowledge_audit.py`, `tests/test_foundation.py`, `tests/test_sets.py`, `tests/test_skilllib_*.py`) pass deterministically offline, verifying counterfactual gold-label blindness, `_GuardCase` pre-reveal disk persistence, zero-rule autonomous `理/法` induction, cross-backbone symbolic card transfer, 2-call baseline parity, split isolation, crash/resume equivalence, and 100% 十八反/十九畏 safety blocking.

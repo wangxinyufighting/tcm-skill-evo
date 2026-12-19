@@ -1,0 +1,104 @@
+{
+  "bootstrap_vs_s0": {
+    "fa_f1": {
+      "ci95": [
+        0.06367702122255288,
+        0.08401529305590805
+      ],
+      "mean_difference": 0.07395846140646688,
+      "n": 1000,
+      "n_cases": 1000,
+      "p_value": 9.999000099990002e-05,
+      "samples": 10000,
+      "seed": 42
+    },
+    "fang_align": {
+      "ci95": [
+        0.04749976971086653,
+        0.09093595686848467
+      ],
+      "mean_difference": 0.0695826752918589,
+      "n": 1000,
+      "n_cases": 1000,
+      "p_value": 9.999000099990002e-05,
+      "samples": 10000,
+      "seed": 42
+    },
+    "lffy_mean": {
+      "ci95": [
+        0.04617321424964117,
+        0.0672779415086614
+      ],
+      "mean_difference": 0.05667269312334688,
+      "n": 1000,
+      "n_cases": 1000,
+      "p_value": 9.999000099990002e-05,
+      "samples": 10000,
+      "seed": 42
+    },
+    "li_f1": {
+      "ci95": [
+        0.012683336603850973,
+        0.04062187874197675
+      ],
+      "mean_difference": 0.026476942671714843,
+      "n": 1000,
+      "n_cases": 1000,
+      "p_value": 0.00019998000199980003,
+      "samples": 10000,
+      "seed": 42
+    }
+  },
+  "n_eval": 1000,
+  "primary": "H-LFFY_Dual_Consult (Full Hierarchy)",
+  "summaries": {
+    "ACE_Playbook": {
+      "fa_f1": 0.2466,
+      "fang_align": 0.1297,
+      "lffy_mean": 0.2482,
+      "li_f1": 0.3682
+    },
+    "Case_RAG": {
+      "fa_f1": 0.2708,
+      "fang_align": 0.156,
+      "lffy_mean": 0.2722,
+      "li_f1": 0.3898
+    },
+    "Dynamic_Cheatsheet": {
+      "fa_f1": 0.2602,
+      "fang_align": 0.1378,
+      "lffy_mean": 0.2544,
+      "li_f1": 0.3653
+    },
+    "H-LFFY_1Call (Full Hierarchy)": {
+      "fa_f1": 0.2283,
+      "fang_align": 0.185,
+      "lffy_mean": 0.2468,
+      "li_f1": 0.3271
+    },
+    "H-LFFY_Dual_Consult (Full Hierarchy)": {
+      "fa_f1": 0.3325,
+      "fang_align": 0.211,
+      "lffy_mean": 0.3187,
+      "li_f1": 0.4127
+    },
+    "H-LFFY_Sys2_Playbook": {
+      "fa_f1": 0.2283,
+      "fang_align": 0.1392,
+      "lffy_mean": 0.231,
+      "li_f1": 0.3256
+    },
+    "MemRL": {
+      "fa_f1": 0.2732,
+      "fang_align": 0.1557,
+      "lffy_mean": 0.2691,
+      "li_f1": 0.3784
+    },
+    "S0_clean (Zero-Shot)": {
+      "fa_f1": 0.2585,
+      "fang_align": 0.1414,
+      "lffy_mean": 0.2621,
+      "li_f1": 0.3863
+    }
+  }
+}
