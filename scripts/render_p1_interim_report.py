@@ -217,7 +217,29 @@ def render() -> str:
             cells.append(f"{pp(f15['diff'])} / **{pp(nc['diff'])}** ({p_fmt(nc['p_holm'])})")
         w(f"| `{m}` | {cells[0]} | {cells[1]} | {cells[2]} |")
     w("")
-    w("> **跨医生异质性关键观察**：在常驻核心药最多的儿科医生 `108635`（19 味 core）和 `124126`（11 味 core）上，`global_freq` 与 `zero_shot_profile` 在总 `F1@15` 上已经极高（`108635`: 54.0% / 51.4%，`124126`: 49.6% / 51.3%），但在 `NonCore_F1@15` 上极其惨淡（`global_freq` 仅 4.3% / 7.9%，`zero_shot_profile` 仅 14.3% / 23.0%）；而在几乎无核心药的成人内科 `182`（仅 2 味 core）上，`zero_shot_profile` 的 `F1@15` 骤降至 32.3%，此时 `expel`（`41.5%`, `+9.2pp`）与 `case_rag_k5`（`41.2%`, `+8.9pp`）全面超越 `zero_shot_profile` 与 `global_freq`。")
+    p108 = d["per_doctor_summary"]["108635"]["500"]
+    p124 = d["per_doctor_summary"]["124126"]["500"]
+    p182 = d["per_doctor_summary"]["182"]["500"]
+    c108 = d["per_doctor_contrasts"]["108635"]["500"]["all_vs_zero_shot_profile"]["noncore_f1@15"]
+    c124 = d["per_doctor_contrasts"]["124126"]["500"]["all_vs_zero_shot_profile"]["noncore_f1@15"]
+    c182 = d["per_doctor_contrasts"]["182"]["500"]["all_vs_zero_shot_profile"]["noncore_f1@15"]
+    g182_expel = d["per_doctor_vs_global_freq"]["182"]["500"]["expel"]["diff"]
+    w(
+        f"> **跨医生异质性关键观察**：按表 2.4 与表 3.2 的 `step=500` 精确结果，"
+        f"在常驻核心药最多的儿科医生 `108635`（19 味 core）上，`global_freq` 总 `F1@15={pct(p108['global_freq']['f1@15'])}`（`NonCore={pct(p108['global_freq']['noncore_f1@15'])}`）、"
+        f"`zero_shot_profile` 总 `F1@15={pct(p108['zero_shot_profile']['f1@15'])}`（`NonCore={pct(p108['zero_shot_profile']['noncore_f1@15'])}`），"
+        f"而 `expel` 的 `NonCore_F1@15` 达 **`{pct(p108['expel']['noncore_f1@15'])}`**（`{pp(c108['expel']['diff'])}`, `p_holm={c108['expel']['p_holm']:.4f}`）、"
+        f"`case_rag_k5` 达 **`{pct(p108['case_rag_k5']['noncore_f1@15'])}`**（`{pp(c108['case_rag_k5']['diff'])}`, `p_holm={c108['case_rag_k5']['p_holm']:.4f}`）；"
+        f"在儿科内分泌医生 `124126`（11 味 core）上，`global_freq` 为 `{pct(p124['global_freq']['f1@15'])}`（`NonCore={pct(p124['global_freq']['noncore_f1@15'])}`）、"
+        f"`zero_shot_profile` 为 `{pct(p124['zero_shot_profile']['f1@15'])}`（`NonCore={pct(p124['zero_shot_profile']['noncore_f1@15'])}`），"
+        f"而 `case_rag_k5` 的 `NonCore_F1@15` 达 **`{pct(p124['case_rag_k5']['noncore_f1@15'])}`**（`{pp(c124['case_rag_k5']['diff'])}`, `p_holm={c124['case_rag_k5']['p_holm']:.4f}`）、"
+        f"`expel` 达 **`{pct(p124['expel']['noncore_f1@15'])}`**（`{pp(c124['expel']['diff'])}`, `p_holm={c124['expel']['p_holm']:.4f}`）；"
+        f"而在几乎无核心药的成人内科医生 `182`（仅 2 味 core）上，`global_freq` 降至 `{pct(p182['global_freq']['f1@15'])}`（`NonCore={pct(p182['global_freq']['noncore_f1@15'])}`）、"
+        f"`zero_shot_profile` 为 `{pct(p182['zero_shot_profile']['f1@15'])}`（`NonCore={pct(p182['zero_shot_profile']['noncore_f1@15'])}`，因仅 2 味 core 故 Top-30 profile 实际带入了 28 味中频非核心药），"
+        f"此时 `expel` 总 `F1@15` 达 **`{pct(p182['expel']['f1@15'])}`**（`NonCore={pct(p182['expel']['noncore_f1@15'])}`, `{pp(c182['expel']['diff'])}` vs profile / `{pp(g182_expel)}` vs `global_freq`）、"
+        f"`star_rationale` 达 `{pct(p182['star_rationale']['f1@15'])}`（`NonCore={pct(p182['star_rationale']['noncore_f1@15'])}`）、"
+        f"`case_rag_k5` 为 `{pct(p182['case_rag_k5']['f1@15'])}`（`NonCore={pct(p182['case_rag_k5']['noncore_f1@15'])}`）。"
+    )
     w("")
 
     # Section 4: Threshold Sensitivity (30% / 40% / 50%) & Learning Curves
@@ -242,7 +264,27 @@ def render() -> str:
         r_str = f"#{ranks['0.30'][m]} / #{ranks['0.40'][m]} / #{ranks['0.50'][m]}"
         w(f"| `{m}` | {_fmt_nc('0.30')} | {_fmt_nc('0.40')} | {_fmt_nc('0.50')} | {r_str} |")
     w("")
-    w("> **敏感性结论**：无论核心药阈值取 `≥30%`、`≥40%` 还是 `≥50%`，**所有核心结论与方法排序高度稳健**：(1) `knn_k10` / `knn_k5` 稳居前 2；(2) `expel` 稳居全部 LLM 方法第 1（#3 overall），紧随其后为 `case_rag_k10` / `star_rationale` / `case_rag_k5`；(3) `case_rag_k5_profile` 在三个阈值下均显著劣于无频次表的 `case_rag_k5`（`-5.5pp` 至 `-5.8pp`），证实“先验中毒”不是特定阈值的伪影；(4) `zero_shot_profile` 在 `≥30%`（19.55%）与 `≥40%`（23.46%）下几乎与 `zero_shot_llm`（20.76% / 23.52%）持平甚至略低，仅在 `≥50%` 时因医生 `182` 0 味核心药而混入少量 30%–50% 中频药。")
+    nb_zsp = d["macro_3doc_summary"]["500"]["zero_shot_profile"]["noncore_by_threshold"]
+    nb_zs = d["macro_3doc_summary"]["500"]["zero_shot_llm"]["noncore_by_threshold"]
+    nb_rag5 = d["macro_3doc_summary"]["500"]["case_rag_k5"]["noncore_by_threshold"]
+    nb_rag5p = d["macro_3doc_summary"]["500"]["case_rag_k5_profile"]["noncore_by_threshold"]
+    nb_rag10 = d["macro_3doc_summary"]["500"]["case_rag_k10"]["noncore_by_threshold"]
+    nb_star = d["macro_3doc_summary"]["500"]["star_rationale"]["noncore_by_threshold"]
+    nb_expel = d["macro_3doc_summary"]["500"]["expel"]["noncore_by_threshold"]
+    d_zsp30 = nb_zsp["0.30"]["noncore_f1@15"] - nb_zs["0.30"]["noncore_f1@15"]
+    d_p30 = nb_rag5p["0.30"]["noncore_f1@15"] - nb_rag5["0.30"]["noncore_f1@15"]
+    d_p40 = nb_rag5p["0.40"]["noncore_f1@15"] - nb_rag5["0.40"]["noncore_f1@15"]
+    d_p50 = nb_rag5p["0.50"]["noncore_f1@15"] - nb_rag5["0.50"]["noncore_f1@15"]
+    w(
+        f"> **敏感性结论**：按表 4.1 精确结果，无论核心药阈值取 `≥30%`、`≥40%` 还是 `≥50%`，核心结论均高度稳健："
+        f"(1) `knn_k10` / `knn_k5` 稳居全部方法前 2；"
+        f"(2) `expel` 在 `≥30%`（**`{pct(nb_expel['0.30']['noncore_f1@15'])}`**）与 `≥40%`（**`{pct(nb_expel['0.40']['noncore_f1@15'])}`**）均稳居全部 LLM 方法第 1（总榜 #3），"
+        f"在 `≥50%` 时为 `{pct(nb_expel['0.50']['noncore_f1@15'])}`（与 `case_rag_k10` `{pct(nb_rag10['0.50']['noncore_f1@15'])}`、`case_rag_k5` `{pct(nb_rag5['0.50']['noncore_f1@15'])}`、`star_rationale` `{pct(nb_star['0.50']['noncore_f1@15'])}` 紧咬）；"
+        f"(3) `case_rag_k5_profile` 在全部三个阈值下均显著劣于无频次表的 `case_rag_k5`（`{pp(d_p30)}` / `{pp(d_p40)}` / `{pp(d_p50)}`），证实“先验中毒”绝非特定阈值的伪影；"
+        f"(4) `zero_shot_profile` 在 `≥30%` 下为 `{pct(nb_zsp['0.30']['noncore_f1@15'])}`（比 `zero_shot_llm` 的 `{pct(nb_zs['0.30']['noncore_f1@15'])}` 反而低 `{pp(d_zsp30)}`）、"
+        f"在 `≥40%` 下为 `{pct(nb_zsp['0.40']['noncore_f1@15'])}`（vs `{pct(nb_zs['0.40']['noncore_f1@15'])}` 持平），"
+        f"仅在宽松阈值 `≥50%` 下升至 `{pct(nb_zsp['0.50']['noncore_f1@15'])}`（vs `{pct(nb_zs['0.50']['noncore_f1@15'])}`），系因医生 `182` 在 `≥50%` 下无核心药、Top-30 频次表混入了 30%–50% 中频常驻药所致。"
+    )
     w("")
     w("#### 表 4.2：学习曲线演变（`step = 100 → 250 → 500`，3 医生宏平均 `n = 300`）")
     w("")
