@@ -35,6 +35,10 @@ Upgraded Protocol (v2 — Full P1):
          at `step=max(checkpoints)` (default 500) + their `LLMRationaleJudge`
       7) Low-budget LLM case-reading references (`casebook_{10,25,50}` + `case_rag_k5_pool_{10,25,50}`)
          strictly over A2 k-means prototype pools (`3 doctors x 100 val x 6 arms = 1,800` calls, no Judge)
+      8) Pre-generate zero-shot `d0` drafts for each doctor's `train[:max(checkpoints)]` stream
+         (`3 doctors x 500 train = 1,500` calls on local free Magpie, strictly label-blind `CaseInput` only,
+         no Judge, NO DiffSkill online run), persisted per-case to `d0_drafts/<doctor_id>_train<N>_d0.jsonl`
+         for future P3 DiffSkill reuse.
   - Strict invariants:
       * Never touches `test` split.
       * Sequential online training (`workers=1`) via `OnlineEngine`: predict -> flush+fsync -> reveal -> update.
@@ -131,6 +135,7 @@ RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("expel_insights_only", "expel_retrieval_only", "reasoning_bank_items_plus_source"),
     ),
     ("stage7_low_budget_llm", STAGE7_ARMS),
+    ("stage8_train_d0_drafts", ("zero_shot_d0_train",)),
 )
 
 STAGE6_B1_ARMS: tuple[str, ...] = ("expel_full", "expel_insights_only", "expel_retrieval_only")
@@ -1877,6 +1882,154 @@ def _run_stage7_low_budget_llm(
     return stage7_payload
 
 
+def _run_stage8_train_d0_drafts(
+    target_doctors: list[str],
+    n_train: int,
+    *,
+    manifest: dict[str, Any],
+    train_by_id: dict[str, CaseInput],
+    gc_golds: dict[str, CaseGold],
+    out_dir: Path,
+    norm: HerbNormalizer,
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    """Stage 8: Pre-generate label-blind zero-shot `d0` drafts for each doctor's `train[:n_train]`.
+
+    Strictly uses local free Magpie (`temperature=0.0`, `max_tokens=1024`, `reasoning_effort="none"`,
+    0 OpenCode, 0 Judge) and passes ONLY `CaseInput` with an empty `MemoryState` (0 label leakage).
+    Persists per-case to `d0_drafts/<doctor_id>_train<n_train>_d0.jsonl` with an independent SQLite
+    cache for full crash-resume support. Strictly generates `d0` drafts ONLY (never runs DiffSkill).
+    """
+    t0 = time.monotonic()
+    engine = OnlineEngine(fsync=True)
+    extra_body = {"reasoning_effort": "none"} if not args.mock else None
+    draft_dir = out_dir / "d0_drafts"
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    print(
+        f"\n>>> [Stage 8] Generating label-blind zero-shot train d0 drafts (n_train={n_train}) "
+        f"across doctors={target_doctors} (local Magpie only, 0 OpenCode, 0 Judge, NO DiffSkill)",
+        flush=True,
+    )
+
+    per_doc: dict[str, Any] = {}
+    total_cases = 0
+    total_ok = 0
+    total_trunc = 0
+    total_calls = 0
+
+    for doc_id in target_doctors:
+        d_info = manifest["doctors"][doc_id]
+        tr_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][:n_train]]
+        assert all(c.split == "train" for c in tr_stream), "Stage 8 accepts strictly train split cases!"
+
+        cache_path = out_dir / "caches" / f"{doc_id}_stage8_train{n_train}_d0.sqlite"
+        draft_path = draft_dir / f"{doc_id}_train{n_train}_d0.jsonl"
+        meta_dir = out_dir / "meta" / doc_id
+        meta_dir.mkdir(parents=True, exist_ok=True)
+
+        ledger = CostLedger()
+        llm = _make_llm(
+            mock=args.mock,
+            base_url=args.base_url,
+            model=args.model,
+            cache_path=cache_path,
+            max_tokens=args.max_tokens,
+            temperature=0.0,
+            ledger=ledger,
+            extra_body=extra_body,
+        )
+        agent = ZeroShotLLMBaseline(
+            llm,
+            normalizer=norm,
+            oracle_mode=None,
+            include_doctor_profile=False,
+            task_name="diffskill_d0_train",
+            temperature=0.0,
+        )
+        empty_mem = MemoryState()
+        t_d0 = time.monotonic()
+        preds, _ = engine.run(
+            tr_stream,
+            GoldStore(gc_golds),
+            agent,
+            empty_mem,
+            draft_path,
+            update=False,
+            workers=1 if args.mock else args.eval_workers,
+            resume=True,
+        )
+        wall = round(time.monotonic() - t_d0, 2)
+        d_cost = _ledger_delta(ledger.summary(), CostLedger().summary())
+        mp = meta_dir / f"stage8_train{n_train}_d0_meta.json"
+        if d_cost["calls"] == 0 and mp.exists():
+            saved = json.loads(mp.read_text(encoding="utf-8"))
+            d_cost = saved.get("cost", d_cost)
+            wall = saved.get("wall_sec", wall)
+        else:
+            mp.write_text(
+                json.dumps({"wall_sec": wall, "cost": d_cost}, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        if hasattr(llm, "close"):
+            llm.close()
+
+        n_ok = sum(1 for p in preds.values() if p.ok)
+        n_trunc = sum(1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length")
+        lens = [len(list(dict.fromkeys(p.herbs))) for p in preds.values() if p.ok]
+        mean_len = float(sum(lens)) / float(max(1, len(lens)))
+        ge15 = sum(1 for ln in lens if ln >= 15) / float(max(1, len(preds)))
+
+        total_cases += len(tr_stream)
+        total_ok += n_ok
+        total_trunc += n_trunc
+        total_calls += int(d_cost.get("calls", 0))
+
+        rel_draft = str(draft_path.relative_to(ROOT)).replace("\\", "/") if draft_path.is_relative_to(ROOT) else str(draft_path)
+        rel_cache = str(cache_path.relative_to(ROOT)).replace("\\", "/") if cache_path.is_relative_to(ROOT) else str(cache_path)
+        per_doc[doc_id] = {
+            "n_train": len(tr_stream),
+            "n_persisted": len(preds),
+            "n_ok": n_ok,
+            "ok_rate": round(n_ok / float(max(1, len(tr_stream))), 4),
+            "mean_pred_len": round(mean_len, 2),
+            "ge15_rate": round(ge15, 4),
+            "truncated_preds": n_trunc,
+            "wall_sec": wall,
+            "cost": d_cost,
+            "draft_path": rel_draft,
+            "cache_path": rel_cache,
+        }
+        print(
+            f"  [Stage8][{doc_id}] Done {len(preds)}/{len(tr_stream)} d0 drafts in {wall:.1f}s | "
+            f"ok={n_ok}/{len(tr_stream)} trunc={n_trunc} mean_len={mean_len:.1f} | path={rel_draft}",
+            flush=True,
+        )
+
+    stage8_payload = {
+        "n_train_per_doc": n_train,
+        "doctors": target_doctors,
+        "total_cases": total_cases,
+        "total_ok": total_ok,
+        "total_truncated": total_trunc,
+        "total_calls": total_calls,
+        "model": args.model,
+        "temperature": 0.0,
+        "max_tokens": args.max_tokens,
+        "reasoning_effort": "none",
+        "opencode_disabled": True,
+        "judge_skipped": True,
+        "diffskill_executed": False,
+        "wall_sec": round(time.monotonic() - t0, 2),
+        "per_doctor": per_doc,
+    }
+    s8_path = out_dir / "stage8_train_d0_drafts.json"
+    tmp = s8_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(stage8_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(s8_path)
+    print(f"[Stage 8 DONE] Saved train d0 draft manifest to {s8_path} in {stage8_payload['wall_sec']:.1f}s", flush=True)
+    return stage8_payload
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", default="runs/p1_full")
@@ -1892,7 +2045,7 @@ def main() -> None:
     ap.add_argument(
         "--resume_priority",
         action="store_true",
-        help="Run strictly in 7-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations -> Stage 7 low-budget LLM)",
+        help="Run strictly in 8-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations -> Stage 7 low-budget LLM -> Stage 8 train d0 drafts)",
     )
     ap.add_argument("--doctor_workers", type=int, default=1, help="Number of doctors to run concurrently")
     ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods in parallel per doctor")
@@ -1981,7 +2134,7 @@ def main() -> None:
 
     if args.resume_priority:
         print(
-            "[P1 PRIORITY RESUME] Executing strictly in 7-stage budget-priority order across all doctors:\n"
+            "[P1 PRIORITY RESUME] Executing strictly in 8-stage budget-priority order across all doctors:\n"
             "  Stage 0: Verify/load 10 reference baselines & completed (star_rationale, expel, hypogenic, htt)\n"
             "  Stage 1: ace remaining val evals\n"
             "  Stage 2: training_free_grpo remaining train & val evals\n"
@@ -1989,7 +2142,8 @@ def main() -> None:
             "  Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods\n"
             "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n"
             f"  Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={max(checkpoints)} + Judge\n"
-            f"  Stage 7: Low-budget LLM references (casebook_{{10,25,50}} + case_rag_k5_pool_{{10,25,50}}) at step={max(checkpoints)} (no Judge)\n",
+            f"  Stage 7: Low-budget LLM references (casebook_{{10,25,50}} + case_rag_k5_pool_{{10,25,50}}) at step={max(checkpoints)} (no Judge)\n"
+            f"  Stage 8: Zero-shot train[:{max(checkpoints)}] d0 drafts (local Magpie only, 0 OpenCode, 0 Judge, NO DiffSkill)\n",
             flush=True,
         )
         dw = 1 if args.mock else min(args.doctor_workers, len(target_doctors))
@@ -2172,6 +2326,7 @@ def main() -> None:
 
     # Stage 6 (strictly after Stage 1-5 & DC-Cu Judge): B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations
     # Stage 7 (strictly after Stage 6): Low-budget LLM case-reading references (casebook_{10,25,50} + case_rag_k5_pool_{10,25,50}, no Judge)
+    # Stage 8 (strictly after Stage 7): Zero-shot train[:max(checkpoints)] d0 draft pre-generation (NO DiffSkill run!)
     if args.resume_priority:
         final_report["stage6_ablations"] = _run_stage6_ablations(
             target_doctors,
@@ -2193,6 +2348,16 @@ def main() -> None:
             train_by_id=train_by_id,
             val_by_id=val_by_id,
             canon_train=canon_splits["train"],
+            gc_golds=gc_golds,
+            out_dir=out_dir,
+            norm=norm,
+            args=args,
+        )
+        final_report["stage8_train_d0_drafts"] = _run_stage8_train_d0_drafts(
+            target_doctors,
+            max(checkpoints),
+            manifest=manifest,
+            train_by_id=train_by_id,
             gc_golds=gc_golds,
             out_dir=out_dir,
             norm=norm,

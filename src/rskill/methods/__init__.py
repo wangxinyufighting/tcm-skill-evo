@@ -13,6 +13,28 @@ from .base import (
     TfidfSVDEmbedder,
     estimate_tokens,
 )
+from .diffskill import (
+    DIFFSKILL_METHODS,
+    DIFFSKILL_VARIANT_CONFIGS,
+    DiffSkill,
+    DiffSkillAgent,
+    DiffSkillLibrary,
+    OpStats,
+    RevealedDraftRecord,
+    SkillOp,
+    SkillRationale,
+    SkillStats,
+    SkillTrigger,
+    VerifierConfig,
+    apply_ops_programmatically,
+    build_diffskill_agent,
+    compute_residual_diff,
+    load_d0_cache_jsonl,
+    load_herb_efficacy_categories,
+    match_trigger,
+    verify_skill_candidate,
+    verify_trigger_grounding,
+)
 from .dynamic_cheatsheet import DynamicCheatsheetAgent
 from .expel import ExpeLAgent
 from .htt import HtTAgent
@@ -52,8 +74,12 @@ def build_evolving_method(
     embedder: Embedder | None = None,
     **kwargs: Any,
 ) -> EvolvingAgent:
+    if name in DIFFSKILL_VARIANT_CONFIGS:
+        return build_diffskill_agent(name, llm_client, normalizer=normalizer, embedder=embedder, **kwargs)
     if name not in METHOD_REGISTRY:
-        raise KeyError(f"Unknown evolving method: {name!r}. Valid: {list(METHOD_REGISTRY)}")
+        raise KeyError(
+            f"Unknown evolving method: {name!r}. Valid: {list(METHOD_REGISTRY) + list(DIFFSKILL_VARIANT_CONFIGS)}"
+        )
     cls = METHOD_REGISTRY[name]
     if name == "reasoning_bank":
         return cls(llm_client, normalizer=normalizer, embedder=embedder, **kwargs)
@@ -62,6 +88,8 @@ def build_evolving_method(
 
 __all__ = [
     "GENERAL_METHODS",
+    "DIFFSKILL_METHODS",
+    "DIFFSKILL_VARIANT_CONFIGS",
     "METHOD_REGISTRY",
     "Embedder",
     "EvolvingAgent",
@@ -77,5 +105,23 @@ __all__ = [
     "HtTAgent",
     "TrainingFreeGRPOAgent",
     "ReasoningBankAgent",
+    "DiffSkillAgent",
+    "DiffSkillLibrary",
+    "DiffSkill",
+    "SkillTrigger",
+    "SkillRationale",
+    "SkillOp",
+    "OpStats",
+    "SkillStats",
+    "RevealedDraftRecord",
+    "VerifierConfig",
+    "verify_trigger_grounding",
+    "match_trigger",
+    "compute_residual_diff",
+    "apply_ops_programmatically",
+    "verify_skill_candidate",
+    "load_herb_efficacy_categories",
+    "load_d0_cache_jsonl",
+    "build_diffskill_agent",
     "build_evolving_method",
 ]
