@@ -300,3 +300,113 @@ def test_hlffy_zero_rule_autonomous_li_symbolic_transfer_and_2call_baselines(tmp
     assert "Case_RAG_2Call" in b_res
     assert b_res["Self_Consistency_2Call"]["summary"]["safety"] == 1.0
     assert b_res["Case_RAG_2Call"]["summary"]["safety"] == 1.0
+
+
+def test_hlffy_v6_stage2_hydration_card_audit_stacking_and_safety_parity(tmp_path):
+    """Regression suite for v6 audit fixes:
+      1) Empty kb.categories (Gancao/remote host bug) auto-hydrates Stage-2 Fa (never all 发汗解表);
+      2) parse_formula_names excludes single herbs ('杏仁', '半夏') and strips modification tails;
+      3) Classic formula composition auditing demotes mismatched clusters to '经验类方·...化裁';
+      4) Stage-0 subsumption prunes chopped substrings;
+      5) Unified safety parity, fixed KDHR multi-category graph, and flat LLM-draft stacking baselines;
+      6) True Precision/Recall/F1 alignment metric (penalizes spurious extra tokens unlike Recall).
+    """
+    from types import MappingProxyType
+    import numpy as np
+    from tcm_evo.dual_skill.baselines import (
+        apply_safety_filter,
+        run_llm_stacking_baselines,
+        run_supervised_baselines,
+    )
+    from tcm_evo.dual_skill.hlffy import (
+        CANONICAL_FA_SPECS,
+        _dominant_label,
+        induce_autonomous_sign_lexicon,
+        parse_formula_names,
+    )
+
+    # 1. Zero-vector Fa guard NEVER silently returns index 0 ('发汗解表')
+    fa_lbls = [s[0] for s in CANONICAL_FA_SPECS]
+    assert _dominant_label(np.zeros(len(fa_lbls)), fa_lbls, fallback="未定治法") == "未定治法"
+
+    # 2. Empty kb.categories auto-hydrates from read-only Pharmacopoeia reference
+    kb, train_cases, val_cases = _make_hlffy_fixture()
+    kb_empty, _, _ = _make_hlffy_fixture()
+    kb_empty.categories = MappingProxyType({})
+    kb_empty.herb_nature = MappingProxyType({})
+    kb_empty.herb_meridian = MappingProxyType({})
+    runner = HLFFYStreamRunner(
+        kb_empty, MockLLM(), train_cases[:24], tmp_path / "empty_kb_run",
+        consult_mode="1call", batch_size=6, consolidate_every=12, reflect_every=0,
+    )
+    runner.run()
+    exported = runner.memory.export_readable_lffy_skills()
+    assert exported["summary_counts"]["fa_principle_nodes"] >= 3
+    fa_set = {c["fa"] for c in exported["stage3_formula_syndrome_cards"]}
+    assert fa_set != {"发汗解表"}
+
+    # 3. parse_formula_names excludes herbs and strips '加...' tails
+    herb_vocab = set(kb.lexicon.labels)
+    assert parse_formula_names("二陈汤合三子养亲汤加杏仁、半夏", herb_vocab=herb_vocab) == ["二陈汤", "三子养亲汤"]
+    assert parse_formula_names("杏仁、半夏", herb_vocab=herb_vocab) == []
+    assert parse_formula_names("麻杏石甘汤加减", herb_vocab=herb_vocab) == ["麻杏石甘汤"]
+
+    # 4. Formula verification demotes mismatched classic formula (e.g. '一贯煎' with non-matching herbs)
+    mem_audit = HLFFYMemory(kb.lexicon.labels)
+    for idx, c in enumerate(train_cases[:16]):
+        # Deliberately feed wrong classic formula '一贯煎' for wind-cold/phlegm cases
+        d_fake = DeliberativeOutput(
+            syndrome="风寒袭肺证",
+            principle="宣肺散寒",
+            formula="一贯煎" if idx < 8 else "麻杏石甘汤",
+            primary_herbs=[{"herb": h, "role": "君"} for h in c.herbs[:5]],
+            ok=True,
+        )
+        mem_audit.update_online(c, d_fake, c.herbs, c.herbs, kb)
+    mem_audit.consolidate_hierarchy(kb)
+    yg_cards = [c for c in mem_audit.grad_cards if "一贯煎" in c.name]
+    for c in yg_cards:
+        assert not c.name.startswith("经典方证·"), f"Mismatched 一贯煎 should not be labeled verified classic: {c}"
+        assert c.verification_status == "empirical_variant"
+
+    # 5. Stage-0 maximal-substring subsumption prunes chopped sub-ngrams
+    synth_eps = [
+        {"text": "小儿惊风抽搐痰多发热" if i % 2 == 0 else "风寒咳嗽恶寒无汗", "gold_idx": [0, 1] if i % 2 == 0 else [2, 3]}
+        for i in range(12)
+    ]
+    signs = induce_autonomous_sign_lexicon(synth_eps, n_herbs=6, min_df=3, max_signs=50)
+    if "惊风抽搐" in signs:
+        assert "惊风抽" not in signs and "风抽" not in signs and "风抽搐" not in signs
+
+    # 6. Unified safety filter + fixed KDHR + flat LLM-Draft stacking baselines
+    safe_out, blocked = apply_safety_filter(["甘草", "乌头", "麻黄"], kb, top_k=5)
+    assert safe_out == ["甘草", "麻黄"] and blocked == ["乌头"]
+
+    sup = run_supervised_baselines(
+        train_cases[:24], val_cases[:8], kb, ["咳嗽", "喘", "痰多", "恶寒", "发热", "咳血", "呕吐"],
+        apply_safety=True, seed=42,
+    )
+    for name, obj in sup.items():
+        assert obj["summary"]["safety"] == 1.0, f"{name} violated unified safety parity"
+        assert "raw_safety" in obj["summary"]
+
+    tr_delibs = {ep["cid"]: ep["delib"] for ep in runner.memory.episodes}
+    ev_delibs = {c.cid: {"ok": True, "primary_herbs": [{"herb": h, "role": "君"} for h in ["麻黄", "杏仁", "甘草"]], "syndrome": "风寒证", "principle": "解表", "formula": "三拗汤"} for c in val_cases[:8]}
+    stack = run_llm_stacking_baselines(
+        train_cases[:24], val_cases[:8], tr_delibs, ev_delibs, kb, apply_safety=True, seed=42,
+    )
+    assert "TFIDF_Ridge_Plus_LLMDraft" in stack
+    assert "TFIDF_LR_Plus_LLMDraft" in stack
+    assert "TFIDF_Ridge_Plus_LLMFull" in stack
+    for k, v in stack.items():
+        assert v["summary"]["safety"] == 1.0, f"{k} violated unified safety parity"
+
+    # 7. True F1 alignment metric penalizes adding irrelevant extra text (unlike pure Recall)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from eval_gancao_lffy_alignment import _char_ngrams, _set_prf, holm_bonferroni
+    _, r_clean, f1_clean = _set_prf(_char_ngrams(["疏肝理气"]), _char_ngrams(["疏肝理气"]))
+    _, r_padded, f1_padded = _set_prf(_char_ngrams(["疏肝理气", "发汗解表清热泻火"]), _char_ngrams(["疏肝理气"]))
+    assert r_clean == r_padded == 1.0
+    assert f1_padded < f1_clean
+    hb = holm_bonferroni({"a": 0.01, "b": 0.04, "c": 0.20})
+    assert hb["a"] == 0.03 and hb["b"] == 0.08 and hb["c"] == 0.20

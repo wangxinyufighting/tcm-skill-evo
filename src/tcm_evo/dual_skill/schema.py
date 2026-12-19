@@ -164,6 +164,8 @@ class FormulaSyndromeCard:
     oof_p5: float = 0.0
     baseline_p5: float = 0.0
     status: str = "active"
+    verification_status: str = ""
+    verification_overlap: float = 0.0
 
     @property
     def core_herbs(self) -> list[str]:
@@ -187,6 +189,7 @@ class FormulaSyndromeCard:
         allowed = {
             "fid", "name", "kind", "n_cases", "li", "fa", "triggers",
             "jun_herbs", "chen_herbs", "zuoshi_herbs", "oof_p5", "baseline_p5", "status",
+            "verification_status", "verification_overlap",
         }
         return cls(**{k: v for k, v in data.items() if k in allowed})
 

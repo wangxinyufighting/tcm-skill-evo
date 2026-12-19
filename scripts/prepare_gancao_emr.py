@@ -450,12 +450,21 @@ def main() -> None:
 
     annot_path = out_dir / "physician_lffy_annotations.json"
     annot_path.write_text(json.dumps(annot_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Copy read-only Chinese Pharmacopoeia herb_category reference if present locally so kb.categories is populated
+    import shutil
+    ptm_cat_src = Path("data/raw/PTM/data/herb_category")
+    dst_cat_dir = out_dir / "herb_category"
+    if ptm_cat_src.is_dir() and not dst_cat_dir.exists():
+        shutil.copytree(ptm_cat_src, dst_cat_dir)
+
     meta = {
         "total_kept_cases": kept,
         "n_unique_text_groups": len(by_tkey),
         "n_canonical_herbs": len(final_vocab),
         "n_symptoms": len(final_syms),
         "n_aliases": len(clean_aliases),
+        "has_herb_category_dir": dst_cat_dir.is_dir(),
         "zero_cheat_verified": True,
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

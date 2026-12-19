@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import yaml
+from types import MappingProxyType
 
 from ..config import Cfg
 from ..llm.client import LLMClient
@@ -267,3 +268,141 @@ def make_dual_llm(cfg, cache_path: str | Path, *, session_id: str | None = None)
     elif "opencode.ai" in base_url:
         extra_headers["x-opencode-session"] = f"tcm-skill-evo-{Path(cache_path).stem}"
     return DualSkillLLMClient(cfg.llm, cache_path, extra_headers=extra_headers)
+
+
+_PHARM_PREFIX_CHARS: frozenset[str] = frozenset(
+    "生熟炙炒焦麸醋酒蜜盐姜制淡黑清法燀蒸煨煅炭霜鲜干云怀川广浙温建粉北南西东全光白赤青黄红大小六块苦甜竹沥"
+)
+_PHARM_CACHE: dict[str, dict] = {}
+_CLASSIC_FORMULA_CACHE: dict[str, dict[str, list[str]]] = {}
+
+
+def load_classic_formulas(formulas_path: str | Path | None = None) -> dict[str, list[str]]:
+    """Load read-only textbook classical TCM formula core herb compositions for card-name auditing."""
+    p = (
+        Path(formulas_path)
+        if formulas_path is not None
+        else Path(__file__).resolve().parents[3] / "kb" / "classic_formulas.json"
+    )
+    key = str(p.resolve()) if p.exists() else str(p)
+    if key in _CLASSIC_FORMULA_CACHE:
+        return _CLASSIC_FORMULA_CACHE[key]
+    if not p.exists():
+        return {}
+    raw = read_json(p)
+    formulas = raw.get("formulas") if isinstance(raw, dict) else {}
+    out = {str(k).strip(): [str(h).strip() for h in v if str(h).strip()] for k, v in (formulas or {}).items() if isinstance(v, list)}
+    _CLASSIC_FORMULA_CACHE[key] = out
+    return out
+
+
+def load_pharmacopoeia_reference(pharmacopoeia_path: str | Path | None = None) -> dict:
+    """Load read-only Chinese Pharmacopoeia herb -> categories / natures / meridians reference."""
+    p = (
+        Path(pharmacopoeia_path)
+        if pharmacopoeia_path is not None
+        else Path(__file__).resolve().parents[3] / "kb" / "herb_pharmacopoeia.json"
+    )
+    key = str(p.resolve()) if p.exists() else str(p)
+    if key in _PHARM_CACHE:
+        return _PHARM_CACHE[key]
+    if not p.exists():
+        return {"categories": {}, "natures": {}, "meridians": {}}
+    data = read_json(p)
+    _PHARM_CACHE[key] = data
+    return data
+
+
+def _lookup_pharm_entry(herb: str, table: dict[str, list[str]], lexicon=None) -> list[str]:
+    if not herb or not table:
+        return []
+    if herb in table:
+        return list(table[herb])
+    if lexicon is not None:
+        for nh in lexicon.normalize(herb):
+            if nh in table:
+                return list(table[nh])
+    # Longest safe processing/origin-prefixed suffix match (e.g. 浙麦冬->麦冬, 竹沥半夏->半夏)
+    if len(herb) >= 3:
+        for base_len in range(len(herb) - 1, 1, -1):
+            base = herb[-base_len:]
+            pref = herb[:-base_len]
+            if base in table and len(pref) <= 2 and all(ch in _PHARM_PREFIX_CHARS for ch in pref):
+                return list(table[base])
+    return []
+
+
+def hydrate_kb_pharmacopoeia(
+    kb,
+    *,
+    pharmacopoeia_path: str | Path | None = None,
+    fa_specs: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] | None = None,
+) -> dict[str, int]:
+    """Hydrate missing herb categories/natures/meridians on `kb` from read-only Pharmacopoeia & KG functions.
+
+    Never overwrites existing non-empty entries on `kb` and never modifies legacy hash-locked files.
+    Fixes empty `kb.categories` on datasets without a local `herb_category/` folder (e.g. Gancao-EMR
+    or remote GPU hosts without `data/raw/PTM/data/herb_category`).
+    """
+    ref = load_pharmacopoeia_reference(pharmacopoeia_path)
+    ref_cats: dict[str, list[str]] = ref.get("categories") or {}
+    ref_nats: dict[str, list[str]] = ref.get("natures") or {}
+    ref_mers: dict[str, list[str]] = ref.get("meridians") or {}
+
+    lex = getattr(kb, "lexicon", None)
+    vocab = list(getattr(lex, "labels", ()) or ())
+    cur_cats = {k: set(v) for k, v in getattr(kb, "categories", {}).items()}
+    cur_nats = {k: set(v) for k, v in getattr(kb, "herb_nature", {}).items()}
+    cur_mers = {k: set(v) for k, v in getattr(kb, "herb_meridian", {}).items()}
+    herb_funcs = getattr(kb, "herb_functions", {})
+
+    # Reverse-index pharmacopoeia entries through the dataset lexicon so alias variants map back
+    if lex is not None:
+        for raw_h, vals in ref_cats.items():
+            for nh in lex.normalize(raw_h):
+                if nh not in cur_cats or not cur_cats[nh]:
+                    cur_cats.setdefault(nh, set()).update(vals)
+        for raw_h, vals in ref_nats.items():
+            for nh in lex.normalize(raw_h):
+                if nh not in cur_nats or not cur_nats[nh]:
+                    cur_nats.setdefault(nh, set()).update(vals)
+        for raw_h, vals in ref_mers.items():
+            for nh in lex.normalize(raw_h):
+                if nh not in cur_mers or not cur_mers[nh]:
+                    cur_mers.setdefault(nh, set()).update(vals)
+
+    added_cats = 0
+    added_nats = 0
+    added_mers = 0
+    for h in vocab:
+        if not cur_cats.get(h):
+            found = _lookup_pharm_entry(h, ref_cats, lex)
+            if not found and fa_specs and herb_funcs.get(h):
+                fblob = " ".join(herb_funcs.get(h, ()))
+                found = [cat_names[0] for _, cat_names, kw_hints in fa_specs if any(kw in fblob for kw in kw_hints)]
+            if found:
+                cur_cats.setdefault(h, set()).update(found)
+                added_cats += 1
+        if not cur_nats.get(h):
+            found_n = _lookup_pharm_entry(h, ref_nats, lex)
+            if found_n:
+                cur_nats.setdefault(h, set()).update(found_n)
+                added_nats += 1
+        if not cur_mers.get(h):
+            found_m = _lookup_pharm_entry(h, ref_mers, lex)
+            if found_m:
+                cur_mers.setdefault(h, set()).update(found_m)
+                added_mers += 1
+
+    kb.categories = MappingProxyType({k: frozenset(v) for k, v in cur_cats.items() if v})
+    kb.herb_nature = MappingProxyType({k: frozenset(v) for k, v in cur_nats.items() if v})
+    kb.herb_meridian = MappingProxyType({k: frozenset(v) for k, v in cur_mers.items() if v})
+    return {
+        "n_vocab": len(vocab),
+        "n_categories": sum(1 for h in vocab if kb.categories.get(h)),
+        "n_natures": sum(1 for h in vocab if kb.herb_nature.get(h)),
+        "n_meridians": sum(1 for h in vocab if kb.herb_meridian.get(h)),
+        "added_categories": added_cats,
+        "added_natures": added_nats,
+        "added_meridians": added_mers,
+    }

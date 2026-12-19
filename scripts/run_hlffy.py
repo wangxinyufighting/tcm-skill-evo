@@ -22,14 +22,26 @@ from tcm_evo.dual_skill.agent import (
     score_prediction,
     summarize_metrics,
 )
-from tcm_evo.dual_skill.baselines import run_llm_agent_baselines, run_supervised_baselines
+from tcm_evo.dual_skill.baselines import (
+    apply_safety_filter,
+    run_llm_agent_baselines,
+    run_llm_stacking_baselines,
+    run_supervised_baselines,
+)
 from tcm_evo.dual_skill.hlffy import (
+    CANONICAL_FA_SPECS,
     HLFFYMemory,
     HLFFYStreamRunner,
     evaluate_hlffy_frozen,
     evaluate_symbolic_card_transfer,
 )
-from tcm_evo.dual_skill.io_utils import load_dual_config, make_dual_llm, read_json, save_json
+from tcm_evo.dual_skill.io_utils import (
+    hydrate_kb_pharmacopoeia,
+    load_dual_config,
+    make_dual_llm,
+    read_json,
+    save_json,
+)
 from tcm_evo.dual_skill.memory import DualSkillMemory
 from tcm_evo.dual_skill.schema import DeliberativeOutput
 from verify_skill_contribution import clustered_paired_bootstrap
@@ -47,7 +59,29 @@ def _ci(b: dict | None) -> str:
     if not b or not b.get("n"):
         return "N/A"
     lo, hi = b["ci95"]
+    if "p_holm" in b:
+        return f"[{lo * 100:+.2f}, {hi * 100:+.2f}]pp (p={b['p_value']:.4f}, p_holm={b['p_holm']:.4f})"
     return f"[{lo * 100:+.2f}, {hi * 100:+.2f}]pp (p={b['p_value']:.4f})"
+
+
+def _apply_holm_bonferroni(contrasts: list[dict], metric_keys: tuple[str, ...] = ("p@5", "r@5", "f1@5", "tail_p@5")) -> None:
+    """Attach step-down Holm-Bonferroni adjusted p-values (`p_holm`) per metric family."""
+    for mk in metric_keys:
+        items = [(i, float(ct[mk]["p_value"])) for i, ct in enumerate(contrasts) if ct.get(mk) and ct[mk].get("n")]
+        m = len(items)
+        if m == 0:
+            continue
+        items.sort(key=lambda kv: (kv[1], kv[0]))
+        running = 0.0
+        for rank, (idx, p) in enumerate(items):
+            running = max(running, min(1.0, p * (m - rank)))
+            contrasts[idx][mk]["p_holm"] = round(running, 4)
+
+
+def _resources_hydrated(cfg):
+    kb, splits, sigs = resources_from_config(cfg)
+    hydrate_kb_pharmacopoeia(kb, fa_specs=CANONICAL_FA_SPECS)
+    return kb, splits, sigs
 
 
 def _top20_herbs(cases: list) -> set[str]:
@@ -72,11 +106,11 @@ def _hlffy_kwargs(cfg) -> dict:
         "max_micro_clusters": getattr(sec, "max_micro_clusters", 180),
         "phase1_epochs": getattr(sec, "phase1_epochs", 7),
         "phase2_epochs": getattr(sec, "phase2_epochs", 9),
-        "lr": getattr(sec, "lr", 0.18),
+        "lr": getattr(sec, "lr", 0.20),
         "l2": getattr(sec, "l2", 0.015),
         "episodic_k": getattr(sec, "episodic_k", 30),
-        "episodic_power": getattr(sec, "episodic_power", 3.2),
-        "episodic_floor_ratio": getattr(sec, "episodic_floor_ratio", 0.45),
+        "episodic_power": getattr(sec, "episodic_power", 3.0),
+        "episodic_floor_ratio": getattr(sec, "episodic_floor_ratio", 0.40),
         "li_mode": getattr(sec, "li_mode", "autonomous"),
         "seed": getattr(cfg, "seed", 42),
     }
@@ -105,7 +139,7 @@ def _cmd_train(args) -> None:
     if args.llm:
         overrides.append(f"llm.provider={args.llm}")
     cfg = load_dual_config(args.config, overrides)
-    kb, splits, _ = resources_from_config(cfg)
+    kb, splits, _ = _resources_hydrated(cfg)
     train_cases = splits["train"][: args.n_stream] if args.n_stream > 0 else splits["train"]
     out = Path(args.out) if args.out else Path("runs") / args.run_name
     cache_path = Path(args.cache_path) if args.cache_path else (out / "llm_cache.sqlite")
@@ -138,7 +172,7 @@ def _cmd_train(args) -> None:
 
 def _cmd_export(args) -> None:
     cfg = load_dual_config(args.config, list(args.set))
-    kb, _, _ = resources_from_config(cfg)
+    kb, _, _ = _resources_hydrated(cfg)
     mem = _load_hlffy_memory(args.memory, kb, cfg)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -152,7 +186,7 @@ def _cmd_eval(args) -> None:
     if args.llm:
         overrides.append(f"llm.provider={args.llm}")
     cfg = load_dual_config(args.config, overrides)
-    kb, splits, _ = resources_from_config(cfg)
+    kb, splits, _ = _resources_hydrated(cfg)
     eval_cases = _select_eval_slice(splits, args.split, args.eval_start, args.n_eval)
     top20 = _top20_herbs(splits["train"][: max(500, args.top20_n)])
     mem = _load_hlffy_memory(args.memory, kb, cfg)
@@ -188,7 +222,7 @@ def _cmd_benchmark(args) -> None:
     if args.llm:
         overrides.append(f"llm.provider={args.llm}")
     cfg = load_dual_config(args.config, overrides)
-    kb, splits, _ = resources_from_config(cfg)
+    kb, splits, _ = _resources_hydrated(cfg)
     train_cases = splits["train"][: args.n_train] if args.n_train > 0 else splits["train"]
     eval_cases = _select_eval_slice(splits, args.split, args.eval_start, args.n_eval)
     top20 = _top20_herbs(train_cases)
@@ -202,13 +236,16 @@ def _cmd_benchmark(args) -> None:
         if s.strip()
     ]
 
+    apply_safety = not bool(getattr(args, "no_unified_safety", False))
     all_methods: dict[str, dict] = {}
-    print(f"[hlffy:bench] Supervised/GNN/Transformer baselines (n_train={len(train_cases)}, n_eval={len(eval_cases)})...", flush=True)
-    sup = run_supervised_baselines(train_cases, eval_cases, kb, ptm_syms, top20=top20, seed=cfg.seed)
+    print(f"[hlffy:bench] Supervised/GNN baselines (n_train={len(train_cases)}, n_eval={len(eval_cases)}, unified_safety={apply_safety})...", flush=True)
+    sup = run_supervised_baselines(
+        train_cases, eval_cases, kb, ptm_syms, top20=top20, apply_safety=apply_safety, seed=cfg.seed
+    )
     for k, v in sup.items():
         all_methods[k] = v
         s = v["summary"]
-        print(f"  {k:22s}: P@5={s['p@5']*100:.2f}% R@5={s['r@5']*100:.2f}% F1@5={s['f1@5']*100:.2f}%", flush=True)
+        print(f"  {k:28s}: P@5={s['p@5']*100:.2f}% R@5={s['r@5']*100:.2f}% F1@5={s['f1@5']*100:.2f}% RawSafe={s.get('raw_safety', s['safety'])*100:.1f}%", flush=True)
 
     cache_path = Path(args.cache_path) if args.cache_path else (out / "llm_cache.sqlite")
     llm = make_dual_llm(cfg, cache_path)
@@ -227,6 +264,7 @@ def _cmd_benchmark(args) -> None:
                     if not r_dir.is_dir():
                         continue
                     pc_imp = {}
+                    raw_safe_hits = 0
                     ok_all = True
                     for c in eval_cases:
                         rf = r_dir / f"{c.cid}.json"
@@ -237,11 +275,16 @@ def _cmd_benchmark(args) -> None:
                         if saved.get("case") != c.public():
                             ok_all = False
                             break
-                        pc_imp[c.cid] = score_prediction(saved.get("herbs") or [], list(c.herbs), kb, top20=top20)
+                        raw_h = list(saved.get("raw_herbs") or saved.get("herbs") or [])
+                        if not kb.safety.violations(raw_h):
+                            raw_safe_hits += 1
+                        eff_h = apply_safety_filter(raw_h, kb, top_k=10)[0] if apply_safety else raw_h
+                        pc_imp[c.cid] = score_prediction(eff_h, list(c.herbs), kb, top20=top20)
                     if ok_all and pc_imp:
                         sm_imp = summarize_metrics(list(pc_imp.values()))
+                        sm_imp["raw_safety"] = round(raw_safe_hits / max(1, len(eval_cases)), 4)
                         all_methods[sub_d.name] = {"summary": sm_imp, "per_case": pc_imp}
-                        print(f"  {sub_d.name:22s}: P@5={sm_imp['p@5']*100:.2f}% F1@5={sm_imp['f1@5']*100:.2f}% (imported)", flush=True)
+                        print(f"  {sub_d.name:28s}: P@5={sm_imp['p@5']*100:.2f}% F1@5={sm_imp['f1@5']*100:.2f}% (imported)", flush=True)
 
         llm_methods = [] if args.llm_baselines.strip().lower() in {"", "none"} else [m.strip() for m in args.llm_baselines.split(",") if m.strip()]
         if llm_methods:
@@ -254,6 +297,8 @@ def _cmd_benchmark(args) -> None:
                 methods=llm_methods,
                 workers=args.workers or cfg.llm.workers,
                 top20=top20,
+                apply_safety=apply_safety,
+                max_memory_train=int(getattr(args, "max_memory_train", 0)),
                 verbose=True,
             )
             all_methods.update(llm_res)
@@ -275,7 +320,9 @@ def _cmd_benchmark(args) -> None:
                     d_obj = DeliberativeOutput.from_dict(saved["deliberative"])
                     pred_v4, _ = mem_v4.predict_with_trace(c.text, d_obj, kb, top_k=10, exclude_cid=c.cid)
                     v4_pc[c.cid] = score_prediction(pred_v4, list(c.herbs), kb, top20=top20)
-                    raw_pc[c.cid] = score_prediction(d_obj.herbs if d_obj.ok else [], list(c.herbs), kb, top20=top20)
+                    raw_h = d_obj.herbs if d_obj.ok else []
+                    eff_raw = apply_safety_filter(raw_h, kb, top_k=10)[0] if apply_safety else raw_h
+                    raw_pc[c.cid] = score_prediction(eff_raw, list(c.herbs), kb, top20=top20)
                 all_methods["DP-ASE_Sys2_Only"] = {"summary": summarize_metrics(list(raw_pc.values())), "per_case": raw_pc}
                 all_methods["DP-ASE_v4"] = {"summary": summarize_metrics(list(v4_pc.values())), "per_case": v4_pc}
             else:
@@ -303,8 +350,9 @@ def _cmd_benchmark(args) -> None:
                 all_methods["H-LFFY_Sys2_1Call"] = {"summary": res_1c["raw_summary"], "per_case": res_1c["raw_per_case"]}
             all_methods["H-LFFY_1Call"] = {"summary": res_1c["final_summary"], "per_case": res_1c["final_per_case"]}
             primary_key = "H-LFFY_1Call"
-            print(f"  {'H-LFFY_1Call':22s}: P@5={res_1c['final_summary']['p@5']*100:.2f}% F1@5={res_1c['final_summary']['f1@5']*100:.2f}%", flush=True)
+            print(f"  {'H-LFFY_1Call':28s}: P@5={res_1c['final_summary']['p@5']*100:.2f}% F1@5={res_1c['final_summary']['f1@5']*100:.2f}%", flush=True)
 
+            eval_consulted_map: dict[str, list[str]] | None = None
             if args.run_dual_consult:
                 res_2c = evaluate_hlffy_frozen(
                     kb,
@@ -322,11 +370,45 @@ def _cmd_benchmark(args) -> None:
                 all_methods["H-LFFY_Dual_Consult"] = {"summary": res_2c["final_summary"], "per_case": res_2c["final_per_case"]}
                 primary_key = "H-LFFY_Dual_Consult"
                 print(
-                    f"  {'H-LFFY_Sys2_Consult':22s}: P@5={res_2c['raw_summary']['p@5']*100:.2f}% "
+                    f"  {'H-LFFY_Sys2_Consult':28s}: P@5={res_2c['raw_summary']['p@5']*100:.2f}% "
                     f"(fired={res_2c['consultation_fired']}/{len(eval_cases)})",
                     flush=True,
                 )
-                print(f"  {'H-LFFY_Dual_Consult':22s}: P@5={res_2c['final_summary']['p@5']*100:.2f}% F1@5={res_2c['final_summary']['f1@5']*100:.2f}%", flush=True)
+                print(f"  {'H-LFFY_Dual_Consult':28s}: P@5={res_2c['final_summary']['p@5']*100:.2f}% F1@5={res_2c['final_summary']['f1@5']*100:.2f}%", flush=True)
+                dual_ro_dir = out / "hlffy_dual_eval" / "rollouts"
+                eval_consulted_map = {}
+                for c in eval_cases:
+                    rf = dual_ro_dir / f"{c.cid}.json"
+                    if rf.exists():
+                        r_obj = read_json(rf)
+                        if r_obj.get("consultation_fit") in {"high", "partial"} and r_obj.get("consulted_herbs"):
+                            eval_consulted_map[c.cid] = list(r_obj["consulted_herbs"])
+
+            # Crucible flat-stacking baselines using the EXACT same train & eval d1 rollouts!
+            tr_delibs = {ep["cid"]: ep["delib"] for ep in hmem.episodes if "cid" in ep and "delib" in ep}
+            ev_ro_dir = out / "hlffy_1call_eval" / "rollouts"
+            ev_delibs = {}
+            for c in eval_cases:
+                rf = ev_ro_dir / f"{c.cid}.json"
+                if rf.exists():
+                    ev_delibs[c.cid] = read_json(rf).get("deliberative")
+            if tr_delibs and ev_delibs:
+                print("[hlffy:bench] Flat LLM-Draft Stacking baselines (TFIDF_Ridge/LR + LLM Draft)...", flush=True)
+                stack_res = run_llm_stacking_baselines(
+                    train_cases,
+                    eval_cases,
+                    tr_delibs,
+                    ev_delibs,
+                    kb,
+                    eval_consulted=eval_consulted_map,
+                    top20=top20,
+                    apply_safety=apply_safety,
+                    seed=cfg.seed,
+                )
+                for k, v in stack_res.items():
+                    all_methods[k] = v
+                    s = v["summary"]
+                    print(f"  {k:28s}: P@5={s['p@5']*100:.2f}% R@5={s['r@5']*100:.2f}% F1@5={s['f1@5']*100:.2f}%", flush=True)
     finally:
         llm.close()
 
@@ -346,12 +428,14 @@ def _cmd_benchmark(args) -> None:
                 "f1@5": clustered_paired_bootstrap({c: prim_pc[c]["f1@5"] for c in cids}, {c: pc[c]["f1@5"] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42),
                 "tail_p@5": clustered_paired_bootstrap({c: prim_pc[c]["tail_p@5"] for c in cids}, {c: pc[c]["tail_p@5"] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42),
             })
+        _apply_holm_bonferroni(contrasts)
 
     report = {
         "n_train": len(train_cases),
         "n_eval": len(eval_cases),
         "n_text_groups": len(set(group_by_cid.values())),
         "split": args.split,
+        "unified_safety": apply_safety,
         "primary_method": primary_key,
         "summaries": {k: v["summary"] for k, v in all_methods.items()},
         "contrasts": contrasts,
@@ -359,23 +443,24 @@ def _cmd_benchmark(args) -> None:
     save_json(out / "benchmark_report.json", report)
 
     lines = [
-        f"# H-LFFY Benchmark Comparison ({args.split}[{args.eval_start}:{args.eval_start+len(eval_cases)}], n={len(eval_cases)}, {len(set(group_by_cid.values()))} text groups, n_train={len(train_cases)})",
+        f"# H-LFFY Benchmark Comparison ({args.split}[{args.eval_start}:{args.eval_start+len(eval_cases)}], n={len(eval_cases)}, {len(set(group_by_cid.values()))} text groups, n_train={len(train_cases)}, unified_safety={apply_safety})",
         "",
-        "| Method | P@5 | R@5 | F1@5 | F1@1 | NDCG@5 | Head P@5 | Tail P@5 | Safety |",
+        "| Method | P@5 | R@5 | F1@5 | F1@1 | NDCG@5 | Head P@5 | Tail P@5 | Safety (Raw) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for name, obj in all_methods.items():
         s = obj["summary"]
+        raw_sf = s.get("raw_safety", s["safety"])
         lines.append(
             f"| `{name}` | **{_pct(s['p@5'])}** | **{_pct(s['r@5'])}** | **{_pct(s['f1@5'])}** | "
-            f"{_pct(s['f1@1'])} | {_pct(s['ndcg@5'])} | {_pct(s['head_p@5'])} | {_pct(s['tail_p@5'])} | {_pct(s['safety'])} |"
+            f"{_pct(s['f1@1'])} | {_pct(s['ndcg@5'])} | {_pct(s['head_p@5'])} | {_pct(s['tail_p@5'])} | {_pct(s['safety'])} ({_pct(raw_sf)}) |"
         )
     if contrasts:
         lines.extend([
             "",
-            f"## Paired Clustered Bootstrap ({args.bootstrap} resamples, `{primary_key} − Baseline`)",
+            f"## Paired Clustered Bootstrap with Holm-Bonferroni Correction ({args.bootstrap} resamples, `{primary_key} − Baseline`)",
             "",
-            "| Comparison | ΔP@5 (95% CI) | ΔR@5 (95% CI) | ΔF1@5 (95% CI) | ΔTail P@5 (95% CI) |",
+            "| Comparison | ΔP@5 (95% CI, p / p_holm) | ΔR@5 (95% CI, p / p_holm) | ΔF1@5 (95% CI, p / p_holm) | ΔTail P@5 (95% CI, p / p_holm) |",
             "|---|---|---|---|---|",
         ])
         for ct in contrasts:
@@ -392,7 +477,7 @@ def _cmd_benchmark(args) -> None:
 
 def _cmd_ablate(args) -> None:
     cfg = load_dual_config(args.config, list(args.set))
-    kb, splits, _ = resources_from_config(cfg)
+    kb, splits, _ = _resources_hydrated(cfg)
     eval_cases = _select_eval_slice(splits, args.split, args.eval_start, args.n_eval)
     top20 = _top20_herbs(splits["train"][: max(500, args.top20_n)])
     group_by_cid = {c.cid: (getattr(c, "text_key", "") or c.cid) for c in eval_cases}
@@ -513,9 +598,9 @@ def _cmd_ablate(args) -> None:
     if alt_mem.n_cases >= 4:
         alt_mem.consolidate_hierarchy(kb)
     alt_label = (
-        "Handcrafted 36-Node Ontology Rules Li-Fa (vs Default Zero-Rule Autonomous)"
+        "Handcrafted 36-Node Ontology Rules Li-Fa (vs Pharmacopoeia-Grounded Autonomous)"
         if alt_li_mode == "ontology_rules"
-        else "Zero-Handcrafted-Rule Autonomous Li-Fa (vs Ontology Rules)"
+        else "Pharmacopoeia-Grounded Autonomous Li-Fa (vs Handcrafted Ontology Rules)"
     )
     sm_alt, pc_alt = _eval_mem(alt_mem)
     ablations.append((alt_label, sm_alt, pc_alt))
@@ -533,6 +618,7 @@ def _cmd_ablate(args) -> None:
                 seed=42,
             )
         ab_rows.append({"variant": label, "summary": sm, "delta_vs_full_p5": delta})
+    _apply_holm_bonferroni([r for r in ab_rows if r["delta_vs_full_p5"] is not None], metric_keys=("delta_vs_full_p5",))
 
     save_json(out / "ablation_report.json", {
         "n_formula_cards": len(base_mem.grad_cards),
@@ -580,7 +666,7 @@ def _cmd_transfer(args) -> None:
     if args.llm:
         overrides.append(f"llm.provider={args.llm}")
     cfg = load_dual_config(args.config, overrides)
-    kb, splits, _ = resources_from_config(cfg)
+    kb, splits, _ = _resources_hydrated(cfg)
     eval_cases = _select_eval_slice(splits, args.split, args.eval_start, args.n_eval)
     top20 = _top20_herbs(splits["train"][: max(500, args.top20_n)])
     group_by_cid = {c.cid: (getattr(c, "text_key", "") or c.cid) for c in eval_cases}
@@ -607,9 +693,11 @@ def _cmd_transfer(args) -> None:
     zs = res["zero_shot_summary"]
     st = res["symbolic_transfer_summary"]
     ot = res["orthogonal_symbolic_summary"]
+    ca = res.get("card_assisted_orthogonal_summary", ot)
     z_pc = res["zero_shot_per_case"]
     s_pc = res["symbolic_transfer_per_case"]
     o_pc = res["orthogonal_symbolic_per_case"]
+    ca_pc = res.get("card_assisted_orthogonal_per_case", o_pc)
     cids = sorted(z_pc)
     boot_1c = {
         m: clustered_paired_bootstrap({c: s_pc[c][m] for c in cids}, {c: z_pc[c][m] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42)
@@ -619,6 +707,11 @@ def _cmd_transfer(args) -> None:
         m: clustered_paired_bootstrap({c: o_pc[c][m] for c in cids}, {c: z_pc[c][m] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42)
         for m in ("p@5", "r@5", "f1@5", "tail_p@5")
     }
+    boot_ca = {
+        m: clustered_paired_bootstrap({c: ca_pc[c][m] for c in cids}, {c: z_pc[c][m] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42)
+        for m in ("p@5", "r@5", "f1@5", "tail_p@5")
+    }
+    _apply_holm_bonferroni([boot_1c, boot_2c, boot_ca])
     report = {
         "target_model": cfg.llm.model,
         "source_skills_json": str(args.skills_json),
@@ -631,27 +724,30 @@ def _cmd_transfer(args) -> None:
         "zero_shot_summary": zs,
         "symbolic_transfer_1call_summary": st,
         "orthogonal_symbolic_2call_summary": ot,
+        "card_assisted_orthogonal_summary": ca,
         "bootstrap_1call_vs_zeroshot": boot_1c,
         "bootstrap_2call_vs_zeroshot": boot_2c,
+        "bootstrap_card_assisted_vs_zeroshot": boot_ca,
     }
     save_json(out / "transfer_report.json", report)
 
     lines = [
-        f"# Zero-Weight Cross-Backbone Symbolic LFFY Skill-Card Transfer (`{cfg.llm.model}`, {args.split}[{args.eval_start}:{args.eval_start+len(eval_cases)}], n={len(eval_cases)})",
+        f"# Zero-Weight Cross-Backbone Symbolic Skill-Card Transfer (`{cfg.llm.model}`, {args.split}[{args.eval_start}:{args.eval_start+len(eval_cases)}], n={len(eval_cases)})",
         "",
-        f"- **Source Symbolic Skill Library**: `{args.skills_json}` (`{res['n_transferred_cards']}` `FormulaSyndromeCard`s, ZERO System-1 weights, ZERO training precedents, ZERO gradient updates)",
+        f"- **Source Symbolic Skill Library**: `{args.skills_json}` (`{res['n_transferred_cards']}` cards, zero System-1 weights, zero training precedents, zero gradient updates)",
         f"- **Target Backbone**: `{cfg.llm.model}`",
         f"- **Symbolic Packets Fired**: `{res['symbolic_packets_fired']} / {len(eval_cases)}` (fit counts: `{res['consultation_fit_counts']}`)",
         "",
         "| Target Arm (Zero System-1 Weights) | Calls/Case | P@5 | R@5 | F1@5 | F1@1 | NDCG@5 | Tail P@5 | Safety |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
         f"| `{cfg.llm.model} (Zero-Shot Deliberate)` | 1.00 | **{_pct(zs['p@5'])}** | {_pct(zs['r@5'])} | {_pct(zs['f1@5'])} | {_pct(zs['f1@1'])} | {_pct(zs['ndcg@5'])} | {_pct(zs['tail_p@5'])} | {_pct(zs['safety'])} |",
-        f"| `{cfg.llm.model} + Symbolic LFFY Cards (1-Call)` | 1.00 | **{_pct(st['p@5'])}** | {_pct(st['r@5'])} | {_pct(st['f1@5'])} | {_pct(st['f1@1'])} | {_pct(st['ndcg@5'])} | {_pct(st['tail_p@5'])} | {_pct(st['safety'])} |",
-        f"| `{cfg.llm.model} + Orthogonal Symbolic LFFY Cards (2-Call)` | 2.00 | **{_pct(ot['p@5'])}** | **{_pct(ot['r@5'])}** | **{_pct(ot['f1@5'])}** | {_pct(ot['f1@1'])} | {_pct(ot['ndcg@5'])} | {_pct(ot['tail_p@5'])} | {_pct(ot['safety'])} |",
+        f"| `{cfg.llm.model} + Symbolic Cards (1-Call Pure LLM)` | 1.00 | **{_pct(st['p@5'])}** | {_pct(st['r@5'])} | {_pct(st['f1@5'])} | {_pct(st['f1@1'])} | {_pct(st['ndcg@5'])} | {_pct(st['tail_p@5'])} | {_pct(st['safety'])} |",
+        f"| `{cfg.llm.model} + Orthogonal Symbolic Cards (2-Call Pure LLM)` | 2.00 | **{_pct(ot['p@5'])}** | **{_pct(ot['r@5'])}** | **{_pct(ot['f1@5'])}** | {_pct(ot['f1@1'])} | {_pct(ot['ndcg@5'])} | {_pct(ot['tail_p@5'])} | {_pct(ot['safety'])} |",
+        f"| `{cfg.llm.model} + Orthogonal Symbolic (2-Call Card-Assisted Aux)` | 2.00 | {_pct(ca['p@5'])} | {_pct(ca['r@5'])} | {_pct(ca['f1@5'])} | {_pct(ca['f1@1'])} | {_pct(ca['ndcg@5'])} | {_pct(ca['tail_p@5'])} | {_pct(ca['safety'])} |",
         "",
-        f"- **1-Call Symbolic ΔP@5 vs Zero-Shot**: {_pp(boot_1c['p@5']['mean_difference'])} {_ci(boot_1c['p@5'])}",
-        f"- **2-Call Orthogonal Symbolic ΔP@5 vs Zero-Shot**: {_pp(boot_2c['p@5']['mean_difference'])} {_ci(boot_2c['p@5'])}",
-        f"- **2-Call Orthogonal Symbolic ΔF1@5 vs Zero-Shot**: {_pp(boot_2c['f1@5']['mean_difference'])} {_ci(boot_2c['f1@5'])}",
+        f"- **1-Call Pure-LLM Symbolic ΔP@5 vs Zero-Shot**: {_pp(boot_1c['p@5']['mean_difference'])} {_ci(boot_1c['p@5'])}",
+        f"- **2-Call Pure-LLM Orthogonal ΔP@5 vs Zero-Shot**: {_pp(boot_2c['p@5']['mean_difference'])} {_ci(boot_2c['p@5'])}",
+        f"- **2-Call Pure-LLM Orthogonal ΔF1@5 vs Zero-Shot**: {_pp(boot_2c['f1@5']['mean_difference'])} {_ci(boot_2c['f1@5'])}",
     ]
     md_path = out / "transfer_report.md"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -713,6 +809,8 @@ def main(argv: list[str] | None = None) -> None:
     p_bn.add_argument("--n_eval", type=int, default=0)
     p_bn.add_argument("--llm_baselines", default="none")
     p_bn.add_argument("--import_llm_dirs", default="")
+    p_bn.add_argument("--max_memory_train", type=int, default=0, help="0 = full train stream for verbal memory baselines")
+    p_bn.add_argument("--no_unified_safety", action="store_true", help="Disable unified safety post-filter parity")
     p_bn.add_argument("--workers", type=int, default=0)
     p_bn.add_argument("--bootstrap", type=int, default=10000)
     p_bn.add_argument("--set", action="append", default=[])

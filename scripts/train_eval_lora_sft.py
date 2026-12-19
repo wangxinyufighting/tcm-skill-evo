@@ -54,7 +54,7 @@ def _build_sft_example(tokenizer, case, *, max_len: int = 768) -> dict[str, list
     return {"input_ids": full_ids, "labels": labels}
 
 
-def _parse_sft_response(raw_text: str, kb) -> list[str]:
+def _parse_sft_response(raw_text: str, kb, *, apply_safety: bool = True) -> tuple[list[str], bool]:
     data, status = parse_json_object(raw_text, strip_fences=True)
     raw_herbs: list[str] = []
     if status != "invalid" and isinstance(data, dict) and isinstance(data.get("herbs"), list):
@@ -62,13 +62,56 @@ def _parse_sft_response(raw_text: str, kb) -> list[str]:
     else:
         raw_herbs = kb.lexicon.tokenize(raw_text)
     norm, _ = kb.lexicon.normalize_list(raw_herbs)
+    dedup = list(dict.fromkeys(norm))[:12]
+    raw_safe = not bool(kb.safety.violations(dedup))
+    if not apply_safety:
+        return dedup, raw_safe
     safe: list[str] = []
-    for h in norm:
-        if h not in safe and not kb.safety.violations(safe + [h]):
+    for h in dedup:
+        if not kb.safety.violations(safe + [h]):
             safe.append(h)
             if len(safe) >= 12:
                 break
-    return safe
+    return safe, raw_safe
+
+
+def _generate_herbs_batch(model, tokenizer, cases: list, kb, device, *, eval_batch_size: int, max_len: int, max_new_tokens: int, pad_id: int) -> list[tuple[str, list[str], bool]]:
+    model.eval()
+    prev_cache = model.config.use_cache
+    model.config.use_cache = True
+    prev_side = tokenizer.padding_side
+    tokenizer.padding_side = "left"
+    prompts_list = [
+        tokenizer.apply_chat_template(
+            [
+                {"role": "system", "content": SFT_SYSTEM_PROMPT},
+                {"role": "user", "content": json.dumps({"case_text": c.text}, ensure_ascii=False)},
+            ],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        for c in cases
+    ]
+    outputs: list[tuple[str, list[str], bool]] = []
+    with torch.no_grad():
+        for st in range(0, len(cases), eval_batch_size):
+            b_prompts = prompts_list[st : st + eval_batch_size]
+            enc = tokenizer(b_prompts, return_tensors="pt", padding=True, truncation=True, max_length=max_len).to(device)
+            in_len = enc["input_ids"].shape[1]
+            gen = model.generate(
+                **enc,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=pad_id,
+                eos_token_id=tokenizer.eos_token_id,
+            )
+            for r_i in range(len(b_prompts)):
+                raw_txt = tokenizer.decode(gen[r_i, in_len:], skip_special_tokens=True).strip()
+                herbs, raw_safe = _parse_sft_response(raw_txt, kb, apply_safety=True)
+                outputs.append((raw_txt, herbs, raw_safe))
+    model.config.use_cache = prev_cache
+    tokenizer.padding_side = prev_side
+    return outputs
 
 
 def main() -> None:
@@ -81,7 +124,9 @@ def main() -> None:
     ap.add_argument("--split", choices=["val", "test"], default="test")
     ap.add_argument("--eval_start", type=int, default=0)
     ap.add_argument("--n_eval", type=int, default=1000)
-    ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--epochs", type=int, default=5)
+    ap.add_argument("--val_select", action="store_true", help="Select best epoch strictly on splits['val'] before final eval")
+    ap.add_argument("--n_val_select", type=int, default=250)
     ap.add_argument("--batch_size", type=int, default=4)
     ap.add_argument("--grad_accum", type=int, default=4)
     ap.add_argument("--eval_batch_size", type=int, default=16)
@@ -151,8 +196,14 @@ def main() -> None:
     g_rng = torch.Generator().manual_seed(args.seed)
 
     t0 = time.monotonic()
-    model.train()
+    val_select_cases = splits["val"][: args.n_val_select] if (args.val_select and splits.get("val")) else []
+    best_val_p5 = -1.0
+    best_epoch = args.epochs
+    epoch_val_curve: list[dict] = []
+    adapter_dir = arm_dir / "adapter"
+
     for ep in range(1, args.epochs + 1):
+        model.train()
         perm = torch.randperm(n_tr, generator=g_rng).tolist()
         running_loss = 0.0
         n_batches = 0
@@ -181,66 +232,71 @@ def main() -> None:
                 scheduler.step()
                 optimizer.zero_grad()
 
+        val_msg = ""
+        if val_select_cases:
+            val_preds = _generate_herbs_batch(
+                model, tokenizer, val_select_cases, kb, device,
+                eval_batch_size=args.eval_batch_size, max_len=args.max_len,
+                max_new_tokens=args.max_new_tokens, pad_id=pad_id,
+            )
+            val_m = summarize_metrics([
+                score_prediction(h, list(c.herbs), kb) for c, (_, h, _) in zip(val_select_cases, val_preds)
+            ])
+            vp5 = float(val_m["p@5"])
+            epoch_val_curve.append({"epoch": ep, "val_p@5": vp5, "val_f1@5": float(val_m["f1@5"])})
+            val_msg = f" | val_P@5={vp5*100:.2f}%"
+            if vp5 >= best_val_p5:
+                best_val_p5 = vp5
+                best_epoch = ep
+                model.save_pretrained(adapter_dir)
         print(
-            f"[lora_sft] Epoch {ep}/{args.epochs} | loss={running_loss/max(1, n_batches):.4f} | elapsed={time.monotonic()-t0:.1f}s",
+            f"[lora_sft] Epoch {ep}/{args.epochs} | loss={running_loss/max(1, n_batches):.4f}{val_msg} | elapsed={time.monotonic()-t0:.1f}s",
             flush=True,
         )
 
-    adapter_dir = arm_dir / "adapter"
-    model.save_pretrained(adapter_dir)
+    if not val_select_cases:
+        model.save_pretrained(adapter_dir)
+    elif best_epoch != args.epochs:
+        from peft import PeftModel
+        print(f"[lora_sft] Reloading best validation checkpoint from epoch {best_epoch} (val_P@5={best_val_p5*100:.2f}%)...", flush=True)
+        base_m = model.unload()
+        model = PeftModel.from_pretrained(base_m, adapter_dir)
 
     # Pre-reveal blind evaluation: persist ALL rollouts to disk BEFORE reading case.herbs!
-    model.eval()
-    model.config.use_cache = True
-    tokenizer.padding_side = "left"
     t_ev = time.monotonic()
-
-    prompts_list: list[str] = []
-    for c in eval_cases:
-        p_msgs = [
-            {"role": "system", "content": SFT_SYSTEM_PROMPT},
-            {"role": "user", "content": json.dumps({"case_text": c.text}, ensure_ascii=False)},
-        ]
-        prompts_list.append(tokenizer.apply_chat_template(p_msgs, tokenize=False, add_generation_prompt=True))
-
+    gen_outs = _generate_herbs_batch(
+        model, tokenizer, eval_cases, kb, device,
+        eval_batch_size=args.eval_batch_size, max_len=args.max_len,
+        max_new_tokens=args.max_new_tokens, pad_id=pad_id,
+    )
     rollouts: list[dict] = []
-    with torch.no_grad():
-        for st in range(0, len(eval_cases), args.eval_batch_size):
-            b_cases = eval_cases[st : st + args.eval_batch_size]
-            b_prompts = prompts_list[st : st + args.eval_batch_size]
-            enc = tokenizer(b_prompts, return_tensors="pt", padding=True, truncation=True, max_length=args.max_len).to(device)
-            in_len = enc["input_ids"].shape[1]
-            gen = model.generate(
-                **enc,
-                max_new_tokens=args.max_new_tokens,
-                do_sample=False,
-                pad_token_id=pad_id,
-                eos_token_id=tokenizer.eos_token_id,
-            )
-            for r_i, c in enumerate(b_cases):
-                new_tokens = gen[r_i, in_len:]
-                raw_txt = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
-                herbs = _parse_sft_response(raw_txt, kb)
-                ro = {
-                    "case": c.public(),
-                    "method": args.method_name,
-                    "raw_response": raw_txt,
-                    "herbs": herbs,
-                }
-                save_json(ro_dir / f"{c.cid}.json", ro)
-                rollouts.append(ro)
-            if (st + len(b_cases)) % 128 == 0 or (st + len(b_cases)) == len(eval_cases):
-                print(f"[lora_sft:eval] {st+len(b_cases)}/{len(eval_cases)} ({time.monotonic()-t_ev:.1f}s)", flush=True)
+    raw_safe_hits = 0
+    for c, (raw_txt, herbs, raw_safe) in zip(eval_cases, gen_outs):
+        if raw_safe:
+            raw_safe_hits += 1
+        ro = {
+            "case": c.public(),
+            "method": args.method_name,
+            "raw_response": raw_txt,
+            "herbs": herbs,
+            "raw_safe": raw_safe,
+        }
+        save_json(ro_dir / f"{c.cid}.json", ro)
+        rollouts.append(ro)
+    print(f"[lora_sft:eval] {len(eval_cases)}/{len(eval_cases)} ({time.monotonic()-t_ev:.1f}s)", flush=True)
 
     # Post-reveal scoring ONLY AFTER all rollouts exist on disk!
     top20 = _top20_herbs(train_cases)
     per_case = {c.cid: score_prediction(ro["herbs"], list(c.herbs), kb, top20=top20) for c, ro in zip(eval_cases, rollouts)}
     summary = summarize_metrics(list(per_case.values()))
+    summary["raw_safety"] = round(raw_safe_hits / max(1, len(eval_cases)), 4)
     save_json(arm_dir / "results.json", {
         "method": args.method_name,
         "n_train": len(train_cases),
         "n_eval": len(eval_cases),
         "epochs": args.epochs,
+        "selected_epoch": best_epoch,
+        "epoch_val_curve": epoch_val_curve,
         "lora_r": args.lora_r,
         "summary": summary,
         "per_case": per_case,

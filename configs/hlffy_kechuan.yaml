@@ -1,5 +1,5 @@
-# Hierarchical Li-Fa-Fang-Yao Autonomous Skill Evolution (H-LFFY / DP-ASE v5) — KECHUAN Specialty Config
-# Strictly clean zero-handcrafted-prior config; never modifies configs/default.yaml.
+# Hierarchical Li-Fa-Fang-Yao Autonomous Skill Evolution (H-LFFY v6) — KECHUAN Specialty Config
+# Pharmacopoeia-grounded autonomous ontology config; never modifies configs/default.yaml.
 
 seed: 42
 data:
@@ -50,8 +50,8 @@ hlffy:
   max_micro_clusters: 180
   phase1_epochs: 7
   phase2_epochs: 9
-  lr: 0.18
+  lr: 0.20
   l2: 0.015
   episodic_k: 30
-  episodic_power: 3.2
-  episodic_floor_ratio: 0.45
+  episodic_power: 3.0
+  episodic_floor_ratio: 0.40
