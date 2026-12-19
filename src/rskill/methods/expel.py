@@ -52,7 +52,7 @@ class ExpeLAgent(EvolvingAgent):
         compare_success_every: int = 5,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
         max_neighbor_chars: int = 260,
     ) -> None:
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)

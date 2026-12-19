@@ -59,7 +59,7 @@ class ReasoningBankAgent(EvolvingAgent):
         max_items: int = 200,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
     ) -> None:
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)
         self.embedder: Embedder = embedder if embedder is not None else TfidfSVDEmbedder()

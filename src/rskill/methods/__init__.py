@@ -5,7 +5,14 @@ from typing import Any
 
 from ..data import HerbNormalizer
 from .ace import ACEAgent
-from .base import Embedder, EvolvingAgent, LocalSentenceTransformerEmbedder, TfidfSVDEmbedder, estimate_tokens
+from .base import (
+    Embedder,
+    EvolvingAgent,
+    HTTPEmbedder,
+    LocalSentenceTransformerEmbedder,
+    TfidfSVDEmbedder,
+    estimate_tokens,
+)
 from .dynamic_cheatsheet import DynamicCheatsheetAgent
 from .expel import ExpeLAgent
 from .htt import HtTAgent
@@ -58,6 +65,7 @@ __all__ = [
     "METHOD_REGISTRY",
     "Embedder",
     "EvolvingAgent",
+    "HTTPEmbedder",
     "LocalSentenceTransformerEmbedder",
     "TfidfSVDEmbedder",
     "estimate_tokens",

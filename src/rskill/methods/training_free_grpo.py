@@ -69,7 +69,7 @@ class TrainingFreeGRPOAgent(EvolvingAgent):
         rollout_workers: int | None = None,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
     ) -> None:
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)
         self.group_size = int(group_size)

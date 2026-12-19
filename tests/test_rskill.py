@@ -16,6 +16,7 @@ from rskill.baselines import (
     GlobalFrequentBaseline,
     KNNVotingBaseline,
     ZeroShotLLMBaseline,
+    build_doctor_herb_profile,
 )
 from rskill.data import (
     HerbNormalizer,
@@ -30,11 +31,15 @@ from rskill.engine import OnlineEngine
 from rskill.llm import APIKeyPool, BudgetExceededError, CostLedger, MockRSkillLLM, RSkillLLMClient
 from rskill.metrics import (
     LLMRationaleJudge,
+    case_level_correlation,
+    compute_core_herbs,
     evaluate_predictions,
     f1_at_k,
     jaccard,
     ndcg_at_k,
+    noncore_metrics_at_k,
     normalized_exact_match,
+    paired_win_tie_loss,
     precision_at_k,
     recall_at_k,
 )
@@ -454,3 +459,127 @@ def test_filter_ptm_unique_condition_a_and_b():
     # Ensure split isolation works cleanly on PTM-Unique
     splits = build_group_splits(uniq, val_frac=0.33, test_frac=0.33, seed=42, stratify_by_doctor=False)
     assert_split_isolation(splits)
+
+
+def test_profile_baselines_anti_leakage_and_same_neighbors(tmp_path):
+    """zero_shot_profile & case_rag_k5_profile must only read train[:step], hide rationales,
+    be invariant to future/val gold mutation, and retrieve the exact same neighbors as case_rag_k5."""
+    cases, golds = _make_synthetic_dataset()
+    train_step = cases[:4]
+    val_cases = [
+        CaseInput(c.case_id, c.text, c.text_key, "val", c.doctor_id, c.patient_group_id)
+        for c in cases[4:]
+    ]
+    mem = MemoryState()
+    for c in train_step:
+        # Even if rationales are loaded into memory, profile baselines MUST NOT expose them
+        mem.add(c, golds[c.case_id], include_rationale=True)
+
+    # Profile strictly reflects train[:4] only (e.g. 天麻 is only in c08=val, NEVER in train[:4])
+    prof = build_doctor_herb_profile(mem, top_n=30)
+    prof_herbs = {h for h, _, _ in prof}
+    assert "甘草" in prof_herbs
+    assert "天麻" not in prof_herbs and "熟地黄" not in prof_herbs
+
+    mutated_golds = dict(golds)
+    for c in val_cases:
+        mutated_golds[c.case_id] = CaseGold(
+            c.case_id,
+            ("附子", "干姜", "肉桂", "细辛", "乌头"),
+            syndrome=("篡改val证候",),
+            treatment=("篡改val治法",),
+            formula=("篡改val方剂",),
+        )
+
+    engine = OnlineEngine(fsync=False)
+    for make_agent in (
+        lambda llm: ZeroShotLLMBaseline(llm, include_doctor_profile=True, profile_top_n=30),
+        lambda llm: CaseRAGBaseline(llm, k=3, include_doctor_profile=True, profile_top_n=30, task_name="case_rag_k3_profile"),
+    ):
+        llm1, llm2 = MockRSkillLLM(), MockRSkillLLM()
+        p1 = tmp_path / f"{make_agent(llm1).name}_orig.jsonl"
+        p2 = tmp_path / f"{make_agent(llm2).name}_mut.jsonl"
+        engine.run(val_cases, GoldStore(golds), make_agent(llm1), mem, p1, update=False, resume=False)
+        engine.run(val_cases, GoldStore(mutated_golds), make_agent(llm2), mem, p2, update=False, resume=False)
+        assert p1.read_bytes() == p2.read_bytes()
+        prompt_all = "\n".join(m["content"] for call in llm1.calls for m in call["messages"])
+        assert "甘草(" in prompt_all
+        assert "天麻" not in prompt_all
+        for c in train_step:
+            for term in golds[c.case_id].syndrome + golds[c.case_id].treatment + golds[c.case_id].formula:
+                assert term not in prompt_all
+
+    # Verify case_rag_k5_profile retrieves the EXACT same neighbors as case_rag_k5
+    rag_plain = CaseRAGBaseline(MockRSkillLLM(), k=3, include_doctor_profile=False, task_name="case_rag_k3")
+    rag_prof = CaseRAGBaseline(MockRSkillLLM(), k=3, include_doctor_profile=True, task_name="case_rag_k3_profile")
+    for vc in val_cases:
+        pr1 = rag_plain.predict(vc, mem)
+        pr2 = rag_prof.predict(vc, mem)
+        assert pr1.meta["neighbor_ids"] == pr2.meta["neighbor_ids"]
+
+
+def test_full_prescription_noncore_win_tie_loss_and_correlation():
+    """Verify F1@10/15, NonCore P/R/F1@15 (30/40/50% + boundaries), Win/Tie/Loss, and Pearson/Spearman."""
+    train_herbs = [
+        ["甘草", "柴胡", "黄芩", "杏仁"],
+        ["甘草", "柴胡", "黄芩", "半夏"],
+        ["甘草", "柴胡", "茯苓", "白术"],
+        ["甘草", "陈皮", "茯苓", "白术"],
+        ["甘草", "川芎", "当归", "白芍"],
+    ]
+    # Prevalences: 甘草=1.0, 柴胡=0.6, 黄芩=0.4, 茯苓=0.4, 白术=0.4, others=0.2
+    c50, prev = compute_core_herbs(train_herbs, threshold=0.50)
+    c40, _ = compute_core_herbs(train_herbs, threshold=0.40)
+    c30, _ = compute_core_herbs(train_herbs, threshold=0.30)
+    assert c50 == {"甘草", "柴胡"}
+    assert c40 == {"甘草", "柴胡", "黄芩", "茯苓", "白术"}
+    assert c30 == c40 and prev["甘草"] == pytest.approx(1.0)
+
+    # Normal case
+    nc = noncore_metrics_at_k(["甘草", "柴胡", "杏仁", "陈皮"], ["甘草", "杏仁", "川芎"], c40, k=15)
+    assert nc["p"] == pytest.approx(0.5)
+    assert nc["r"] == pytest.approx(0.5)
+    assert nc["f1"] == pytest.approx(0.5)
+    # Boundary: all-core prediction when gold has non-core
+    nc_allcore = noncore_metrics_at_k(["甘草", "柴胡"], ["甘草", "杏仁"], c40, k=15)
+    assert nc_allcore["f1"] == 0.0 and nc_allcore["all_core_pred"] == 1.0
+    # Boundary: empty gold non-core & empty pred non-core
+    nc_empty = noncore_metrics_at_k(["甘草", "柴胡"], ["甘草"], c40, k=15)
+    assert nc_empty["f1"] == 1.0 and nc_empty["has_gold_nc"] == 0.0
+
+    # End-to-end evaluate_predictions with F1@10/15 + 3 thresholds
+    cases, golds = _make_synthetic_dataset()
+    mem = MemoryState()
+    for c in cases[:5]:
+        mem.add(c, golds[c.case_id])
+    val_c = [CaseInput(c.case_id, c.text, c.text_key, "val", c.doctor_id, c.patient_group_id) for c in cases[5:]]
+    preds = {c.case_id: KNNVotingBaseline(k=3, top_k=20).predict(c, mem) for c in val_c}
+    ev = evaluate_predictions(
+        val_c,
+        preds,
+        golds,
+        active_vocab_size=30,
+        k=5,
+        core_herbs=c40,
+        core_herbs_by_threshold={"0.30": c30, "0.40": c40, "0.50": c50},
+        n_boot=200,
+        seed=42,
+    )
+    s = ev["summary"]
+    for key in ("f1@10", "f1@15", "mean_pred_len", "ge15_rate", "noncore_p@15", "noncore_r@15", "noncore_f1@15"):
+        assert key in s
+    assert set(s["noncore_by_threshold"].keys()) == {"0.30", "0.40", "0.50"}
+
+    # Win/Tie/Loss
+    left = {"a": 0.8, "b": 0.5, "c": 0.2, "d": 0.9}
+    right = {"a": 0.4, "b": 0.5, "c": 0.6, "d": 0.7}
+    grp = {"a": "g1", "b": "g2", "c": "g3", "d": "g4"}
+    wtl = paired_win_tie_loss(left, right, grp, n_boot=200, seed=42)
+    assert (wtl["win_count"], wtl["tie_count"], wtl["loss_count"]) == (2, 1, 1)
+    assert wtl["win_rate"] == pytest.approx(0.5)
+
+    # Case-level correlation (monotone positive & constant edge case)
+    corr = case_level_correlation({"a": 0.1, "b": 0.3, "c": 0.6, "d": 0.9}, {"a": 0.2, "b": 0.4, "c": 0.7, "d": 0.95})
+    assert corr["n"] == 4 and corr["pearson_r"] > 0.99 and corr["spearman_rho"] == pytest.approx(1.0)
+    corr_const = case_level_correlation({"a": 0.5, "b": 0.5, "c": 0.5}, {"a": 0.1, "b": 0.5, "c": 0.9})
+    assert corr_const["constant"] is True and corr_const["pearson_r"] == 0.0

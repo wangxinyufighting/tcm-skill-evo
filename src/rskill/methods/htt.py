@@ -56,7 +56,7 @@ class HtTAgent(EvolvingAgent):
         max_rules: int = 160,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
     ) -> None:
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)
         self.min_occ = int(min_occ)

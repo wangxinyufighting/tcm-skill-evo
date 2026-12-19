@@ -1,6 +1,7 @@
 """ACE: Agentic Context Engineering (Zhang et al., 2025) — Generator -> Reflector -> Curator."""
 from __future__ import annotations
 
+from difflib import SequenceMatcher
 from typing import Any
 
 from ..baselines import _extract_list
@@ -23,14 +24,14 @@ ACE_SECTIONS = (
 )
 
 _ACE_GENERATOR_SYSTEM = (
-    "你是 ACE 架构中的临床开方生成器（Generator）。请结合给定的结构化经验手册（Playbook）与患者病历开具中药处方。\n"
+    "你是 ACE 架构中的临床开方生成器（Generator）。请结合给定的结构化经验手册（Playbook）与患者病历开具完整中药处方。\n"
     "请严格仅输出一个合法的 JSON 对象，不要输出 Markdown 代码块或任何多余解释：\n"
     '{"bullet_ids": ["B001", ...], "reasoning": "50字以内简明辨证理由", '
     '"syndrome": ["证候1", ...], "treatment": ["治法1", ...], '
     '"formula": ["基础方剂1", ...], "herbs": ["核心君药1", "核心药2", ...]}\n'
     "要求：\n"
     "1. bullet_ids 列出本次开方实际参考的 Playbook 条目编号（无则输出 []）；\n"
-    "2. herbs 为按临床重要性排序的 10~18 味纯中药名（不含剂量/括号），前 5 味是最核心主药；\n"
+    "2. herbs 为按临床重要性（君臣佐使/核心程度）从高到低排序的完整处方列表，必须输出至少 15 味（建议 15~20 味）纯中药名（不含剂量/括号），前 5 味是最核心主药；\n"
     "3. syndrome、treatment、formula 使用规范中医术语列表。"
 )
 
@@ -74,16 +75,20 @@ class ACEAgent(EvolvingAgent):
         self,
         llm_client,
         *,
-        max_bullets: int = 50,
+        max_bullets: int | None = None,
+        dedup_threshold: float = 0.85,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
     ) -> None:
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)
-        self.max_bullets = int(max_bullets)
+        # Faithful ACE (Zhang et al., 2025): uncapped natural growth by default (max_bullets=None),
+        # relying on incremental delta ops + semantic/lexical deduplication instead of artificial truncation.
+        self.max_bullets: int | None = int(max_bullets) if max_bullets is not None else None
+        self.dedup_threshold: float = float(dedup_threshold)
         self.bullets: list[dict[str, Any]] = []
         self._next_id: int = 1
-        self._op_counts: dict[str, int] = {"ADD": 0, "TAG": 0, "UPDATE": 0, "MERGE": 0, "PRUNE": 0}
+        self._op_counts: dict[str, int] = {"ADD": 0, "TAG": 0, "UPDATE": 0, "MERGE": 0, "PRUNE": 0, "DEDUP_SKIP": 0}
 
     def _render_playbook(self) -> str:
         if not self.bullets:
@@ -129,6 +134,30 @@ class ACEAgent(EvolvingAgent):
             extra_meta={"bullet_ids": cited, "n_bullets": len(self.bullets)},
         )
 
+    @staticmethod
+    def _bigram_jaccard(a: str, b: str) -> float:
+        sa = {a[i : i + 2] for i in range(max(0, len(a) - 1))} if len(a) >= 2 else ({a} if a else set())
+        sb = {b[i : i + 2] for i in range(max(0, len(b) - 1))} if len(b) >= 2 else ({b} if b else set())
+        if not sa or not sb:
+            return 0.0
+        return len(sa & sb) / float(len(sa | sb))
+
+    def _find_near_duplicate(self, content: str) -> dict[str, Any] | None:
+        c = content.strip()
+        if not c:
+            return None
+        for b in self.bullets:
+            existing = str(b.get("content", "")).strip()
+            if not existing:
+                continue
+            if c == existing:
+                return b
+            if self._bigram_jaccard(c, existing) >= self.dedup_threshold:
+                return b
+            if SequenceMatcher(None, c, existing).ratio() >= max(0.88, self.dedup_threshold):
+                return b
+        return None
+
     def _find_bullet(self, bid: str) -> dict[str, Any] | None:
         for b in self.bullets:
             if b["id"] == bid:
@@ -148,18 +177,24 @@ class ACEAgent(EvolvingAgent):
                     sec = str(raw.get("section", ACE_SECTIONS[0])).strip()
                     if sec not in ACE_SECTIONS:
                         sec = ACE_SECTIONS[0]
-                    if content and all(content != b["content"] for b in self.bullets):
-                        bid = f"B{self._next_id:03d}"
-                        self._next_id += 1
-                        self.bullets.append({
-                            "id": bid,
-                            "section": sec,
-                            "content": content,
-                            "helpful_count": 0,
-                            "harmful_count": 0,
-                            "created_step": self.steps_seen,
-                        })
-                        self._op_counts["ADD"] += 1
+                    if content:
+                        dup = self._find_near_duplicate(content)
+                        if dup is not None:
+                            # Semantic/lexical dedup: reinforce existing bullet instead of duplicating
+                            dup["helpful_count"] = int(dup.get("helpful_count", 0)) + 1
+                            self._op_counts["DEDUP_SKIP"] = int(self._op_counts.get("DEDUP_SKIP", 0)) + 1
+                        else:
+                            bid = f"B{self._next_id:03d}"
+                            self._next_id += 1
+                            self.bullets.append({
+                                "id": bid,
+                                "section": sec,
+                                "content": content,
+                                "helpful_count": 0,
+                                "harmful_count": 0,
+                                "created_step": self.steps_seen,
+                            })
+                            self._op_counts["ADD"] += 1
                 elif op == "TAG":
                     bid = str(raw.get("id", "")).strip()
                     tag = str(raw.get("tag", "")).strip().lower()
@@ -219,11 +254,11 @@ class ACEAgent(EvolvingAgent):
                     b[f"{tag}_count"] = int(b[f"{tag}_count"]) + 1
                     self._op_counts["TAG"] += 1
 
-        # Auto-prune net harmful bullets or cap at max_bullets
+        # Auto-prune net harmful bullets only; do NOT enforce artificial bullet-count cap when max_bullets is None
         self.bullets = [
             b for b in self.bullets if not (int(b["harmful_count"]) >= 3 and int(b["harmful_count"]) > int(b["helpful_count"]) + 1)
         ]
-        if len(self.bullets) > self.max_bullets:
+        if self.max_bullets is not None and len(self.bullets) > self.max_bullets:
             self.bullets.sort(
                 key=lambda b: (
                     -(int(b["helpful_count"]) - int(b["harmful_count"])),
@@ -271,9 +306,10 @@ class ACEAgent(EvolvingAgent):
         cand_insights = ref_data.get("candidate_insights") or []
         err_analysis = str(ref_data.get("error_analysis", "") or "")
 
-        # Role 3: Curator (incremental delta operations ONLY)
+        # Role 3: Curator (incremental delta operations ONLY; uncapped Playbook growth)
+        cap_hint = f"/{self.max_bullets}" if self.max_bullets is not None else ""
         cur_user = (
-            f"当前 Playbook（共 {len(self.bullets)}/{self.max_bullets} 条）：\n{self._render_playbook()}\n\n"
+            f"当前 Playbook（共 {len(self.bullets)}{cap_hint} 条）：\n{self._render_playbook()}\n\n"
             f"Reflector 诊断：{err_analysis}\n"
             f"Reflector 标注：{ref_tags}\n"
             f"Reflector 候选洞见：{cand_insights}\n\n"
@@ -309,4 +345,7 @@ class ACEAgent(EvolvingAgent):
     def load_state(self, state: dict[str, Any]) -> None:
         self.bullets = [dict(b) for b in (state.get("bullets") or [])]
         self._next_id = int(state.get("next_id", len(self.bullets) + 1))
-        self._op_counts = dict(state.get("op_counts") or {"ADD": 0, "TAG": 0, "UPDATE": 0, "MERGE": 0, "PRUNE": 0})
+        self._op_counts = dict(
+            state.get("op_counts") or {"ADD": 0, "TAG": 0, "UPDATE": 0, "MERGE": 0, "PRUNE": 0, "DEDUP_SKIP": 0}
+        )
+        self._op_counts.setdefault("DEDUP_SKIP", 0)

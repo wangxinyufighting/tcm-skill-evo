@@ -18,12 +18,12 @@ from .base import (
 )
 
 _STAR_FORWARD_SYSTEM = (
-    "你是资深中医临床医师。请根据患者病历先进行简明辨证论治推理，再给出标准处方 JSON。\n"
+    "你是资深中医临床医师。请根据患者病历先进行简明辨证论治推理，再给出标准完整处方 JSON。\n"
     "请严格仅输出一个合法的 JSON 对象，不要输出 Markdown 代码块或多余文字：\n"
     '{"reasoning": "80字以内的辨证、治法、方剂及核心君臣药配伍理由", '
     '"syndrome": ["证候1", ...], "treatment": ["治法1", ...], '
     '"formula": ["基础方剂1", ...], "herbs": ["核心君药1", "核心药2", ...]}\n'
-    "要求：herbs 为按核心程度排序的 10~18 味纯中药名（不含剂量/括号），前 5 味为最核心主药。"
+    "要求：herbs 为按临床重要性（君臣佐使/核心程度）从高到低排序的完整处方列表，必须输出至少 15 味（建议 15~20 味）纯中药名（不含剂量/括号），前 5 味为最核心主药。"
 )
 
 _STAR_RATIONALIZE_SYSTEM = (
@@ -61,7 +61,7 @@ class STaRRationaleAgent(EvolvingAgent):
         success_threshold: float = 0.60,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
         max_neighbor_chars: int = 280,
         train_zero_shot: bool = True,
     ) -> None:

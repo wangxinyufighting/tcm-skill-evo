@@ -1,20 +1,46 @@
 #!/usr/bin/env python3
-"""P1 Single-Doctor Stream Experiment Runner (supports both 1-doctor×100 smoke and full 3-doctor×500 P1).
+"""P1 Single-Doctor Stream Experiment Runner (supports both 1-doctor smoke and full 3-doctor×500 P1).
 
-Strict invariants:
-  - Never touches `test` split.
-  - Sequential online training (`workers=1`) via `OnlineEngine`: predict -> flush+fsync -> reveal -> update.
-  - Evolving methods NEVER receive hidden physician rationales (syndrome/treatment/formula/disease) during training.
-  - Saves full memory snapshots to `<out_dir>/snapshots/<doctor_id>/<method>/step_<k>.json`.
-  - Independent methods can run concurrently across threads with isolated SQLite WAL caches and CostLedgers.
+Upgraded Protocol (v2 — Full P1):
+  - All 18 methods:
+      * 10 reference baselines:
+          global_freq, knn_k5, knn_k10 (top_k=20),
+          zero_shot_llm, zero_shot_profile (Top-30 train[:step]),
+          case_rag_k5, case_rag_k5_profile (Top-30 train[:step] + same 5 neighbors),
+          case_rag_k10, oracle_syn_trt, oracle_syn_trt_formula
+      * 8 general self-evolution methods:
+          star_rationale, expel, dynamic_cheatsheet, ace, hypogenic, htt,
+          training_free_grpo, reasoning_bank
+  - All LLM methods enforce >=15 ordered canonical herbs; non-LLM baselines output top-20.
+  - Full prescription metrics (P@5, F1@5/10/15, NDCG@5, MacroR@5, Cov@5, mean_pred_len, ge15_rate),
+    case-specific NonCore P/R/F1@15 (primary >=40% + sensitivity >=30% & >=50%),
+    per-case ΔF1@15 + Win/Tie/Loss vs same-checkpoint global_freq,
+    triple-baseline cluster bootstrap + Holm-Bonferroni contrasts (vs zero_shot_llm, case_rag_k5, zero_shot_profile),
+    and case-level Pearson r / Spearman rho between prescription F1@15 and LLMRationaleJudge syndrome score.
+  - Faithfulness fixes:
+      * Persistent `finish_reason` + truncation auditing in LLMResponse / SQLite cache / CostLedger.
+      * ACE uncapped natural growth (`max_bullets=None`) + lexical near-duplicate dedup.
+      * DC-Cu fixed with explicit prompt length ceiling (`<=2,800` chars) and hard `finish_reason=="length"`
+        interception + single compacting retry (`:retry_compact`), running strictly on local free Magpie
+        (`workbuddy-ai/deepseek-v4.1-flash`, `reasoning_effort='none'`, `max_tokens=4096`). OpenCode routing is disabled.
+      * ReasoningBank supports dense `BAAI/bge-m3` via HTTP tunnel (`HTTPEmbedder`) or deterministic `TfidfSVDEmbedder`.
+  - Priority resume (`--resume_priority`):
+      1) `ace` remaining val evals (skipping completed 500-step snapshots)
+      2) `training_free_grpo` remaining train & evals
+      3) `reasoning_bank` remaining train & evals
+      4) Missing `LLMRationaleJudge` on all completed non-Oracle LLM methods above
+      5) Fixed `dynamic_cheatsheet` from step 0 -> 500 + evals + Judge (last)
+  - Strict invariants:
+      * Never touches `test` split.
+      * Sequential online training (`workers=1`) via `OnlineEngine`: predict -> flush+fsync -> reveal -> update.
+      * Evolving methods and doctor-profile baselines NEVER read future train/val or hidden physician rationales.
+      * Preserves all checkpoint memory snapshots to `<out_dir>/snapshots/<doctor_id>/<method>/step_{100,250,500}.json`.
 """
 from __future__ import annotations
 
 import argparse
-import collections
 import json
 import sys
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -35,11 +61,18 @@ from rskill.engine import OnlineEngine
 from rskill.llm import CostLedger, MockRSkillLLM, RSkillLLMClient
 from rskill.methods import (
     GENERAL_METHODS,
+    HTTPEmbedder,
     LocalSentenceTransformerEmbedder,
     TfidfSVDEmbedder,
     build_evolving_method,
 )
-from rskill.metrics import LLMRationaleJudge, evaluate_predictions
+from rskill.metrics import (
+    LLMRationaleJudge,
+    case_level_correlation,
+    compute_core_herbs,
+    evaluate_predictions,
+    paired_win_tie_loss,
+)
 from rskill.schema import CaseGold, CaseInput, GoldStore, MemoryState, Prediction
 from rskill.stats import cluster_bootstrap_ci, cluster_paired_bootstrap, holm_bonferroni
 
@@ -48,7 +81,9 @@ REFERENCE_METHODS: tuple[str, ...] = (
     "knn_k5",
     "knn_k10",
     "zero_shot_llm",
+    "zero_shot_profile",
     "case_rag_k5",
+    "case_rag_k5_profile",
     "case_rag_k10",
     "oracle_syn_trt",
     "oracle_syn_trt_formula",
@@ -56,9 +91,26 @@ REFERENCE_METHODS: tuple[str, ...] = (
 
 NON_ORACLE_LLM_METHODS: tuple[str, ...] = (
     "zero_shot_llm",
+    "zero_shot_profile",
     "case_rag_k5",
+    "case_rag_k5_profile",
     "case_rag_k10",
 ) + GENERAL_METHODS
+
+# Strict budget-priority resume order (OpenCode disabled; free local Magpie only)
+RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("stage0_completed_refs_and_methods", ("star_rationale", "expel", "hypogenic", "htt")),
+    ("stage1_ace_eval", ("ace",)),
+    ("stage2_training_free_grpo", ("training_free_grpo",)),
+    ("stage3_reasoning_bank", ("reasoning_bank",)),
+    ("stage4_judge_non_dc", ()),
+    ("stage5_dynamic_cheatsheet_fresh", ("dynamic_cheatsheet",)),
+)
+
+MOCK_16_HERBS = [
+    "柴胡", "甘草", "黄芩", "紫苏梗", "蝉蜕", "辛夷", "白芷", "苍耳子",
+    "防风", "半夏", "陈皮", "茯苓", "白术", "薏苡仁", "杏仁", "桔梗",
+]
 
 
 def _mock_handler(messages: list[dict[str, str]], task: str, sample_id: str) -> dict[str, Any]:
@@ -82,16 +134,16 @@ def _mock_handler(messages: list[dict[str, str]], task: str, sample_id: str) -> 
             "syndrome": ["风寒袭肺证"],
             "treatment": ["疏风宣肺"],
             "formula": ["小柴胡汤"],
-            "herbs": ["柴胡", "甘草", "黄芩", "紫苏梗", "蝉蜕", "辛夷"],
+            "herbs": list(MOCK_16_HERBS),
         }
     if task == "ace_reflect":
         return {
             "error_analysis": "保留柴胡黄芩甘草核心药对。",
             "bullet_tags": [{"id": "B001", "tag": "helpful"}],
-            "candidate_insights": [{"section": "核心用药与高频配伍", "content": "鼻鼽咳嗽多用柴胡黄芩甘草。"}],
+            "candidate_insights": [{"section": "核心用药与高频配伍", "content": f"鼻鼽咳嗽多用柴胡黄芩甘草({sample_id[-4:]})。"}],
         }
     if task == "ace_curate":
-        return {"operations": [{"op": "ADD", "section": "核心用药与高频配伍", "content": f"核心配伍柴胡黄芩甘草({sample_id[-4:]})"}]}
+        return {"operations": [{"op": "ADD", "section": "核心用药与高频配伍", "content": f"核心配伍柴胡黄芩甘草与特定加减({sample_id[-5:]})"}]}
     if task.startswith("hypogenic_gen"):
         return {"hypotheses": [f"常见鼻鼽咳嗽优先考虑柴胡黄芩甘草紫苏梗蝉蜕({sample_id[-4:]})"]}
     if task == "htt_induce":
@@ -124,7 +176,7 @@ def _mock_handler(messages: list[dict[str, str]], task: str, sample_id: str) -> 
         "syndrome": ["风寒袭肺证"],
         "treatment": ["疏风宣肺"],
         "formula": ["小柴胡汤"],
-        "herbs": ["柴胡", "甘草", "黄芩", "紫苏梗", "蝉蜕", "杏仁"],
+        "herbs": list(MOCK_16_HERBS),
     }
 
 
@@ -137,18 +189,26 @@ def _make_llm(
     max_tokens: int,
     temperature: float,
     ledger: CostLedger,
+    extra_body: dict[str, Any] | None = None,
+    api_key_env: str = "DEEPSEEK_API_KEY",
+    env_file: str | Path | None = None,
+    max_live_calls: int | None = None,
 ):
     if mock:
-        return MockRSkillLLM(handler=_mock_handler, ledger=ledger)
+        return MockRSkillLLM(handler=_mock_handler, ledger=ledger, max_live_calls=max_live_calls)
     return RSkillLLMClient(
         base_url=base_url,
         model=model,
+        api_key_env=api_key_env,
+        env_file=env_file,
         cache_path=cache_path,
         max_tokens=max_tokens,
         temperature=temperature,
-        timeout=120,
-        max_retries=4,
-        rate_limit_cooldown=10.0,
+        timeout=180,
+        max_retries=8,
+        rate_limit_cooldown=12.0,
+        max_live_calls=max_live_calls,
+        extra_body=extra_body,
         ledger=ledger,
     )
 
@@ -156,16 +216,52 @@ def _make_llm(
 def _ledger_delta(after: dict[str, Any], before: dict[str, Any]) -> dict[str, Any]:
     ta = after["totals"]
     tb = before["totals"]
+    calls = int(ta["calls"] - tb["calls"])
+    trunc = int(ta.get("truncated_calls", 0) - tb.get("truncated_calls", 0))
+    fr_after = dict(ta.get("finish_reasons") or {})
+    fr_before = dict(tb.get("finish_reasons") or {})
+    fr_delta: dict[str, int] = {}
+    for k in set(fr_after) | set(fr_before):
+        v = int(fr_after.get(k, 0)) - int(fr_before.get(k, 0))
+        if v > 0:
+            fr_delta[k] = v
     return {
-        "calls": int(ta["calls"] - tb["calls"]),
+        "calls": calls,
         "live_calls": int(ta["live_calls"] - tb["live_calls"]),
         "cache_hits": int(ta["cache_hits"] - tb["cache_hits"]),
         "retries": int(ta["retries"] - tb["retries"]),
         "errors": int(ta["errors"] - tb["errors"]),
+        "truncated_calls": trunc,
+        "truncation_rate": round(trunc / float(calls), 6) if calls > 0 else 0.0,
+        "finish_reasons": fr_delta,
         "prompt_tokens": int(ta["prompt_tokens"] - tb["prompt_tokens"]),
         "completion_tokens": int(ta["completion_tokens"] - tb["completion_tokens"]),
         "total_tokens": int(ta["total_tokens"] - tb["total_tokens"]),
         "api_elapsed_seconds": round(float(ta["elapsed_seconds"] - tb["elapsed_seconds"]), 3),
+    }
+
+
+def _merge_costs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    calls = int(a.get("calls", 0)) + int(b.get("calls", 0))
+    trunc = int(a.get("truncated_calls", 0)) + int(b.get("truncated_calls", 0))
+    fr: dict[str, int] = dict(a.get("finish_reasons") or {})
+    for k, v in (b.get("finish_reasons") or {}).items():
+        fr[k] = int(fr.get(k, 0)) + int(v)
+    return {
+        "calls": calls,
+        "live_calls": int(a.get("live_calls", 0)) + int(b.get("live_calls", 0)),
+        "cache_hits": int(a.get("cache_hits", 0)) + int(b.get("cache_hits", 0)),
+        "retries": int(a.get("retries", 0)) + int(b.get("retries", 0)),
+        "errors": int(a.get("errors", 0)) + int(b.get("errors", 0)),
+        "truncated_calls": trunc,
+        "truncation_rate": round(trunc / float(calls), 6) if calls > 0 else 0.0,
+        "finish_reasons": fr,
+        "prompt_tokens": int(a.get("prompt_tokens", 0)) + int(b.get("prompt_tokens", 0)),
+        "completion_tokens": int(a.get("completion_tokens", 0)) + int(b.get("completion_tokens", 0)),
+        "total_tokens": int(a.get("total_tokens", 0)) + int(b.get("total_tokens", 0)),
+        "api_elapsed_seconds": round(
+            float(a.get("api_elapsed_seconds", 0.0)) + float(b.get("api_elapsed_seconds", 0.0)), 3
+        ),
     }
 
 
@@ -185,12 +281,15 @@ def _run_evolving_method_for_doctor(
     model: str,
     max_tokens: int,
     eval_workers: int,
+    dc_curator_mode: str = "magpie_long",
+    dc_curator_max_tokens: int = 4096,
+    shared_opencode_client: Any = None,
 ) -> dict[int, dict[str, Any]]:
     """Run one evolving method sequentially along train_stream, freezing & evaluating each checkpoint."""
-    max_step = max(checkpoints)
     ckpt_set = sorted(set(checkpoints))
     cache_path = out_dir / "caches" / f"{doctor_id}_{method_name}.sqlite"
     ledger = CostLedger()
+    main_extra_body = {"reasoning_effort": "none"} if not mock else None
     llm = _make_llm(
         mock=mock,
         base_url=base_url,
@@ -199,12 +298,37 @@ def _run_evolving_method_for_doctor(
         max_tokens=max_tokens,
         temperature=0.0,
         ledger=ledger,
+        extra_body=main_extra_body,
     )
 
+    curator_llm = None
+    curator_ledger: CostLedger | None = None
+    curator_provider = "magpie"
+    own_curator_llm = False
     extra_kwargs: dict[str, Any] = {}
     if method_name == "training_free_grpo":
-        extra_kwargs["rollout_workers"] = 1 if mock else 4
+        extra_kwargs["rollout_workers"] = 1 if mock else 2
         extra_kwargs["update_batch_size"] = 5
+    elif method_name == "ace":
+        extra_kwargs["max_bullets"] = None  # Uncapped natural Playbook growth
+    elif method_name == "dynamic_cheatsheet":
+        extra_kwargs["max_cheatsheet_chars"] = None  # Explicit prompt length cap + hard finish_reason=length guard
+        extra_kwargs["curator_max_tokens"] = dc_curator_max_tokens
+        curator_ledger = CostLedger()
+        curator_llm = _make_llm(
+            mock=mock,
+            base_url=base_url,
+            model=model,
+            cache_path=out_dir / "caches" / f"{doctor_id}_dynamic_cheatsheet_curator.sqlite",
+            max_tokens=dc_curator_max_tokens,
+            temperature=0.0,
+            ledger=curator_ledger,
+            extra_body={"reasoning_effort": "none"} if not mock else None,
+        )
+        own_curator_llm = True
+        curator_provider = "magpie_long"
+        extra_kwargs["curator_llm"] = curator_llm
+
     agent = build_evolving_method(
         method_name,
         llm,
@@ -218,14 +342,15 @@ def _run_evolving_method_for_doctor(
     gold_store_train = GoldStore(golds)
     train_pred_path = out_dir / "train_preds" / doctor_id / f"{method_name}_train.jsonl"
 
-    # Check if all checkpoint snapshots already exist (for clean resume)
     snap_dir = out_dir / "snapshots" / doctor_id / method_name
     meta_dir = out_dir / "meta" / doctor_id
     meta_dir.mkdir(parents=True, exist_ok=True)
 
     train_stats_by_ckpt: dict[int, dict[str, Any]] = {}
-    all_snaps_exist = all((snap_dir / f"step_{k}.json").exists() for k in ckpt_set)
-    if all_snaps_exist:
+
+    # Find highest already-completed checkpoint for clean crash-resume
+    done_ckpts = [k for k in ckpt_set if (snap_dir / f"step_{k}.json").exists()]
+    if len(done_ckpts) == len(ckpt_set):
         print(f"  [{doctor_id}][{method_name}] Reusing existing snapshots for steps {ckpt_set}", flush=True)
         for k in ckpt_set:
             mp = meta_dir / f"{method_name}_step{k}_train_meta.json"
@@ -234,33 +359,86 @@ def _run_evolving_method_for_doctor(
             else:
                 train_stats_by_ckpt[k] = {"train_wall_sec": 0.0, "train_cost": {}}
     else:
-        # Run strictly sequential online training from step 1..max_step, snapshotting at each checkpoint
-        if train_pred_path.exists():
-            train_pred_path.unlink()
+        step_prev = 0
+        cum_wall_prev = 0.0
+        cum_main_cost_prev: dict[str, Any] = _ledger_delta(CostLedger().summary(), CostLedger().summary())
+        cum_cur_cost_prev: dict[str, Any] = _ledger_delta(CostLedger().summary(), CostLedger().summary())
+
+        # Resume from latest contiguous saved checkpoint if present
+        for k in ckpt_set:
+            if (snap_dir / f"step_{k}.json").exists():
+                step_prev = k
+                mp = meta_dir / f"{method_name}_step{k}_train_meta.json"
+                if mp.exists():
+                    tm = json.loads(mp.read_text(encoding="utf-8"))
+                    train_stats_by_ckpt[k] = tm
+                    cum_wall_prev = float(tm.get("train_wall_sec", 0.0))
+                    cum_main_cost_prev = dict(tm.get("main_train_cost") or tm.get("train_cost") or cum_main_cost_prev)
+                    cum_cur_cost_prev = dict(tm.get("curator_train_cost") or cum_cur_cost_prev)
+                else:
+                    train_stats_by_ckpt[k] = {"train_wall_sec": 0.0, "train_cost": {}}
+            else:
+                break
+
+        if step_prev > 0:
+            agent.load_snapshot_file(snap_dir / f"step_{step_prev}.json")
+            for c in train_stream[:step_prev]:
+                mem.add(c, golds[c.case_id], include_rationale=False)
+            print(f"  [{doctor_id}][{method_name}] Resuming training from step={step_prev} -> {ckpt_set[-1]}", flush=True)
+        else:
+            # Starting fresh from step 0; keep train_pred_path if mid-first-checkpoint crash occurred
+            pass
+
         t_train_start = time.monotonic()
         led_start = ledger.summary()
-        step_prev = 0
+        cur_led_start = curator_ledger.summary() if curator_ledger is not None else None
+
         for k in ckpt_set:
+            if k <= step_prev:
+                continue
             chunk = train_stream[step_prev:k]
             agent.set_eval_mode(False)
-            engine.run(
-                chunk,
-                gold_store_train,
-                agent,
-                mem,
-                train_pred_path,
-                update=True,
-                workers=1,
-                resume=False,
-            )
+            # Progress slices of 50 cases for live progress monitoring while preserving strict sequentiality
+            slice_sz = 50
+            for pos in range(0, len(chunk), slice_sz):
+                sub = chunk[pos : pos + slice_sz]
+                engine.run(
+                    sub,
+                    gold_store_train,
+                    agent,
+                    mem,
+                    train_pred_path,
+                    update=True,
+                    workers=1,
+                    resume=True,
+                )
+                cur_step = step_prev + pos + len(sub)
+                if cur_step < k:
+                    el = round(cum_wall_prev + (time.monotonic() - t_train_start), 1)
+                    print(
+                        f"    [{doctor_id}][{method_name}] progress {cur_step}/{ckpt_set[-1]} "
+                        f"(elapsed={el:.1f}s, mem_entries={agent.memory_entry_count()})",
+                        flush=True,
+                    )
+
             snap_path = snap_dir / f"step_{k}.json"
             snap = agent.save_snapshot(snap_path, step=k)
-            led_now = ledger.summary()
-            t_elapsed = round(time.monotonic() - t_train_start, 2)
+            main_delta = _merge_costs(cum_main_cost_prev, _ledger_delta(ledger.summary(), led_start))
+            if curator_ledger is not None and cur_led_start is not None:
+                cur_delta = _merge_costs(cum_cur_cost_prev, _ledger_delta(curator_ledger.summary(), cur_led_start))
+                total_cost = _merge_costs(main_delta, cur_delta)
+            else:
+                cur_delta = _ledger_delta(CostLedger().summary(), CostLedger().summary())
+                total_cost = main_delta
+
+            t_elapsed = round(cum_wall_prev + (time.monotonic() - t_train_start), 2)
             t_meta = {
                 "step": k,
                 "train_wall_sec": t_elapsed,
-                "train_cost": _ledger_delta(led_now, led_start),
+                "train_cost": total_cost,
+                "main_train_cost": main_delta,
+                "curator_train_cost": cur_delta,
+                "curator_provider": curator_provider if method_name == "dynamic_cheatsheet" else "magpie",
                 "memory_entry_count": snap["entry_count"],
                 "memory_char_count": snap["char_count"],
                 "memory_est_tokens": snap["est_tokens"],
@@ -272,7 +450,7 @@ def _run_evolving_method_for_doctor(
             step_prev = k
             print(
                 f"  [{doctor_id}][{method_name}] Train step={k} done in {t_elapsed:.1f}s | "
-                f"calls={t_meta['train_cost']['calls']} tok={t_meta['train_cost']['total_tokens']} | "
+                f"calls={total_cost['calls']} trunc={total_cost['truncated_calls']} tok={total_cost['total_tokens']} | "
                 f"mem_entries={snap['entry_count']} mem_tok={snap['est_tokens']}",
                 flush=True,
             )
@@ -284,13 +462,11 @@ def _run_evolving_method_for_doctor(
         snap = agent.load_snapshot_file(snap_path)
         agent.set_eval_mode(True)
 
-        # Build clean frozen MemoryState up to step k (strictly without rationales)
         eval_mem = MemoryState()
         for c in train_stream[:k]:
             eval_mem.add(c, golds[c.case_id], include_rationale=False)
         eval_mem.assert_disjoint_from(val_cases)
 
-        # Pre-warm any internal retriever/embeddings on main thread before eval ThreadPool
         if hasattr(agent, "_ensure_embeddings"):
             agent._ensure_embeddings()
         if hasattr(agent, "_retriever"):
@@ -316,7 +492,6 @@ def _run_evolving_method_for_doctor(
         ev_cost = _ledger_delta(ledger.summary(), ev_led_before)
 
         ev_meta_path = meta_dir / f"{method_name}_step{k}_eval_meta.json"
-        # Preserve original live cost if resumed completely from JSONL
         if ev_cost["calls"] == 0 and ev_meta_path.exists():
             saved_ev = json.loads(ev_meta_path.read_text(encoding="utf-8"))
             ev_cost = saved_ev.get("eval_cost", ev_cost)
@@ -327,11 +502,16 @@ def _run_evolving_method_for_doctor(
                 encoding="utf-8",
             )
 
+        # Supplement eval truncation count directly from persisted Prediction.meta (survives resume)
+        eval_trunc_preds = sum(
+            1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
+        )
         results_by_ckpt[k] = {
             "preds": preds,
             "train_meta": train_stats_by_ckpt[k],
             "eval_wall_sec": ev_wall,
             "eval_cost": ev_cost,
+            "eval_truncated_preds": eval_trunc_preds,
             "snapshot_path": str(snap_path.relative_to(ROOT)).replace("\\", "/"),
             "snapshot_summary": {
                 "entry_count": snap["entry_count"],
@@ -341,12 +521,14 @@ def _run_evolving_method_for_doctor(
         }
         print(
             f"  [{doctor_id}][{method_name}] Eval step={k} done in {ev_wall:.1f}s | "
-            f"eval_calls={ev_cost['calls']} tok={ev_cost['total_tokens']}",
+            f"eval_calls={ev_cost['calls']} trunc={eval_trunc_preds} tok={ev_cost['total_tokens']}",
             flush=True,
         )
 
     if hasattr(llm, "close"):
         llm.close()
+    if own_curator_llm and curator_llm is not None and hasattr(curator_llm, "close"):
+        curator_llm.close()
     return results_by_ckpt
 
 
@@ -365,11 +547,12 @@ def _run_reference_baselines_for_doctor(
     max_tokens: int,
     eval_workers: int,
 ) -> dict[str, dict[int, dict[str, Any]]]:
-    """Run all 8 reference baselines at each checkpoint."""
+    """Run all 10 reference baselines at each checkpoint."""
     ckpt_set = sorted(set(checkpoints))
     engine = OnlineEngine(fsync=True)
     meta_dir = out_dir / "meta" / doctor_id
     meta_dir.mkdir(parents=True, exist_ok=True)
+    extra_body = {"reasoning_effort": "none"} if not mock else None
 
     oracle_hints = {
         c.case_id: {
@@ -399,6 +582,7 @@ def _run_reference_baselines_for_doctor(
             max_tokens=max_tokens,
             temperature=0.0,
             ledger=ledger,
+            extra_body=extra_body,
         )
         agent = ZeroShotLLMBaseline(
             llm,
@@ -431,29 +615,34 @@ def _run_reference_baselines_for_doctor(
             mp.write_text(json.dumps({"eval_wall_sec": wall, "eval_cost": ev_cost}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if hasattr(llm, "close"):
             llm.close()
+        eval_trunc_preds = sum(
+            1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
+        )
         for k in ckpt_set:
             out[arm_name][k] = {
                 "preds": preds,
                 "train_meta": {"step": k, "train_wall_sec": 0.0, "train_cost": {}, "memory_entry_count": 0, "memory_char_count": 0, "memory_est_tokens": 0},
                 "eval_wall_sec": wall,
                 "eval_cost": ev_cost,
+                "eval_truncated_preds": eval_trunc_preds,
                 "snapshot_path": "",
                 "snapshot_summary": {"entry_count": 0, "char_count": 0, "est_tokens": 0},
             }
-        print(f"  [{doctor_id}][{arm_name}] Done in {wall:.1f}s | calls={ev_cost['calls']} tok={ev_cost['total_tokens']}", flush=True)
+        print(f"  [{doctor_id}][{arm_name}] Done in {wall:.1f}s | calls={ev_cost['calls']} trunc={eval_trunc_preds} tok={ev_cost['total_tokens']}", flush=True)
 
-    # Checkpoint-dependent reference baselines: global_freq, knn_k5, knn_k10, case_rag_k5, case_rag_k10
+    # Checkpoint-dependent reference baselines:
+    #   non-LLM: global_freq, knn_k5, knn_k10 (top_k=20)
+    #   LLM: zero_shot_profile, case_rag_k5, case_rag_k5_profile, case_rag_k10
     for k in ckpt_set:
         mem = MemoryState()
         for c in train_stream[:k]:
             mem.add(c, golds[c.case_id], include_rationale=False)
         mem.assert_disjoint_from(val_cases)
 
-        # Non-LLM baselines
         for arm_name, agent in [
-            ("global_freq", GlobalFrequentBaseline(top_k=15)),
-            ("knn_k5", KNNVotingBaseline(k=5, top_k=15, weighted=True)),
-            ("knn_k10", KNNVotingBaseline(k=10, top_k=15, weighted=True)),
+            ("global_freq", GlobalFrequentBaseline(top_k=20)),
+            ("knn_k5", KNNVotingBaseline(k=5, top_k=20, weighted=True)),
+            ("knn_k10", KNNVotingBaseline(k=10, top_k=20, weighted=True)),
         ]:
             t0 = time.monotonic()
             pred_file = out_dir / "preds" / doctor_id / f"{arm_name}_step{k}_val.jsonl"
@@ -463,14 +652,20 @@ def _run_reference_baselines_for_doctor(
                 "preds": preds,
                 "train_meta": {"step": k, "train_wall_sec": 0.0, "train_cost": {}, "memory_entry_count": k, "memory_char_count": 0, "memory_est_tokens": 0},
                 "eval_wall_sec": wall,
-                "eval_cost": {"calls": 0, "live_calls": 0, "cache_hits": 0, "retries": 0, "errors": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "api_elapsed_seconds": 0.0},
+                "eval_cost": _ledger_delta(CostLedger().summary(), CostLedger().summary()),
+                "eval_truncated_preds": 0,
                 "snapshot_path": "",
                 "snapshot_summary": {"entry_count": k, "char_count": 0, "est_tokens": 0},
             }
 
-        # Case-RAG k=5 & k=10
-        for rag_k in (5, 10):
-            arm_name = f"case_rag_k{rag_k}"
+        # Checkpoint-dependent LLM reference baselines
+        ckpt_llm_specs = [
+            ("zero_shot_profile", lambda llm_c: ZeroShotLLMBaseline(llm_c, normalizer=norm, include_doctor_profile=True, profile_top_n=30, task_name="zero_shot_profile", temperature=0.0)),
+            ("case_rag_k5", lambda llm_c: CaseRAGBaseline(llm_c, k=5, normalizer=norm, include_doctor_profile=False, task_name="case_rag_k5", temperature=0.0)),
+            ("case_rag_k5_profile", lambda llm_c: CaseRAGBaseline(llm_c, k=5, normalizer=norm, include_doctor_profile=True, profile_top_n=30, task_name="case_rag_k5_profile", temperature=0.0)),
+            ("case_rag_k10", lambda llm_c: CaseRAGBaseline(llm_c, k=10, normalizer=norm, include_doctor_profile=False, task_name="case_rag_k10", temperature=0.0)),
+        ]
+        for arm_name, builder in ckpt_llm_specs:
             ledger = CostLedger()
             llm = _make_llm(
                 mock=mock,
@@ -480,9 +675,11 @@ def _run_reference_baselines_for_doctor(
                 max_tokens=max_tokens,
                 temperature=0.0,
                 ledger=ledger,
+                extra_body=extra_body,
             )
-            agent = CaseRAGBaseline(llm, k=rag_k, normalizer=norm, task_name=arm_name, temperature=0.0)
-            agent._index.ensure(mem)
+            agent = builder(llm)
+            if hasattr(agent, "_index"):
+                agent._index.ensure(mem)
             t0 = time.monotonic()
             pred_file = out_dir / "preds" / doctor_id / f"{arm_name}_step{k}_val.jsonl"
             preds, _ = engine.run(
@@ -506,15 +703,19 @@ def _run_reference_baselines_for_doctor(
                 mp.write_text(json.dumps({"eval_wall_sec": wall, "eval_cost": ev_cost}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             if hasattr(llm, "close"):
                 llm.close()
+            eval_trunc_preds = sum(
+                1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
+            )
             out[arm_name][k] = {
                 "preds": preds,
                 "train_meta": {"step": k, "train_wall_sec": 0.0, "train_cost": {}, "memory_entry_count": k, "memory_char_count": 0, "memory_est_tokens": 0},
                 "eval_wall_sec": wall,
                 "eval_cost": ev_cost,
+                "eval_truncated_preds": eval_trunc_preds,
                 "snapshot_path": "",
                 "snapshot_summary": {"entry_count": k, "char_count": 0, "est_tokens": 0},
             }
-            print(f"  [{doctor_id}][{arm_name}@step{k}] Done in {wall:.1f}s | calls={ev_cost['calls']} tok={ev_cost['total_tokens']}", flush=True)
+            print(f"  [{doctor_id}][{arm_name}@step{k}] Done in {wall:.1f}s | calls={ev_cost['calls']} trunc={eval_trunc_preds} tok={ev_cost['total_tokens']}", flush=True)
 
     return out
 
@@ -534,7 +735,8 @@ def _run_llm_judge_for_arm(
     workers: int,
 ) -> dict[str, Any]:
     """Run LLMRationaleJudge (syndrome & treatment) with 1-retry JSON repair and disk persistence."""
-    judge_file = out_dir / "judge" / doctor_id / f"{arm_name}_step{step_k}.json"
+    file_tag = f"{arm_name}_invariant.json" if arm_name == "zero_shot_llm" else f"{arm_name}_step{step_k}.json"
+    judge_file = out_dir / "judge" / doctor_id / file_tag
     judge_file.parent.mkdir(parents=True, exist_ok=True)
     group_by_cid = {c.case_id: c.text_key for c in val_cases}
 
@@ -552,15 +754,18 @@ def _run_llm_judge_for_arm(
         max_tokens=384,
         temperature=0.0,
         ledger=ledger,
+        extra_body={"reasoning_effort": "none"} if not mock else None,
     )
     judge = LLMRationaleJudge(llm, task_prefix=f"judge_{arm_name}")
     t0 = time.monotonic()
 
+    sid_prefix = f"{arm_name}:inv" if arm_name == "zero_shot_llm" else f"{arm_name}:s{step_k}"
+
     def _one(c: CaseInput) -> tuple[str, dict[str, Any], dict[str, Any]]:
         p = preds[c.case_id]
         g = golds[c.case_id]
-        rs = judge.judge(f"{arm_name}:s{step_k}:{c.case_id}", "syndrome", p.syndrome, g.syndrome)
-        rt = judge.judge(f"{arm_name}:s{step_k}:{c.case_id}", "treatment", p.treatment, g.treatment)
+        rs = judge.judge(f"{sid_prefix}:{c.case_id}", "syndrome", p.syndrome, g.syndrome)
+        rt = judge.judge(f"{sid_prefix}:{c.case_id}", "treatment", p.treatment, g.treatment)
         return c.case_id, rs, rt
 
     per_case: dict[str, dict[str, Any]] = {}
@@ -605,20 +810,352 @@ def _run_llm_judge_for_arm(
     return payload
 
 
+def _run_single_doctor(
+    doc_id: str,
+    *,
+    manifest: dict[str, Any],
+    train_by_id: dict[str, CaseInput],
+    val_by_id: dict[str, CaseInput],
+    canon_train: list[CaseInput],
+    gc_golds: dict[str, CaseGold],
+    checkpoints: list[int],
+    evolving_list: list[str],
+    out_dir: Path,
+    norm: HerbNormalizer,
+    shared_embedder: Any,
+    shared_opencode_client: Any,
+    args: argparse.Namespace,
+) -> tuple[str, dict[str, Any], dict[int, dict[str, dict[str, float]]], dict[int, dict[str, dict[str, float]]]]:
+    """Run all 18 methods, metrics, judge, and statistical tests for one doctor."""
+    t_doc0 = time.monotonic()
+    d_info = manifest["doctors"][doc_id]
+    train_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][: max(checkpoints)]]
+    val_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+    doc_train_full = [c for c in canon_train if c.doctor_id == doc_id]
+    doc_vocab = {h for c in doc_train_full for h in gc_golds[c.case_id].herbs}
+    global_vocab_size = len({h for c in canon_train for h in gc_golds[c.case_id].herbs})
+
+    # Compute fixed doctor resident core herbs on FULL canonical train (primary) & verify consistency with train[:500]
+    full_herb_lists = [gc_golds[c.case_id].herbs for c in doc_train_full]
+    stream500_herb_lists = [gc_golds[c.case_id].herbs for c in train_stream]
+    core_by_thr: dict[str, set[str]] = {}
+    core_info: dict[str, Any] = {
+        "n_doc_train_full": len(doc_train_full),
+        "n_doc_train_stream": len(train_stream),
+        "thresholds": {},
+    }
+    for thr in (0.30, 0.40, 0.50):
+        tk = f"{thr:.2f}"
+        c_full, prev_full = compute_core_herbs(full_herb_lists, threshold=thr)
+        c_500, prev_500 = compute_core_herbs(stream500_herb_lists, threshold=thr)
+        core_by_thr[tk] = c_full
+        jacc_500 = len(c_full & c_500) / float(max(1, len(c_full | c_500)))
+        core_info["thresholds"][tk] = {
+            "count_full": len(c_full),
+            "herbs_full": sorted(c_full, key=lambda h: (-prev_full[h], h)),
+            "prevalence_full": {h: round(prev_full[h], 4) for h in sorted(c_full, key=lambda h: (-prev_full[h], h))},
+            "count_stream": len(c_500),
+            "herbs_stream": sorted(c_500, key=lambda h: (-prev_500[h], h)),
+            "jaccard_full_vs_stream": round(jacc_500, 4),
+            "only_in_full": sorted(c_full - c_500),
+            "only_in_stream": sorted(c_500 - c_full),
+        }
+
+    print(
+        f"\n=== Doctor {doc_id} | train_stream={len(train_stream)} | val={len(val_cases)} | "
+        f"doc_vocab={len(doc_vocab)} | core@40%={len(core_by_thr['0.40'])} herbs ===",
+        flush=True,
+    )
+
+    # 1. Reference baselines (10 methods)
+    t_ref0 = time.monotonic()
+    ref_out = _run_reference_baselines_for_doctor(
+        doc_id,
+        train_stream,
+        val_cases,
+        gc_golds,
+        checkpoints,
+        out_dir=out_dir,
+        norm=norm,
+        mock=args.mock,
+        base_url=args.base_url,
+        model=args.model,
+        max_tokens=args.max_tokens,
+        eval_workers=max(args.eval_workers, 6) if not args.mock else 1,
+    )
+    ref_wall = round(time.monotonic() - t_ref0, 2)
+    print(f"  [{doc_id}] All {len(REFERENCE_METHODS)} reference baselines finished in {ref_wall:.1f}s", flush=True)
+
+    # 2. Evolving methods (8 methods)
+    t_evo0 = time.monotonic()
+    evo_out: dict[str, dict[int, dict[str, Any]]] = {}
+    mw = 1 if args.mock else min(args.method_workers, len(evolving_list))
+    if mw > 1:
+        with ThreadPoolExecutor(max_workers=mw) as pool:
+            fut_map = {
+                pool.submit(
+                    _run_evolving_method_for_doctor,
+                    m,
+                    doc_id,
+                    train_stream,
+                    val_cases,
+                    gc_golds,
+                    checkpoints,
+                    out_dir=out_dir,
+                    norm=norm,
+                    shared_embedder=shared_embedder,
+                    mock=args.mock,
+                    base_url=args.base_url,
+                    model=args.model,
+                    max_tokens=args.max_tokens,
+                    eval_workers=args.eval_workers,
+                    dc_curator_mode=args.dc_curator_mode,
+                    dc_curator_max_tokens=args.dc_curator_max_tokens,
+                    shared_opencode_client=shared_opencode_client,
+                ): m
+                for m in evolving_list
+            }
+            for fut in as_completed(fut_map):
+                m = fut_map[fut]
+                evo_out[m] = fut.result()
+    else:
+        for m in evolving_list:
+            evo_out[m] = _run_evolving_method_for_doctor(
+                m,
+                doc_id,
+                train_stream,
+                val_cases,
+                gc_golds,
+                checkpoints,
+                out_dir=out_dir,
+                norm=norm,
+                shared_embedder=shared_embedder,
+                mock=args.mock,
+                base_url=args.base_url,
+                model=args.model,
+                max_tokens=args.max_tokens,
+                eval_workers=args.eval_workers,
+                dc_curator_mode=args.dc_curator_mode,
+                dc_curator_max_tokens=args.dc_curator_max_tokens,
+                shared_opencode_client=shared_opencode_client,
+            )
+    evo_wall = round(time.monotonic() - t_evo0, 2)
+    print(f"  [{doc_id}] All {len(evolving_list)} evolving methods finished in {evo_wall:.1f}s (parallel={mw})", flush=True)
+
+    all_methods_order = list(REFERENCE_METHODS) + list(evolving_list)
+    combined: dict[str, dict[int, dict[str, Any]]] = {}
+    combined.update(ref_out)
+    combined.update(evo_out)
+
+    # 3. Evaluate metrics, LLMRationaleJudge, paired contrasts, win/tie/loss, and case-level correlations
+    doc_ckpts_report: dict[str, Any] = {}
+    group_by_cid = {c.case_id: c.text_key for c in val_cases}
+    # For pooled cross-doctor correlations
+    pooled_f1_15: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
+    pooled_syn_sc: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
+    cached_zs_judge: dict[str, Any] | None = None
+
+    for k in checkpoints:
+        eval_by_method: dict[str, dict[str, Any]] = {}
+        judge_by_method: dict[str, dict[str, Any]] = {}
+
+        for m in all_methods_order:
+            rec = combined[m][k]
+            ev = evaluate_predictions(
+                val_cases,
+                rec["preds"],
+                gc_golds,
+                active_vocab_size=len(doc_vocab),
+                k=5,
+                core_herbs=core_by_thr["0.40"],
+                core_herbs_by_threshold=core_by_thr,
+                n_boot=5000,
+                seed=42,
+            )
+            eval_by_method[m] = ev
+            pooled_f1_15[k][m] = {f"{doc_id}:{cid}": ev["per_case"][cid]["f1@15"] for cid in group_by_cid}
+
+        if not args.no_llm_judge:
+            t_j0 = time.monotonic()
+            judge_targets = [m for m in NON_ORACLE_LLM_METHODS if m in combined]
+            print(f"  [{doc_id}][step={k}] Running LLMRationaleJudge on {len(judge_targets)} methods...", flush=True)
+            for m in judge_targets:
+                if m == "zero_shot_llm" and cached_zs_judge is not None:
+                    j_res = cached_zs_judge
+                else:
+                    j_res = _run_llm_judge_for_arm(
+                        doc_id,
+                        m,
+                        k,
+                        val_cases,
+                        combined[m][k]["preds"],
+                        gc_golds,
+                        out_dir=out_dir,
+                        mock=args.mock,
+                        base_url=args.base_url,
+                        model=args.model,
+                        workers=args.judge_workers,
+                    )
+                    if m == "zero_shot_llm":
+                        cached_zs_judge = j_res
+                judge_by_method[m] = j_res
+                pooled_syn_sc[k][m] = {
+                    f"{doc_id}:{cid}": float(j_res["per_case"][cid]["syndrome"]["score"]) for cid in group_by_cid
+                }
+                print(
+                    f"    Judge[{doc_id}][s{k}][{m}] SynEquiv={j_res['syndrome_equiv_rate']['mean']*100:.1f}% "
+                    f"(sc={j_res['syndrome_score']['mean']*100:.1f}%) | "
+                    f"TrtEquiv={j_res['treatment_equiv_rate']['mean']*100:.1f}% "
+                    f"(sc={j_res['treatment_score']['mean']*100:.1f}%) | "
+                    f"ok=({j_res['ok_rate_syndrome']*100:.0f}%,{j_res['ok_rate_treatment']*100:.0f}%)",
+                    flush=True,
+                )
+            judge_wall = round(time.monotonic() - t_j0, 2)
+            print(f"  [{doc_id}][step={k}] Judge done in {judge_wall:.1f}s", flush=True)
+        else:
+            judge_wall = 0.0
+
+        # Per-case ΔF1@15 + Win/Tie/Loss vs same-checkpoint global_freq for ALL 18 methods
+        gf_f1_15 = {cid: eval_by_method["global_freq"]["per_case"][cid]["f1@15"] for cid in group_by_cid}
+        vs_global_freq: dict[str, Any] = {}
+        for m in all_methods_order:
+            m_f1_15 = {cid: eval_by_method[m]["per_case"][cid]["f1@15"] for cid in group_by_cid}
+            vs_global_freq[m] = paired_win_tie_loss(m_f1_15, gf_f1_15, group_by_cid, n_boot=5000, seed=42)
+
+        # Case-level correlation: prescription F1@15 vs LLMRationaleJudge syndrome score
+        f1_vs_syn_corr: dict[str, Any] = {}
+        for m, j_res in judge_by_method.items():
+            x = {cid: eval_by_method[m]["per_case"][cid]["f1@15"] for cid in group_by_cid}
+            y = {cid: float(j_res["per_case"][cid]["syndrome"]["score"]) for cid in group_by_cid}
+            f1_vs_syn_corr[m] = case_level_correlation(x, y)
+
+        # Triple-baseline Holm-Bonferroni contrasts:
+        # Compare all non-reference-self methods (all 8 evolving + key baselines) vs zero_shot_llm, case_rag_k5, zero_shot_profile
+        contrasts: dict[str, dict[str, Any]] = {}
+        for ref_arm in ("zero_shot_llm", "case_rag_k5", "zero_shot_profile"):
+            contrasts[f"evolving_vs_{ref_arm}"] = {}
+            for metric in ("p@5", "f1@5", "f1@15", "noncore_f1@15", "ndcg@5"):
+                raw_c = {}
+                pvals = {}
+                for m in evolving_list:
+                    la = {cid: eval_by_method[m]["per_case"][cid][metric] for cid in group_by_cid}
+                    rb = {cid: eval_by_method[ref_arm]["per_case"][cid][metric] for cid in group_by_cid}
+                    res = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
+                    raw_c[m] = res
+                    pvals[m] = res["p_value"]
+                for m, apv in holm_bonferroni(pvals).items():
+                    raw_c[m]["p_holm"] = apv
+                contrasts[f"evolving_vs_{ref_arm}"][metric] = raw_c
+
+            if judge_by_method and ref_arm in judge_by_method:
+                for fld, subk in (("syndrome", "score"), ("syndrome", "equivalent"), ("treatment", "score"), ("treatment", "equivalent")):
+                    cname = f"judge_{fld}_{subk}"
+                    raw_c = {}
+                    pvals = {}
+                    for m in evolving_list:
+                        if m not in judge_by_method:
+                            continue
+                        la = {cid: float(judge_by_method[m]["per_case"][cid][fld][subk]) for cid in group_by_cid}
+                        rb = {cid: float(judge_by_method[ref_arm]["per_case"][cid][fld][subk]) for cid in group_by_cid}
+                        res = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
+                        raw_c[m] = res
+                        pvals[m] = res["p_value"]
+                    for m, apv in holm_bonferroni(pvals).items():
+                        raw_c[m]["p_holm"] = apv
+                    contrasts[f"evolving_vs_{ref_arm}"][cname] = raw_c
+
+            # Also all 18 methods vs ref_arm (Holm-Bonferroni across all non-self methods)
+            contrasts[f"all_vs_{ref_arm}"] = {}
+            targets_all = [m for m in all_methods_order if m != ref_arm]
+            for metric in ("p@5", "f1@15", "noncore_f1@15"):
+                raw_c = {}
+                pvals = {}
+                for m in targets_all:
+                    la = {cid: eval_by_method[m]["per_case"][cid][metric] for cid in group_by_cid}
+                    rb = {cid: eval_by_method[ref_arm]["per_case"][cid][metric] for cid in group_by_cid}
+                    res = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
+                    raw_c[m] = res
+                    pvals[m] = res["p_value"]
+                for m, apv in holm_bonferroni(pvals).items():
+                    raw_c[m]["p_holm"] = apv
+                contrasts[f"all_vs_{ref_arm}"][metric] = raw_c
+
+            if judge_by_method and ref_arm in judge_by_method:
+                targets_j = [m for m in judge_by_method if m != ref_arm]
+                raw_c = {}
+                pvals = {}
+                for m in targets_j:
+                    la = {cid: float(judge_by_method[m]["per_case"][cid]["syndrome"]["score"]) for cid in group_by_cid}
+                    rb = {cid: float(judge_by_method[ref_arm]["per_case"][cid]["syndrome"]["score"]) for cid in group_by_cid}
+                    res = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
+                    raw_c[m] = res
+                    pvals[m] = res["p_value"]
+                for m, apv in holm_bonferroni(pvals).items():
+                    raw_c[m]["p_holm"] = apv
+                contrasts[f"all_vs_{ref_arm}"]["judge_syndrome_score"] = raw_c
+
+        methods_summary: dict[str, Any] = {}
+        for m in all_methods_order:
+            rec = combined[m][k]
+            j_clean = (
+                {jk: jv for jk, jv in judge_by_method[m].items() if jk != "per_case"}
+                if m in judge_by_method
+                else None
+            )
+            methods_summary[m] = {
+                "metrics": eval_by_method[m]["summary"],
+                "vs_global_freq_f1@15": vs_global_freq[m],
+                "corr_f1@15_vs_syn_score": f1_vs_syn_corr.get(m),
+                "judge": j_clean,
+                "train_meta": rec["train_meta"],
+                "eval_wall_sec": rec["eval_wall_sec"],
+                "eval_cost": rec["eval_cost"],
+                "eval_truncated_preds": rec.get("eval_truncated_preds", 0),
+                "snapshot_path": rec["snapshot_path"],
+                "snapshot_summary": rec["snapshot_summary"],
+            }
+
+        doc_ckpts_report[str(k)] = {
+            "step": k,
+            "n_train": k,
+            "n_val": len(val_cases),
+            "doc_active_vocab_size": len(doc_vocab),
+            "global_vocab_size": global_vocab_size,
+            "judge_wall_sec": judge_wall,
+            "methods": methods_summary,
+            "contrasts": contrasts,
+        }
+
+    doc_report = {
+        "doctor_id": doc_id,
+        "core_herbs_info": core_info,
+        "reference_wall_sec": ref_wall,
+        "evolving_parallel_wall_sec": evo_wall,
+        "total_doctor_wall_sec": round(time.monotonic() - t_doc0, 2),
+        "checkpoints": doc_ckpts_report,
+    }
+    return doc_id, doc_report, pooled_f1_15, pooled_syn_sc
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out_dir", default="runs/p1_smoke")
+    ap.add_argument("--out_dir", default="runs/p1_full")
     ap.add_argument("--split_manifest", default="data/gancao_emr_rskill/p1_single_doctor_splits.json")
-    ap.add_argument("--doctors", default="", help="Comma-separated doctor IDs; empty = smoke_doctor (first doctor only)")
-    ap.add_argument("--checkpoints", default="100", help="Comma-separated checkpoint steps, e.g. 100 or 100,250,500")
+    ap.add_argument("--doctors", default="", help="Comma-separated doctor IDs; empty = smoke_doctor")
+    ap.add_argument("--checkpoints", default="100,250,500", help="Comma-separated checkpoint steps")
     ap.add_argument("--methods", default="", help="Optional comma-separated subset of evolving methods (default: all 8)")
     ap.add_argument("--base_url", default="http://127.0.0.1:3425/v1")
     ap.add_argument("--model", default="workbuddy-ai/deepseek-v4.1-flash")
     ap.add_argument("--max_tokens", type=int, default=1024)
-    ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods to run in parallel")
+    ap.add_argument("--dc_curator_mode", choices=("magpie_long",), default="magpie_long")
+    ap.add_argument("--dc_curator_max_tokens", type=int, default=4096)
+    ap.add_argument("--resume_priority", action="store_true", help="Run strictly in 5-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu)")
+    ap.add_argument("--doctor_workers", type=int, default=1, help="Number of doctors to run concurrently")
+    ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods in parallel per doctor")
     ap.add_argument("--eval_workers", type=int, default=4, help="Parallel eval workers per method")
-    ap.add_argument("--judge_workers", type=int, default=10, help="Parallel LLM Judge workers")
-    ap.add_argument("--embedder", choices=("qwen3", "tfidf_svd"), default="tfidf_svd")
+    ap.add_argument("--judge_workers", type=int, default=8, help="Parallel LLM Judge workers")
+    ap.add_argument("--embedder", choices=("bge_m3_http", "qwen3", "tfidf_svd"), default="tfidf_svd")
+    ap.add_argument("--embed_endpoint", default="http://127.0.0.1:18432/embed")
     ap.add_argument("--no_llm_judge", action="store_true")
     ap.add_argument("--mock", action="store_true")
     args = ap.parse_args()
@@ -641,7 +1178,8 @@ def main() -> None:
 
     print(
         f"[P1] Starting run | out_dir={out_dir} | doctors={target_doctors} | checkpoints={checkpoints} | "
-        f"model={args.model} | mock={args.mock} | method_workers={args.method_workers}",
+        f"model={args.model} | dc_curator={args.dc_curator_mode}({args.dc_curator_max_tokens}) | "
+        f"embedder={args.embedder} | doctor_workers={args.doctor_workers} | method_workers={args.method_workers} | mock={args.mock}",
         flush=True,
     )
 
@@ -654,14 +1192,23 @@ def main() -> None:
     train_by_id = {c.case_id: c for c in canon_splits["train"]}
     val_by_id = {c.case_id: c for c in canon_splits["val"]}
 
-    # Shared embedder for ReasoningBank (loaded once if qwen3)
+    # Shared embedder for ReasoningBank
     if args.mock or args.embedder == "tfidf_svd":
         shared_embedder = TfidfSVDEmbedder(n_components=128)
+    elif args.embedder == "bge_m3_http":
+        shared_embedder = HTTPEmbedder(
+            endpoint=args.embed_endpoint,
+            model_name="BAAI/bge-m3",
+            cache_file=out_dir / "bge_m3_embedding_cache.npz",
+        )
     else:
         shared_embedder = LocalSentenceTransformerEmbedder(
             "Qwen/Qwen3-Embedding-0.6B",
             cache_file=out_dir / "qwen3_embedding_cache.npz",
         )
+
+    # OpenCode routing is strictly disabled: local free Magpie only (0 OpenCode calls)
+    shared_opencode_client = None
 
     final_report: dict[str, Any] = {
         "config": {
@@ -669,67 +1216,54 @@ def main() -> None:
             "model": args.model,
             "base_url": args.base_url,
             "max_tokens": args.max_tokens,
+            "dc_curator_mode": args.dc_curator_mode,
+            "dc_curator_max_tokens": args.dc_curator_max_tokens,
+            "opencode_disabled": True,
+            "resume_priority": bool(args.resume_priority),
             "doctors": target_doctors,
             "checkpoints": checkpoints,
             "evolving_methods": evolving_list,
             "reference_methods": list(REFERENCE_METHODS),
             "embedder": shared_embedder.name,
             "mock": args.mock,
+            "doctor_workers": args.doctor_workers,
             "method_workers": args.method_workers,
             "eval_workers": args.eval_workers,
             "judge_workers": args.judge_workers,
         },
         "doctors": {},
+        "pooled_correlations": {},
     }
 
-    for doc_id in target_doctors:
-        t_doc0 = time.monotonic()
-        d_info = manifest["doctors"][doc_id]
-        train_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][: max(checkpoints)]]
-        val_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
-        # Compute doctor's full canonical train active herb vocabulary (constant across checkpoints)
-        doc_train_full = [c for c in canon_splits["train"] if c.doctor_id == doc_id]
-        doc_vocab = {h for c in doc_train_full for h in gc_golds[c.case_id].herbs}
-        global_vocab_size = len({h for c in canon_splits["train"] for h in gc_golds[c.case_id].herbs})
-
+    if args.resume_priority:
         print(
-            f"\n=== Doctor {doc_id} | train_stream={len(train_stream)} | val={len(val_cases)} | "
-            f"doc_active_vocab={len(doc_vocab)} ===",
+            "[P1 PRIORITY RESUME] Executing strictly in budget-priority order across all doctors:\n"
+            "  Stage 0: Verify/load 10 reference baselines & completed (star_rationale, expel, hypogenic, htt)\n"
+            "  Stage 1: ace remaining val evals\n"
+            "  Stage 2: training_free_grpo remaining train & val evals\n"
+            "  Stage 3: reasoning_bank (BAAI/bge-m3) remaining train & val evals\n"
+            "  Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods\n"
+            "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n",
             flush=True,
         )
+        dw = 1 if args.mock else min(args.doctor_workers, len(target_doctors))
 
-        # 1. Run all 8 reference baselines
-        t_ref0 = time.monotonic()
-        ref_out = _run_reference_baselines_for_doctor(
-            doc_id,
-            train_stream,
-            val_cases,
-            gc_golds,
-            checkpoints,
-            out_dir=out_dir,
-            norm=norm,
-            mock=args.mock,
-            base_url=args.base_url,
-            model=args.model,
-            max_tokens=args.max_tokens,
-            eval_workers=max(args.eval_workers, 8) if not args.mock else 1,
-        )
-        ref_wall = round(time.monotonic() - t_ref0, 2)
-        print(f"  [{doc_id}] All 8 reference baselines finished in {ref_wall:.1f}s", flush=True)
+        def _pre_run_stage(stage_label: str, methods_subset: list[str]) -> None:
+            active = [m for m in methods_subset if m in evolving_list]
+            if not active:
+                return
+            print(f"\n>>> [{stage_label}] methods={active} across doctors={target_doctors}", flush=True)
 
-        # 2. Run all 8 evolving methods (concurrent across methods, strictly sequential inside each method!)
-        t_evo0 = time.monotonic()
-        evo_out: dict[str, dict[int, dict[str, Any]]] = {}
-        mw = 1 if args.mock else min(args.method_workers, len(evolving_list))
-        if mw > 1:
-            with ThreadPoolExecutor(max_workers=mw) as pool:
-                fut_map = {
-                    pool.submit(
-                        _run_evolving_method_for_doctor,
+            def _one_doc_methods(doc_id: str) -> None:
+                d_info = manifest["doctors"][doc_id]
+                tr_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][: max(checkpoints)]]
+                va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+                for m in active:
+                    _run_evolving_method_for_doctor(
                         m,
                         doc_id,
-                        train_stream,
-                        val_cases,
+                        tr_stream,
+                        va_cases,
                         gc_golds,
                         checkpoints,
                         out_dir=out_dir,
@@ -740,179 +1274,162 @@ def main() -> None:
                         model=args.model,
                         max_tokens=args.max_tokens,
                         eval_workers=args.eval_workers,
-                    ): m
-                    for m in evolving_list
-                }
-                for fut in as_completed(fut_map):
-                    m = fut_map[fut]
-                    evo_out[m] = fut.result()
-        else:
-            for m in evolving_list:
-                evo_out[m] = _run_evolving_method_for_doctor(
-                    m,
+                        dc_curator_mode=args.dc_curator_mode,
+                        dc_curator_max_tokens=args.dc_curator_max_tokens,
+                        shared_opencode_client=None,
+                    )
+
+            if dw > 1:
+                with ThreadPoolExecutor(max_workers=dw) as dpool:
+                    for fut in [dpool.submit(_one_doc_methods, d) for d in target_doctors]:
+                        fut.result()
+            else:
+                for d in target_doctors:
+                    _one_doc_methods(d)
+
+        # Stage 0: Ensure all 10 reference baselines & 4 completed methods exist
+        print("\n>>> [Stage 0] Verifying 10 reference baselines across all doctors", flush=True)
+        for doc_id in target_doctors:
+            d_info = manifest["doctors"][doc_id]
+            tr_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][: max(checkpoints)]]
+            va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+            _run_reference_baselines_for_doctor(
+                doc_id,
+                tr_stream,
+                va_cases,
+                gc_golds,
+                checkpoints,
+                out_dir=out_dir,
+                norm=norm,
+                mock=args.mock,
+                base_url=args.base_url,
+                model=args.model,
+                max_tokens=args.max_tokens,
+                eval_workers=max(args.eval_workers, 4) if not args.mock else 1,
+            )
+        _pre_run_stage("Stage 0b (already-done evolving)", ["star_rationale", "expel", "hypogenic", "htt"])
+        # Stage 1: ACE remaining val evals
+        _pre_run_stage("Stage 1 (ACE remaining val evals)", ["ace"])
+        # Stage 2: Training-Free GRPO remaining train & val evals
+        _pre_run_stage("Stage 2 (Training-Free GRPO)", ["training_free_grpo"])
+        # Stage 3: ReasoningBank (BAAI/bge-m3) remaining train & val evals
+        _pre_run_stage("Stage 3 (ReasoningBank)", ["reasoning_bank"])
+
+        # Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods BEFORE starting DC-Cu
+        if not args.no_llm_judge:
+            non_dc_judge_arms = [
+                m for m in NON_ORACLE_LLM_METHODS
+                if m != "dynamic_cheatsheet" and (m in REFERENCE_METHODS or m in evolving_list)
+            ]
+            print(f"\n>>> [Stage 4] Running LLMRationaleJudge for {len(non_dc_judge_arms)} non-DC LLM methods", flush=True)
+            for doc_id in target_doctors:
+                d_info = manifest["doctors"][doc_id]
+                va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+                for m in non_dc_judge_arms:
+                    ck_list = [checkpoints[0]] if m == "zero_shot_llm" else checkpoints
+                    for k in ck_list:
+                        pf = (
+                            out_dir / "preds" / doc_id / f"{m}_val.jsonl"
+                            if m == "zero_shot_llm"
+                            else out_dir / "preds" / doc_id / f"{m}_step{k}_val.jsonl"
+                        )
+                        if not pf.exists():
+                            continue
+                        preds_map = {
+                            Prediction.from_dict(json.loads(ln)).case_id: Prediction.from_dict(json.loads(ln))
+                            for ln in pf.read_text(encoding="utf-8").splitlines()
+                            if ln.strip()
+                        }
+                        if len(preds_map) == len(va_cases):
+                            _run_llm_judge_for_arm(
+                                doc_id,
+                                m,
+                                k,
+                                va_cases,
+                                preds_map,
+                                gc_golds,
+                                out_dir=out_dir,
+                                mock=args.mock,
+                                base_url=args.base_url,
+                                model=args.model,
+                                workers=args.judge_workers,
+                            )
+
+        # Stage 5 (LAST): Fixed Dynamic Cheatsheet (step 0 -> 500 + val evals + Judge)
+        _pre_run_stage("Stage 5 (Fixed Dynamic Cheatsheet)", ["dynamic_cheatsheet"])
+        print("\n>>> [Stage 6] Aggregating complete 18-method results & final DC-Cu Judge", flush=True)
+
+    pooled_f1_all: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
+    pooled_syn_all: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
+
+    dw = 1 if args.mock else min(args.doctor_workers, len(target_doctors))
+    if dw > 1:
+        with ThreadPoolExecutor(max_workers=dw) as dpool:
+            futs = [
+                dpool.submit(
+                    _run_single_doctor,
                     doc_id,
-                    train_stream,
-                    val_cases,
-                    gc_golds,
-                    checkpoints,
+                    manifest=manifest,
+                    train_by_id=train_by_id,
+                    val_by_id=val_by_id,
+                    canon_train=canon_splits["train"],
+                    gc_golds=gc_golds,
+                    checkpoints=checkpoints,
+                    evolving_list=evolving_list,
                     out_dir=out_dir,
                     norm=norm,
                     shared_embedder=shared_embedder,
-                    mock=args.mock,
-                    base_url=args.base_url,
-                    model=args.model,
-                    max_tokens=args.max_tokens,
-                    eval_workers=args.eval_workers,
+                    shared_opencode_client=shared_opencode_client,
+                    args=args,
                 )
-        evo_wall = round(time.monotonic() - t_evo0, 2)
-        print(f"  [{doc_id}] All {len(evolving_list)} evolving methods finished in {evo_wall:.1f}s (parallel={mw})", flush=True)
-
-        # Combine all 16 methods
-        all_methods_order = list(REFERENCE_METHODS) + list(evolving_list)
-        combined: dict[str, dict[int, dict[str, Any]]] = {}
-        combined.update(ref_out)
-        combined.update(evo_out)
-
-        # 3. Evaluate metrics, run LLMRationaleJudge on all non-oracle LLM methods, compute paired Holm tests
-        doc_ckpts_report: dict[str, Any] = {}
-        group_by_cid = {c.case_id: c.text_key for c in val_cases}
-
-        for k in checkpoints:
-            eval_by_method: dict[str, dict[str, Any]] = {}
-            judge_by_method: dict[str, dict[str, Any]] = {}
-
-            for m in all_methods_order:
-                rec = combined[m][k]
-                ev = evaluate_predictions(
-                    val_cases,
-                    rec["preds"],
-                    gc_golds,
-                    active_vocab_size=len(doc_vocab),
-                    k=5,
-                    n_boot=5000,
-                    seed=42,
-                )
-                eval_by_method[m] = ev
-
-            if not args.no_llm_judge:
-                t_j0 = time.monotonic()
-                judge_targets = [m for m in NON_ORACLE_LLM_METHODS if m in combined]
-                print(f"  [{doc_id}][step={k}] Running LLMRationaleJudge on {len(judge_targets)} methods...", flush=True)
-                for m in judge_targets:
-                    j_res = _run_llm_judge_for_arm(
-                        doc_id,
-                        m,
-                        k,
-                        val_cases,
-                        combined[m][k]["preds"],
-                        gc_golds,
-                        out_dir=out_dir,
-                        mock=args.mock,
-                        base_url=args.base_url,
-                        model=args.model,
-                        workers=args.judge_workers,
-                    )
-                    judge_by_method[m] = j_res
-                    print(
-                        f"    Judge[{m}] SynEquiv={j_res['syndrome_equiv_rate']['mean']*100:.1f}% "
-                        f"(sc={j_res['syndrome_score']['mean']*100:.1f}%) | "
-                        f"TrtEquiv={j_res['treatment_equiv_rate']['mean']*100:.1f}% "
-                        f"(sc={j_res['treatment_score']['mean']*100:.1f}%) | "
-                        f"ok=({j_res['ok_rate_syndrome']*100:.0f}%,{j_res['ok_rate_treatment']*100:.0f}%) "
-                        f"rep=({j_res['repaired_syndrome']},{j_res['repaired_treatment']})",
-                        flush=True,
-                    )
-                judge_wall = round(time.monotonic() - t_j0, 2)
-                print(f"  [{doc_id}][step={k}] All LLM Judge calls finished in {judge_wall:.1f}s", flush=True)
-            else:
-                judge_wall = 0.0
-
-            # Primary Holm-Bonferroni contrasts: each of the 8 evolving methods vs zero_shot_llm AND vs case_rag_k5
-            contrasts: dict[str, dict[str, Any]] = {}
-            for ref_arm in ("zero_shot_llm", "case_rag_k5"):
-                contrasts[f"evolving_vs_{ref_arm}"] = {}
-                for metric in ("p@5", "f1@5", "ndcg@5"):
-                    raw_c = {}
-                    pvals = {}
-                    for m in evolving_list:
-                        la = {cid: eval_by_method[m]["per_case"][cid][metric] for cid in group_by_cid}
-                        rb = {cid: eval_by_method[ref_arm]["per_case"][cid][metric] for cid in group_by_cid}
-                        res = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
-                        raw_c[m] = res
-                        pvals[m] = res["p_value"]
-                    for m, apv in holm_bonferroni(pvals).items():
-                        raw_c[m]["p_holm"] = apv
-                    contrasts[f"evolving_vs_{ref_arm}"][metric] = raw_c
-
-                if judge_by_method and ref_arm in judge_by_method:
-                    for fld, subk in (("syndrome", "score"), ("syndrome", "equivalent"), ("treatment", "score"), ("treatment", "equivalent")):
-                        cname = f"judge_{fld}_{subk}"
-                        raw_c = {}
-                        pvals = {}
-                        for m in evolving_list:
-                            if m not in judge_by_method:
-                                continue
-                            la = {cid: float(judge_by_method[m]["per_case"][cid][fld][subk]) for cid in group_by_cid}
-                            rb = {cid: float(judge_by_method[ref_arm]["per_case"][cid][fld][subk]) for cid in group_by_cid}
-                            res = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
-                            raw_c[m] = res
-                            pvals[m] = res["p_value"]
-                        for m, apv in holm_bonferroni(pvals).items():
-                            raw_c[m]["p_holm"] = apv
-                        contrasts[f"evolving_vs_{ref_arm}"][cname] = raw_c
-
-            # Also key reference contrasts
-            ref_pairs = [
-                ("case_rag_k5", "zero_shot_llm"),
-                ("case_rag_k10", "zero_shot_llm"),
-                ("case_rag_k5", "knn_k5"),
-                ("case_rag_k10", "knn_k10"),
-                ("oracle_syn_trt", "zero_shot_llm"),
-                ("oracle_syn_trt_formula", "zero_shot_llm"),
+                for doc_id in target_doctors
             ]
-            ref_contrasts = {}
-            for a, b in ref_pairs:
-                la = {cid: eval_by_method[a]["per_case"][cid]["p@5"] for cid in group_by_cid}
-                rb = {cid: eval_by_method[b]["per_case"][cid]["p@5"] for cid in group_by_cid}
-                ref_contrasts[f"{a}_vs_{b}"] = cluster_paired_bootstrap(la, rb, group_by_cid, n_boot=5000, seed=42)
-            contrasts["reference_p@5"] = ref_contrasts
+            for fut in as_completed(futs):
+                doc_id, doc_rep, pf1, psyn = fut.result()
+                final_report["doctors"][doc_id] = doc_rep
+                for k in checkpoints:
+                    for m, d in pf1[k].items():
+                        pooled_f1_all[k].setdefault(m, {}).update(d)
+                    for m, d in psyn[k].items():
+                        pooled_syn_all[k].setdefault(m, {}).update(d)
+    else:
+        for doc_id in target_doctors:
+            _, doc_rep, pf1, psyn = _run_single_doctor(
+                doc_id,
+                manifest=manifest,
+                train_by_id=train_by_id,
+                val_by_id=val_by_id,
+                canon_train=canon_splits["train"],
+                gc_golds=gc_golds,
+                checkpoints=checkpoints,
+                evolving_list=evolving_list,
+                out_dir=out_dir,
+                norm=norm,
+                shared_embedder=shared_embedder,
+                shared_opencode_client=shared_opencode_client,
+                args=args,
+            )
+            final_report["doctors"][doc_id] = doc_rep
+            for k in checkpoints:
+                for m, d in pf1[k].items():
+                    pooled_f1_all[k].setdefault(m, {}).update(d)
+                for m, d in psyn[k].items():
+                    pooled_syn_all[k].setdefault(m, {}).update(d)
 
-            methods_summary: dict[str, Any] = {}
-            for m in all_methods_order:
-                rec = combined[m][k]
-                j_clean = (
-                    {jk: jv for jk, jv in judge_by_method[m].items() if jk != "per_case"}
-                    if m in judge_by_method
-                    else None
-                )
-                methods_summary[m] = {
-                    "metrics": eval_by_method[m]["summary"],
-                    "judge": j_clean,
-                    "train_meta": rec["train_meta"],
-                    "eval_wall_sec": rec["eval_wall_sec"],
-                    "eval_cost": rec["eval_cost"],
-                    "snapshot_path": rec["snapshot_path"],
-                    "snapshot_summary": rec["snapshot_summary"],
-                }
-
-            doc_ckpts_report[str(k)] = {
-                "step": k,
-                "n_train": k,
-                "n_val": len(val_cases),
-                "doc_active_vocab_size": len(doc_vocab),
-                "global_vocab_size": global_vocab_size,
-                "judge_wall_sec": judge_wall,
-                "methods": methods_summary,
-                "contrasts": contrasts,
-            }
-
-        final_report["doctors"][doc_id] = {
-            "doctor_id": doc_id,
-            "reference_wall_sec": ref_wall,
-            "evolving_parallel_wall_sec": evo_wall,
-            "total_doctor_wall_sec": round(time.monotonic() - t_doc0, 2),
-            "checkpoints": doc_ckpts_report,
+    # Pooled case-level correlation (F1@15 vs Judge syndrome score across all doctors)
+    for k in checkpoints:
+        final_report["pooled_correlations"][str(k)] = {
+            m: case_level_correlation(pooled_f1_all[k][m], pooled_syn_all[k][m])
+            for m in sorted(pooled_syn_all[k])
+            if m in pooled_f1_all[k]
         }
+
+    if shared_opencode_client is not None:
+        final_report["opencode_ledger"] = shared_opencode_client.ledger.summary()
+        if hasattr(shared_opencode_client, "close"):
+            shared_opencode_client.close()
+    else:
+        final_report["opencode_ledger"] = {"totals": {"calls": 0, "live_calls": 0, "total_tokens": 0}}
 
     final_report["total_wall_sec"] = round(time.monotonic() - t_global_start, 2)
     res_path = out_dir / "results.json"

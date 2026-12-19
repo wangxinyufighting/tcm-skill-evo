@@ -33,3 +33,4 @@ phase*.sh
 !tests/test_rskill_methods.py
 !reports/p0_rationale_induction_report.md
 !reports/p1_t0_and_smoke_report.md
+!reports/p1_interim_report.md

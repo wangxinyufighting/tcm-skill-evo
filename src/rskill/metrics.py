@@ -5,12 +5,13 @@ import collections
 import math
 import re
 import unicodedata
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 import numpy as np
+from scipy import stats as scipy_stats
 
 from .schema import CaseGold, CaseInput, Prediction
-from .stats import cluster_bootstrap_ci
+from .stats import cluster_bootstrap_ci, cluster_paired_bootstrap
 
 
 def _dedup_ordered(items: Sequence[str]) -> list[str]:
@@ -57,6 +58,145 @@ def jaccard(a: Iterable[str], b: Iterable[str]) -> float:
     if not sa or not sb:
         return 0.0
     return len(sa & sb) / float(len(sa | sb))
+
+
+def compute_core_herbs(
+    herb_lists: Sequence[Sequence[str]],
+    *,
+    threshold: float = 0.40,
+) -> tuple[set[str], dict[str, float]]:
+    """Identify a doctor's resident core herbs appearing in >= `threshold` of cases.
+
+    Returns `(core_herbs_set, prevalence_by_herb)` sorted by descending prevalence.
+    """
+    n = len(herb_lists)
+    if n == 0:
+        return set(), {}
+    cnt: collections.Counter[str] = collections.Counter()
+    for herbs in herb_lists:
+        for h in set(herbs):
+            if str(h).strip():
+                cnt[str(h).strip()] += 1
+    prev = {
+        h: float(c) / float(n)
+        for h, c in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))
+    }
+    core = {h for h, r in prev.items() if r >= float(threshold) - 1e-12}
+    return core, prev
+
+
+def noncore_metrics_at_k(
+    pred: Sequence[str],
+    gold: Iterable[str],
+    core_herbs: set[str],
+    k: int = 15,
+) -> dict[str, float]:
+    """Compute case-specific non-core Precision, Recall, and F1 over `H \\ C_doc` at top-k.
+
+    Boundary conventions (explicitly tracked via flags):
+      - `gold_nc` empty & `pred_nc` empty -> P=1.0, R=1.0, F1=1.0.
+      - `gold_nc` empty & `pred_nc` non-empty -> P=0.0, R=0.0, F1=0.0.
+      - `gold_nc` non-empty & `pred_nc` empty (all-core prediction) -> P=0.0, R=0.0, F1=0.0.
+    """
+    pred_top = _dedup_ordered(pred)[:k]
+    pred_nc = {h for h in pred_top if h not in core_herbs}
+    gold_nc = {h for h in _dedup_ordered(list(gold)) if h not in core_herbs}
+
+    if not gold_nc:
+        if not pred_nc:
+            p = r = f1 = 1.0
+        else:
+            p = r = f1 = 0.0
+    elif not pred_nc:
+        p = r = f1 = 0.0
+    else:
+        inter = len(pred_nc & gold_nc)
+        p = inter / float(len(pred_nc))
+        r = inter / float(len(gold_nc))
+        f1 = (2.0 * p * r / (p + r)) if (p + r) > 0.0 else 0.0
+
+    return {
+        "p": float(p),
+        "r": float(r),
+        "f1": float(f1),
+        "has_gold_nc": 1.0 if gold_nc else 0.0,
+        "all_core_pred": 1.0 if (not pred_nc) else 0.0,
+        "n_pred_nc": float(len(pred_nc)),
+        "n_gold_nc": float(len(gold_nc)),
+    }
+
+
+def paired_win_tie_loss(
+    left_by_id: Mapping[str, float],
+    right_by_id: Mapping[str, float],
+    group_by_id: Mapping[str, str],
+    *,
+    tol: float = 1e-9,
+    n_boot: int = 5000,
+    seed: int = 42,
+) -> dict:
+    """Compute paired Δ (with cluster bootstrap 95% CI & p-value) and per-case Win / Tie / Loss rates."""
+    if not left_by_id or set(left_by_id.keys()) != set(right_by_id.keys()):
+        raise ValueError("paired_win_tie_loss requires identical nonempty ID sets")
+    boot = cluster_paired_bootstrap(left_by_id, right_by_id, group_by_id, n_boot=n_boot, seed=seed)
+    wins = ties = losses = 0
+    for cid in left_by_id:
+        d = float(left_by_id[cid]) - float(right_by_id[cid])
+        if d > tol:
+            wins += 1
+        elif d < -tol:
+            losses += 1
+        else:
+            ties += 1
+    n = len(left_by_id)
+    return {
+        **boot,
+        "win_count": wins,
+        "tie_count": ties,
+        "loss_count": losses,
+        "win_rate": wins / float(n),
+        "tie_rate": ties / float(n),
+        "loss_rate": losses / float(n),
+    }
+
+
+def case_level_correlation(
+    x_by_id: Mapping[str, float],
+    y_by_id: Mapping[str, float],
+) -> dict:
+    """Compute case-level Pearson r and Spearman rho (with two-sided p-values)."""
+    common = sorted(set(x_by_id.keys()) & set(y_by_id.keys()))
+    n = len(common)
+    if n < 3:
+        return {
+            "n": n,
+            "pearson_r": 0.0,
+            "pearson_p": 1.0,
+            "spearman_rho": 0.0,
+            "spearman_p": 1.0,
+            "constant": True,
+        }
+    xs = np.array([float(x_by_id[cid]) for cid in common], dtype=float)
+    ys = np.array([float(y_by_id[cid]) for cid in common], dtype=float)
+    if float(np.std(xs)) < 1e-12 or float(np.std(ys)) < 1e-12:
+        return {
+            "n": n,
+            "pearson_r": 0.0,
+            "pearson_p": 1.0,
+            "spearman_rho": 0.0,
+            "spearman_p": 1.0,
+            "constant": True,
+        }
+    pr, pp = scipy_stats.pearsonr(xs, ys)
+    sr, sp = scipy_stats.spearmanr(xs, ys)
+    return {
+        "n": n,
+        "pearson_r": float(pr) if np.isfinite(pr) else 0.0,
+        "pearson_p": float(pp) if np.isfinite(pp) else 1.0,
+        "spearman_rho": float(sr) if np.isfinite(sr) else 0.0,
+        "spearman_p": float(sp) if np.isfinite(sp) else 1.0,
+        "constant": False,
+    }
 
 
 def normalize_rationale_term(term: str, *, strip_syndrome_suffix: bool = False) -> str:
@@ -221,15 +361,20 @@ def evaluate_predictions(
     *,
     active_vocab_size: int,
     k: int = 5,
+    core_herbs: set[str] | None = None,
+    core_herbs_by_threshold: Mapping[str, set[str]] | None = None,
     n_boot: int = 5000,
     seed: int = 42,
 ) -> dict:
-    """Compute complete prescription + rationale metrics and cluster bootstrap 95% CIs."""
+    """Compute complete prescription (top-5/10/15, non-core@15) + rationale metrics and cluster bootstrap 95% CIs."""
     per_case: dict[str, dict[str, float]] = {}
     group_by_id: dict[str, str] = {}
     gold_herb_cnt: collections.Counter[str] = collections.Counter()
     hit_herb_cnt: collections.Counter[str] = collections.Counter()
     rec_topk_herbs: set[str] = set()
+
+    thr_map: dict[str, set[str]] = {str(tk): set(tv) for tk, tv in (core_herbs_by_threshold or {}).items()}
+    primary_core = set(core_herbs) if core_herbs is not None else (thr_map.get("0.40") if "0.40" in thr_map else None)
 
     for c in cases:
         cid = c.case_id
@@ -251,14 +396,21 @@ def evaluate_predictions(
         syn_em = normalized_exact_match(pred.syndrome, gold.syndrome, strip_syndrome_suffix=True)
         trt_em = normalized_exact_match(pred.treatment, gold.treatment, strip_syndrome_suffix=False)
 
-        per_case[cid] = {
+        row: dict[str, float] = {
             f"p@{k}": precision_at_k(pred_h, gold_h, k),
             f"r@{k}": recall_at_k(pred_h, gold_h, k),
             f"f1@{k}": f1_at_k(pred_h, gold_h, k),
             f"ndcg@{k}": ndcg_at_k(pred_h, gold_h, k),
+            "p@10": precision_at_k(pred_h, gold_h, 10),
+            "r@10": recall_at_k(pred_h, gold_h, 10),
+            "f1@10": f1_at_k(pred_h, gold_h, 10),
+            "p@15": precision_at_k(pred_h, gold_h, 15),
+            "r@15": recall_at_k(pred_h, gold_h, 15),
+            "f1@15": f1_at_k(pred_h, gold_h, 15),
             "jaccard": jaccard(pred_h, gold_h),
             "ok": 1.0 if pred.ok else 0.0,
             "len_pred": float(len(pred_h)),
+            "ge15": 1.0 if len(pred_h) >= 15 else 0.0,
             "len_gold": float(len(gold_h)),
             "syn_em_f1": syn_em["f1"],
             "syn_em_exact_set": syn_em["exact_set"],
@@ -267,14 +419,35 @@ def evaluate_predictions(
             "trt_em_exact_set": trt_em["exact_set"],
             "trt_em_any_hit": trt_em["any_hit"],
         }
+        if primary_core is not None:
+            nc = noncore_metrics_at_k(pred_h, gold_h, primary_core, k=15)
+            row["noncore_p@15"] = nc["p"]
+            row["noncore_r@15"] = nc["r"]
+            row["noncore_f1@15"] = nc["f1"]
+            row["noncore_has_gold"] = nc["has_gold_nc"]
+            row["noncore_all_core_pred"] = nc["all_core_pred"]
+        for tk, cset in thr_map.items():
+            nc_t = noncore_metrics_at_k(pred_h, gold_h, cset, k=15)
+            row[f"noncore_{tk}_p@15"] = nc_t["p"]
+            row[f"noncore_{tk}_r@15"] = nc_t["r"]
+            row[f"noncore_{tk}_f1@15"] = nc_t["f1"]
+        per_case[cid] = row
 
     metric_names = [
         f"p@{k}",
         f"r@{k}",
         f"f1@{k}",
         f"ndcg@{k}",
+        "p@10",
+        "r@10",
+        "f1@10",
+        "p@15",
+        "r@15",
+        "f1@15",
         "jaccard",
         "ok",
+        "len_pred",
+        "ge15",
         "syn_em_f1",
         "syn_em_exact_set",
         "syn_em_any_hit",
@@ -282,6 +455,9 @@ def evaluate_predictions(
         "trt_em_exact_set",
         "trt_em_any_hit",
     ]
+    if primary_core is not None:
+        metric_names.extend(["noncore_p@15", "noncore_r@15", "noncore_f1@15"])
+
     summary: dict[str, object] = {
         "n_cases": len(cases),
         "n_clusters": len(set(group_by_id.values())),
@@ -292,6 +468,32 @@ def evaluate_predictions(
         boot = cluster_bootstrap_ci(vals, group_by_id, n_boot=n_boot, seed=seed)
         summary[m] = boot["mean"]
         ci95[m] = boot["ci95"]
+
+    summary["mean_pred_len"] = float(summary["len_pred"])
+    summary["ge15_rate"] = float(summary["ge15"])
+    summary["mean_gold_len"] = (
+        float(np.mean([per_case[cid]["len_gold"] for cid in per_case])) if per_case else 0.0
+    )
+
+    if primary_core is not None:
+        summary["n_core_herbs"] = len(primary_core)
+        summary["n_cases_with_gold_nc"] = int(sum(per_case[cid]["noncore_has_gold"] for cid in per_case))
+        summary["n_cases_all_core_pred"] = int(sum(per_case[cid]["noncore_all_core_pred"] for cid in per_case))
+
+    if thr_map:
+        by_thr: dict[str, dict[str, object]] = {}
+        for tk in sorted(thr_map):
+            sub: dict[str, object] = {"n_core_herbs": len(thr_map[tk])}
+            sub_ci: dict[str, list[float]] = {}
+            for sm in ("p@15", "r@15", "f1@15"):
+                col = f"noncore_{tk}_{sm}"
+                vals = {cid: per_case[cid][col] for cid in per_case}
+                boot = cluster_bootstrap_ci(vals, group_by_id, n_boot=n_boot, seed=seed)
+                sub[f"noncore_{sm}"] = boot["mean"]
+                sub_ci[f"noncore_{sm}"] = boot["ci95"]
+            sub["ci95"] = sub_ci
+            by_thr[tk] = sub
+        summary["noncore_by_threshold"] = by_thr
 
     macro_all = [hit_herb_cnt[h] / cnt for h, cnt in gold_herb_cnt.items() if cnt >= 1]
     macro_ge5 = [hit_herb_cnt[h] / cnt for h, cnt in gold_herb_cnt.items() if cnt >= 5]

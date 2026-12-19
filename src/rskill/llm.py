@@ -35,13 +35,25 @@ class LLMResponse:
     usage: dict[str, Any] = field(default_factory=dict)
     elapsed: float = 0.0
     retries: int = 0
+    finish_reason: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> LLMResponse:
-        return cls(**d)
+        return cls(
+            ok=bool(d.get("ok", True)),
+            data=dict(d.get("data") or {}),
+            raw=str(d.get("raw", "")),
+            error=str(d.get("error", "")),
+            cached=bool(d.get("cached", False)),
+            model=str(d.get("model", "")),
+            usage=dict(d.get("usage") or {}),
+            elapsed=float(d.get("elapsed", 0.0)),
+            retries=int(d.get("retries", 0)),
+            finish_reason=str(d.get("finish_reason", "")),
+        )
 
 
 def parse_json_object(text: str) -> tuple[dict[str, Any] | None, str]:
@@ -168,6 +180,8 @@ class CostLedger:
                 "cache_hits": 0,
                 "retries": 0,
                 "errors": 0,
+                "truncated_calls": 0,
+                "finish_reasons": {},
                 "prompt_tokens": 0,
                 "completion_tokens": 0,
                 "total_tokens": 0,
@@ -184,11 +198,13 @@ class CostLedger:
         retries: int = 0,
         usage: dict[str, Any] | None = None,
         elapsed: float = 0.0,
+        finish_reason: str = "",
     ) -> None:
         u = usage or {}
         pt = int(u.get("prompt_tokens", 0) or 0)
         ct = int(u.get("completion_tokens", 0) or 0)
         tt = int(u.get("total_tokens", pt + ct) or (pt + ct))
+        fr = str(finish_reason or "").strip().lower()
         with self._lock:
             s = self._slot(method)
             s["calls"] += 1
@@ -199,6 +215,10 @@ class CostLedger:
             s["retries"] += int(retries)
             if not ok:
                 s["errors"] += 1
+            if fr == "length":
+                s["truncated_calls"] += 1
+            if fr:
+                s["finish_reasons"][fr] = int(s["finish_reasons"].get(fr, 0)) + 1
             s["prompt_tokens"] += pt
             s["completion_tokens"] += ct
             s["total_tokens"] += tt
@@ -214,13 +234,25 @@ class CostLedger:
 
     def summary(self) -> dict[str, Any]:
         with self._lock:
-            by_m = {k: dict(v) for k, v in self._by_method.items()}
+            by_m = {
+                k: {**v, "finish_reasons": dict(v.get("finish_reasons") or {})}
+                for k, v in self._by_method.items()
+            }
+        fr_totals: dict[str, int] = {}
+        for v in by_m.values():
+            for fk, fc in (v.get("finish_reasons") or {}).items():
+                fr_totals[fk] = fr_totals.get(fk, 0) + int(fc)
+        total_calls = sum(v["calls"] for v in by_m.values())
+        trunc_calls = sum(v.get("truncated_calls", 0) for v in by_m.values())
         totals = {
-            "calls": sum(v["calls"] for v in by_m.values()),
+            "calls": total_calls,
             "live_calls": sum(v["live_calls"] for v in by_m.values()),
             "cache_hits": sum(v["cache_hits"] for v in by_m.values()),
             "retries": sum(v["retries"] for v in by_m.values()),
             "errors": sum(v["errors"] for v in by_m.values()),
+            "truncated_calls": trunc_calls,
+            "truncation_rate": round(trunc_calls / float(total_calls), 6) if total_calls > 0 else 0.0,
+            "finish_reasons": fr_totals,
             "prompt_tokens": sum(v["prompt_tokens"] for v in by_m.values()),
             "completion_tokens": sum(v["completion_tokens"] for v in by_m.values()),
             "total_tokens": sum(v["total_tokens"] for v in by_m.values()),
@@ -247,6 +279,7 @@ class RSkillLLMClient:
         max_retries: int = 3,
         rate_limit_cooldown: float = 15.0,
         max_live_calls: int | None = None,
+        extra_body: dict[str, Any] | None = None,
         ledger: CostLedger | None = None,
         transport: Callable[..., dict[str, Any]] | None = None,
     ) -> None:
@@ -259,6 +292,7 @@ class RSkillLLMClient:
         self.max_retries = int(max_retries)
         self.rate_limit_cooldown = float(rate_limit_cooldown)
         self.max_live_calls = max_live_calls
+        self.extra_body: dict[str, Any] = dict(extra_body or {})
         self.ledger = ledger or CostLedger()
         self._transport = transport
         self._lock = threading.RLock()
@@ -300,7 +334,10 @@ class RSkillLLMClient:
 
     def _http_post(self, payload: dict[str, Any], api_key: str) -> dict[str, Any]:
         url = f"{self.base_url}/chat/completions"
-        headers = {"Content-Type": "application/json"}
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "OpenAI/Python 1.50.0",
+        }
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
         req = urllib.request.Request(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers)
@@ -330,23 +367,36 @@ class RSkillLLMClient:
         sample_key: str | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        extra_body: dict[str, Any] | None = None,
     ) -> LLMResponse:
         sid = str(sample_id if sample_id is not None else (sample_key if sample_key is not None else "0"))
         temp = self.temperature if temperature is None else float(temperature)
         mtok = self.max_tokens if max_tokens is None else int(max_tokens)
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.model,
             "messages": messages,
             "temperature": temp,
             "max_tokens": mtok,
         }
+        if self.extra_body:
+            payload.update(self.extra_body)
+        if extra_body:
+            payload.update(extra_body)
         ckey = self.make_cache_key(self.model, messages, sid)
         with self._lock:
             row = self._conn.execute("SELECT value FROM responses WHERE key = ?", (ckey,)).fetchone()
             if row is not None:
                 res = LLMResponse.from_dict(json.loads(row[0]))
                 res.cached = True
-                self.ledger.record(task, cached=True, ok=res.ok, retries=0, usage=res.usage, elapsed=0.0)
+                self.ledger.record(
+                    task,
+                    cached=True,
+                    ok=res.ok,
+                    retries=0,
+                    usage=res.usage,
+                    elapsed=0.0,
+                    finish_reason=res.finish_reason,
+                )
                 return res
 
         t0 = time.monotonic()
@@ -364,6 +414,7 @@ class RSkillLLMClient:
                 raw_resp = self._call_transport(payload, api_key)
                 choice = raw_resp["choices"][0]
                 content = str(choice["message"].get("content") or "")
+                finish_reason = str(choice.get("finish_reason") or "")
                 usage = dict(raw_resp.get("usage") or {})
                 model_used = str(raw_resp.get("model") or self.model)
                 obj, status = parse_json_object(content)
@@ -378,6 +429,7 @@ class RSkillLLMClient:
                     usage=usage,
                     elapsed=elapsed,
                     retries=retries_used,
+                    finish_reason=finish_reason,
                 )
                 with self._lock:
                     self._conn.execute(
@@ -385,7 +437,15 @@ class RSkillLLMClient:
                         (ckey, json.dumps(res.to_dict(), ensure_ascii=False)),
                     )
                     self._conn.commit()
-                self.ledger.record(task, cached=False, ok=res.ok, retries=retries_used, usage=usage, elapsed=elapsed)
+                self.ledger.record(
+                    task,
+                    cached=False,
+                    ok=res.ok,
+                    retries=retries_used,
+                    usage=usage,
+                    elapsed=elapsed,
+                    finish_reason=finish_reason,
+                )
                 return res
             except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError, KeyError, json.JSONDecodeError, RuntimeError) as exc:
                 if isinstance(exc, BudgetExceededError):
@@ -396,7 +456,9 @@ class RSkillLLMClient:
                 if attempt < self.max_retries:
                     # Only sleep when all keys are exhausted or single-key mode; otherwise rotate immediately
                     if len(self.key_pool) <= 1 or attempt >= len(self.key_pool):
-                        time.sleep(min(8.0, 1.5 * (2**attempt)))
+                        is_429 = isinstance(exc, urllib.error.HTTPError) and getattr(exc, "code", None) == 429
+                        base_wait = 3.0 * (1.8**attempt) if is_429 else 1.5 * (2**attempt)
+                        time.sleep(min(25.0 if is_429 else 8.0, base_wait))
                 else:
                     self.ledger.record(task, cached=False, ok=False, retries=retries_used, usage={}, elapsed=time.monotonic() - t0)
                     raise LLMTransportError(f"LLM transport failed after {retries_used} attempts: {type(exc).__name__}") from exc
@@ -453,5 +515,14 @@ class MockRSkillLLM:
             "completion_tokens": len(raw),
             "total_tokens": sum(len(m.get("content", "")) for m in messages) + len(raw),
         }
-        self.ledger.record(task, cached=False, ok=True, retries=0, usage=usage, elapsed=0.001)
-        return LLMResponse(ok=True, data=data, raw=raw, cached=False, model=self.model, usage=usage, elapsed=0.001)
+        self.ledger.record(task, cached=False, ok=True, retries=0, usage=usage, elapsed=0.001, finish_reason="stop")
+        return LLMResponse(
+            ok=True,
+            data=data,
+            raw=raw,
+            cached=False,
+            model=self.model,
+            usage=usage,
+            elapsed=0.001,
+            finish_reason="stop",
+        )

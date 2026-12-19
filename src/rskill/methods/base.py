@@ -77,12 +77,16 @@ def parse_prescription_response(
     case_id: str,
     normalizer: HerbNormalizer,
     *,
-    max_herbs: int = 25,
+    max_herbs: int = 30,
     method: str = "",
     extra_meta: dict[str, Any] | None = None,
 ) -> Prediction:
     """Parse unified 4-field JSON `{syndrome, treatment, formula, herbs}` into Prediction."""
-    meta = {"method": method, "cached": bool(getattr(res, "cached", False))}
+    meta = {
+        "method": method,
+        "cached": bool(getattr(res, "cached", False)),
+        "finish_reason": str(getattr(res, "finish_reason", "")),
+    }
     if extra_meta:
         meta.update(extra_meta)
     if not res.ok or not isinstance(res.data, dict):
@@ -328,6 +332,79 @@ class LocalSentenceTransformerEmbedder(Embedder):
             return np.stack([self._cache[k] for k in keys], axis=0).astype(np.float32)
 
 
+class HTTPEmbedder(Embedder):
+    """Dense embedding client calling a local or tunneled HTTP embedding service with `.npz` disk cache."""
+
+    def __init__(
+        self,
+        endpoint: str = "http://127.0.0.1:18432/embed",
+        *,
+        model_name: str = "BAAI/bge-m3",
+        cache_file: str | Path | None = None,
+        timeout: int = 60,
+        batch_size: int = 32,
+    ) -> None:
+        self.endpoint = endpoint
+        self.model_name = model_name
+        self.name = f"http_dense:{model_name}"
+        self._cache_file = Path(cache_file) if cache_file is not None else None
+        self.timeout = int(timeout)
+        self.batch_size = max(1, int(batch_size))
+        self._cache: dict[str, np.ndarray] = {}
+        self._lock = threading.RLock()
+        if self._cache_file is not None and self._cache_file.exists():
+            try:
+                npz = np.load(self._cache_file, allow_pickle=False)
+                for k in npz.files:
+                    self._cache[k] = npz[k].astype(np.float32)
+            except Exception:
+                self._cache = {}
+
+    @staticmethod
+    def _key(text: str) -> str:
+        return "h_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
+
+    def _call_batch(self, texts: list[str]) -> np.ndarray:
+        import urllib.parse
+        import urllib.request
+
+        payload = json.dumps({"texts": texts}, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(self.endpoint, payload, {"Content-Type": "application/json"})
+        host = urllib.parse.urlparse(self.endpoint).hostname
+        if host in {"127.0.0.1", "localhost", "::1"}:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        else:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        arr = np.asarray(data["embeddings"], dtype=np.float32)
+        norms = np.linalg.norm(arr, axis=1, keepdims=True)
+        norms = np.where(norms > 1e-12, norms, 1.0)
+        return arr / norms
+
+    def embed(self, texts: Sequence[str]) -> np.ndarray:
+        with self._lock:
+            items = [str(t or "") for t in texts]
+            if not items:
+                return np.zeros((0, 1), dtype=np.float32)
+            keys = [self._key(t) for t in items]
+            missing_idx = [i for i, k in enumerate(keys) if k not in self._cache]
+            if missing_idx:
+                for start in range(0, len(missing_idx), self.batch_size):
+                    sub_idx = missing_idx[start : start + self.batch_size]
+                    sub_texts = [items[i] for i in sub_idx]
+                    embs = self._call_batch(sub_texts)
+                    for pos, idx in enumerate(sub_idx):
+                        self._cache[keys[idx]] = embs[pos]
+                if self._cache_file is not None:
+                    self._cache_file.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = self._cache_file.with_suffix(".tmp.npz")
+                    np.savez_compressed(tmp, **self._cache)
+                    tmp.replace(self._cache_file)
+            return np.stack([self._cache[k] for k in keys], axis=0).astype(np.float32)
+
+
 class EvolvingAgent(BaseAgent, ABC):
     """Base class for all 8 online self-evolving / memory agents with snapshot export/load."""
 
@@ -339,7 +416,7 @@ class EvolvingAgent(BaseAgent, ABC):
         *,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
-        max_herbs: int = 25,
+        max_herbs: int = 30,
     ) -> None:
         self.llm = llm_client
         self.normalizer = normalizer or HerbNormalizer()

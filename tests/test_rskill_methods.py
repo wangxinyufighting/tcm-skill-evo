@@ -15,7 +15,7 @@ if str(ROOT / "src") not in sys.path:
 from rskill.baselines import CaseRAGBaseline, ZeroShotLLMBaseline
 from rskill.data import text_key
 from rskill.engine import OnlineEngine
-from rskill.llm import CostLedger, MockRSkillLLM, RSkillLLMClient
+from rskill.llm import BudgetExceededError, CostLedger, MockRSkillLLM, RSkillLLMClient
 from rskill.methods import (
     GENERAL_METHODS,
     ACEAgent,
@@ -386,3 +386,148 @@ def test_unified_4_field_baselines():
     p_rag = rag.predict(va_cases[0], mem)
     assert p_zs.ok and p_zs.formula == ["苍耳子散"]
     assert p_rag.ok and p_rag.formula == ["苍耳子散"]
+
+
+def test_ace_uncapped_growth_above_50_and_semantic_dedup():
+    """Faithful ACE (max_bullets=None) grows past 50 bullets without truncation and deduplicates near-duplicates."""
+    agent = ACEAgent(MockRSkillLLM(handler=_smart_mock_handler), max_bullets=None)
+    syms = ["鼻塞流涕", "干咳少痰", "失眠多梦", "胃脘胀痛", "头晕目眩", "腰膝酸软", "胁肋刺痛", "便溏纳呆", "咽喉肿痛", "心悸怔忡"]
+    pulses = ["脉浮紧苔白", "脉弦滑苔黄腻", "脉细弱舌淡胖", "脉沉细尺弱", "脉滑数舌红", "脉涩舌紫暗"]
+    herbs_p = ["柴胡黄芩", "麻黄杏仁", "茯苓白术", "丹参川芎", "熟地山萸肉", "天麻钩藤"]
+    ops = []
+    for i in range(60):
+        s = syms[i % len(syms)]
+        p = pulses[(i // len(syms)) % len(pulses)]
+        h = herbs_p[(i + i // 3) % len(herbs_p)]
+        ops.append({
+            "op": "ADD",
+            "section": "症状舌脉加减规则",
+            "content": f"{s}兼{p}时优先选{h}配伍（独立规则编号{chr(0x4E00 + i * 37)}{chr(0x5200 + i * 29)}）",
+        })
+    # Apply in batches of 6 (per step cap)
+    for start in range(0, 60, 6):
+        agent._apply_delta_ops(ops[start : start + 6], [])
+    assert len(agent.bullets) == 60
+    assert agent.memory_entry_count() == 60
+
+    # Near-duplicate ADD should NOT add a 61st bullet, instead reinforces existing bullet & increments DEDUP_SKIP
+    before_help = agent.bullets[0]["helpful_count"]
+    near_dup = agent.bullets[0]["content"] + "。"
+    agent._apply_delta_ops(
+        [{"op": "ADD", "section": "症状舌脉加减规则", "content": near_dup}],
+        [],
+    )
+    assert len(agent.bullets) == 60
+    assert agent.bullets[0]["helpful_count"] == before_help + 1
+    assert agent._op_counts["DEDUP_SKIP"] >= 1
+
+
+def test_dc_curator_routing_finish_reason_and_budget_breaker(tmp_path: Path):
+    """DC-Cu routes Curator calls to dedicated curator_llm, records finish_reason in cache & CostLedger,
+    enforces hard max_live_calls circuit breaker, and NEVER commits truncated finish_reason='length' outputs."""
+    from rskill.methods.dynamic_cheatsheet import _DC_CURATOR_SYSTEM
+
+    # Prompt must contain an explicit safe length ceiling
+    assert "2,800 字以内" in _DC_CURATOR_SYSTEM
+
+    tr_cases, _, golds = _make_single_doctor_cases()
+    main_calls: list[dict[str, Any]] = []
+    cur_calls: list[dict[str, Any]] = []
+
+    def main_transport(payload, api_key):
+        main_calls.append(payload)
+        return {
+            "model": payload["model"],
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": json.dumps({
+                    "syndrome": ["风寒袭肺证"],
+                    "treatment": ["疏风通窍"],
+                    "formula": ["苍耳子散"],
+                    "herbs": ["柴胡", "黄芩", "甘草", "辛夷", "苍耳子"] * 3,
+                }, ensure_ascii=False)},
+            }],
+            "usage": {"prompt_tokens": 50, "completion_tokens": 40, "total_tokens": 90},
+        }
+
+    valid_v1 = "<cheatsheet>\n- 第一版有效临床速查手册：柴胡黄芩甘草核心配伍。\n</cheatsheet>"
+    valid_v2_compact = "<cheatsheet>\n- 精简压缩版第二版手册：柴胡黄芩甘草配伍辛夷白芷。\n</cheatsheet>"
+    truncated_bad = "<cheatsheet>\n- 被截断的坏版本绝不能写入记忆"  # unclosed + length
+
+    def curator_transport(payload, api_key):
+        idx = len(cur_calls)
+        user_txt = payload["messages"][-1]["content"]
+        cur_calls.append({"max_tokens": payload["max_tokens"], "api_key": api_key, "user_txt": user_txt})
+        if idx == 0:
+            # Step 1: clean stop -> commits valid_v1
+            return {
+                "model": payload["model"],
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"cheatsheet": valid_v1}, ensure_ascii=False)}}],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 80, "total_tokens": 200},
+            }
+        if idx == 1:
+            # Step 2 initial call: finish_reason="length" -> MUST NOT commit, triggers compacting retry!
+            return {
+                "model": payload["model"],
+                "choices": [{"finish_reason": "length", "message": {"content": json.dumps({"cheatsheet": truncated_bad}, ensure_ascii=False)}}],
+                "usage": {"prompt_tokens": 200, "completion_tokens": 4096, "total_tokens": 4296},
+            }
+        if idx == 2:
+            # Step 2 retry_compact call: succeeds with stop -> commits valid_v2_compact!
+            return {
+                "model": payload["model"],
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"cheatsheet": valid_v2_compact}, ensure_ascii=False)}}],
+                "usage": {"prompt_tokens": 240, "completion_tokens": 100, "total_tokens": 340},
+            }
+        # Step 3 initial & retry calls: BOTH finish_reason="length" -> MUST preserve valid_v2_compact unchanged!
+        return {
+            "model": payload["model"],
+            "choices": [{"finish_reason": "length", "message": {"content": json.dumps({"cheatsheet": truncated_bad}, ensure_ascii=False)}}],
+            "usage": {"prompt_tokens": 250, "completion_tokens": 4096, "total_tokens": 4346},
+        }
+
+    main_client = RSkillLLMClient(model="magpie-flash", cache_path=tmp_path / "main.sqlite", transport=main_transport)
+    cur_client = RSkillLLMClient(
+        model="magpie-flash-long",
+        cache_path=tmp_path / "cur.sqlite",
+        max_tokens=4096,
+        max_live_calls=5,
+        transport=curator_transport,
+    )
+    agent = DynamicCheatsheetAgent(main_client, curator_llm=cur_client, curator_max_tokens=4096, max_cheatsheet_chars=None)
+
+    mem = MemoryState()
+    # Step 1: clean commit
+    p0 = agent.predict(tr_cases[0], mem)
+    assert p0.ok and p0.meta["finish_reason"] == "stop"
+    agent.update(mem, tr_cases[0], p0, golds[tr_cases[0].case_id])
+    assert "第一版有效临床速查手册" in agent.cheatsheet
+    assert agent._update_count == 1 and agent._curator_retry_calls == 0
+
+    # Step 2: initial truncates -> compacting retry succeeds -> commits valid_v2_compact
+    p1 = agent.predict(tr_cases[1], mem)
+    agent.update(mem, tr_cases[1], p1, golds[tr_cases[1].case_id])
+    assert len(cur_calls) == 3
+    assert "2,200 字以内" in cur_calls[2]["user_txt"]
+    assert "精简压缩版第二版手册" in agent.cheatsheet
+    assert "被截断的坏版本" not in agent.cheatsheet
+    assert agent._update_count == 2
+    assert agent._curator_retry_calls == 1 and agent._curator_retry_successes == 1
+
+    # Step 3: both initial and retry truncate -> MUST preserve valid_v2_compact unchanged!
+    p2 = agent.predict(tr_cases[2], mem)
+    agent.update(mem, tr_cases[2], p2, golds[tr_cases[2].case_id])
+    assert len(cur_calls) == 5
+    assert "精简压缩版第二版手册" in agent.cheatsheet
+    assert "被截断的坏版本" not in agent.cheatsheet
+    assert agent._update_count == 2
+    assert agent._curator_rejected_truncated == 1
+    assert cur_client.ledger.summary()["totals"]["truncated_calls"] == 3
+
+    # Step 4: exceeds max_live_calls=5 circuit breaker -> raises BudgetExceededError
+    p3 = agent.predict(tr_cases[3], mem)
+    with pytest.raises(BudgetExceededError):
+        agent.update(mem, tr_cases[3], p3, golds[tr_cases[3].case_id])
+
+    main_client.close()
+    cur_client.close()
