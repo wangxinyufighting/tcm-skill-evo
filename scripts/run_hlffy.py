@@ -315,16 +315,26 @@ def _cmd_benchmark(args) -> None:
                 rdir = (rdir / "rollouts") if (rdir / "rollouts").is_dir() else rdir
                 v4_pc = {}
                 raw_pc = {}
+                v4_raw_safe_hits = 0
+                raw_safe_hits = 0
                 for c in eval_cases:
                     saved = read_json(rdir / f"{c.cid}.json")
                     d_obj = DeliberativeOutput.from_dict(saved["deliberative"])
-                    pred_v4, _ = mem_v4.predict_with_trace(c.text, d_obj, kb, top_k=10, exclude_cid=c.cid)
+                    pred_v4, tr_v4 = mem_v4.predict_with_trace(c.text, d_obj, kb, top_k=10, exclude_cid=c.cid)
+                    if not (getattr(tr_v4, "safety_blocked", None) or (isinstance(tr_v4, dict) and tr_v4.get("safety_blocked"))):
+                        v4_raw_safe_hits += 1
                     v4_pc[c.cid] = score_prediction(pred_v4, list(c.herbs), kb, top20=top20)
                     raw_h = d_obj.herbs if d_obj.ok else []
+                    if not kb.safety.violations(raw_h):
+                        raw_safe_hits += 1
                     eff_raw = apply_safety_filter(raw_h, kb, top_k=10)[0] if apply_safety else raw_h
                     raw_pc[c.cid] = score_prediction(eff_raw, list(c.herbs), kb, top20=top20)
-                all_methods["DP-ASE_Sys2_Only"] = {"summary": summarize_metrics(list(raw_pc.values())), "per_case": raw_pc}
-                all_methods["DP-ASE_v4"] = {"summary": summarize_metrics(list(v4_pc.values())), "per_case": v4_pc}
+                sm_raw = summarize_metrics(list(raw_pc.values()))
+                sm_raw["raw_safety"] = round(raw_safe_hits / max(1, len(eval_cases)), 4)
+                sm_v4 = summarize_metrics(list(v4_pc.values()))
+                sm_v4["raw_safety"] = round(v4_raw_safe_hits / max(1, len(eval_cases)), 4)
+                all_methods["DP-ASE_Sys2_Only"] = {"summary": sm_raw, "per_case": raw_pc}
+                all_methods["DP-ASE_v4"] = {"summary": sm_v4, "per_case": v4_pc}
             else:
                 dp_res = evaluate_dual_skill_frozen(kb, llm, mem_v4, eval_cases, out / "dp_ase_v4_eval", workers=args.workers or cfg.llm.workers, top20=top20)
                 all_methods["DP-ASE_Sys2_Only"] = {"summary": dp_res["raw_summary"], "per_case": dp_res["raw_per_case"]}
@@ -450,10 +460,10 @@ def _cmd_benchmark(args) -> None:
     ]
     for name, obj in all_methods.items():
         s = obj["summary"]
-        raw_sf = s.get("raw_safety", s["safety"])
+        raw_sf_str = _pct(s["raw_safety"]) if "raw_safety" in s else "N/A"
         lines.append(
             f"| `{name}` | **{_pct(s['p@5'])}** | **{_pct(s['r@5'])}** | **{_pct(s['f1@5'])}** | "
-            f"{_pct(s['f1@1'])} | {_pct(s['ndcg@5'])} | {_pct(s['head_p@5'])} | {_pct(s['tail_p@5'])} | {_pct(s['safety'])} ({_pct(raw_sf)}) |"
+            f"{_pct(s['f1@1'])} | {_pct(s['ndcg@5'])} | {_pct(s['head_p@5'])} | {_pct(s['tail_p@5'])} | {_pct(s['safety'])} ({raw_sf_str}) |"
         )
     if contrasts:
         lines.extend([

@@ -2629,14 +2629,35 @@ def evaluate_hlffy_frozen(
     fin_by_cid: dict[str, dict] = {}
     fit_counts: collections.Counter[str] = collections.Counter()
     consult_fired = 0
+    raw_safe_hits = 0
+    d1_raw_safe_hits = 0
+    fin_raw_safe_hits = 0
     for case, ro in zip(eval_cases, rollouts):
         gold = list(case.herbs)
         if ro.get("consultation_packet") is not None:
             consult_fired += 1
         fit_counts[str(ro.get("consultation_fit", "mismatch"))] += 1
-        raw_by_cid[case.cid] = score_prediction(ro["raw_herbs"], gold, kb, top20=top20)
-        d1_raw_by_cid[case.cid] = score_prediction(ro.get("d1_raw_herbs", ro["raw_herbs"]), gold, kb, top20=top20)
+        raw_h = list(ro["raw_herbs"])
+        d1_h = list(ro.get("d1_raw_herbs", raw_h))
+        if not kb.safety.violations(raw_h):
+            raw_safe_hits += 1
+        if not kb.safety.violations(d1_h):
+            d1_raw_safe_hits += 1
+        # True pre-filter safety for H-LFFY: predict_with_trace records every incompatibility
+        # blocked inside top_k before emitting final_herbs.
+        if not ((ro.get("trace") or {}).get("safety_blocked")):
+            fin_raw_safe_hits += 1
+        raw_by_cid[case.cid] = score_prediction(raw_h, gold, kb, top20=top20)
+        d1_raw_by_cid[case.cid] = score_prediction(d1_h, gold, kb, top20=top20)
         fin_by_cid[case.cid] = score_prediction(ro["final_herbs"], gold, kb, top20=top20)
+
+    denom = max(1, len(eval_cases))
+    d1_raw_summ = summarize_metrics(list(d1_raw_by_cid.values()))
+    d1_raw_summ["raw_safety"] = round(d1_raw_safe_hits / denom, 4)
+    raw_summ = summarize_metrics(list(raw_by_cid.values()))
+    raw_summ["raw_safety"] = round(raw_safe_hits / denom, 4)
+    fin_summ = summarize_metrics(list(fin_by_cid.values()))
+    fin_summ["raw_safety"] = round(fin_raw_safe_hits / denom, 4)
 
     res = {
         "n_cases": len(eval_cases),
@@ -2648,9 +2669,9 @@ def evaluate_hlffy_frozen(
         "consultation_fit_counts": dict(fit_counts),
         "use_system2_skills": use_system2_skills,
         "use_system1_exec": use_system1_exec,
-        "d1_raw_summary": summarize_metrics(list(d1_raw_by_cid.values())),
-        "raw_summary": summarize_metrics(list(raw_by_cid.values())),
-        "final_summary": summarize_metrics(list(fin_by_cid.values())),
+        "d1_raw_summary": d1_raw_summ,
+        "raw_summary": raw_summ,
+        "final_summary": fin_summ,
         "d1_raw_per_case": d1_raw_by_cid,
         "raw_per_case": raw_by_cid,
         "final_per_case": fin_by_cid,
