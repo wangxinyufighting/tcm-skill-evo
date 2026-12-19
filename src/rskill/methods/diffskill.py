@@ -18,6 +18,7 @@ from __future__ import annotations
 import collections
 import copy
 import json
+import math
 import re
 import threading
 import unicodedata
@@ -84,6 +85,340 @@ def _normalize_clause(clause: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Wilson Score Lower Bound (Pure Math) & Atomic Trigger Synonym Table
+# ---------------------------------------------------------------------------
+
+WILSON_Z_95: float = 1.959963984540054
+
+
+def wilson_lower_bound(k: int, n: int, z: float = WILSON_Z_95) -> float:
+    """Compute the exact Wilson score confidence interval lower bound for `k` hits in `n` trials.
+
+    Returns 0.0 when `n <= 0`. Result is strictly clamped to `[0.0, 1.0]`.
+    """
+    if n <= 0:
+        return 0.0
+    k_clamped = max(0, min(int(k), int(n)))
+    nf = float(n)
+    p = float(k_clamped) / nf
+    zf = float(z)
+    z2 = zf * zf
+    denom = 1.0 + z2 / nf
+    center = p + z2 / (2.0 * nf)
+    radicand = max(0.0, (p * (1.0 - p)) / nf + z2 / (4.0 * nf * nf))
+    margin = zf * math.sqrt(radicand)
+    lb = (center - margin) / denom
+    return max(0.0, min(1.0, lb))
+
+
+DEFAULT_SYNONYM_TABLE_PATH: Path = Path("kb/tcm_trigger_synonyms.json")
+
+_BUILTIN_SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("苔黄腻", "黄腻苔", "舌苔黄腻"),
+    ("苔薄白", "薄白苔", "舌苔薄白"),
+    ("苔白腻", "白腻苔", "舌苔白腻"),
+    ("苔薄黄", "薄黄苔", "舌苔薄黄"),
+    ("苔黄厚", "黄厚苔", "苔厚黄"),
+    ("苔白厚", "白厚苔", "苔厚白"),
+    ("苔黄厚腻", "黄厚腻苔", "苔厚腻黄"),
+    ("苔白厚腻", "白厚腻苔", "苔厚腻白"),
+    ("苔少", "少苔", "舌苔少"),
+    ("苔剥", "剥苔", "花剥苔", "地图舌"),
+    ("舌淡红", "淡红舌", "舌质淡红"),
+    ("舌红", "舌质红", "红舌"),
+    ("舌淡", "舌质淡", "淡舌"),
+    ("舌淡胖", "淡胖舌", "舌胖大"),
+    ("舌尖红", "舌边尖红"),
+    ("舌暗红", "暗红舌", "舌质暗红"),
+    ("舌紫暗", "紫暗舌", "舌质紫暗"),
+    ("齿痕舌", "舌有齿痕", "舌边齿痕"),
+    ("脉弦滑", "弦滑脉"),
+    ("脉浮紧", "浮紧脉"),
+    ("脉细弱", "细弱脉"),
+    ("脉沉细", "沉细脉"),
+    ("脉滑数", "滑数脉"),
+    ("脉弦细", "弦细脉"),
+    ("脉浮数", "浮数脉"),
+    ("脉浮缓", "浮缓脉"),
+    ("脉细数", "细数脉"),
+    ("脉沉缓", "沉缓脉"),
+    ("脉弦数", "弦数脉"),
+    ("脉濡滑", "濡滑脉"),
+    ("脉沉弱", "沉弱脉"),
+    ("脉滑", "滑脉"),
+    ("脉弦", "弦脉"),
+    ("脉数", "数脉"),
+    ("脉细", "细脉"),
+    ("咳", "咳嗽"),
+    ("痰黄", "黄痰", "咳黄痰", "咯黄痰"),
+    ("痰白", "白痰", "咳白痰", "咯白痰"),
+    ("痰黏", "痰粘", "痰黏稠", "痰粘稠"),
+    ("喘", "喘息", "气喘", "喘促"),
+    ("清涕", "流清涕", "鼻流清涕", "清水样涕"),
+    ("黄涕", "流黄涕", "黄脓涕", "流黄脓涕", "浊涕", "流浊涕"),
+    ("鼻塞", "鼻塞不通", "鼻窍不通"),
+    ("喷嚏", "打喷嚏", "阵嚏", "阵发性喷嚏"),
+    ("鼻痒", "鼻腔瘙痒", "鼻窍痒"),
+    ("咽痛", "咽喉肿痛", "咽干痛", "咽喉疼痛"),
+    ("咽痒", "咽喉痒", "咽喉作痒"),
+    ("咽红", "咽部充血", "咽部红肿"),
+    ("扁桃体肿大", "扁桃体肥大", "乳蛾肿大"),
+    ("打鼾", "睡眠打鼾", "鼾声"),
+    ("眠差", "失眠", "夜寐不安", "入睡困难", "睡眠欠佳", "寐差", "夜眠不安"),
+    ("纳差", "纳呆", "食欲不振", "食少", "胃纳欠佳", "不思饮食"),
+    ("便溏", "大便溏薄", "溏便", "大便不成形"),
+    ("便秘", "大便干结", "大便秘结", "排便困难", "大便干燥"),
+    ("汗多", "多汗", "汗出较多", "易汗", "自汗"),
+    ("盗汗", "睡时汗出", "夜间汗出"),
+    ("乏力", "疲乏", "神疲乏力", "倦怠乏力", "神疲倦怠"),
+    ("头晕", "眩晕", "头昏"),
+    ("腹胀", "脘腹胀满", "胃脘胀满", "腹部胀满"),
+    ("腹痛", "腹部疼痛", "肚子痛"),
+    ("胃痛", "胃脘痛", "胃脘疼痛"),
+    ("口干", "口渴", "口干欲饮"),
+    ("口苦", "口中发苦"),
+    ("发热", "发烧", "身热"),
+    ("恶寒", "怕冷", "畏寒"),
+    ("恶风", "怕风"),
+    ("心悸", "心慌", "心动悸"),
+    ("胸闷", "胸脘痞闷", "胸部憋闷"),
+    ("烦躁", "心烦", "心烦易怒", "急躁易怒"),
+    ("腰酸", "腰痛", "腰膝酸软", "腰背酸痛"),
+    ("小便黄", "尿黄", "溲黄", "小便短赤"),
+    ("皮肤瘙痒", "皮痒", "身痒"),
+    ("眼痒", "目痒", "揉眼"),
+)
+
+
+def _generate_word_order_variants(
+    norm_clause: str,
+    prefixes: tuple[str, ...] = ("苔", "舌", "脉"),
+) -> set[str]:
+    """Deterministically generate TCM tongue/coating/pulse word-order equivalents.
+
+    Examples:
+      `苔黄腻` <-> `黄腻苔` <-> `舌苔黄腻`
+      `舌淡红` <-> `淡红舌` <-> `舌质淡红`
+      `脉弦滑` <-> `弦滑脉`
+    """
+    out: set[str] = {norm_clause} if norm_clause else set()
+    if len(norm_clause) < 2:
+        return out
+
+    # Handle explicit two-char prefixes 舌苔XY and 舌质XY
+    if norm_clause.startswith("舌苔") and len(norm_clause) >= 3:
+        body = norm_clause[2:]
+        out.add("苔" + body)
+        out.add(body + "苔")
+    if norm_clause.startswith("舌质") and len(norm_clause) >= 3:
+        body = norm_clause[2:]
+        out.add("舌" + body)
+        out.add(body + "舌")
+
+    for p in prefixes:
+        if norm_clause.startswith(p) and len(norm_clause) >= 2:
+            body = norm_clause[len(p) :]
+            if body and not body.startswith(p):
+                out.add(body + p)
+                if p == "苔":
+                    out.add("舌苔" + body)
+                elif p == "舌" and not body.startswith(("苔", "质")):
+                    out.add("舌质" + body)
+        if norm_clause.endswith(p) and len(norm_clause) >= 2:
+            body = norm_clause[: -len(p)]
+            if body and not body.endswith(p):
+                out.add(p + body)
+                if p == "苔":
+                    out.add("舌苔" + body)
+                elif p == "舌" and not body.endswith(("苔", "质")):
+                    out.add("舌质" + body)
+    return {v for v in out if v}
+
+
+class TriggerSynonymTable:
+    """Cacheable TCM four-diagnosis synonym & word-order equivalence table.
+
+    STRICT INVARIANT: Used ONLY for cross-case matching (`match_trigger`).
+    NEVER used inside `verify_trigger_grounding` (source-case grounding stays 100% verbatim).
+    """
+
+    def __init__(
+        self,
+        groups: Sequence[Sequence[str]] | None = None,
+        *,
+        llm_expansions: Mapping[str, Sequence[str]] | None = None,
+        auto_word_order_prefixes: Sequence[str] = ("苔", "舌", "脉"),
+    ) -> None:
+        self.auto_word_order_prefixes: tuple[str, ...] = tuple(str(p) for p in auto_word_order_prefixes if str(p))
+        raw_groups = _BUILTIN_SYNONYM_GROUPS if groups is None else groups
+        self.groups: list[list[str]] = []
+        for grp in raw_groups:
+            cleaned = list(dict.fromkeys(_normalize_clause(x) for x in grp if _normalize_clause(x)))
+            if cleaned:
+                self.groups.append(cleaned)
+        self.llm_expansions: dict[str, list[str]] = {}
+        if llm_expansions:
+            for k, vals in llm_expansions.items():
+                nk = _normalize_clause(k)
+                if not nk:
+                    continue
+                self.llm_expansions[nk] = list(
+                    dict.fromkeys(_normalize_clause(v) for v in vals if _normalize_clause(v))
+                )
+        self._index: dict[str, set[str]] = {}
+        self._rebuild_index()
+
+    def _rebuild_index(self) -> None:
+        adj: dict[str, set[str]] = collections.defaultdict(set)
+        for grp in self.groups:
+            expanded: set[str] = set()
+            for item in grp:
+                expanded.update(_generate_word_order_variants(item, self.auto_word_order_prefixes))
+            for a in expanded:
+                adj[a].update(expanded)
+        for k, vals in self.llm_expansions.items():
+            expanded = set(_generate_word_order_variants(k, self.auto_word_order_prefixes))
+            for v in vals:
+                expanded.update(_generate_word_order_variants(v, self.auto_word_order_prefixes))
+            for a in expanded:
+                adj[a].update(expanded)
+        self._index = dict(adj)
+
+    def variants(self, clause: str) -> set[str]:
+        """Return all normalized cross-case matching variants for `clause`."""
+        nc = _normalize_clause(clause)
+        if not nc:
+            return set()
+        seeds = _generate_word_order_variants(nc, self.auto_word_order_prefixes)
+        out: set[str] = set(seeds)
+        for s in seeds:
+            if s in self._index:
+                out.update(self._index[s])
+        return out
+
+    def match_clause(self, clause: str, norm_text: str) -> bool:
+        """Check whether `clause` or any of its synonym/word-order variants appears in `norm_text`."""
+        if not norm_text:
+            return False
+        vs = self.variants(clause)
+        return any(v in norm_text for v in vs)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "version": 1,
+            "description": (
+                "TCM four-diagnosis atomic trigger synonym and word-order equivalence table. "
+                "Used ONLY for cross-case trigger matching (never relaxes strict verbatim source-case grounding)."
+            ),
+            "auto_word_order_prefixes": list(self.auto_word_order_prefixes),
+            "groups": [list(g) for g in self.groups],
+            "llm_expansions": {k: list(v) for k, v in sorted(self.llm_expansions.items())},
+        }
+
+    @classmethod
+    def from_dict(cls, d: Mapping[str, Any]) -> TriggerSynonymTable:
+        return cls(
+            groups=d.get("groups"),
+            llm_expansions=d.get("llm_expansions"),
+            auto_word_order_prefixes=d.get("auto_word_order_prefixes") or ("苔", "舌", "脉"),
+        )
+
+    def save(self, path: str | Path = DEFAULT_SYNONYM_TABLE_PATH) -> Path:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(p.suffix + ".tmp")
+        tmp.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(p)
+        return p
+
+    @classmethod
+    def load(cls, path: str | Path = DEFAULT_SYNONYM_TABLE_PATH) -> TriggerSynonymTable:
+        p = Path(path)
+        if not p.exists():
+            repo_cand = Path(__file__).resolve().parents[3] / path
+            if repo_cand.exists():
+                p = repo_cand
+            else:
+                return cls()
+        return cls.from_dict(json.loads(p.read_text(encoding="utf-8")))
+
+    @classmethod
+    def default(cls) -> TriggerSynonymTable:
+        return cls.load(DEFAULT_SYNONYM_TABLE_PATH)
+
+
+_SYNONYM_EXPAND_SYSTEM = (
+    "你是中医四诊术语同义归一助手。给定一批原子化的中医症状/舌象/脉象短语（2~8字），"
+    "请为每条短语补充 0~4 个临床严格等价的常见同义表达或语序变体（每个 2~8 字，严禁引入不同证候或宽泛概念）。\n"
+    '请严格仅输出合法 JSON：{"synonyms": {"原短语1": ["同义词1", "同义词2"], ...}}'
+)
+
+
+def expand_synonym_table_with_llm(
+    llm_client: Any,
+    clauses: Sequence[str],
+    cache_path: str | Path | None = None,
+    *,
+    table: TriggerSynonymTable | None = None,
+    max_clause_len: int = 10,
+    min_clause_len: int = 2,
+    sample_id: str = "diffskill_trigger_synonyms",
+) -> TriggerSynonymTable:
+    """One-shot cached LLM expansion of atomic trigger clauses into a persistent JSON synonym table.
+
+    Makes 0 LLM calls when all input clauses are already present in `table.llm_expansions`.
+    """
+    if table is None:
+        table = TriggerSynonymTable.load(cache_path) if cache_path is not None else TriggerSynonymTable.default()
+
+    pending: list[str] = []
+    seen: set[str] = set()
+    for cl in clauses:
+        nc = _normalize_clause(cl)
+        if not nc or len(nc) < min_clause_len or len(nc) > max_clause_len:
+            continue
+        if nc not in table.llm_expansions and nc not in seen:
+            seen.add(nc)
+            pending.append(nc)
+
+    if not pending:
+        return table
+
+    user_msg = (
+        "请为以下中医原子化触发词条补充临床严格等价的同义词（JSON格式）：\n"
+        + json.dumps(pending, ensure_ascii=False)
+    )
+    res = llm_client.chat_json(
+        [
+            {"role": "system", "content": _SYNONYM_EXPAND_SYSTEM},
+            {"role": "user", "content": user_msg},
+        ],
+        task="diffskill_synonym_expand",
+        sample_id=sample_id,
+        temperature=0.0,
+        max_tokens=1024,
+    )
+    raw_map = res.data.get("synonyms") if (res.ok and isinstance(res.data, dict)) else None
+    if isinstance(raw_map, Mapping):
+        for cl in pending:
+            raw_vals = raw_map.get(cl) or []
+            if isinstance(raw_vals, str):
+                raw_vals = [raw_vals]
+            clean_vals: list[str] = []
+            if isinstance(raw_vals, list):
+                for v in raw_vals:
+                    nv = _normalize_clause(str(v))
+                    if nv and nv != cl and min_clause_len <= len(nv) <= max_clause_len:
+                        if nv not in clean_vals:
+                            clean_vals.append(nv)
+            table.llm_expansions[cl] = clean_vals
+        table._rebuild_index()
+        if cache_path is not None:
+            table.save(cache_path)
+    return table
+
+
+# ---------------------------------------------------------------------------
 # Skill Library Data Structures
 # ---------------------------------------------------------------------------
 
@@ -132,15 +467,33 @@ def find_ungrounded_clauses(trigger: SkillTrigger, source_text: str) -> list[str
     return ungrounded
 
 
-def verify_trigger_grounding(trigger: SkillTrigger, source_text: str) -> bool:
-    """Hard verbatim grounding check: True iff EVERY trigger clause appears in `source_text`.
+def verify_trigger_grounding(
+    trigger: SkillTrigger,
+    source_text: str,
+    max_clause_len: int = 10,
+    min_clause_len: int = 2,
+) -> tuple[bool, str]:
+    """Hard atomic-length + verbatim source-text grounding check (NEVER uses synonym table).
 
-    Only whitespace collapsing and full/half-width punctuation normalization are allowed.
-    Empty clause lists or any single ungrounded clause immediately returns False.
+    Returns `(ok, reason_code)`:
+      - `(False, "empty_clauses")`    : empty clause list
+      - `(False, "clause_too_short")` : any normalized clause length < `min_clause_len` (default 2)
+      - `(False, "clause_too_long")`  : any normalized clause length > `max_clause_len` (default 10)
+      - `(False, "ungrounded")`       : any clause not found verbatim in `source_text`
+                                        (only whitespace collapsing & full/half-width punct norm allowed)
+      - `(True, "ok")`                : all clauses pass length and verbatim source-text checks
     """
     if not trigger.clauses:
-        return False
-    return len(find_ungrounded_clauses(trigger, source_text)) == 0
+        return False, "empty_clauses"
+    for cl in trigger.clauses:
+        nc = _normalize_clause(cl)
+        if len(nc) < int(min_clause_len):
+            return False, "clause_too_short"
+        if len(nc) > int(max_clause_len):
+            return False, "clause_too_long"
+    if len(find_ungrounded_clauses(trigger, source_text)) > 0:
+        return False, "ungrounded"
+    return True, "ok"
 
 
 TriggerMatcherFn = Callable[[SkillTrigger, str], bool]
@@ -151,8 +504,9 @@ def match_trigger(
     text: str,
     *,
     custom_matcher: TriggerMatcherFn | None = None,
+    synonym_table: TriggerSynonymTable | None = None,
 ) -> bool:
-    """Match a `SkillTrigger` against case EMR text (lexical default + optional cached matcher hook)."""
+    """Match a `SkillTrigger` against case EMR text (optional cross-case synonym table or custom hook)."""
     if not trigger.clauses:
         return False
     if custom_matcher is not None:
@@ -162,6 +516,10 @@ def match_trigger(
     norm_clauses = [c for c in norm_clauses if c]
     if not norm_clauses:
         return False
+    if synonym_table is not None:
+        if trigger.logic == "all_of":
+            return all(synonym_table.match_clause(c, norm_text) for c in norm_clauses)
+        return any(synonym_table.match_clause(c, norm_text) for c in norm_clauses)
     if trigger.logic == "all_of":
         return all(c in norm_text for c in norm_clauses)
     return any(c in norm_text for c in norm_clauses)
@@ -258,20 +616,28 @@ class SkillOp:
 
 @dataclass
 class OpStats:
-    """Programmatically computed empirical statistics for a single `SkillOp`."""
+    """Programmatically computed empirical statistics for a single `SkillOp` (point + Wilson LB)."""
 
     op: str
     from_herb: str = ""
     to_herb: str = ""
     applied_count: int = 0
     hit_count: int = 0
-    cond_prob: float = 0.0
+    point_prob: float = 0.0
+    wilson_lb: float = 0.0
+    cond_prob: float = 0.0  # effective p_eff (= wilson_lb when use_wilson_lower_bound=True else point_prob)
     base_rate: float = 0.0
     lift: float = 0.0
     passed: bool = False
-    # Extra breakdown for REPLACE (suppress side + add side)
-    suppress_prob: float = 0.0
+    # Extra breakdown for SUPPRESS / REPLACE (suppress side + add side)
+    suppress_hit_count: int = 0
+    suppress_point_prob: float = 0.0
+    suppress_wilson_lb: float = 0.0
+    suppress_prob: float = 0.0  # effective suppress p_eff
     suppress_base_rate: float = 0.0
+    suppress_lift: float = 0.0
+    add_hit_count: int = 0
+    used_wilson: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -280,35 +646,59 @@ class OpStats:
             "to_herb": self.to_herb,
             "applied_count": int(self.applied_count),
             "hit_count": int(self.hit_count),
+            "point_prob": float(self.point_prob),
+            "wilson_lb": float(self.wilson_lb),
             "cond_prob": float(self.cond_prob),
             "base_rate": float(self.base_rate),
             "lift": float(self.lift),
             "passed": bool(self.passed),
+            "suppress_hit_count": int(self.suppress_hit_count),
+            "suppress_point_prob": float(self.suppress_point_prob),
+            "suppress_wilson_lb": float(self.suppress_wilson_lb),
             "suppress_prob": float(self.suppress_prob),
             "suppress_base_rate": float(self.suppress_base_rate),
+            "suppress_lift": float(self.suppress_lift),
+            "add_hit_count": int(self.add_hit_count),
+            "used_wilson": bool(self.used_wilson),
         }
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> OpStats:
+        cond_p = float(d.get("cond_prob", 0.0))
+        sup_p = float(d.get("suppress_prob", 0.0))
         return cls(
             op=str(d.get("op", "")),
             from_herb=str(d.get("from_herb", "")),
             to_herb=str(d.get("to_herb", "")),
             applied_count=int(d.get("applied_count", 0)),
             hit_count=int(d.get("hit_count", 0)),
-            cond_prob=float(d.get("cond_prob", 0.0)),
+            point_prob=float(d.get("point_prob", cond_p)),
+            wilson_lb=float(d.get("wilson_lb", cond_p)),
+            cond_prob=cond_p,
             base_rate=float(d.get("base_rate", 0.0)),
             lift=float(d.get("lift", 0.0)),
             passed=bool(d.get("passed", False)),
-            suppress_prob=float(d.get("suppress_prob", 0.0)),
+            suppress_hit_count=int(d.get("suppress_hit_count", 0)),
+            suppress_point_prob=float(d.get("suppress_point_prob", sup_p)),
+            suppress_wilson_lb=float(d.get("suppress_wilson_lb", sup_p)),
+            suppress_prob=sup_p,
             suppress_base_rate=float(d.get("suppress_base_rate", 0.0)),
+            suppress_lift=float(d.get("suppress_lift", 0.0)),
+            add_hit_count=int(d.get("add_hit_count", 0)),
+            used_wilson=bool(d.get("used_wilson", True)),
         )
 
 
 @dataclass
 class SkillStats:
-    """100% programmatically computed verification statistics on revealed training cases."""
+    """100% programmatically computed verification statistics with strict OOS vs in-sample separation.
 
+    Primary fields (`support`, `trigger_precision`, `op_stats`, `net_noncore_f1_gain`, `utility_score`)
+    are ALWAYS strictly **out-of-sample** (excluding the proposal's own `source_batch_case_ids`).
+    Control fields (`in_sample_*`) record performance strictly on `source_batch_case_ids` for audit.
+    """
+
+    # Primary: Out-of-Sample (OOS) statistics
     support: int = 0
     trigger_precision: float = 0.0
     positive_gain_count: int = 0
@@ -317,8 +707,17 @@ class SkillStats:
     net_noncore_f1_gain: float = 0.0
     utility_score: float = 0.0
     verified_at_step: int = 0
+    reject_reason: str = ""
+    # Control: In-Sample statistics (proposal batch only)
+    in_sample_support: int = 0
+    in_sample_trigger_precision: float = 0.0
+    in_sample_positive_gain_count: int = 0
+    in_sample_negative_or_zero_count: int = 0
+    in_sample_op_stats: list[OpStats] = field(default_factory=list)
+    in_sample_net_noncore_f1_gain: float = 0.0
+    in_sample_utility_score: float = 0.0
 
-    def to_dict(self) -> dict[str, Any]:
+    def out_of_sample_dict(self) -> dict[str, Any]:
         return {
             "support": int(self.support),
             "trigger_precision": float(self.trigger_precision),
@@ -328,25 +727,84 @@ class SkillStats:
             "net_noncore_f1_gain": float(self.net_noncore_f1_gain),
             "utility_score": float(self.utility_score),
             "verified_at_step": int(self.verified_at_step),
+            "reject_reason": str(self.reject_reason),
+        }
+
+    def in_sample_dict(self) -> dict[str, Any]:
+        return {
+            "support": int(self.in_sample_support),
+            "trigger_precision": float(self.in_sample_trigger_precision),
+            "positive_gain_count": int(self.in_sample_positive_gain_count),
+            "negative_or_zero_count": int(self.in_sample_negative_or_zero_count),
+            "op_stats": [os.to_dict() for os in self.in_sample_op_stats],
+            "net_noncore_f1_gain": float(self.in_sample_net_noncore_f1_gain),
+            "utility_score": float(self.in_sample_utility_score),
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            # Flat primary (OOS) fields
+            "support": int(self.support),
+            "trigger_precision": float(self.trigger_precision),
+            "positive_gain_count": int(self.positive_gain_count),
+            "negative_or_zero_count": int(self.negative_or_zero_count),
+            "op_stats": [os.to_dict() for os in self.op_stats],
+            "net_noncore_f1_gain": float(self.net_noncore_f1_gain),
+            "utility_score": float(self.utility_score),
+            "verified_at_step": int(self.verified_at_step),
+            "reject_reason": str(self.reject_reason),
+            # Flat control (in-sample) fields
+            "in_sample_support": int(self.in_sample_support),
+            "in_sample_trigger_precision": float(self.in_sample_trigger_precision),
+            "in_sample_positive_gain_count": int(self.in_sample_positive_gain_count),
+            "in_sample_negative_or_zero_count": int(self.in_sample_negative_or_zero_count),
+            "in_sample_op_stats": [os.to_dict() for os in self.in_sample_op_stats],
+            "in_sample_net_noncore_f1_gain": float(self.in_sample_net_noncore_f1_gain),
+            "in_sample_utility_score": float(self.in_sample_utility_score),
+            # Explicit nested dual-scope views
+            "out_of_sample": self.out_of_sample_dict(),
+            "in_sample": self.in_sample_dict(),
         }
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> SkillStats:
+        oos = d.get("out_of_sample") if isinstance(d.get("out_of_sample"), Mapping) else {}
+        ins = d.get("in_sample") if isinstance(d.get("in_sample"), Mapping) else {}
         return cls(
-            support=int(d.get("support", 0)),
-            trigger_precision=float(d.get("trigger_precision", 0.0)),
-            positive_gain_count=int(d.get("positive_gain_count", 0)),
-            negative_or_zero_count=int(d.get("negative_or_zero_count", 0)),
-            op_stats=[OpStats.from_dict(x) for x in (d.get("op_stats") or [])],
-            net_noncore_f1_gain=float(d.get("net_noncore_f1_gain", 0.0)),
-            utility_score=float(d.get("utility_score", 0.0)),
-            verified_at_step=int(d.get("verified_at_step", 0)),
+            support=int(d.get("support", oos.get("support", 0))),
+            trigger_precision=float(d.get("trigger_precision", oos.get("trigger_precision", 0.0))),
+            positive_gain_count=int(d.get("positive_gain_count", oos.get("positive_gain_count", 0))),
+            negative_or_zero_count=int(d.get("negative_or_zero_count", oos.get("negative_or_zero_count", 0))),
+            op_stats=[OpStats.from_dict(x) for x in (d.get("op_stats") or oos.get("op_stats") or [])],
+            net_noncore_f1_gain=float(d.get("net_noncore_f1_gain", oos.get("net_noncore_f1_gain", 0.0))),
+            utility_score=float(d.get("utility_score", oos.get("utility_score", 0.0))),
+            verified_at_step=int(d.get("verified_at_step", oos.get("verified_at_step", 0))),
+            reject_reason=str(d.get("reject_reason", oos.get("reject_reason", ""))),
+            in_sample_support=int(d.get("in_sample_support", ins.get("support", 0))),
+            in_sample_trigger_precision=float(
+                d.get("in_sample_trigger_precision", ins.get("trigger_precision", 0.0))
+            ),
+            in_sample_positive_gain_count=int(
+                d.get("in_sample_positive_gain_count", ins.get("positive_gain_count", 0))
+            ),
+            in_sample_negative_or_zero_count=int(
+                d.get("in_sample_negative_or_zero_count", ins.get("negative_or_zero_count", 0))
+            ),
+            in_sample_op_stats=[
+                OpStats.from_dict(x) for x in (d.get("in_sample_op_stats") or ins.get("op_stats") or [])
+            ],
+            in_sample_net_noncore_f1_gain=float(
+                d.get("in_sample_net_noncore_f1_gain", ins.get("net_noncore_f1_gain", 0.0))
+            ),
+            in_sample_utility_score=float(
+                d.get("in_sample_utility_score", ins.get("utility_score", 0.0))
+            ),
         )
 
 
 @dataclass
 class DiffSkill:
-    """One verified differential prescribing skill belonging to a single doctor's library."""
+    """One verified (or pending) differential prescribing skill belonging to a single doctor's library."""
 
     skill_id: str
     trigger: SkillTrigger
@@ -359,6 +817,12 @@ class DiffSkill:
     updated_step: int = 0
     active: bool = True
     retire_reason: str = ""
+    # Immutable provenance fields for strict out-of-sample verification (Fix 1)
+    source_batch_id: int = 0
+    source_batch_case_ids: list[str] = field(default_factory=list)
+    source_case_ids: list[str] = field(default_factory=list)
+    created_batch_id: int = 0
+    pending_target_skill_id: str = ""
 
     def ops_signature(self) -> tuple[tuple[str, str, str], ...]:
         return tuple(sorted(op.canonical_key() for op in self.ops))
@@ -386,7 +850,7 @@ class DiffSkill:
         header = f"[{self.skill_id}]"
         if include_stats:
             header += (
-                f" (supp={self.stats.support}, prec={self.stats.trigger_precision*100:.0f}%, "
+                f" (oos_supp={self.stats.support}, prec={self.stats.trigger_precision*100:.0f}%, "
                 f"ΔNC_F1={self.stats.net_noncore_f1_gain*100:+.1f}pp, util={self.stats.utility_score:.3f})"
             )
         return f"{header}\n触发条件：{trig_s}\n差分操作：{ops_s}\n临床理法：{rat_s}"
@@ -404,10 +868,16 @@ class DiffSkill:
             "updated_step": int(self.updated_step),
             "active": bool(self.active),
             "retire_reason": str(self.retire_reason),
+            "source_batch_id": int(self.source_batch_id),
+            "source_batch_case_ids": list(self.source_batch_case_ids),
+            "source_case_ids": list(self.source_case_ids),
+            "created_batch_id": int(self.created_batch_id),
+            "pending_target_skill_id": str(self.pending_target_skill_id),
         }
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> DiffSkill:
+        sbid = int(d.get("source_batch_id", 0))
         return cls(
             skill_id=str(d["skill_id"]),
             trigger=SkillTrigger.from_dict(d.get("trigger") or {}),
@@ -420,20 +890,33 @@ class DiffSkill:
             updated_step=int(d.get("updated_step", 0)),
             active=bool(d.get("active", True)),
             retire_reason=str(d.get("retire_reason", "")),
+            source_batch_id=sbid,
+            source_batch_case_ids=[str(x).strip() for x in (d.get("source_batch_case_ids") or []) if str(x).strip()],
+            source_case_ids=[str(x).strip() for x in (d.get("source_case_ids") or []) if str(x).strip()],
+            created_batch_id=int(d.get("created_batch_id", sbid)),
+            pending_target_skill_id=str(d.get("pending_target_skill_id", "")),
         )
 
 
 class DiffSkillLibrary:
-    """Per-doctor independent library of verified differential prescribing skills."""
+    """Per-doctor independent library of verified differential prescribing skills + pending pool."""
 
     def __init__(self) -> None:
         self.skills: list[DiffSkill] = []
+        self.pending_validation_pool: list[DiffSkill] = []
         self.retired_skills: list[DiffSkill] = []
         self.next_id: int = 1
         self.audit_counters: dict[str, int] = {
             "proposed": 0,
             "accepted": 0,
+            "accepted_new": 0,
+            "accepted_from_pending": 0,
+            "deferred_to_pending": 0,
+            "rejected_clause_too_long": 0,
             "rejected_ungrounded": 0,
+            "rejected_low_support": 0,
+            "rejected_wilson_threshold": 0,
+            "rejected_nonpositive_gain": 0,
             "rejected_verifier": 0,
             "rejected_malformed": 0,
             "merged": 0,
@@ -485,6 +968,7 @@ class DiffSkillLibrary:
         """Return a shallow-copied `DiffSkillLibrary` truncated to `max_tokens` by descending utility."""
         sub = DiffSkillLibrary()
         sub.skills = [copy.deepcopy(s) for s in self.slice_by_token_budget(max_tokens)]
+        sub.pending_validation_pool = [copy.deepcopy(s) for s in self.pending_validation_pool]
         sub.retired_skills = [copy.deepcopy(s) for s in self.retired_skills]
         sub.next_id = self.next_id
         sub.audit_counters = dict(self.audit_counters)
@@ -493,9 +977,13 @@ class DiffSkillLibrary:
     def render_text(self) -> str:
         act = self.active_skills()
         header = (
-            f"# DiffSkill Library (active={len(act)}, retired={len(self.retired_skills)}, "
+            f"# DiffSkill Library (active={len(act)}, pending={len(self.pending_validation_pool)}, "
+            f"retired={len(self.retired_skills)}, "
+            f"rejected_clause_too_long={self.audit_counters.get('rejected_clause_too_long', 0)}, "
             f"rejected_ungrounded={self.audit_counters.get('rejected_ungrounded', 0)}, "
-            f"rejected_verifier={self.audit_counters.get('rejected_verifier', 0)}, "
+            f"rejected_low_support={self.audit_counters.get('rejected_low_support', 0)}, "
+            f"rejected_wilson_threshold={self.audit_counters.get('rejected_wilson_threshold', 0)}, "
+            f"rejected_nonpositive_gain={self.audit_counters.get('rejected_nonpositive_gain', 0)}, "
             f"merged={self.audit_counters.get('merged', 0)}, "
             f"split_refined={self.audit_counters.get('split_refined', 0)})"
         )
@@ -506,6 +994,7 @@ class DiffSkillLibrary:
     def to_dict(self) -> dict[str, Any]:
         return {
             "skills": [s.to_dict() for s in self.skills],
+            "pending_validation_pool": [s.to_dict() for s in self.pending_validation_pool],
             "retired_skills": [s.to_dict() for s in self.retired_skills],
             "next_id": int(self.next_id),
             "audit_counters": dict(self.audit_counters),
@@ -515,8 +1004,11 @@ class DiffSkillLibrary:
     def from_dict(cls, d: Mapping[str, Any]) -> DiffSkillLibrary:
         lib = cls()
         lib.skills = [DiffSkill.from_dict(x) for x in (d.get("skills") or [])]
+        lib.pending_validation_pool = [DiffSkill.from_dict(x) for x in (d.get("pending_validation_pool") or [])]
         lib.retired_skills = [DiffSkill.from_dict(x) for x in (d.get("retired_skills") or [])]
-        lib.next_id = int(d.get("next_id", len(lib.skills) + len(lib.retired_skills) + 1))
+        lib.next_id = int(
+            d.get("next_id", len(lib.skills) + len(lib.pending_validation_pool) + len(lib.retired_skills) + 1)
+        )
         for k, v in (d.get("audit_counters") or {}).items():
             lib.audit_counters[str(k)] = int(v)
         return lib
@@ -781,68 +1273,132 @@ def apply_ops_programmatically(
 
 @dataclass(frozen=True)
 class VerifierConfig:
+    """Programmatic verifier thresholds calibrated for 95% Wilson lower bound in small-sample streaming.
+
+    Small-sample 95% Wilson LB reference (`z = 1.959963984540054`):
+      - 3/3 = 100% -> LB = 0.4385  (rejected by default `min_suppress_prob=0.50`)
+      - 4/4 = 100% -> LB = 0.5101  (accepted by default `min_suppress_prob=0.50`)
+      - 5/5 = 100% -> LB = 0.5655
+      - 3/4 =  75% -> LB = 0.3006  (accepted by `min_add_prob=0.25` when `base_rate <= 0.25`)
+      - 2/3 =  67% -> LB = 0.2077  (rejected by `min_add_prob=0.25`)
+    Set `use_wilson_lower_bound=False` to ablate back to raw point estimates (`k / n`).
+    """
+
     min_support: int = 3
+    use_wilson_lower_bound: bool = True
+    wilson_z: float = WILSON_Z_95
     min_add_lift: float = 1.20
-    min_add_prob: float = 0.30
-    min_suppress_prob: float = 0.70
-    min_suppress_applied: int = 2
-    min_replace_applied: int = 2
+    min_add_prob: float = 0.25
+    min_suppress_prob: float = 0.50
+    min_suppress_lift: float = 1.00
+    min_op_applied: int = 2
+    min_suppress_applied: int | None = None
+    min_replace_applied: int | None = None
     core_threshold: float = 0.40
     top_k: int = 15
+    max_clause_len: int = 10
+    min_clause_len: int = 2
+    max_pending_pool_size: int = 60
+    pending_max_wait_batches: int = 3
+
+    @property
+    def eff_min_suppress_applied(self) -> int:
+        return int(self.min_op_applied if self.min_suppress_applied is None else self.min_suppress_applied)
+
+    @property
+    def eff_min_replace_applied(self) -> int:
+        return int(self.min_op_applied if self.min_replace_applied is None else self.min_replace_applied)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "min_support": int(self.min_support),
+            "use_wilson_lower_bound": bool(self.use_wilson_lower_bound),
+            "wilson_z": float(self.wilson_z),
+            "min_add_lift": float(self.min_add_lift),
+            "min_add_prob": float(self.min_add_prob),
+            "min_suppress_prob": float(self.min_suppress_prob),
+            "min_suppress_lift": float(self.min_suppress_lift),
+            "min_op_applied": int(self.min_op_applied),
+            "min_suppress_applied": self.eff_min_suppress_applied,
+            "min_replace_applied": self.eff_min_replace_applied,
+            "core_threshold": float(self.core_threshold),
+            "top_k": int(self.top_k),
+            "max_clause_len": int(self.max_clause_len),
+            "min_clause_len": int(self.min_clause_len),
+            "max_pending_pool_size": int(self.max_pending_pool_size),
+            "pending_max_wait_batches": int(self.pending_max_wait_batches),
+        }
 
 
-def verify_skill_candidate(
+def _evaluate_skill_on_records(
     skill: DiffSkill,
-    revealed_records: Sequence[RevealedDraftRecord],
+    records: Sequence[RevealedDraftRecord],
     *,
-    config: VerifierConfig = VerifierConfig(),
+    config: VerifierConfig,
     ignore_trigger: bool = False,
     trigger_matcher: TriggerMatcherFn | None = None,
-    step: int = 0,
-) -> tuple[bool, SkillStats, list[tuple[RevealedDraftRecord, float]]]:
-    """Programmatically verify a candidate `DiffSkill` strictly on revealed training cases (0 LLM calls).
-
-    Core herbs (`>= config.core_threshold`) are computed strictly from `revealed_records`
-    (zero future leakage). A candidate is accepted iff ALL 3 criteria hold:
-      1. `support >= config.min_support`
-      2. Every op in `skill.ops` passes its lift & conditional-precision criterion
-      3. Mean `net_noncore_f1_gain` over covered cases is strictly `> 0`
-
-    Returns `(accepted, stats, covered_case_deltas)`.
-    """
-    n_total = len(revealed_records)
+    synonym_table: TriggerSynonymTable | None = None,
+) -> tuple[int, float, int, int, list[OpStats], float, float, list[tuple[RevealedDraftRecord, float]]]:
+    """Compute exact empirical op stats & NonCore F1@15 net gain strictly on `records`."""
+    n_total = len(records)
     if n_total == 0 or not skill.ops:
-        empty = SkillStats(verified_at_step=step)
-        return False, empty, []
+        return 0, 0.0, 0, 0, [], 0.0, 0.0, []
 
     core_herbs, _ = compute_core_herbs(
-        [r.gold_herbs for r in revealed_records],
+        [r.gold_herbs for r in records],
         threshold=config.core_threshold,
     )
 
     if ignore_trigger:
-        covered = list(revealed_records)
+        covered = list(records)
     else:
-        covered = [r for r in revealed_records if match_trigger(skill.trigger, r.text, custom_matcher=trigger_matcher)]
+        covered = [
+            r
+            for r in records
+            if match_trigger(
+                skill.trigger,
+                r.text,
+                custom_matcher=trigger_matcher,
+                synonym_table=synonym_table,
+            )
+        ]
 
     support = len(covered)
     if support == 0:
-        empty = SkillStats(support=0, verified_at_step=step)
-        return False, empty, []
+        return 0, 0.0, 0, 0, [], 0.0, 0.0, []
 
-    # Per-op exact statistics
+    use_w = bool(config.use_wilson_lower_bound)
+    z = float(config.wilson_z)
+    min_sup_app = config.eff_min_suppress_applied
+    min_rep_app = config.eff_min_replace_applied
+
+    def _suppress_passes(applied: int, p_eff: float, base_fp: float, lift_val: float, min_app: int) -> bool:
+        if applied < min_app:
+            return False
+        if p_eff < config.min_suppress_prob - 1e-12:
+            return False
+        # Special boundary handling when base_fp_rate == 1.0 (100% false positive in OOS base):
+        # Under Wilson 95% LB, p_eff < 1.0 for every finite sample n, so requiring p_eff > 1.0 or
+        # lift = p_eff / 1.0 >= 1.0 would make a 100%-FP herb impossible to suppress.
+        # In this boundary case, passing `p_eff >= min_suppress_prob` is sufficient.
+        if base_fp >= 1.0 - 1e-12:
+            return True
+        return (p_eff > base_fp + 1e-12) and (lift_val >= config.min_suppress_lift - 1e-12)
+
     op_stats_list: list[OpStats] = []
     for op in skill.ops:
         if op.op == "ADD":
             a = op.to_herb
             hit = sum(1 for r in covered if a in r.gold_set)
-            cond_p = hit / float(support)
-            base_cnt = sum(1 for r in revealed_records if a in r.gold_set)
+            point_p = hit / float(support)
+            w_lb = wilson_lower_bound(hit, support, z)
+            p_eff = w_lb if use_w else point_p
+            base_cnt = sum(1 for r in records if a in r.gold_set)
             base_p = base_cnt / float(n_total)
-            lift = (cond_p / base_p) if base_p > 0.0 else 0.0
+            lift = (p_eff / base_p) if base_p > 0.0 else 0.0
             passed = (
-                cond_p >= config.min_add_prob - 1e-12
-                and cond_p > base_p + 1e-12
+                p_eff >= config.min_add_prob - 1e-12
+                and p_eff > base_p + 1e-12
                 and lift >= config.min_add_lift - 1e-12
             )
             op_stats_list.append(
@@ -852,65 +1408,76 @@ def verify_skill_candidate(
                     to_herb=a,
                     applied_count=support,
                     hit_count=hit,
-                    cond_prob=cond_p,
+                    point_prob=point_p,
+                    wilson_lb=w_lb,
+                    cond_prob=p_eff,
                     base_rate=base_p,
                     lift=lift,
                     passed=passed,
+                    add_hit_count=hit,
+                    used_wilson=use_w,
                 )
             )
         elif op.op == "SUPPRESS":
             b = op.from_herb
             cov_b = [r for r in covered if b in r.d0_top15_set]
-            all_b = [r for r in revealed_records if b in r.d0_top15_set]
+            all_b = [r for r in records if b in r.d0_top15_set]
             applied = len(cov_b)
-            hit = sum(1 for r in cov_b if b not in r.gold_set)
-            cond_p = (hit / float(applied)) if applied > 0 else 0.0
+            fp_b = sum(1 for r in cov_b if b not in r.gold_set)
+            point_p = (fp_b / float(applied)) if applied > 0 else 0.0
+            w_lb = wilson_lower_bound(fp_b, applied, z)
+            p_eff = w_lb if use_w else point_p
             base_p = (sum(1 for r in all_b if b not in r.gold_set) / float(len(all_b))) if all_b else 0.0
-            lift = (cond_p / base_p) if base_p > 0.0 else 0.0
-            passed = (
-                applied >= config.min_suppress_applied
-                and cond_p >= config.min_suppress_prob - 1e-12
-                and cond_p >= base_p - 1e-12
-            )
+            lift = (p_eff / max(base_p, 1e-6)) if base_p > 0.0 else 0.0
+            passed = _suppress_passes(applied, p_eff, base_p, lift, min_sup_app)
             op_stats_list.append(
                 OpStats(
                     op="SUPPRESS",
                     from_herb=b,
                     to_herb="",
                     applied_count=applied,
-                    hit_count=hit,
-                    cond_prob=cond_p,
+                    hit_count=fp_b,
+                    point_prob=point_p,
+                    wilson_lb=w_lb,
+                    cond_prob=p_eff,
                     base_rate=base_p,
                     lift=lift,
                     passed=passed,
-                    suppress_prob=cond_p,
+                    suppress_hit_count=fp_b,
+                    suppress_point_prob=point_p,
+                    suppress_wilson_lb=w_lb,
+                    suppress_prob=p_eff,
                     suppress_base_rate=base_p,
+                    suppress_lift=lift,
+                    used_wilson=use_w,
                 )
             )
-        else:  # REPLACE
+        else:  # REPLACE(B -> A)
             b, a = op.from_herb, op.to_herb
             cov_b = [r for r in covered if b in r.d0_top15_set]
-            all_b = [r for r in revealed_records if b in r.d0_top15_set]
+            all_b = [r for r in records if b in r.d0_top15_set]
             sup_applied = len(cov_b)
-            sup_hit = sum(1 for r in cov_b if b not in r.gold_set)
-            sup_p = (sup_hit / float(sup_applied)) if sup_applied > 0 else 0.0
+            fp_b = sum(1 for r in cov_b if b not in r.gold_set)
+            sup_point = (fp_b / float(sup_applied)) if sup_applied > 0 else 0.0
+            sup_lb = wilson_lower_bound(fp_b, sup_applied, z)
+            sup_eff = sup_lb if use_w else sup_point
             sup_base = (sum(1 for r in all_b if b not in r.gold_set) / float(len(all_b))) if all_b else 0.0
+            sup_lift = (sup_eff / max(sup_base, 1e-6)) if sup_base > 0.0 else 0.0
+            sup_passed = _suppress_passes(sup_applied, sup_eff, sup_base, sup_lift, min_rep_app)
 
-            add_pool = cov_b if sup_applied > 0 else covered
-            add_hit = sum(1 for r in add_pool if a in r.gold_set)
-            add_p = (add_hit / float(len(add_pool))) if add_pool else 0.0
-            add_base = sum(1 for r in revealed_records if a in r.gold_set) / float(n_total)
-            add_lift = (add_p / add_base) if add_base > 0.0 else 0.0
-            joint_hit = sum(1 for r in cov_b if (b not in r.gold_set) and (a in r.gold_set))
-
-            passed = (
-                sup_applied >= config.min_replace_applied
-                and sup_p >= config.min_suppress_prob - 1e-12
-                and sup_p >= sup_base - 1e-12
-                and add_p >= config.min_add_prob - 1e-12
-                and add_p > add_base + 1e-12
+            add_hit = sum(1 for r in cov_b if a in r.gold_set)
+            add_point = (add_hit / float(sup_applied)) if sup_applied > 0 else 0.0
+            add_lb = wilson_lower_bound(add_hit, sup_applied, z)
+            add_eff = add_lb if use_w else add_point
+            add_base = sum(1 for r in records if a in r.gold_set) / float(n_total)
+            add_lift = (add_eff / add_base) if add_base > 0.0 else 0.0
+            add_passed = (
+                add_eff >= config.min_add_prob - 1e-12
+                and add_eff > add_base + 1e-12
                 and add_lift >= config.min_add_lift - 1e-12
             )
+            joint_hit = sum(1 for r in cov_b if (b not in r.gold_set) and (a in r.gold_set))
+
             op_stats_list.append(
                 OpStats(
                     op="REPLACE",
@@ -918,16 +1485,23 @@ def verify_skill_candidate(
                     to_herb=a,
                     applied_count=sup_applied,
                     hit_count=joint_hit,
-                    cond_prob=add_p,
+                    point_prob=add_point,
+                    wilson_lb=add_lb,
+                    cond_prob=add_eff,
                     base_rate=add_base,
                     lift=add_lift,
-                    passed=passed,
-                    suppress_prob=sup_p,
+                    passed=sup_passed and add_passed,
+                    suppress_hit_count=fp_b,
+                    suppress_point_prob=sup_point,
+                    suppress_wilson_lb=sup_lb,
+                    suppress_prob=sup_eff,
                     suppress_base_rate=sup_base,
+                    suppress_lift=sup_lift,
+                    add_hit_count=add_hit,
+                    used_wilson=use_w,
                 )
             )
 
-    # Simulate applying ops programmatically to cached d0 on all covered cases
     case_deltas: list[tuple[RevealedDraftRecord, float]] = []
     pos_cnt = 0
     neg_zero_cnt = 0
@@ -945,24 +1519,139 @@ def verify_skill_candidate(
     mean_gain = float(sum(d for _, d in case_deltas) / float(support))
     trig_prec = float(pos_cnt / float(support))
     utility = float(support * mean_gain)
+    return support, trig_prec, pos_cnt, neg_zero_cnt, op_stats_list, mean_gain, utility, case_deltas
+
+
+def verify_skill_candidate(
+    skill: DiffSkill,
+    revealed_records: Sequence[RevealedDraftRecord],
+    *,
+    config: VerifierConfig = VerifierConfig(),
+    ignore_trigger: bool = False,
+    trigger_matcher: TriggerMatcherFn | None = None,
+    synonym_table: TriggerSynonymTable | None = None,
+    exclude_case_ids: set[str] | Sequence[str] | None = None,
+    step: int = 0,
+) -> tuple[bool, SkillStats, list[tuple[RevealedDraftRecord, float]]]:
+    """Programmatically verify a candidate `DiffSkill` strictly OUT-OF-SAMPLE (0 LLM calls).
+
+    Excludes `exclude_case_ids` (defaulting to `skill.source_batch_case_ids` when not supplied)
+    from `revealed_records` so that core herbs, single-herb base rates, Wilson lower bounds, and
+    `net_noncore_f1_gain` are computed strictly on out-of-sample revealed training cases.
+    Simultaneously computes control `in_sample_*` stats on the excluded proposal batch for audit.
+
+    A candidate is accepted iff ALL 3 OOS criteria hold:
+      1. OOS `support >= config.min_support`
+      2. Every op passes its Wilson 95% LB (or point-estimate ablation) probability & lift gate
+      3. OOS mean `net_noncore_f1_gain` over covered cases is strictly `> 0`
+
+    Returns `(accepted, stats, oos_covered_case_deltas)`.
+    """
+    if not skill.ops:
+        return False, SkillStats(verified_at_step=step, reject_reason="empty_ops"), []
+
+    excl: set[str] = (
+        set(skill.source_batch_case_ids) if exclude_case_ids is None else {str(x) for x in exclude_case_ids}
+    )
+    oos_records = [r for r in revealed_records if r.case_id not in excl] if excl else list(revealed_records)
+    in_sample_records = [r for r in revealed_records if r.case_id in excl] if excl else []
+
+    (
+        oos_supp,
+        oos_prec,
+        oos_pos,
+        oos_negz,
+        oos_ops,
+        oos_gain,
+        oos_util,
+        oos_deltas,
+    ) = _evaluate_skill_on_records(
+        skill,
+        oos_records,
+        config=config,
+        ignore_trigger=ignore_trigger,
+        trigger_matcher=trigger_matcher,
+        synonym_table=synonym_table,
+    )
+
+    if in_sample_records:
+        (
+            ins_supp,
+            ins_prec,
+            ins_pos,
+            ins_negz,
+            ins_ops,
+            ins_gain,
+            ins_util,
+            _,
+        ) = _evaluate_skill_on_records(
+            skill,
+            in_sample_records,
+            config=config,
+            ignore_trigger=ignore_trigger,
+            trigger_matcher=trigger_matcher,
+            synonym_table=synonym_table,
+        )
+    else:
+        ins_supp, ins_prec, ins_pos, ins_negz, ins_ops, ins_gain, ins_util = (0, 0.0, 0, 0, [], 0.0, 0.0)
+
+    if oos_supp < config.min_support:
+        accepted = False
+        reject_reason = "low_support"
+    elif not oos_ops or not all(os.passed for os in oos_ops):
+        accepted = False
+        reject_reason = "wilson_threshold"
+    elif oos_gain <= 1e-12:
+        accepted = False
+        reject_reason = "nonpositive_gain"
+    else:
+        accepted = True
+        reject_reason = ""
 
     stats = SkillStats(
-        support=support,
-        trigger_precision=trig_prec,
-        positive_gain_count=pos_cnt,
-        negative_or_zero_count=neg_zero_cnt,
-        op_stats=op_stats_list,
-        net_noncore_f1_gain=mean_gain,
-        utility_score=utility,
+        support=oos_supp,
+        trigger_precision=oos_prec,
+        positive_gain_count=oos_pos,
+        negative_or_zero_count=oos_negz,
+        op_stats=oos_ops,
+        net_noncore_f1_gain=oos_gain,
+        utility_score=oos_util,
         verified_at_step=step,
+        reject_reason=reject_reason,
+        in_sample_support=ins_supp,
+        in_sample_trigger_precision=ins_prec,
+        in_sample_positive_gain_count=ins_pos,
+        in_sample_negative_or_zero_count=ins_negz,
+        in_sample_op_stats=ins_ops,
+        in_sample_net_noncore_f1_gain=ins_gain,
+        in_sample_utility_score=ins_util,
     )
+    return accepted, stats, oos_deltas
 
-    accepted = (
-        support >= config.min_support
-        and all(os.passed for os in op_stats_list)
-        and mean_gain > 1e-12
-    )
-    return accepted, stats, case_deltas
+
+def _compute_support_distribution(values: Sequence[int]) -> dict[str, Any]:
+    """Summarize active skills' OOS support distribution for per-batch diagnostic telemetry."""
+    sorted_vals = sorted(int(v) for v in values)
+    if not sorted_vals:
+        return {
+            "values": [],
+            "min": 0,
+            "p25": 0.0,
+            "median": 0.0,
+            "mean": 0.0,
+            "p75": 0.0,
+            "max": 0,
+        }
+    arr = np.asarray(sorted_vals, dtype=np.float64)
+    return {
+        "values": sorted_vals,
+        "min": int(sorted_vals[0]),
+        "p25": round(float(np.percentile(arr, 25)), 4),
+        "median": round(float(np.percentile(arr, 50)), 4),
+        "mean": round(float(np.mean(arr)), 4),
+        "p75": round(float(np.percentile(arr, 75)), 4),
+        "max": int(sorted_vals[-1]),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -974,14 +1663,15 @@ _DIFFSKILL_PROPOSE_SYSTEM = (
     "给定同一位主治医生的一批高残差已揭晓训练病例（每例含病历原文 x、零样本草稿 d0、医生真实处方 y、"
     "漏开药/多开假阳性药及同功效类别候选替换对），请提出 1~3 条结构化差分技能提案（CREATE 新技能或 REFINE 已有技能）。\n"
     "硬性约束：\n"
-    "1. trigger.clauses 中的每一条子句都必须严格逐字摘自对应的来源病例原文 x（症状、体征、舌象或脉象短语），"
-    "严禁凭空编造原文中不存在的词句，否则提案将被系统直接拒绝；\n"
-    "2. 每条 ops 仅允许使用允许的操作类型（ADD / SUPPRESS / REPLACE），药名使用规范纯中药名；\n"
-    "3. 严禁假设或虚构未提供的信息，仅从病历与草稿差异中归纳该医生相对教科书先验的稳定偏置。\n"
+    "1. trigger.clauses 中的每一条子句都必须是 **2~8 个汉字的原子化临床表现**（如“鼻塞”、“流清涕”、“舌红”、“苔黄腻”、“脉滑”、“夜寐不安”），"
+    "严禁写长句或复合描述（超过 10 个字符或少于 2 个字符将被系统直接拒收）；\n"
+    "2. 每一条 trigger.clauses 子句都必须严格逐字摘自对应的来源病例原文 x，严禁凭空编造原文中不存在的词句，否则提案将被系统直接拒绝；\n"
+    "3. 每条 ops 仅允许使用允许的操作类型（ADD / SUPPRESS / REPLACE），药名使用规范纯中药名；\n"
+    "4. 严禁假设或虚构未提供的信息，仅从病历与草稿差异中归纳该医生相对教科书先验的稳定偏置。\n"
     "请严格仅输出一个合法的 JSON 对象：\n"
     '{"proposals": [\n'
     '  {"action": "CREATE", "target_skill_id": "", "source_case_id": "对应病例ID",\n'
-    '   "trigger": {"logic": "all_of", "clauses": ["原文短语1", "原文短语2"]},\n'
+    '   "trigger": {"logic": "all_of", "clauses": ["鼻塞", "苔黄腻"]},\n'
     '   "rationale": {"syndrome": ["证候"], "treatment": ["治法"], "explanation": "简短临床说明"},\n'
     '   "base_formula": ["可选基础方"],\n'
     '   "ops": [{"op": "REPLACE", "from_herb": "B", "to_herb": "A", "reason": "理由"},\n'
@@ -994,9 +1684,11 @@ _DIFFSKILL_CONTRASTIVE_REFINE_SYSTEM = (
     "你是中医差分技能对比细化模块（DiffSkill Contrastive Refiner）。\n"
     "现有某条差分技能触发了若干正例（应用该技能提升了非核心处方 F1）和若干反例（应用该技能无增益或降分）。\n"
     "请对比正例与反例的病历原文，提炼更精准的 trigger（逻辑 all_of 或 any_of），使其尽量覆盖正例而排除反例。\n"
-    "硬性约束：新 trigger.clauses 中的每一条子句都必须逐字出现在所引用正例的病历原文 x 中！\n"
+    "硬性约束：\n"
+    "1. 新 trigger.clauses 中每条子句必须是 **2~8 个汉字的原子化临床表现**（如“鼻塞”、“咽痒”、“苔黄腻”、“脉滑”），严禁长句（超过 10 字或少于 2 字直接拒收）；\n"
+    "2. 每条子句必须逐字出现在所引用正例的病历原文 x 中！\n"
     "请严格仅输出一个合法的 JSON 对象：\n"
-    '{"source_case_id": "正例病例ID", "trigger": {"logic": "all_of", "clauses": ["原文短语1", "原文短语2"]}, "reason": "简短说明"}'
+    '{"source_case_id": "正例病例ID", "trigger": {"logic": "all_of", "clauses": ["咳嗽", "咽痒"]}, "reason": "简短说明"}'
 )
 
 _DIFFSKILL_APPLY_SYSTEM = (
@@ -1076,6 +1768,8 @@ class DiffSkillAgent(EvolvingAgent):
         herb_info_path: str | Path | None = "data/processed/herb_info.json",
         d0_cache: Mapping[str, Prediction] | None = None,
         trigger_matcher: TriggerMatcherFn | None = None,
+        synonym_table: TriggerSynonymTable | None = None,
+        synonym_table_path: str | Path | None = DEFAULT_SYNONYM_TABLE_PATH,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
         max_herbs: int = 30,
@@ -1105,6 +1799,12 @@ class DiffSkillAgent(EvolvingAgent):
         self.max_prototype_chars = int(max_prototype_chars)
         self.embedder: Embedder = embedder if embedder is not None else TfidfSVDEmbedder(n_components=64)
         self.trigger_matcher = trigger_matcher
+        if synonym_table is not None:
+            self.synonym_table: TriggerSynonymTable | None = synonym_table
+        elif synonym_table_path is not None:
+            self.synonym_table = TriggerSynonymTable.load(synonym_table_path)
+        else:
+            self.synonym_table = None
 
         if herb_categories is not None:
             self.herb_categories: dict[str, set[str]] = {
@@ -1119,8 +1819,14 @@ class DiffSkillAgent(EvolvingAgent):
         self.library = DiffSkillLibrary()
         self.revealed_records: list[RevealedDraftRecord] = []
         self._pending_batch_ids: list[str] = []
+        self.batch_count: int = 0
+        self.batch_diagnostics: list[dict[str, Any]] = []
         self._d0_runtime_cache: dict[str, Prediction] = {}
         self._lock = threading.RLock()
+
+    @property
+    def pending_validation_pool(self) -> list[DiffSkill]:
+        return self.library.pending_validation_pool
 
     # ------------------------------------------------------------------
     # Draft d0 Generation / Lookup (Label-Blind)
@@ -1172,7 +1878,14 @@ class DiffSkillAgent(EvolvingAgent):
         if self.ignore_trigger:
             return pool[: self.top_k_skills]
         matched = [
-            sk for sk in pool if match_trigger(sk.trigger, case_input.text, custom_matcher=self.trigger_matcher)
+            sk
+            for sk in pool
+            if match_trigger(
+                sk.trigger,
+                case_input.text,
+                custom_matcher=self.trigger_matcher,
+                synonym_table=self.synonym_table,
+            )
         ]
         return matched[: self.top_k_skills]
 
@@ -1340,21 +2053,154 @@ class DiffSkillAgent(EvolvingAgent):
         source_case_id: str,
         batch_by_id: Mapping[str, RevealedDraftRecord],
         batch_records: Sequence[RevealedDraftRecord],
-    ) -> tuple[bool, str]:
-        """Verify trigger clauses verbatim against the cited source case `x` (or any single batch case)."""
+    ) -> tuple[bool, str, str]:
+        """Verify atomic clause length (2..10) + strict verbatim grounding against source case `x`.
+
+        NEVER uses synonym normalization. Returns `(ok, resolved_case_id, reason_code)`.
+        """
+        max_len = self.verifier_config.max_clause_len
+        min_len = self.verifier_config.min_clause_len
         if not trigger.clauses:
-            return False, ""
+            return False, "", "empty_clauses"
+        # Check atomic clause length gate first (independent of case text)
+        for cl in trigger.clauses:
+            nc = _normalize_clause(cl)
+            if len(nc) < min_len:
+                return False, source_case_id, "clause_too_short"
+            if len(nc) > max_len:
+                return False, source_case_id, "clause_too_long"
+
         if source_case_id and source_case_id in batch_by_id:
-            if verify_trigger_grounding(trigger, batch_by_id[source_case_id].text):
-                return True, source_case_id
-            return False, source_case_id
+            ok, reason = verify_trigger_grounding(
+                trigger,
+                batch_by_id[source_case_id].text,
+                max_clause_len=max_len,
+                min_clause_len=min_len,
+            )
+            return ok, source_case_id, reason
         # Fallback if LLM omitted or misformatted source_case_id: require all clauses grounded in one batch case
         for r in batch_records:
-            if verify_trigger_grounding(trigger, r.text):
-                return True, r.case_id
-        return False, source_case_id
+            ok, reason = verify_trigger_grounding(
+                trigger,
+                r.text,
+                max_clause_len=max_len,
+                min_clause_len=min_len,
+            )
+            if ok:
+                return True, r.case_id, "ok"
+        return False, source_case_id, "ungrounded"
 
-    def _propose_from_batch(self, batch_records: Sequence[RevealedDraftRecord]) -> None:
+    def _record_grounding_rejection(self, reason: str, diag: dict[str, Any] | None = None) -> None:
+        if reason in ("clause_too_long", "clause_too_short"):
+            self.library.audit_counters["rejected_clause_too_long"] += 1
+            if diag is not None:
+                diag["rejected_clause_too_long"] += 1
+        elif reason == "ungrounded":
+            self.library.audit_counters["rejected_ungrounded"] += 1
+            if diag is not None:
+                diag["rejected_ungrounded"] += 1
+        else:
+            self.library.audit_counters["rejected_malformed"] += 1
+            if diag is not None:
+                diag["rejected_malformed"] += 1
+
+    def _record_verifier_rejection(self, reason: str, diag: dict[str, Any] | None = None) -> None:
+        self.library.audit_counters["rejected_verifier"] += 1
+        if reason == "low_support":
+            self.library.audit_counters["rejected_low_support"] += 1
+            if diag is not None:
+                diag["rejected_low_support"] += 1
+        elif reason == "wilson_threshold":
+            self.library.audit_counters["rejected_wilson_threshold"] += 1
+            if diag is not None:
+                diag["rejected_wilson_threshold"] += 1
+        elif reason == "nonpositive_gain":
+            self.library.audit_counters["rejected_nonpositive_gain"] += 1
+            if diag is not None:
+                diag["rejected_nonpositive_gain"] += 1
+        else:
+            self.library.audit_counters["rejected_malformed"] += 1
+            if diag is not None:
+                diag["rejected_malformed"] += 1
+
+    def _enqueue_pending_candidate(self, cand: DiffSkill, diag: dict[str, Any]) -> None:
+        """Place a grounded candidate with insufficient OOS support into `pending_validation_pool`."""
+        max_sz = max(1, int(self.verifier_config.max_pending_pool_size))
+        while len(self.library.pending_validation_pool) >= max_sz:
+            self.library.pending_validation_pool.pop(0)
+            self._record_verifier_rejection("low_support", diag)
+        self.library.pending_validation_pool.append(cand)
+        self.library.audit_counters["deferred_to_pending"] += 1
+        diag["proposals_deferred_to_pending"] += 1
+
+    def _verify_pending_pool(self, batch_idx: int, diag: dict[str, Any]) -> None:
+        """Re-verify every candidate in `pending_validation_pool` strictly OUT-OF-SAMPLE."""
+        if not self.library.pending_validation_pool:
+            return
+        remaining: list[DiffSkill] = []
+        max_wait = max(1, int(self.verifier_config.pending_max_wait_batches))
+        for cand in self.library.pending_validation_pool:
+            accepted, stats, case_deltas = verify_skill_candidate(
+                cand,
+                self.revealed_records,
+                config=self.verifier_config,
+                ignore_trigger=self.ignore_trigger,
+                trigger_matcher=self.trigger_matcher,
+                synonym_table=self.synonym_table,
+                exclude_case_ids=cand.source_batch_case_ids,
+                step=self.steps_seen,
+            )
+            cand.stats = stats
+            cand.updated_step = self.steps_seen
+            if len(cand.prototypes) < 3 and case_deltas:
+                for rec, _ in sorted(case_deltas, key=lambda x: (-x[1], x[0].case_id)):
+                    if rec.case_id not in cand.prototypes:
+                        cand.prototypes.append(rec.case_id)
+                    if len(cand.prototypes) >= 3:
+                        break
+
+            if stats.support < self.verifier_config.min_support:
+                wait_batches = int(batch_idx) - int(cand.created_batch_id)
+                if wait_batches >= max_wait:
+                    self._record_verifier_rejection("low_support", diag)
+                else:
+                    remaining.append(cand)
+                continue
+
+            if not accepted:
+                self._record_verifier_rejection(stats.reject_reason or "wilson_threshold", diag)
+                continue
+
+            # Accepted on strictly out-of-sample revealed cases -> promote to active library!
+            target_id = cand.pending_target_skill_id
+            existing_skill = self.library.get(target_id) if target_id else None
+            if existing_skill is not None:
+                if cand.stats.utility_score > existing_skill.stats.utility_score + 1e-12:
+                    cand.pending_target_skill_id = ""
+                    idx = next(i for i, s in enumerate(self.library.skills) if s.skill_id == existing_skill.skill_id)
+                    self.library.skills[idx] = cand
+                    self.library.audit_counters["accepted"] += 1
+                    self.library.audit_counters["accepted_from_pending"] += 1
+                    diag["accepted_from_pending"] += 1
+                    diag["accepted_total"] += 1
+                else:
+                    self._record_verifier_rejection("nonpositive_gain", diag)
+            else:
+                cand.pending_target_skill_id = ""
+                self.library.add(cand)
+                self.library.audit_counters["accepted"] += 1
+                self.library.audit_counters["accepted_from_pending"] += 1
+                diag["accepted_from_pending"] += 1
+                diag["accepted_total"] += 1
+
+        self.library.pending_validation_pool = remaining
+
+    def _propose_from_batch(
+        self,
+        batch_records: Sequence[RevealedDraftRecord],
+        batch_idx: int,
+        diag: dict[str, Any],
+    ) -> None:
         if not batch_records:
             return
         core_herbs, _ = compute_core_herbs(
@@ -1381,7 +2227,12 @@ class DiffSkillAgent(EvolvingAgent):
             matched_ids = [
                 s.skill_id
                 for s in self.library.active_skills()
-                if match_trigger(s.trigger, r.text, custom_matcher=self.trigger_matcher)
+                if match_trigger(
+                    s.trigger,
+                    r.text,
+                    custom_matcher=self.trigger_matcher,
+                    synonym_table=self.synonym_table,
+                )
             ]
             rep_s = "、".join(
                 f"{c['from_herb']}->{c['to_herb']}({'/'.join(c['shared_categories'])})"
@@ -1408,7 +2259,8 @@ class DiffSkillAgent(EvolvingAgent):
             f"【当前已有活跃技能摘要】\n{existing_summary}\n\n"
             f"【本批高残差已揭晓病例（共 {len(selected)} 例）】\n"
             + "\n\n".join(case_blocks)
-            + "\n\n请基于上述残差提出 1~3 条结构化差分技能提案 JSON（trigger.clauses 必须逐字摘自来源病例原文 x）。"
+            + "\n\n请基于上述残差提出 1~3 条结构化差分技能提案 JSON"
+            "（trigger.clauses 每条须为 2~8 字原子化临床表现且逐字摘自来源病例原文 x，超过 10 字将被拒收）。"
         )
 
         res = self.llm.chat_json(
@@ -1427,11 +2279,13 @@ class DiffSkillAgent(EvolvingAgent):
         if not isinstance(raw_proposals, list):
             return
 
+        batch_case_ids = [r.case_id for r in batch_records]
         batch_by_id = {r.case_id: r for r in batch_records}
         for prop in raw_proposals[:4]:
             if not isinstance(prop, Mapping):
                 continue
             self.library.audit_counters["proposed"] += 1
+            diag["proposals_total"] += 1
             action = str(prop.get("action", "CREATE")).strip().upper()
             target_id = str(prop.get("target_skill_id", "") or "").strip()
             src_cid = str(prop.get("source_case_id", "") or "").strip()
@@ -1440,17 +2294,21 @@ class DiffSkillAgent(EvolvingAgent):
                 trigger = SkillTrigger.from_dict(prop.get("trigger") or {})
             except ValueError:
                 self.library.audit_counters["rejected_malformed"] += 1
+                diag["rejected_malformed"] += 1
                 continue
 
             ops = self._parse_ops_from_raw(prop.get("ops"))
             if not ops:
                 self.library.audit_counters["rejected_malformed"] += 1
+                diag["rejected_malformed"] += 1
                 continue
 
-            # Hard verbatim source-text grounding gate
-            grounded, resolved_cid = self._check_proposal_grounding(trigger, src_cid, batch_by_id, batch_records)
+            # Hard atomic length (2..10 chars) + verbatim source-text grounding gate
+            grounded, resolved_cid, ground_reason = self._check_proposal_grounding(
+                trigger, src_cid, batch_by_id, batch_records
+            )
             if not grounded:
-                self.library.audit_counters["rejected_ungrounded"] += 1
+                self._record_grounding_rejection(ground_reason, diag)
                 continue
 
             rationale = SkillRationale.from_dict(prop.get("rationale") or {})
@@ -1468,6 +2326,19 @@ class DiffSkillAgent(EvolvingAgent):
                     if pid not in protos:
                         protos.append(pid)
 
+            # Immutable provenance: REFINE unions old source_batch_case_ids with current batch_case_ids
+            # to strictly prevent double-overfitting on the batch that triggered the refinement!
+            if existing_skill is not None:
+                excl_batch_ids = list(dict.fromkeys(list(existing_skill.source_batch_case_ids) + batch_case_ids))
+                src_case_ids = list(
+                    dict.fromkeys(list(existing_skill.source_case_ids) + ([resolved_cid] if resolved_cid else []))
+                )
+                src_batch_id = existing_skill.source_batch_id if existing_skill.source_batch_id > 0 else batch_idx
+            else:
+                excl_batch_ids = list(batch_case_ids)
+                src_case_ids = [resolved_cid] if resolved_cid else []
+                src_batch_id = batch_idx
+
             cand = DiffSkill(
                 skill_id=cand_id,
                 trigger=trigger,
@@ -1478,19 +2349,27 @@ class DiffSkillAgent(EvolvingAgent):
                 created_step=existing_skill.created_step if existing_skill is not None else self.steps_seen,
                 updated_step=self.steps_seen,
                 active=True,
+                source_batch_id=src_batch_id,
+                source_batch_case_ids=excl_batch_ids,
+                source_case_ids=src_case_ids,
+                created_batch_id=batch_idx,
+                pending_target_skill_id=existing_skill.skill_id if existing_skill is not None else "",
             )
 
+            # Strictly OUT-OF-SAMPLE verification (excludes cand.source_batch_case_ids)
             accepted, stats, case_deltas = verify_skill_candidate(
                 cand,
                 self.revealed_records,
                 config=self.verifier_config,
                 ignore_trigger=self.ignore_trigger,
                 trigger_matcher=self.trigger_matcher,
+                synonym_table=self.synonym_table,
+                exclude_case_ids=cand.source_batch_case_ids,
                 step=self.steps_seen,
             )
             cand.stats = stats
 
-            # Enrich prototypes up to 3 using highest-gain covered revealed cases
+            # Enrich prototypes up to 3 using highest-gain OOS covered revealed cases
             if len(cand.prototypes) < 3 and case_deltas:
                 for rec, _ in sorted(case_deltas, key=lambda x: (-x[1], x[0].case_id)):
                     if rec.case_id not in cand.prototypes:
@@ -1499,28 +2378,52 @@ class DiffSkillAgent(EvolvingAgent):
                         break
 
             if self.skip_verification:
-                accepted = True
-            elif not accepted:
-                self.library.audit_counters["rejected_verifier"] += 1
+                cand.pending_target_skill_id = ""
+                if existing_skill is not None:
+                    idx = next(i for i, s in enumerate(self.library.skills) if s.skill_id == existing_skill.skill_id)
+                    self.library.skills[idx] = cand
+                else:
+                    self.library.add(cand)
+                self.library.audit_counters["accepted"] += 1
+                self.library.audit_counters["accepted_new"] += 1
+                diag["accepted_new"] += 1
+                diag["accepted_total"] += 1
+                continue
+
+            # Cold-start or insufficient OOS support -> defer to pending_validation_pool!
+            if stats.support < self.verifier_config.min_support:
+                self._enqueue_pending_candidate(cand, diag)
+                continue
+
+            if not accepted:
+                self._record_verifier_rejection(stats.reject_reason or "wilson_threshold", diag)
                 continue
 
             if existing_skill is not None:
-                # Only replace existing skill on REFINE if strictly better utility (or skip_verification)
-                if self.skip_verification or cand.stats.utility_score > existing_skill.stats.utility_score + 1e-12:
+                if cand.stats.utility_score > existing_skill.stats.utility_score + 1e-12:
+                    cand.pending_target_skill_id = ""
                     idx = next(i for i, s in enumerate(self.library.skills) if s.skill_id == existing_skill.skill_id)
                     self.library.skills[idx] = cand
                     self.library.audit_counters["accepted"] += 1
+                    self.library.audit_counters["accepted_new"] += 1
+                    diag["accepted_new"] += 1
+                    diag["accepted_total"] += 1
                 else:
-                    self.library.audit_counters["rejected_verifier"] += 1
+                    self._record_verifier_rejection("nonpositive_gain", diag)
             else:
+                cand.pending_target_skill_id = ""
                 self.library.add(cand)
                 self.library.audit_counters["accepted"] += 1
+                self.library.audit_counters["accepted_new"] += 1
+                diag["accepted_new"] += 1
+                diag["accepted_total"] += 1
 
     # ------------------------------------------------------------------
-    # Library Maintenance: Re-verify, Merge, Contrastive Split/Refine, Prune
+    # Library Maintenance: Strictly Out-of-Sample Re-verify, Merge, Split, Prune
     # ------------------------------------------------------------------
 
     def _reverify_all(self) -> dict[str, list[tuple[RevealedDraftRecord, float]]]:
+        """Re-verify every active skill strictly OUT-OF-SAMPLE (excluding `sk.source_batch_case_ids`)."""
         deltas_by_id: dict[str, list[tuple[RevealedDraftRecord, float]]] = {}
         for sk in self.library.skills:
             _, stats, cdeltas = verify_skill_candidate(
@@ -1529,6 +2432,8 @@ class DiffSkillAgent(EvolvingAgent):
                 config=self.verifier_config,
                 ignore_trigger=self.ignore_trigger,
                 trigger_matcher=self.trigger_matcher,
+                synonym_table=self.synonym_table,
+                exclude_case_ids=sk.source_batch_case_ids,
                 step=self.steps_seen,
             )
             sk.stats = stats
@@ -1561,11 +2466,13 @@ class DiffSkillAgent(EvolvingAgent):
                 sim = float(np.dot(embs[i], embs[j]))
                 if sim < self.merge_sim_threshold - 1e-12:
                     continue
-                # Merge s2 into s1: combine prototypes (<=3), keep better-performing trigger, recompute stats
+                # Merge s2 into s1: combine prototypes (<=3).
+                # Only union source_batch_case_ids if we actually adopt s2's trigger clauses;
+                # dropping a redundant duplicate s2 whose trigger is not adopted does NOT taint s1's OOS split!
                 combined_protos = list(dict.fromkeys(s1.prototypes + s2.prototypes))[:3]
                 s1.prototypes = combined_protos
+                s1.source_case_ids = list(dict.fromkeys(s1.source_case_ids + s2.source_case_ids))
                 if s1.trigger.clauses != s2.trigger.clauses:
-                    # Try union under any_of when both are single-clause or any_of; keep whichever has higher utility
                     cand_clauses = list(dict.fromkeys(s1.trigger.clauses + s2.trigger.clauses))
                     if s1.trigger.logic == "any_of" and s2.trigger.logic == "any_of":
                         merged_trig = SkillTrigger(logic="any_of", clauses=cand_clauses)
@@ -1573,19 +2480,29 @@ class DiffSkillAgent(EvolvingAgent):
                         merged_trig = SkillTrigger(logic="any_of", clauses=cand_clauses)
                     else:
                         merged_trig = s1.trigger
-                    probe = copy.deepcopy(s1)
-                    probe.trigger = merged_trig
-                    _, m_stats, _ = verify_skill_candidate(
-                        probe,
-                        self.revealed_records,
-                        config=self.verifier_config,
-                        ignore_trigger=self.ignore_trigger,
-                        trigger_matcher=self.trigger_matcher,
-                        step=self.steps_seen,
-                    )
-                    if m_stats.utility_score >= s1.stats.utility_score - 1e-12:
-                        s1.trigger = merged_trig
-                        s1.stats = m_stats
+                    if merged_trig.clauses != s1.trigger.clauses or merged_trig.logic != s1.trigger.logic:
+                        union_excl = list(dict.fromkeys(s1.source_batch_case_ids + s2.source_batch_case_ids))
+                        probe = copy.deepcopy(s1)
+                        probe.trigger = merged_trig
+                        probe.source_batch_case_ids = union_excl
+                        _, m_stats, _ = verify_skill_candidate(
+                            probe,
+                            self.revealed_records,
+                            config=self.verifier_config,
+                            ignore_trigger=self.ignore_trigger,
+                            trigger_matcher=self.trigger_matcher,
+                            synonym_table=self.synonym_table,
+                            exclude_case_ids=union_excl,
+                            step=self.steps_seen,
+                        )
+                        if (
+                            m_stats.support >= self.verifier_config.min_support
+                            and m_stats.net_noncore_f1_gain > 1e-12
+                            and m_stats.utility_score >= s1.stats.utility_score - 1e-12
+                        ):
+                            s1.trigger = merged_trig
+                            s1.source_batch_case_ids = union_excl
+                            s1.stats = m_stats
                 s1.updated_step = self.steps_seen
                 merged_ids.add(s2.skill_id)
                 n_merged += 1
@@ -1597,7 +2514,7 @@ class DiffSkillAgent(EvolvingAgent):
         return n_merged
 
     def _maintain_split_refine(self, deltas_by_id: Mapping[str, list[tuple[RevealedDraftRecord, float]]]) -> int:
-        """Contrastive trigger refinement when a skill splits into >=2 positive and >=2 negative/zero cases."""
+        """Contrastive trigger refinement on strictly OOS positive vs negative/zero cases."""
         if self.ignore_trigger:
             return 0
         refined_count = 0
@@ -1623,11 +2540,11 @@ class DiffSkillAgent(EvolvingAgent):
             user_msg = (
                 f"当前技能 {sk.skill_id}：trigger={sk.trigger.to_dict()} | "
                 f"ops={[o.format_short() for o in sk.ops]}\n"
-                f"当前统计：support={sk.stats.support}, precision={sk.stats.trigger_precision:.2f}, "
+                f"当前样本外统计：oos_support={sk.stats.support}, precision={sk.stats.trigger_precision:.2f}, "
                 f"net_noncore_f1_gain={sk.stats.net_noncore_f1_gain:+.4f}\n\n"
                 f"【正例（应用技能后非核心 F1 提升）】\n{pos_blocks}\n\n"
                 f"【反例（应用技能后无提升或下降）】\n{neg_blocks}\n\n"
-                "请对比正反例原文，提出细化后的新 trigger JSON（每条 clause 必须逐字来自正例病历原文）。"
+                "请对比正反例原文，提出细化后的新 trigger JSON（每条 clause 须为 2~8 字原子化临床表现且逐字来自正例病历原文）。"
             )
             res = self.llm.chat_json(
                 [
@@ -1647,9 +2564,9 @@ class DiffSkillAgent(EvolvingAgent):
                 continue
             src_cid = str(res.data.get("source_case_id", "") or "").strip()
             pos_by_id = {r.case_id: r for r in pos_cases}
-            grounded, _ = self._check_proposal_grounding(new_trig, src_cid, pos_by_id, pos_cases)
+            grounded, _, ground_reason = self._check_proposal_grounding(new_trig, src_cid, pos_by_id, pos_cases)
             if not grounded:
-                self.library.audit_counters["rejected_ungrounded"] += 1
+                self._record_grounding_rejection(ground_reason, None)
                 continue
 
             probe = copy.deepcopy(sk)
@@ -1660,6 +2577,8 @@ class DiffSkillAgent(EvolvingAgent):
                 config=self.verifier_config,
                 ignore_trigger=False,
                 trigger_matcher=self.trigger_matcher,
+                synonym_table=self.synonym_table,
+                exclude_case_ids=probe.source_batch_case_ids,
                 step=self.steps_seen,
             )
             if (self.skip_verification or ok) and (
@@ -1674,7 +2593,7 @@ class DiffSkillAgent(EvolvingAgent):
         return refined_count
 
     def _maintain_prune(self) -> int:
-        """Retire active skills whose recomputed `net_noncore_f1_gain <= 0` on revealed cases."""
+        """Retire active skills whose strictly OOS `net_noncore_f1_gain <= 0`."""
         if self.skip_verification:
             return 0
         retired_n = 0
@@ -1682,13 +2601,13 @@ class DiffSkillAgent(EvolvingAgent):
             if sk.stats.net_noncore_f1_gain <= 1e-12:
                 self.library.retire(
                     sk,
-                    reason=f"non_positive_gain({sk.stats.net_noncore_f1_gain:+.4f})_at_step_{self.steps_seen}",
+                    reason=f"non_positive_oos_gain({sk.stats.net_noncore_f1_gain:+.4f})_at_step_{self.steps_seen}",
                 )
                 retired_n += 1
         return retired_n
 
     def run_maintenance(self) -> dict[str, int]:
-        """Run full library maintenance: re-verify -> merge -> contrastive split/refine -> prune."""
+        """Run full library maintenance strictly on OOS statistics: re-verify -> merge -> split -> prune."""
         deltas_by_id = self._reverify_all()
         n_merged = self._maintain_merge()
         if n_merged > 0:
@@ -1724,8 +2643,38 @@ class DiffSkillAgent(EvolvingAgent):
             by_id = {r.case_id: r for r in self.revealed_records}
             batch_recs = [by_id[cid] for cid in self._pending_batch_ids if cid in by_id]
             self._pending_batch_ids.clear()
-            self._propose_from_batch(batch_recs)
+            self.batch_count += 1
+            batch_idx = self.batch_count
+            diag: dict[str, Any] = {
+                "batch_idx": batch_idx,
+                "step": int(self.steps_seen),
+                "proposals_total": 0,
+                "proposals_deferred_to_pending": 0,
+                "rejected_clause_too_long": 0,
+                "rejected_ungrounded": 0,
+                "rejected_low_support": 0,
+                "rejected_wilson_threshold": 0,
+                "rejected_nonpositive_gain": 0,
+                "rejected_malformed": 0,
+                "accepted_new": 0,
+                "accepted_from_pending": 0,
+                "accepted_total": 0,
+                "pending_pool_size": 0,
+                "active_skill_count": 0,
+                "oos_support_distribution": _compute_support_distribution([]),
+            }
+            # 1. Re-verify pending pool FIRST strictly OOS on all revealed cases outside each candidate's source batch
+            self._verify_pending_pool(batch_idx, diag)
+            # 2. Propose new / refined candidates from current batch (verified strictly OOS)
+            self._propose_from_batch(batch_recs, batch_idx, diag)
+            # 3. Run OOS maintenance (re-verify, merge, contrastive split/refine, prune)
             self.run_maintenance()
+            # 4. Finalize per-batch diagnostic telemetry
+            active_list = self.library.active_skills()
+            diag["pending_pool_size"] = len(self.library.pending_validation_pool)
+            diag["active_skill_count"] = len(active_list)
+            diag["oos_support_distribution"] = _compute_support_distribution([s.stats.support for s in active_list])
+            self.batch_diagnostics.append(diag)
 
     # ------------------------------------------------------------------
     # EvolvingAgent Snapshot / Serialization Interface
@@ -1746,9 +2695,12 @@ class DiffSkillAgent(EvolvingAgent):
             "skip_verification": self.skip_verification,
             "ignore_trigger": self.ignore_trigger,
             "batch_size": self.batch_size,
+            "batch_count": int(self.batch_count),
+            "verifier_config": self.verifier_config.to_dict(),
             "library": self.library.to_dict(),
             "revealed_records": [r.to_dict() for r in self.revealed_records],
             "pending_batch_ids": list(self._pending_batch_ids),
+            "batch_diagnostics": copy.deepcopy(self.batch_diagnostics),
         }
 
     def load_state(self, state: dict[str, Any]) -> None:
@@ -1756,6 +2708,8 @@ class DiffSkillAgent(EvolvingAgent):
             self.library = DiffSkillLibrary.from_dict(state.get("library") or {})
             self.revealed_records = [RevealedDraftRecord.from_dict(x) for x in (state.get("revealed_records") or [])]
             self._pending_batch_ids = [str(x) for x in (state.get("pending_batch_ids") or [])]
+            self.batch_count = int(state.get("batch_count", len(state.get("batch_diagnostics") or [])))
+            self.batch_diagnostics = copy.deepcopy(list(state.get("batch_diagnostics") or []))
 
 
 # ---------------------------------------------------------------------------

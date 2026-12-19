@@ -985,7 +985,7 @@ def test_stage7_kmeans_prototypes_match_a2_deterministically():
     spec.loader.exec_module(mod)
     assert mod._select_kmeans_prototypes(tr_cases, 3) == idx1
 
-    # Verify stage ordering in scripts/run_p1_experiment.py puts Stage 7 after Stage 6 and Stage 8 after Stage 7
+    # Verify stage ordering in scripts/run_p1_experiment.py puts Stage 7 -> Stage 8 -> Stage 9 in order
     spec_p1 = importlib.util.spec_from_file_location(
         "p1_exp_mod", ROOT / "scripts" / "run_p1_experiment.py"
     )
@@ -993,7 +993,12 @@ def test_stage7_kmeans_prototypes_match_a2_deterministically():
     mod_p1 = importlib.util.module_from_spec(spec_p1)
     spec_p1.loader.exec_module(mod_p1)
     stage_names = [s[0] for s in mod_p1.RESUME_PRIORITY_STAGES]
-    assert stage_names[-3:] == ["stage6_b1_b2_ablations", "stage7_low_budget_llm", "stage8_train_d0_drafts"]
+    assert stage_names[-4:] == [
+        "stage6_b1_b2_ablations",
+        "stage7_low_budget_llm",
+        "stage8_train_d0_drafts",
+        "stage9_diffskill_smoke",
+    ]
     assert mod_p1.STAGE7_ARMS == (
         "casebook_10",
         "casebook_25",

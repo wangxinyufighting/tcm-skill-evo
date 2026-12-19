@@ -14,8 +14,10 @@ from .base import (
     estimate_tokens,
 )
 from .diffskill import (
+    DEFAULT_SYNONYM_TABLE_PATH,
     DIFFSKILL_METHODS,
     DIFFSKILL_VARIANT_CONFIGS,
+    WILSON_Z_95,
     DiffSkill,
     DiffSkillAgent,
     DiffSkillLibrary,
@@ -25,15 +27,18 @@ from .diffskill import (
     SkillRationale,
     SkillStats,
     SkillTrigger,
+    TriggerSynonymTable,
     VerifierConfig,
     apply_ops_programmatically,
     build_diffskill_agent,
     compute_residual_diff,
+    expand_synonym_table_with_llm,
     load_d0_cache_jsonl,
     load_herb_efficacy_categories,
     match_trigger,
     verify_skill_candidate,
     verify_trigger_grounding,
+    wilson_lower_bound,
 )
 from .dynamic_cheatsheet import DynamicCheatsheetAgent
 from .expel import ExpeLAgent
@@ -115,6 +120,11 @@ __all__ = [
     "SkillStats",
     "RevealedDraftRecord",
     "VerifierConfig",
+    "WILSON_Z_95",
+    "DEFAULT_SYNONYM_TABLE_PATH",
+    "TriggerSynonymTable",
+    "wilson_lower_bound",
+    "expand_synonym_table_with_llm",
     "verify_trigger_grounding",
     "match_trigger",
     "compute_residual_diff",

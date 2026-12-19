@@ -39,6 +39,12 @@ Upgraded Protocol (v2 — Full P1):
          (`3 doctors x 500 train = 1,500` calls on local free Magpie, strictly label-blind `CaseInput` only,
          no Judge, NO DiffSkill online run), persisted per-case to `d0_drafts/<doctor_id>_train<N>_d0.jsonl`
          for future P3 DiffSkill reuse.
+      9) `stage9_diffskill_smoke`: Strictly scoped to doctor `108635` x first `100` train cases + `100` val
+         cases (reusing Stage 8 train `d0` drafts & cached `zero_shot_llm` val predictions as `d0_cache`).
+         Evaluates both `diffskill` (LLM apply + LLMRationaleJudge) and `diffskill_programmatic`
+         (reusing the exact `step=100` library snapshot, 0 secondary LLM calls), exports per-batch
+         `batch_diagnostics` and up to 5 top accepted skills with `in_sample`/`out_of_sample` stats,
+         and records `full_diffskill_executed: false`.
   - Strict invariants:
       * Never touches `test` split.
       * Sequential online training (`workers=1`) via `OnlineEngine`: predict -> flush+fsync -> reveal -> update.
@@ -49,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -79,7 +86,10 @@ from rskill.methods import (
     LocalSentenceTransformerEmbedder,
     ReasoningBankAgent,
     TfidfSVDEmbedder,
+    TriggerSynonymTable,
+    build_diffskill_agent,
     build_evolving_method,
+    load_d0_cache_jsonl,
 )
 from rskill.metrics import (
     LLMRationaleJudge,
@@ -123,6 +133,11 @@ STAGE7_ARMS: tuple[str, ...] = (
     "case_rag_k5_pool_50",
 )
 
+STAGE9_DOCTOR: str = "108635"
+STAGE9_MAX_TRAIN: int = 100
+STAGE9_ARMS: tuple[str, ...] = ("diffskill", "diffskill_programmatic")
+STAGE9_REF_BASELINES: tuple[str, ...] = ("zero_shot_llm", "zero_shot_profile", "case_rag_k5", "expel", "knn_k10")
+
 RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("stage0_completed_refs_and_methods", ("star_rationale", "expel", "hypogenic", "htt")),
     ("stage1_ace_eval", ("ace",)),
@@ -136,6 +151,7 @@ RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     ("stage7_low_budget_llm", STAGE7_ARMS),
     ("stage8_train_d0_drafts", ("zero_shot_d0_train",)),
+    ("stage9_diffskill_smoke", STAGE9_ARMS),
 )
 
 STAGE6_B1_ARMS: tuple[str, ...] = ("expel_full", "expel_insights_only", "expel_retrieval_only")
@@ -204,6 +220,61 @@ def _mock_handler(messages: list[dict[str, str]], task: str, sample_id: str) -> 
                     "content": "遇鼻塞咳嗽症状，核心主药优选柴胡、黄芩、甘草、紫苏梗、蝉蜕。",
                 }
             ]
+        }
+    if task.endswith("_propose"):
+        user_txt = messages[-1]["content"] if messages else ""
+        m_case = re.search(r"\[病例\s+([^\]]+)\]\s*\n病历原文\s*x：([^\n]+)", user_txt)
+        src_cid = m_case.group(1).strip() if m_case else ""
+        src_text = m_case.group(2).strip() if m_case else ""
+        clause = ""
+        for cand_kw in ("咳嗽", "鼻塞", "流涕", "咽痒", "咽痛", "打鼾", "鼻痒", "喷嚏", "舌红", "苔白", "脉浮"):
+            if cand_kw in src_text:
+                clause = cand_kw
+                break
+        if not clause:
+            zh_tokens = re.findall(r"[\u4e00-\u9fff]{2,4}", src_text)
+            clause = zh_tokens[0] if zh_tokens else "咳嗽"
+        return {
+            "proposals": [
+                {
+                    "action": "CREATE",
+                    "target_skill_id": "",
+                    "source_case_id": src_cid,
+                    "trigger": {"logic": "all_of", "clauses": [clause]},
+                    "rationale": {
+                        "syndrome": ["风寒袭肺证"],
+                        "treatment": ["疏风宣肺"],
+                        "explanation": f"模拟提案：遇{clause}以辛夷替桔梗。",
+                    },
+                    "base_formula": ["小柴胡汤"],
+                    "ops": [
+                        {"op": "REPLACE", "from_herb": "桔梗", "to_herb": "辛夷", "reason": "疏风通窍"},
+                    ],
+                }
+            ]
+        }
+    if task.endswith("_contrastive_refine"):
+        user_txt = messages[-1]["content"] if messages else ""
+        m_pos = re.search(r"-\s*正例\s+([^：]+)：病历=([^\|]+)", user_txt)
+        src_cid = m_pos.group(1).strip() if m_pos else ""
+        src_text = m_pos.group(2).strip() if m_pos else ""
+        zh_tokens = re.findall(r"[\u4e00-\u9fff]{2,4}", src_text)
+        clause = zh_tokens[0] if zh_tokens else "咳嗽"
+        return {
+            "source_case_id": src_cid,
+            "trigger": {"logic": "all_of", "clauses": [clause]},
+            "reason": "模拟对比细化",
+        }
+    if task.endswith("_apply"):
+        return {
+            "reasoning": "结合差分技能微调处方",
+            "syndrome": ["风寒袭肺证"],
+            "treatment": ["疏风宣肺"],
+            "formula": ["小柴胡汤"],
+            "herbs": list(MOCK_16_HERBS),
+            "applied_ops": [
+                {"skill_id": "DS001", "op": "REPLACE", "from_herb": "桔梗", "to_herb": "辛夷", "adopted": True}
+            ],
         }
     return {
         "reasoning": "辨证施治",
@@ -2030,6 +2101,446 @@ def _run_stage8_train_d0_drafts(
     return stage8_payload
 
 
+def _run_stage9_diffskill_smoke(
+    target_doctors: list[str],
+    stage8_n_train: int,
+    checkpoints: list[int],
+    *,
+    manifest: dict[str, Any],
+    train_by_id: dict[str, CaseInput],
+    val_by_id: dict[str, CaseInput],
+    canon_train: list[CaseInput],
+    gc_golds: dict[str, CaseGold],
+    out_dir: Path,
+    norm: HerbNormalizer,
+    shared_embedder: Any,
+    args: argparse.Namespace,
+    smoke_doctor: str = STAGE9_DOCTOR,
+    n_train_limit: int = STAGE9_MAX_TRAIN,
+    batch_size: int = 20,
+) -> dict[str, Any]:
+    """Stage 9: DiffSkill 108635 x 100-train smoke validation (strictly after Stage 8).
+
+    Strictly scoped to doctor `108635` x first `100` train cases + fixed `100` val cases:
+      - Reuses Stage 8 persisted `d0_drafts/108635_train<N>_d0.jsonl` as train `d0_cache` (0 re-gen).
+      - Reuses persisted `preds/108635/zero_shot_llm_val.jsonl` as val `d0_cache` (0 re-gen).
+      - Evaluates BOTH `diffskill` (LLM apply + LLMRationaleJudge) and `diffskill_programmatic`
+        (reusing the exact same `step=100` library snapshot, 0 secondary LLM calls).
+      - Exports full primary metrics, ΔF1@15 + Win/Tie/Loss vs global_freq, Holm-Bonferroni paired
+        contrasts vs zero_shot_llm / zero_shot_profile / case_rag_k5 / expel / knn_k10, per-batch
+        `batch_diagnostics`, and up to 5 top accepted skills with `in_sample` & `out_of_sample` stats.
+      - Explicitly records `full_diffskill_executed: false` (NEVER runs 3-doctor x 500 full DiffSkill).
+    """
+    t0 = time.monotonic()
+    s9_path = out_dir / "stage9_diffskill_smoke.json"
+    if smoke_doctor not in target_doctors or smoke_doctor not in manifest.get("doctors", {}):
+        skipped_payload = {
+            "skipped": True,
+            "reason": f"smoke_doctor_{smoke_doctor}_not_in_target_doctors",
+            "doctor_id": smoke_doctor,
+            "full_diffskill_executed": False,
+            "wall_sec": round(time.monotonic() - t0, 2),
+        }
+        tmp = s9_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(skipped_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(s9_path)
+        return skipped_payload
+
+    doc_id = smoke_doctor
+    d_info = manifest["doctors"][doc_id]
+    n_train = min(int(n_train_limit), int(stage8_n_train), len(d_info["train_case_ids"]))
+    tr_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][:n_train]]
+    va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+    assert all(c.split == "train" for c in tr_stream), "Stage 9 training accepts strictly train split!"
+    assert all(c.split == "val" for c in va_cases), "Stage 9 evaluation accepts strictly val split!"
+
+    doc_train_full = [c for c in canon_train if c.doctor_id == doc_id]
+    doc_vocab = {h for c in doc_train_full for h in gc_golds[c.case_id].herbs}
+    full_herb_lists = [gc_golds[c.case_id].herbs for c in doc_train_full]
+    core_by_thr: dict[str, set[str]] = {
+        f"{thr:.2f}": compute_core_herbs(full_herb_lists, threshold=thr)[0] for thr in (0.30, 0.40, 0.50)
+    }
+    group_by_cid = {c.case_id: c.text_key for c in va_cases}
+
+    # Locate Stage 8 train d0 drafts & cached zero_shot_llm val predictions (zero duplicate d0 calls!)
+    train_d0_candidates = [
+        out_dir / "d0_drafts" / f"{doc_id}_train{stage8_n_train}_d0.jsonl",
+        out_dir / "d0_drafts" / f"{doc_id}_train500_d0.jsonl",
+        out_dir / "d0_drafts" / f"{doc_id}_train{n_train}_d0.jsonl",
+    ]
+    train_d0_path = next((p for p in train_d0_candidates if p.exists()), train_d0_candidates[0])
+    val_d0_path = out_dir / "preds" / doc_id / "zero_shot_llm_val.jsonl"
+
+    train_d0_map = load_d0_cache_jsonl(train_d0_path)
+    val_d0_map = load_d0_cache_jsonl(val_d0_path)
+    combined_d0_cache: dict[str, Prediction] = {}
+    combined_d0_cache.update(train_d0_map)
+    combined_d0_cache.update(val_d0_map)
+
+    train_d0_hits = sum(1 for c in tr_stream if c.case_id in train_d0_map)
+    val_d0_hits = sum(1 for c in va_cases if c.case_id in val_d0_map)
+
+    syn_path = ROOT / "kb" / "tcm_trigger_synonyms.json"
+    syn_table = TriggerSynonymTable.load(syn_path)
+
+    print(
+        f"\n>>> [Stage 9] DiffSkill smoke validation | doctor={doc_id} | n_train={n_train} | n_val={len(va_cases)} | "
+        f"d0_cache(train={train_d0_hits}/{n_train}, val={val_d0_hits}/{len(va_cases)}) | full_diffskill_executed=False",
+        flush=True,
+    )
+
+    engine = OnlineEngine(fsync=True)
+    extra_body = {"reasoning_effort": "none"} if not args.mock else None
+    meta_dir = out_dir / "meta" / doc_id
+    meta_dir.mkdir(parents=True, exist_ok=True)
+    snap_dir = out_dir / "snapshots" / doc_id / "diffskill"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    snap_path = snap_dir / f"step_{n_train}.json"
+
+    # 1. Train `diffskill` on 108635 train[:n_train] (or resume from existing snapshot)
+    train_ledger = CostLedger()
+    llm_main = _make_llm(
+        mock=args.mock,
+        base_url=args.base_url,
+        model=args.model,
+        cache_path=out_dir / "caches" / f"{doc_id}_stage9_diffskill_smoke.sqlite",
+        max_tokens=args.max_tokens,
+        temperature=0.0,
+        ledger=train_ledger,
+        extra_body=extra_body,
+    )
+    agent_llm = build_diffskill_agent(
+        "diffskill",
+        llm_main,
+        normalizer=norm,
+        embedder=shared_embedder,
+        batch_size=batch_size,
+        d0_cache=combined_d0_cache,
+        synonym_table=syn_table,
+    )
+
+    train_meta_path = meta_dir / f"diffskill_step{n_train}_train_meta.json"
+    if snap_path.exists():
+        snap = agent_llm.load_snapshot_file(snap_path)
+        train_meta = (
+            json.loads(train_meta_path.read_text(encoding="utf-8"))
+            if train_meta_path.exists()
+            else {"step": n_train, "train_wall_sec": 0.0, "train_cost": {}}
+        )
+        print(f"  [Stage9][{doc_id}] Reusing existing snapshot {snap_path.name} (active={snap['entry_count']})", flush=True)
+    else:
+        mem_tr = MemoryState()
+        train_pred_path = out_dir / "train_preds" / doc_id / f"diffskill_step{n_train}_train.jsonl"
+        t_tr0 = time.monotonic()
+        led_tr0 = train_ledger.summary()
+        agent_llm.set_eval_mode(False)
+        engine.run(
+            tr_stream,
+            GoldStore(gc_golds),
+            agent_llm,
+            mem_tr,
+            train_pred_path,
+            update=True,
+            workers=1,
+            resume=True,
+        )
+        tr_wall = round(time.monotonic() - t_tr0, 2)
+        tr_cost = _ledger_delta(train_ledger.summary(), led_tr0)
+        snap = agent_llm.save_snapshot(snap_path, step=n_train)
+        train_meta = {
+            "step": n_train,
+            "train_wall_sec": tr_wall,
+            "train_cost": tr_cost,
+            "memory_entry_count": snap["entry_count"],
+            "memory_char_count": snap["char_count"],
+            "memory_est_tokens": snap["est_tokens"],
+        }
+        train_meta_path.write_text(json.dumps(train_meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(
+            f"  [Stage9][{doc_id}][diffskill] Train step={n_train} done in {tr_wall:.1f}s | "
+            f"calls={tr_cost['calls']} active_skills={snap['entry_count']} "
+            f"pending={len(agent_llm.pending_validation_pool)}",
+            flush=True,
+        )
+
+    # Frozen eval memory strictly from train[:n_train] (NEVER hidden rationales, disjoint from val!)
+    eval_mem = MemoryState()
+    for c in tr_stream:
+        eval_mem.add(c, gc_golds[c.case_id], include_rationale=False)
+    eval_mem.assert_disjoint_from(va_cases)
+
+    # 2a. Evaluate Arm 1: `diffskill` (apply_mode="llm")
+    agent_llm.load_snapshot_file(snap_path)
+    agent_llm.set_eval_mode(True)
+    ev_led0 = train_ledger.summary()
+    t_ev0 = time.monotonic()
+    pred_file_llm = out_dir / "preds" / doc_id / f"diffskill_step{n_train}_val.jsonl"
+    preds_llm, _ = engine.run(
+        va_cases,
+        GoldStore(gc_golds),
+        agent_llm,
+        eval_mem,
+        pred_file_llm,
+        update=False,
+        workers=1 if args.mock else args.eval_workers,
+        resume=True,
+    )
+    ev_wall_llm = round(time.monotonic() - t_ev0, 2)
+    ev_cost_llm = _ledger_delta(train_ledger.summary(), ev_led0)
+    ev_meta_llm_path = meta_dir / f"diffskill_step{n_train}_eval_meta.json"
+    if ev_cost_llm["calls"] == 0 and ev_meta_llm_path.exists():
+        saved_ev = json.loads(ev_meta_llm_path.read_text(encoding="utf-8"))
+        ev_cost_llm = saved_ev.get("eval_cost", ev_cost_llm)
+        ev_wall_llm = saved_ev.get("eval_wall_sec", ev_wall_llm)
+    else:
+        ev_meta_llm_path.write_text(
+            json.dumps({"eval_wall_sec": ev_wall_llm, "eval_cost": ev_cost_llm}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    if hasattr(llm_main, "close"):
+        llm_main.close()
+
+    # 2b. Evaluate Arm 2: `diffskill_programmatic` reusing the EXACT same step=n_train snapshot (0 secondary LLM calls)
+    prog_ledger = CostLedger()
+    llm_prog = _make_llm(
+        mock=args.mock,
+        base_url=args.base_url,
+        model=args.model,
+        cache_path=out_dir / "caches" / f"{doc_id}_stage9_diffskill_prog.sqlite",
+        max_tokens=args.max_tokens,
+        temperature=0.0,
+        ledger=prog_ledger,
+        extra_body=extra_body,
+    )
+    agent_prog = build_diffskill_agent(
+        "diffskill_programmatic",
+        llm_prog,
+        normalizer=norm,
+        embedder=shared_embedder,
+        batch_size=batch_size,
+        d0_cache=combined_d0_cache,
+        synonym_table=syn_table,
+    )
+    agent_prog.load_snapshot_file(snap_path)
+    agent_prog.set_eval_mode(True)
+    t_ep0 = time.monotonic()
+    pred_file_prog = out_dir / "preds" / doc_id / f"diffskill_programmatic_step{n_train}_val.jsonl"
+    preds_prog, _ = engine.run(
+        va_cases,
+        GoldStore(gc_golds),
+        agent_prog,
+        eval_mem,
+        pred_file_prog,
+        update=False,
+        workers=1,
+        resume=True,
+    )
+    ev_wall_prog = round(time.monotonic() - t_ep0, 3)
+    ev_cost_prog = _ledger_delta(prog_ledger.summary(), CostLedger().summary())
+    if hasattr(llm_prog, "close"):
+        llm_prog.close()
+
+    # 3. Evaluate both arms with full primary metrics (3 core thresholds)
+    arm_preds: dict[str, dict[str, Prediction]] = {
+        "diffskill": preds_llm,
+        "diffskill_programmatic": preds_prog,
+    }
+    arm_evals: dict[str, dict[str, Any]] = {}
+    for arm_name, pmap in arm_preds.items():
+        arm_evals[arm_name] = evaluate_predictions(
+            va_cases,
+            pmap,
+            gc_golds,
+            active_vocab_size=len(doc_vocab),
+            k=5,
+            core_herbs=core_by_thr["0.40"],
+            core_herbs_by_threshold=core_by_thr,
+            n_boot=5000,
+            seed=42,
+        )
+
+    # 4. Run LLMRationaleJudge on `diffskill` (syndrome & treatment alignment)
+    judge_clean: dict[str, Any] | None = None
+    corr_f1_syn: dict[str, Any] | None = None
+    if not args.no_llm_judge:
+        j_res = _run_llm_judge_for_arm(
+            doc_id,
+            "diffskill",
+            n_train,
+            va_cases,
+            preds_llm,
+            gc_golds,
+            out_dir=out_dir,
+            mock=args.mock,
+            base_url=args.base_url,
+            model=args.model,
+            workers=args.judge_workers,
+        )
+        judge_clean = {jk: jv for jk, jv in j_res.items() if jk != "per_case"}
+        x_f1 = {cid: arm_evals["diffskill"]["per_case"][cid]["f1@15"] for cid in group_by_cid}
+        y_syn = {cid: float(j_res["per_case"][cid]["syndrome"]["score"]) for cid in group_by_cid}
+        corr_f1_syn = case_level_correlation(x_f1, y_syn)
+
+    # 5. Load reference baselines at aligned step (`ref_step`) for ΔF1@15 W/T/L & Holm contrasts
+    ref_step = n_train if n_train in checkpoints else min(checkpoints, key=lambda ck: abs(ck - n_train))
+    ref_evals: dict[str, dict[str, Any]] = {}
+    ref_summary: dict[str, Any] = {}
+    for ref_name in ("global_freq",) + STAGE9_REF_BASELINES:
+        rf = (
+            out_dir / "preds" / doc_id / "zero_shot_llm_val.jsonl"
+            if ref_name == "zero_shot_llm"
+            else out_dir / "preds" / doc_id / f"{ref_name}_step{ref_step}_val.jsonl"
+        )
+        rmap = _load_preds_map(rf)
+        if len(rmap) == len(va_cases):
+            rev = evaluate_predictions(
+                va_cases,
+                rmap,
+                gc_golds,
+                active_vocab_size=len(doc_vocab),
+                k=5,
+                core_herbs=core_by_thr["0.40"],
+                core_herbs_by_threshold=core_by_thr,
+                n_boot=5000,
+                seed=42,
+            )
+            ref_evals[ref_name] = rev
+            ref_summary[ref_name] = rev["summary"]
+
+    vs_gf_by_arm: dict[str, Any] = {}
+    if "global_freq" in ref_evals:
+        gf_f1 = {cid: ref_evals["global_freq"]["per_case"][cid]["f1@15"] for cid in group_by_cid}
+        for arm_name in STAGE9_ARMS:
+            a_f1 = {cid: arm_evals[arm_name]["per_case"][cid]["f1@15"] for cid in group_by_cid}
+            vs_gf_by_arm[arm_name] = paired_win_tie_loss(a_f1, gf_f1, group_by_cid, n_boot=5000, seed=42)
+
+    contrast_metrics = ("p@5", "f1@5", "f1@10", "f1@15", "noncore_f1@15", "ndcg@5")
+    contrasts: dict[str, Any] = {}
+    for ref_name in STAGE9_REF_BASELINES:
+        if ref_name not in ref_evals:
+            continue
+        ref_pc = ref_evals[ref_name]["per_case"]
+        contrasts[f"vs_{ref_name}"] = {}
+        for met in contrast_metrics:
+            raw_c: dict[str, Any] = {}
+            pvals: dict[str, float] = {}
+            for arm_name in STAGE9_ARMS:
+                res = cluster_paired_bootstrap(
+                    {cid: arm_evals[arm_name]["per_case"][cid][met] for cid in group_by_cid},
+                    {cid: ref_pc[cid][met] for cid in group_by_cid},
+                    group_by_cid,
+                    n_boot=5000,
+                    seed=42,
+                )
+                raw_c[arm_name] = res
+                pvals[arm_name] = res["p_value"]
+            for arm_name, apv in holm_bonferroni(pvals).items():
+                raw_c[arm_name]["p_holm"] = apv
+            contrasts[f"vs_{ref_name}"][met] = raw_c
+
+    contrasts["diffskill_vs_programmatic"] = {
+        met: cluster_paired_bootstrap(
+            {cid: arm_evals["diffskill"]["per_case"][cid][met] for cid in group_by_cid},
+            {cid: arm_evals["diffskill_programmatic"]["per_case"][cid][met] for cid in group_by_cid},
+            group_by_cid,
+            n_boot=5000,
+            seed=42,
+        )
+        for met in contrast_metrics
+    }
+
+    # 6. Top <= 5 accepted skills with full trigger/rationale/ops/in_sample/out_of_sample stats
+    top_skills_raw = agent_llm.library.active_skills()[:5]
+    top_accepted_skills = [
+        {
+            "skill_id": sk.skill_id,
+            "trigger": sk.trigger.to_dict(),
+            "rationale": sk.rationale.to_dict(),
+            "base_formula": list(sk.base_formula),
+            "ops": [op.to_dict() for op in sk.ops],
+            "prototypes": list(sk.prototypes),
+            "source_batch_id": int(sk.source_batch_id),
+            "source_case_ids": list(sk.source_case_ids),
+            "stats": sk.stats.to_dict(),
+            "rendered_text": sk.render_text(include_stats=True),
+        }
+        for sk in top_skills_raw
+    ]
+
+    rel_snap = str(snap_path.relative_to(ROOT)).replace("\\", "/") if snap_path.is_relative_to(ROOT) else str(snap_path)
+    llm_trunc = sum(1 for p in preds_llm.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length")
+    llm_trig_rate = sum(1 for p in preds_llm.values() if p.meta.get("triggered_skill_ids")) / float(max(1, len(preds_llm)))
+    prog_trig_rate = sum(1 for p in preds_prog.values() if p.meta.get("triggered_skill_ids")) / float(max(1, len(preds_prog)))
+    prog_sec_calls = sum(1 for p in preds_prog.values() if p.meta.get("secondary_llm_called"))
+
+    stage9_payload = {
+        "doctor_id": doc_id,
+        "n_train": n_train,
+        "n_val": len(va_cases),
+        "ref_step": ref_step,
+        "batch_size": batch_size,
+        "full_diffskill_executed": False,
+        "opencode_disabled": True,
+        "d0_cache_stats": {
+            "train_d0_path": str(train_d0_path.relative_to(ROOT)).replace("\\", "/") if train_d0_path.is_relative_to(ROOT) else str(train_d0_path),
+            "val_d0_path": str(val_d0_path.relative_to(ROOT)).replace("\\", "/") if val_d0_path.is_relative_to(ROOT) else str(val_d0_path),
+            "train_d0_loaded": train_d0_hits,
+            "val_d0_loaded": val_d0_hits,
+        },
+        "arms": {
+            "diffskill": {
+                "apply_mode": "llm",
+                "metrics": arm_evals["diffskill"]["summary"],
+                "vs_global_freq_f1@15": vs_gf_by_arm.get("diffskill"),
+                "judge": judge_clean,
+                "corr_f1@15_vs_syn_score": corr_f1_syn,
+                "train_meta": train_meta,
+                "eval_wall_sec": ev_wall_llm,
+                "eval_cost": ev_cost_llm,
+                "eval_truncated_preds": llm_trunc,
+                "triggered_case_rate": round(llm_trig_rate, 4),
+                "snapshot_path": rel_snap,
+            },
+            "diffskill_programmatic": {
+                "apply_mode": "programmatic",
+                "metrics": arm_evals["diffskill_programmatic"]["summary"],
+                "vs_global_freq_f1@15": vs_gf_by_arm.get("diffskill_programmatic"),
+                "eval_wall_sec": ev_wall_prog,
+                "eval_cost": ev_cost_prog,
+                "secondary_llm_calls": prog_sec_calls,
+                "triggered_case_rate": round(prog_trig_rate, 4),
+                "snapshot_path": rel_snap,
+            },
+        },
+        "reference_metrics": ref_summary,
+        "contrasts": contrasts,
+        "batch_diagnostics": list(agent_llm.batch_diagnostics),
+        "top_accepted_skills": top_accepted_skills,
+        "library_audit": {
+            "active_skill_count": len(agent_llm.library.active_skills()),
+            "pending_pool_size": len(agent_llm.library.pending_validation_pool),
+            "retired_skill_count": len(agent_llm.library.retired_skills),
+            "audit_counters": dict(agent_llm.library.audit_counters),
+            "verifier_config": agent_llm.verifier_config.to_dict(),
+        },
+        "wall_sec": round(time.monotonic() - t0, 2),
+    }
+
+    tmp = s9_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(stage9_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(s9_path)
+    print(
+        f"[Stage 9 DONE] Saved DiffSkill smoke results to {s9_path} in {stage9_payload['wall_sec']:.1f}s | "
+        f"diffskill F1@15={arm_evals['diffskill']['summary']['f1@15']*100:.2f}% "
+        f"NC_F1@15={arm_evals['diffskill']['summary']['noncore_f1@15']*100:.2f}% | "
+        f"programmatic F1@15={arm_evals['diffskill_programmatic']['summary']['f1@15']*100:.2f}% "
+        f"NC_F1@15={arm_evals['diffskill_programmatic']['summary']['noncore_f1@15']*100:.2f}% | "
+        f"active_skills={len(agent_llm.library.active_skills())}",
+        flush=True,
+    )
+    return stage9_payload
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", default="runs/p1_full")
@@ -2045,7 +2556,7 @@ def main() -> None:
     ap.add_argument(
         "--resume_priority",
         action="store_true",
-        help="Run strictly in 8-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations -> Stage 7 low-budget LLM -> Stage 8 train d0 drafts)",
+        help="Run strictly in 9-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations -> Stage 7 low-budget LLM -> Stage 8 train d0 drafts -> Stage 9 DiffSkill 108635x100 smoke)",
     )
     ap.add_argument("--doctor_workers", type=int, default=1, help="Number of doctors to run concurrently")
     ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods in parallel per doctor")
@@ -2134,7 +2645,7 @@ def main() -> None:
 
     if args.resume_priority:
         print(
-            "[P1 PRIORITY RESUME] Executing strictly in 8-stage budget-priority order across all doctors:\n"
+            "[P1 PRIORITY RESUME] Executing strictly in 9-stage budget-priority order across all doctors:\n"
             "  Stage 0: Verify/load 10 reference baselines & completed (star_rationale, expel, hypogenic, htt)\n"
             "  Stage 1: ace remaining val evals\n"
             "  Stage 2: training_free_grpo remaining train & val evals\n"
@@ -2143,7 +2654,8 @@ def main() -> None:
             "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n"
             f"  Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={max(checkpoints)} + Judge\n"
             f"  Stage 7: Low-budget LLM references (casebook_{{10,25,50}} + case_rag_k5_pool_{{10,25,50}}) at step={max(checkpoints)} (no Judge)\n"
-            f"  Stage 8: Zero-shot train[:{max(checkpoints)}] d0 drafts (local Magpie only, 0 OpenCode, 0 Judge, NO DiffSkill)\n",
+            f"  Stage 8: Zero-shot train[:{max(checkpoints)}] d0 drafts (local Magpie only, 0 OpenCode, 0 Judge, NO DiffSkill)\n"
+            f"  Stage 9: DiffSkill smoke on doctor 108635 x first {min(STAGE9_MAX_TRAIN, max(checkpoints))} train + 100 val (diffskill + diffskill_programmatic, full_diffskill_executed=False)\n",
             flush=True,
         )
         dw = 1 if args.mock else min(args.doctor_workers, len(target_doctors))
@@ -2361,6 +2873,20 @@ def main() -> None:
             gc_golds=gc_golds,
             out_dir=out_dir,
             norm=norm,
+            args=args,
+        )
+        final_report["stage9_diffskill_smoke"] = _run_stage9_diffskill_smoke(
+            target_doctors,
+            max(checkpoints),
+            checkpoints,
+            manifest=manifest,
+            train_by_id=train_by_id,
+            val_by_id=val_by_id,
+            canon_train=canon_splits["train"],
+            gc_golds=gc_golds,
+            out_dir=out_dir,
+            norm=norm,
+            shared_embedder=shared_embedder,
             args=args,
         )
 

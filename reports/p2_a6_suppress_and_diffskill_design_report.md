@@ -1,7 +1,7 @@
 # 开方技能归纳课题 P2-A6 词表过滤上限分析与 P3 `DiffSkill` 离线实现设计报告
 
 > **报告性质**：**100% 零 API 分析与离线工程交付**（0 次 LLM / Judge / OpenCode 网络请求，未触碰 A6000 GPU 4，未启动 DiffSkill 在线实验）；A6 全部统计量由 `scripts/run_p2_a6_suppress.py` 基于 `runs/p1_full/` 已落盘预测计算至 `runs/p1_full/p2_a6_suppress.json`，并由 `scripts/render_p2_a6_diffskill_report.py` 全程程序化渲染，确保正文与表格 100.0% 数值一致。
-> **工程合规核验**：工作区 `research/rationale-induction`；`configs/default.yaml` 与 `src/tcmskill/mock.py` 与 `research/hlffy-v6-opt` 保持 0 字节差异；`test` 集 5,000 例严格冻结未触碰；`pytest` 50 项离线单测全通过（`test_rskill.py` + `test_rskill_methods.py` + `test_diffskill.py`）；Stage 8 (`stage8_train_d0_drafts`) 已接入 `scripts/run_p1_experiment.py --resume_priority`（严格排在 Stage 7 之后）并通过 Stage 0 → Stage 8 `--mock` 全链路验证。
+> **工程合规核验**：工作区 `research/rationale-induction`；`configs/default.yaml` 与 `src/tcmskill/mock.py` 与 `research/hlffy-v6-opt` 保持 0 字节差异；`test` 集 5,000 例严格冻结未触碰；`pytest` 52 项离线单测全通过（`test_rskill.py` + `test_rskill_methods.py` + `test_diffskill.py`）；Stage 8 (`stage8_train_d0_drafts`) 与 Stage 9 (`stage9_diffskill_smoke`，限医生 `108635`×`100` 例冒烟，`full_diffskill_executed=false`) 已接入 `scripts/run_p1_experiment.py --resume_priority` 并通过 Stage 0 → Stage 9 `--mock` 全链路验证。
 
 ---
 
@@ -11,16 +11,16 @@
    - 对比 `knn_k10` (`step=500`, `F1@15=56.55%`, `NonCore_P@15=53.36%`, `NonCore_F1@15=40.90%`)，纯删除医生 `train[:500]` 词表 `< τ` 的药确实能大幅抬升 `NonCore_P@15`（在 `τ=5%` 时，`zero_shot_llm` 由 `24.58%` → **`37.48%`** 补回 `44.8%`；`case_rag_k5` 由 `40.45%` → **`47.85%`** 补回 `57.3%`；`expel` 由 `42.44%` → **`46.89%`** 补回 `40.8%`）。
    - **但无补位删药伴随召回折损，`NonCore_F1@15` 峰值提升极为有限**：`zero_shot_llm` 最高仅从 `23.52%` 升至 **`25.45%`**（`τ=2%`, 仅补回 **`11.1%`**）；`case_rag_k5` 最高从 `36.61%` 升至 **`37.32%`**（`τ=1%`, 补回 **`16.5%`**）；`expel` 最高仅从 `37.83%` 升至 **`38.15%`**（`τ=1%`, 补回 **`10.3%`**），且 `τ=5%` 时甚至倒退至 `37.78%`！
    - 这从反面实证证明：**剩余误差的 85%+ 并非来自“医生根本不用的词表外药”，而是来自“医生词表内、但在当前证候条件下不该开的药 + 漏开的医生条件化习惯药”**——必须依靠 **条件化三元差分技能（`REPLACE / SUPPRESS / ADD`）** 才能真正跨越鸿沟。
-2. **A6 核心结论二 — 删药后以 `kNN k=10` 补位（Delete + Backfill）大幅逼近 `knn_k10`，确立 P3 强基线**：
-   - 将删空槽位按 `knn_k10@500` 补齐至 15 味后，`τ=5%` 成为全部 3 方法的统一最优点：
-     - `zero_shot_llm + vocab(5%) + kNN10`：`NonCore_F1@15` 由 `23.52%` 跃升至 **`34.35%`**（补回 **`62.3%`** 差距，`F1@15` 达 **`50.37%`**）；
-     - `case_rag_k5 + vocab(5%) + kNN10`：`NonCore_F1@15` 由 `36.61%` 跃升至 **`39.55%`**（补回 **`68.6%`** 差距，`F1@15` 达 **`53.76%`**，超过 `expel+backfill` 的 `39.07%`）；
-     - `expel + vocab(5%) + kNN10`：`NonCore_F1@15` 达 **`39.07%`**（补回 **`40.2%`**，`F1@15` 达 **`52.43%`**，`P@5` 达 **`67.13%`**）。
-   - **为 P3 `DiffSkill` 确立两道精确的 Doctor-Vocab-Filter Baseline 门槛**：
+2. **A6 核心结论二 — 删药后以 `kNN k=10` 补位（混合对照 / Hybrid Reference）大幅逼近 `knn_k10`，确立 P3 强参照**：
+   - 将删空槽位按 `knn_k10@500` 补齐至 15 味后，`τ=5%` 成为全部 3 组对照的统一最优点（注意此类组合依赖全量 500 例近邻检索与 kNN 投票，属于 **混合对照（Hybrid Reference）**，而非纯技能方法）：
+     - `zero_shot_llm + vocab(5%) + kNN10`（混合对照）：`NonCore_F1@15` 由 `23.52%` 跃升至 **`34.35%`**（补回 **`62.3%`** 差距，`F1@15` 达 **`50.37%`**）；
+     - `case_rag_k5 + vocab(5%) + kNN10`（**混合对照 / Hybrid Reference**）：`NonCore_F1@15` 由 `36.61%` 跃升至 **`39.55%`**（补回 **`68.6%`** 差距，`F1@15` 达 **`53.76%`**，超过 `expel+backfill` 的 `39.07%`）；
+     - `expel + vocab(5%) + kNN10`（混合对照）：`NonCore_F1@15` 达 **`39.07%`**（补回 **`40.2%`**，`F1@15` 达 **`52.43%`**，`P@5` 达 **`67.13%`**）。
+   - **为 P3 `DiffSkill` 确立两道精确的参照门槛**：
      - **门槛 A（纯词表删除基线，零检索）**：对 `d0` (`zero_shot_llm`) 为 `NonCore_F1@15 = 25.45%`；对 `expel` 为 `NonCore_F1@15 = 38.15%`（`F1@15 = 48.29%`）；
-     - **门槛 B（词表删除 + kNN10 补位强简单基线）**：`case_rag_k5 + vocab(5%) + kNN10` 的 **`NonCore_F1@15 = 39.55%`** / **`F1@15 = 53.76%`**（紧贴 `knn_k10` 的 `40.90% / 56.55%`）。
-3. **P3 `DiffSkill` 离线实现、5 项消融与 50 项 `pytest` 全通过**：在 `src/rskill/methods/diffskill.py` 完成模块化离线实现，含硬性原文逐字溯源校验 `verify_trigger_grounding`、0 LLM 调用程序化验证器 `verify_skill_candidate`（三门槛 + 严格仅用已揭晓训练病例算核心药与 `NonCore_F1@15` 净增益）、合并/对比式细化/负增益退库维护、双应用模式（`llm` vs `programmatic`）、`slice_by_token_budget` 前沿截取、2 主变体 + 5 消融注册，以及覆盖反事实零泄露与精确手算断言的 `tests/test_diffskill.py`。
-4. **Stage 8 (`stage8_train_d0_drafts`) 已无缝接入 22:30 续跑队列**：严格排在 Stage 7 之后，仅走本地免费 Magpie `workbuddy-ai/deepseek-v4.1-flash`（`T=0.0, max_tokens=1024, reasoning_effort='none'`, 0 OpenCode, 0 Judge），为 3 医 `train[:500]` 预生成 `1,500` 份严格无标签泄露的 `d0` 草稿至 `runs/p1_full/d0_drafts/<doctor_id>_train500_d0.jsonl`（绝不运行 DiffSkill），已通过 `--mock` Stage 0 → Stage 8 端到端校验。
+     - **门槛 B（混合对照 / Hybrid Reference：`Case-RAG + 删除 + kNN 补位`）**：`case_rag_k5 + vocab(5%) + kNN10` 的 **`NonCore_F1@15 = 39.55%`** / **`F1@15 = 53.76%`**（紧贴 `knn_k10` 的 `40.90% / 56.55%`）。
+3. **P3 `DiffSkill` 离线实现（含 4 项审阅修正）、5 项消融与 52 项 `pytest` 全通过**：在 `src/rskill/methods/diffskill.py` 完成模块化离线实现，含严格样本外验证（`source_batch_case_ids` 排除 + 冷启动 `pending_validation_pool` + `SkillStats` 的 `out_of_sample`/`in_sample` 双口径分离）、Wilson 95% 置信下界（含 `base_fp_rate=1.0` 边界与 `use_wilson_lower_bound` 消融开关）、原子化 2–8 字 trigger 硬门控（`>10` 或 `<2` 字符拒收 + 原文逐字溯源 + 可缓存四诊同义归一表 `kb/tcm_trigger_synonyms.json`）、每批次完整诊断遥测 `batch_diagnostics`，以及覆盖全部 4 项修正与反事实零泄露的 `tests/test_diffskill.py`。
+4. **Stage 8 (`stage8_train_d0_drafts`) 与 Stage 9 (`stage9_diffskill_smoke`) 已无缝接入 22:30 续跑队列**：Stage 8 为 3 医 `train[:500]` 预生成 `1,500` 份无标签泄露 `d0` 草稿；Stage 9 严格排在 Stage 8 之后且限定于医生 `108635` 前 `100` 例训练流 + `100` 例 `val`（直接复用 Stage 8 训练 `d0` 与已缓存 `zero_shot_llm` 验证 `d0`），同时评测 `diffskill`（LLM 应用 + Judge）与 `diffskill_programmatic`（复用同一 `step=100` 快照，0 次二次 LLM 调用），输出每批次 `batch_diagnostics` 与最多 5 条接受技能原文并显式记录 `full_diffskill_executed: false`，已通过 `--mock` Stage 0 → Stage 9 端到端校验。
 
 ---
 
@@ -244,15 +244,15 @@
 | `expel` | 删除+kNN补位 (Del+kNN10) | `2%` | 13.62/1.38 *(91.3%)* | 39.22% | 40.20% | 36.29% | **37.87%** [34.49, 41.21] | 49.60% | +2.46pp (**0.0008**) | +0.91pp (1.0000) |
 | `expel` | 删除+kNN补位 (Del+kNN10) | `5%` | 12.28/2.72 *(87.1%)* | 40.73% | 41.45% | 37.10% | **38.88%** [35.51, 42.13] | 50.80% | +3.47pp (**0.0008**) | +1.92pp (0.6719) |
 
-### 2.5 P3 `DiffSkill` 必须超越的强简单基线（Doctor-Vocab-Filter Baseline）精确基准表
+### 2.5 P3 `DiffSkill` 参照基准与混合对照（Hybrid Reference）精确基准表
 
-| 基线层级 | 具体配置 | `F1@15` | `NonCore_P@15` | `NonCore_R@15` | **`NonCore_F1@15`** | `P@5` | 对 P3 `DiffSkill` 的意义 |
+| 参照层级 | 具体配置 | `F1@15` | `NonCore_P@15` | `NonCore_R@15` | **`NonCore_F1@15`** | `P@5` | 对 P3 `DiffSkill` 的意义 |
 |---|---|---:|---:|---:|---:|---:|---|
 | 零样本起点 | `zero_shot_llm` (原版 `d0`) | 34.51% | 24.58% | 23.70% | **23.52%** | 46.47% | `DiffSkill` 起始草稿先验 |
 | 简单词表过滤 (`d0`) | `zero_shot_llm` + Delete-only (`τ=2%`) | 33.76% | 31.22% | 22.69% | **25.45%** | 51.40% | 纯静态无条件删词对 `d0` 的上限 |
 | 简单词表过滤 (`expel`) | `expel` + Delete-only (`τ=1%`) | 48.29% | 43.67% | 36.11% | **38.15%** | 65.40% | 既有最佳进化法 + 静态删词上限（`DiffSkill` 必超地板） |
-| 词表过滤 + kNN 补位 (`d0`) | `zero_shot_llm` + Del+kNN10 (`τ=5%`) | 50.37% | 41.48% | 31.40% | **34.35%** | 55.20% | `d0` 仅靠静态词表+kNN补位即可达到的混合基准 |
-| **强简单混合基线 (主对标)** | **`case_rag_k5` + Del+kNN10 (`τ=5%`)** | **53.76%** | **47.71%** | **36.18%** | **39.55%** | **65.07%** | **P3 `DiffSkill` 追求超越的 Doctor-Vocab-Filter 强基线** |
+| 混合对照 (`d0` + kNN 补位) | `zero_shot_llm` + Del+kNN10 (`τ=5%`) | 50.37% | 41.48% | 31.40% | **34.35%** | 55.20% | `d0` 结合静态词表与 kNN 补位的混合对照（Hybrid Reference） |
+| **混合对照（Hybrid Reference，主对标）** | **`case_rag_k5` + Del+kNN10 (`τ=5%`)** | **53.76%** | **47.71%** | **36.18%** | **39.55%** | **65.07%** | **混合对照（Hybrid Reference），非技能方法；P3 `DiffSkill` 追求超越的强参照** |
 | 强非参数对照 | `knn_k10` (step=500, 全部 500 例记忆) | 56.55% | 53.36% | 36.06% | **40.90%** | 77.40% | 全量 500 例近邻投票上限（~160k tokens 记忆） |
 
 ---
@@ -269,31 +269,32 @@
 | 字段/组件 | 类型与结构 | 关键不变式与工程实现 |
 |---|---|---|
 | `skill_id` | `str` (`DS001`, `DS002`, ...) | 医生库内单调分配的稳定唯一 ID |
-| `trigger` | `SkillTrigger(logic: all_of/any_of, clauses: list[str])` | 每条 `clause` 必须通过独立函数 `verify_trigger_grounding(trigger, source_text)` 的**逐字原文溯源校验**（仅允许空白折叠与全半角标点归一化），任意 1 条未在来源病历 `x` 中出现即当场拒收并计入 `rejected_ungrounded` |
+| `trigger` | `SkillTrigger(logic: all_of/any_of, clauses: list[str])` | 每条 `clause` 必须为 **2–8 字原子化临床表现**（`verify_trigger_grounding` 强制拒收 `>10` 或 `<2` 字符子句并返回 `clause_too_long`/`clause_too_short`），且必须在来源病历 `x` 中**逐字出现**（严格不用同义词放宽）；跨病例匹配时使用可缓存的 `TriggerSynonymTable`（`kb/tcm_trigger_synonyms.json`）处理四诊语序与同义等价 |
 | `rationale` | `SkillRationale(syndrome, treatment, explanation)` | 供人审阅及下游理法一致率评测 |
 | `base_formula` | `list[str]`（可选，默认 `[]`） | 可选参考基础方 |
 | `ops` | `list[SkillOp]` (`ADD` / `SUPPRESS` / `REPLACE`) | 药名均经 `HerbNormalizer` 规范化，每条附临床理由 `reason`；`canonical_key()` 支持精确去重与合并比对 |
 | `prototypes` | `list[str]`（1–3 个已揭晓训练 `case_id`） | 仅挂接 `(x, y)`，即使在对抗性 `MemoryState(include_rationale=True)` 下也绝不渲染隐藏理法 |
-| `stats` | `SkillStats`（**100% 程序化计算，严禁 LLM 填写**） | 记录 `support`、`trigger_precision`、`op_stats`（每 op 的 `applied_count/hit_count/cond_prob/base_rate/lift/passed`）、`net_noncore_f1_gain`、`utility_score = support × net_noncore_f1_gain`；支持 `library.slice_by_token_budget(max_tokens)` 按效用降序截取子库画前沿图 |
+| `provenance` | `source_batch_id` / `source_batch_case_ids` / `source_case_ids` | 不可变来源批次溯源字段；`REFINE` 时与新批次取并集一并排除，彻底消除样本内验证偏差与二次过拟合 |
+| `stats` | `SkillStats`（**100% 程序化计算，严禁 LLM 填写**） | 严格双口径分离：`out_of_sample`（主口径：`support`, `trigger_precision`, `op_stats` 含 `point_prob` 与 `wilson_lb`, `net_noncore_f1_gain`, `utility_score`）与 `in_sample`（对照口径：`in_sample_*`）；支持 `library.slice_by_token_budget(max_tokens)` 按 OOS 效用降序截取子库画前沿图 |
 
-### 3.3 在线学习循环与 0-LLM 程序化验证器精确公式
+### 3.3 在线学习循环与 0-LLM 样本外程序化验证器（Wilson 95% 下界 + 待验证池）
 
 1. **零样本草稿先验 `d0`**：每个病例先由零样本 LLM（或直接从 `d0_cache` / Stage 8 `d0_drafts/*.jsonl` 零开销加载）生成四字段教科书初稿 `d0` 并缓存。
 2. **揭晓残差与 30 类功效自动配对 (`compute_residual_diff`)**：揭晓 `y = gold.herbs` 后计算 `missed_herbs = y \ Top15(d0)`、`false_positive_herbs = Top15(d0) \ y`，并基于 `data/processed/herb_info.json` 30 类功效表自动配对同功效类别候选替换对 `(B, A, shared_categories)`。
-3. **批量溯因提案（每揭晓 `batch_size = 20` 例触发 1 次 LLM）**：选取本批非核心残差最大的 Top-6 病例，连同 `x`、`d0`、`y`、残差、同类别候选对及已触发技能交由 LLM 提出 `CREATE` / `REFINE` 提案；首先经过 `verify_trigger_grounding` 硬门控，未通过者直接拒收并累加 `rejected_ungrounded`。
-4. **0-LLM 程序化验证器 (`verify_skill_candidate`)**：严格在当前医生**全部已揭晓训练病例** $\mathcal{D}_{\le t}$ 上运行（核心药集合 $C_t$ 亦严格仅由 $\mathcal{D}_{\le t}$ 按 `≥40%` 动态统计，零未来泄露）。设匹配 `trigger` 的覆盖病例集为 $\mathcal{C} = \{i \in \mathcal{D}_{\le t} : \text{match}(\text{trig}, x_i)\}$，$s = |\mathcal{C}|$，程序化改写函数 `apply_ops_programmatically(d0_top15, ops)` 按 `REPLACE → SUPPRESS → ADD` 确定性作用到 Top-15（`ADD` 在满 15 味时替换末尾非保护槽位确保进入 Top-15，`SUPPRESS` 删除后不回拉尾部噪声），**仅当以下 3 项同时满足才准入技能库**：
-   - **条件 1（最小支持度）**：$s \ge 3$；
-   - **条件 2（逐操作提升度与精确率门槛，全部 `ops` 均须通过）**：
-     - `ADD(A)`：$P(A \in y \mid \mathcal{C}) \ge 0.30$，且 $P(A \in y \mid \mathcal{C}) > P(A \in y \mid \mathcal{D}_{\le t})$，且 $\text{Lift} = \frac{P(A \in y \mid \mathcal{C})}{P(A \in y \mid \mathcal{D}_{\le t})} \ge 1.20$；
-     - `SUPPRESS(B)`：令 $\mathcal{C}_B = \{i \in \mathcal{C} : B \in \text{Top15}(d_{0,i})\}$，要求 $|\mathcal{C}_B| \ge 2$，$P(B \notin y \mid \mathcal{C}_B) \ge 0.70$，且不低于基准假阳性率 $P(B \notin y \mid B \in \text{Top15}(d_0))$；
-     - `REPLACE(B → A)`：同时要求 $|\mathcal{C}_B| \ge 2$、去 $B$ 假阳性精准率 $P(B \notin y \mid \mathcal{C}_B) \ge 0.70$ 且不低于基准假阳性率、加 $A$ 概率 $P(A \in y \mid \mathcal{C}_B) \ge 0.30$ 且高于基准率且 $\text{Lift} \ge 1.20$；
-   - **条件 3（严格正净增益）**：在覆盖病例上模拟执行后的平均非核心 F1 净变化
-     $$\Delta \text{NonCore\_F1@15} = \frac{1}{s}\sum_{i \in \mathcal{C}} \Big[\text{NonCore\_F1@15}(\text{apply}(d_{0,i}, \text{ops}), y_i; C_t) - \text{NonCore\_F1@15}(d_{0,i}, y_i; C_t)\Big] > 0$$
-     同时记录 $\text{trigger\_precision} = \frac{1}{s}\sum_{i \in \mathcal{C}} \mathbb{I}(\Delta_i > 0)$ 与效用分 $\text{utility\_score} = s \cdot \Delta \text{NonCore\_F1@15}$。
-5. **批量后库维护 (`run_maintenance`)**：
-   - **合并 (Merge)**：通过标准 `Embedder` 接口（在线用 `bge-m3`、离线用 `TfidfSVDEmbedder`）计算活跃技能嵌入余弦相似度，对 `cos ≥ 0.80` 且规范 `ops` 签名完全一致的技能自动合并，原型去重截断至 ≤3 例并重算程序化统计；
-   - **对比式拆分/细化 (Contrastive Refine)**：当某技能出现明显正反例分歧（正增益例 `≥2`、负/零增益例 `≥2` 且 `trigger_precision < 0.60`），将正反例 `(x, y)` 交给 LLM 做对比式 trigger 细化，经原文溯源 + 程序化重验证且净增益严格更高才替换；
-   - **淘汰退库 (Prune / Retire)**：在全量已揭晓病例上重算 `net_noncore_f1_gain ≤ 0` 的技能自动退库至 `retired_skills` 日志供审计。
+3. **批量溯因提案（每揭晓 `batch_size = 20` 例触发 1 次 LLM）**：选取本批非核心残差最大的 Top-6 病例交由 LLM 提出 `CREATE` / `REFINE` 提案；要求 `trigger.clauses` 为 2–8 字原子化临床表现，经 `verify_trigger_grounding(trigger, x, max_clause_len=10, min_clause_len=2)` 硬门控拦截超长/过短（`rejected_clause_too_long`）及原文未出现（`rejected_ungrounded`）的提案。
+4. **0-LLM 样本外程序化验证器 (`verify_skill_candidate`) 与冷启动待验证池 (`pending_validation_pool`)**：严格在排除该提案自身 `source_batch_case_ids`（`REFINE` 时取原技能与当前批并集）的样本外已揭晓病例 $\mathcal{D}_{\text{oos}}$ 上运行（核心药集合 $C_{\text{oos}}$ 与单药基准率亦严格仅在 $\mathcal{D}_{\text{oos}}$ 上统计，同时对照记录 `in_sample` 统计供审阅）。若当前 OOS 匹配数 $s < 3$（如第 1 批冷启动），合格提案进入 `pending_validation_pool`（上限 `60`，最多等待 `3` 个后续批次）；后续批次揭晓后优先复验待验证池，**仅当 OOS 满足以下 3 项才晋升活跃技能库**（`use_wilson_lower_bound=True`，支持切换为 `False` 做点估计消融）：
+   - **条件 1（OOS 最小支持度）**：$s \ge 3$；
+   - **条件 2（Wilson 95% 置信下界 + 提升度门槛，全部 `ops` 均须通过）**：记 $p_{\text{eff}} = \text{wilson\_lower\_bound}(k, n, z=1.96)$：
+     - `ADD(A)`：$p_{\text{eff}} \ge 0.25$，且 $p_{\text{eff}} > \text{base\_rate}_A$，且 $\text{Lift} = p_{\text{eff}} / \text{base\_rate}_A \ge 1.20$；
+     - `SUPPRESS(B)`：令 $\mathcal{C}_B = \{i \in \mathcal{C} : B \in \text{Top15}(d_{0,i})\}$，要求 $|\mathcal{C}_B| \ge 2$、$p_{\text{eff}} \ge 0.50$、且 $p_{\text{eff}} > \text{base\_fp\_rate}_B$ 且 $\text{Lift} \ge 1.00$（当 $\text{base\_fp\_rate}_B = 1.0$ 全假阳性边界时，仅要求 $p_{\text{eff}} \ge 0.50$ 即可，避免全假阳性药因有限样本下界 $<1$ 永不可抑制）；
+     - `REPLACE(B → A)`：去 $B$ 侧按 `SUPPRESS` 规则（$|\mathcal{C}_B| \ge 2$），加 $A$ 侧按 `ADD` 规则在 $\mathcal{C}_B$ 上以 Wilson 95% 下界校验；
+   - **条件 3（OOS 严格正净增益）**：在样本外覆盖病例上模拟执行后的平均非核心 F1 净变化
+     $$\Delta \text{NonCore\_F1@15}_{\text{oos}} = \frac{1}{s}\sum_{i \in \mathcal{C}} \Big[\text{NonCore\_F1@15}(\text{apply}(d_{0,i}, \text{ops}), y_i; C_{\text{oos}}) - \text{NonCore\_F1@15}(d_{0,i}, y_i; C_{\text{oos}})\Big] > 0$$
+     同时记录每批次完整诊断遥测 `batch_diagnostics`（提案数、待验证数、分原因拒收计数、接受数、活跃技能数及 OOS support 分位分布）。
+5. **批量后库维护 (`run_maintenance`，严格基于 OOS 统计)**：
+   - **合并 (Merge)**：合并同 `ops` 且余弦 `≥ 0.80` 的技能，合并后对其 `source_batch_case_ids` 取并集并仅用 OOS 重算统计；
+   - **对比式拆分/细化 (Contrastive Refine)**：仅基于 OOS 正反例分歧（正例 `≥2`、反例 `≥2` 且 `trigger_precision < 0.60`）做原子化 trigger 细化，经长度+原文溯源及 OOS 重验证且净增益严格提升才替换；
+   - **淘汰退库 (Prune / Retire)**：OOS 重算 `net_noncore_f1_gain ≤ 0` 的活跃技能自动退库至 `retired_skills`。
 
 ### 3.4 推理双应用模式与 2 主变体 + 5 项消融完整配置表
 
@@ -310,24 +311,22 @@
 
 ---
 
-## 4. 离线专项单元测试结果与 Stage 8 (`train500` `d0` 草稿) 队列接入校验
+## 4. 离线专项单元测试结果与 Stage 8 / Stage 9 队列接入校验
 
 ### 4.1 离线 `pytest` 单元测试结果（100% 零网络 / `MockRSkillLLM`）
 
 - **执行命令**：`python -m pytest -q tests/test_rskill.py tests/test_rskill_methods.py tests/test_diffskill.py`
-- **执行结果**：**`50 passed`**（0 failed, 0 skipped），其中新增 `tests/test_diffskill.py`（已加入 `.gitignore` 白名单）全面覆盖以下 6 组专项验证：
+- **执行结果**：**`52 passed`**（0 failed, 0 skipped），其中 `tests/test_diffskill.py` 全面覆盖 4 项审阅修正与 Stage 8/9 闭环：
   1. `test_diffskill_online_anti_leakage_and_zero_hidden_rationale`（参数化覆盖 `diffskill` 与 `diffskill_programmatic`）：反事实篡改当前及未来步 `gold.herbs` 与全量隐藏理法，断言落盘预测逐字节等价、预测先于 `GoldStore.reveal` 落盘且记忆文本 0 隐藏理法残留；
-  2. `test_trigger_grounding_gate_unit_and_agent_rejection`：验证仅空白与全半角标点归一化通过，空条款或任意 1 条原文不存在条款立即拒绝并在 `OnlineEngine` 端到端递增 `rejected_ungrounded`；
-  3. `test_programmatic_verifier_exact_hand_calculations_and_rejections`：构造 10 例确定性合成病例（核心药 `≥40%` 精确可控），用 `pytest.approx(..., abs=1e-9)` 逐项核对 `REPLACE`（`supp=4, prec=0.75, sup_p=0.75, cond_p=0.75, base=0.30, lift=2.5, gain=+0.25, util=1.0`）、`ADD`（`gain=+0.20, util=0.80`）、`SUPPRESS` 边界零增益拒绝（`gain=0.0`）与纯假阳性 `SUPPRESS` 通过（`prec=1.0, gain=+0.10`），以及低支持/低提升拒绝、满 15 味 `ADD` 尾部替换、30 类同功效配对；
-  4. `test_diffskill_snapshot_save_reload_equivalence_and_token_budget_slicing`（覆盖 `llm` 与 `programmatic`）：快照保存/重载后冻结评测逐字节等价，且 `slice_by_token_budget` 严格按 `utility_score` 降序截取；
-  5. `test_diffskill_maintenance_merge_split_refine_and_prune`：逐一验证同 `ops` + 高余弦相似度自动合并（原型 `≤3`）、正反例分歧对比式 trigger 细化（`prec: 0.50 → 1.00, gain: 0.00 → +0.50`）、负增益技能自动退库至 `retired_skills`；
-  6. `test_diffskill_all_variants_and_5_ablations` + `test_stage8_priority_order_zero_leakage_and_resume`：完整覆盖全部 6 个注册变体/消融（`add_only` / `no_verify` / `no_trigger` / `proto` 对抗内存 0 理法泄露 / `programmatic` 0 二次 LLM 调用及 `d0_cache` 0 总调用）与 Stage 8 防泄露/续跑/加载闭环。
+  2. `test_oos_verification_eliminates_in_sample_bias_and_splits_stats` + `test_cold_start_pending_validation_pool_promotion_and_expiry`：验证仅在提案批表现极佳但样本外无增益的技能绝不被接受、`_reverify_all()` 严格排除 `source_batch_case_ids`、`REFINE` 对新旧批次取并集排除、`SkillStats` 准确分离 `out_of_sample` 与 `in_sample`，以及第 1 批冷启动进入 `pending_validation_pool` 并在第 2 批 OOS 验证后晋升或超期淘汰；
+  3. `test_wilson_lower_bound_exact_math_and_ablation_switch` + `test_programmatic_verifier_point_estimate_exact_hand_calculations`：用 `pytest.approx(..., abs=1e-9)` 精确核对 Wilson 95% 下界公式、`k=3/3` 小样本在 `use_wilson_lower_bound=True` 下拒收而 `False` 放行、`base_fp_rate=1.0` 全假阳性边界处理及 `ADD/SUPPRESS/REPLACE` 提升度；
+  4. `test_atomic_trigger_length_gate_and_synonym_table`：验证 `>10` 字符与 `<2` 字符子句拒收并计入 `rejected_clause_too_long`，`2–8` 字原文子句通过，跨病例匹配 `苔黄腻 ↔ 黄腻苔`、`咳 ↔ 咳嗽`、`眠差 ↔ 夜寐不安` 准确命中而来源病例逐字溯源不被同义词放宽，以及 LLM 同义扩展缓存 0 重复调用；
+  5. `test_batch_diagnostics_telemetry_and_snapshot_persistence` + `test_diffskill_token_budget_slicing_and_maintenance` + `test_diffskill_all_variants_and_5_ablations` + `test_stage8_and_stage9_priority_order_zero_leakage_and_smoke`：全面校验每批次 `batch_diagnostics` 精准累加与快照落盘重载等价性、合并/对比细化/OOS 退库、全部 6 个注册变体/消融与 Stage 8/9 端到端闭环。
 
-### 4.2 Stage 8 (`stage8_train_d0_drafts`) 接入 22:30 续跑队列配置与全链路 `--mock` 校验
+### 4.2 Stage 8 (`stage8_train_d0_drafts`) 与 Stage 9 (`stage9_diffskill_smoke`) 续跑队列配置与 `--mock` 校验
 
-- **队列顺序**：在 `scripts/run_p1_experiment.py --resume_priority` 的 `RESUME_PRIORITY_STAGES` 中，严格排在 **Stage 7 (`stage7_low_budget_llm`) 之后**新增 **Stage 8 (`stage8_train_d0_drafts`)**：
-  - 模型与参数：仅调用本地免费 Magpie `workbuddy-ai/deepseek-v4.1-flash`（`temperature=0.0, max_tokens=1024, reasoning_effort="none"`，0 OpenCode，0 Judge）；
-  - 数据范围与防泄露：为 `108635 / 124126 / 182` 三医各 `train[:500]` 流生成零样本草稿 `d0`（共 **1,500 次**调用），仅传入 `CaseInput` 与空 `MemoryState()`，与 `DiffSkillAgent._get_or_generate_d0` 提示词逐字节一致；
-  - 持久化与续跑：逐病例 `flush+fsync` 落盘至 `runs/p1_full/d0_drafts/<doctor_id>_train500_d0.jsonl` + 独立缓存 `runs/p1_full/caches/<doctor_id>_stage8_train500_d0.sqlite`，汇总清单落盘 `runs/p1_full/stage8_train_d0_drafts.json` 及 `results.json['stage8_train_d0_drafts']`（显式记录 `diffskill_executed: false`）；
-  - **严格边界**：Stage 8 仅预生成 `d0` 草稿，**绝不启动任何 DiffSkill 在线实验**。
-- **端到端 `--mock` 校验记录**：执行 `python scripts/run_p1_experiment.py --out_dir runs/p1_mock_stage8_verify --doctors 108635 --checkpoints 10,20 --resume_priority --mock`，**Stage 0 → Stage 8 全链路 38.5s 一次通过**（Stage 8 成功落盘 `20/20` 份 `d0` 草稿、`ok=20/20, trunc=0, mean_len=16.0, diffskill_executed=false`），校验完成后已清理临时目录 `runs/p1_mock_stage8_verify`。
+- **Stage 8 (`stage8_train_d0_drafts`)**：严格排在 Stage 7 之后，仅调用本地免费 Magpie `workbuddy-ai/deepseek-v4.1-flash`（`T=0.0, max_tokens=1024, reasoning_effort="none"`，0 OpenCode，0 Judge），为 `108635 / 124126 / 182` 三医各 `train[:500]` 预生成 `1,500` 份严格无标签泄露 `d0` 草稿至 `runs/p1_full/d0_drafts/<doctor_id>_train500_d0.jsonl`。
+- **Stage 9 (`stage9_diffskill_smoke`)**：严格排在 Stage 8 之后，**严格限定于医生 `108635`、训练流前 `100` 例与固定 `100` 例 `val`**（复用 Stage 8 训练 `d0` 与缓存 `zero_shot_llm` 验证 `d0` 零重复生成）：
+  - 同时评测 **`diffskill`**（`apply_mode="llm"` + `LLMRationaleJudge`）与 **`diffskill_programmatic`**（复用同一份 `step=100` 技能库快照，0 次二次 LLM 调用，精准剥离 LLM 应用先验拉回效应）；
+  - 输出落盘至 `runs/p1_full/stage9_diffskill_smoke.json` 与 `results.json['stage9_diffskill_smoke']`，含完整主表指标、三阈值 `NonCore_P/R/F1@15`、相对 `global_freq` 的 `ΔF1@15` & Win/Tie/Loss、相对 `zero_shot_llm / zero_shot_profile / case_rag_k5 / expel / knn_k10` 的配对 Holm 检验、完整每批次 `batch_diagnostics`、最多 5 条接受技能原文（含 `in_sample` 与 `out_of_sample` 双统计），并显式记录 `full_diffskill_executed: false`。
+- **端到端 `--mock` 校验记录**：执行 `python -u scripts/run_p1_experiment.py --out_dir runs/p1_mock_stage9_verify --doctors 108635 --checkpoints 10,20 --resume_priority --mock`，**Stage 0 → Stage 9 全链路 39.7s 一次通过**（Stage 9 100% 复用 `d0_cache` `train=20/20, val=100/100`，`diffskill_programmatic` 二次 LLM 调用数为 `0`，`batch_diagnostics` 与 `full_diffskill_executed=false` 全部落盘无误），校验完成后已清理临时目录 `runs/p1_mock_stage9_verify`。
