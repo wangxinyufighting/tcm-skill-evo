@@ -237,6 +237,9 @@ class MemoryState:
             if c.text_key in train_keys:
                 raise ValueError(f"Eval text_key {c.text_key} ({c.case_id}) overlaps training memory")
 
+    def get(self, case_id: str) -> MemoryRecord | None:
+        return self._records.get(case_id)
+
     def snapshot_ids(self) -> list[str]:
         return list(self._order)
 

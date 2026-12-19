@@ -29,7 +29,10 @@ Upgraded Protocol (v2 — Full P1):
       2) `training_free_grpo` remaining train & evals
       3) `reasoning_bank` remaining train & evals
       4) Missing `LLMRationaleJudge` on all completed non-Oracle LLM methods above
-      5) Fixed `dynamic_cheatsheet` from step 0 -> 500 + evals + Judge (last)
+      5) Fixed `dynamic_cheatsheet` from step 0 -> 500 + evals + Judge
+      6) B1 (`ExpeL` 3-arm: `expel_full` reused + `expel_insights_only` + `expel_retrieval_only`) &
+         B2 (`ReasoningBank` 2-arm: `reasoning_bank_items_only` reused + `reasoning_bank_items_plus_source`)
+         at `step=max(checkpoints)` (default 500) + their `LLMRationaleJudge` (last)
   - Strict invariants:
       * Never touches `test` split.
       * Sequential online training (`workers=1`) via `OnlineEngine`: predict -> flush+fsync -> reveal -> update.
@@ -61,8 +64,10 @@ from rskill.engine import OnlineEngine
 from rskill.llm import CostLedger, MockRSkillLLM, RSkillLLMClient
 from rskill.methods import (
     GENERAL_METHODS,
+    ExpeLAgent,
     HTTPEmbedder,
     LocalSentenceTransformerEmbedder,
+    ReasoningBankAgent,
     TfidfSVDEmbedder,
     build_evolving_method,
 )
@@ -105,7 +110,14 @@ RESUME_PRIORITY_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("stage3_reasoning_bank", ("reasoning_bank",)),
     ("stage4_judge_non_dc", ()),
     ("stage5_dynamic_cheatsheet_fresh", ("dynamic_cheatsheet",)),
+    (
+        "stage6_b1_b2_ablations",
+        ("expel_insights_only", "expel_retrieval_only", "reasoning_bank_items_plus_source"),
+    ),
 )
+
+STAGE6_B1_ARMS: tuple[str, ...] = ("expel_full", "expel_insights_only", "expel_retrieval_only")
+STAGE6_B2_ARMS: tuple[str, ...] = ("reasoning_bank_items_only", "reasoning_bank_items_plus_source")
 
 MOCK_16_HERBS = [
     "柴胡", "甘草", "黄芩", "紫苏梗", "蝉蜕", "辛夷", "白芷", "苍耳子",
@@ -1137,6 +1149,338 @@ def _run_single_doctor(
     return doc_id, doc_report, pooled_f1_15, pooled_syn_sc
 
 
+def _load_preds_map(path: Path) -> dict[str, Prediction]:
+    out: dict[str, Prediction] = {}
+    if not path.exists():
+        return out
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        p = Prediction.from_dict(json.loads(ln))
+        out[p.case_id] = p
+    return out
+
+
+def _run_stage6_ablations(
+    target_doctors: list[str],
+    ablation_step: int,
+    *,
+    manifest: dict[str, Any],
+    train_by_id: dict[str, CaseInput],
+    val_by_id: dict[str, CaseInput],
+    canon_train: list[CaseInput],
+    gc_golds: dict[str, CaseGold],
+    out_dir: Path,
+    norm: HerbNormalizer,
+    shared_embedder: Any,
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    """Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step=ablation_step + Judge.
+
+    Strictly local free Magpie (or --mock); 0 OpenCode calls; 0 extra calls for reused base arms
+    (`expel_full` -> `expel`, `reasoning_bank_items_only` -> `reasoning_bank`).
+    """
+    t0 = time.monotonic()
+    engine = OnlineEngine(fsync=True)
+    extra_body = {"reasoning_effort": "none"} if not args.mock else None
+    print(
+        f"\n>>> [Stage 6] Running B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={ablation_step} "
+        f"across doctors={target_doctors}",
+        flush=True,
+    )
+
+    per_doc_report: dict[str, Any] = {}
+    pooled_groups: dict[str, str] = {}
+    pooled_per_case: dict[str, dict[str, dict[str, float]]] = {}
+
+    for doc_id in target_doctors:
+        d_info = manifest["doctors"][doc_id]
+        tr_stream = [train_by_id[cid] for cid in d_info["train_case_ids"][:ablation_step]]
+        va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+        doc_train_full = [c for c in canon_train if c.doctor_id == doc_id]
+        doc_vocab = {h for c in doc_train_full for h in gc_golds[c.case_id].herbs}
+        full_herb_lists = [gc_golds[c.case_id].herbs for c in doc_train_full]
+        core_by_thr = {f"{thr:.2f}": compute_core_herbs(full_herb_lists, threshold=thr)[0] for thr in (0.30, 0.40, 0.50)}
+
+        eval_mem = MemoryState()
+        for c in tr_stream:
+            # Strictly include_rationale=False: NEVER expose doctor hidden syndrome/treatment/formula!
+            eval_mem.add(c, gc_golds[c.case_id], include_rationale=False)
+        eval_mem.assert_disjoint_from(va_cases)
+
+        grp = {c.case_id: c.text_key for c in va_cases}
+        for c in va_cases:
+            pooled_groups[f"{doc_id}:{c.case_id}"] = f"{doc_id}:{c.text_key}"
+
+        meta_dir = out_dir / "meta" / doc_id
+        meta_dir.mkdir(parents=True, exist_ok=True)
+        doc_arms: dict[str, Any] = {}
+        doc_evals: dict[str, dict[str, Any]] = {}
+        doc_judges: dict[str, dict[str, Any]] = {}
+
+        def _eval_and_judge_arm(
+            arm_label: str,
+            preds: dict[str, Prediction],
+            *,
+            reused_from: str | None = None,
+            eval_cost: dict[str, Any] | None = None,
+            eval_wall_sec: float = 0.0,
+            snapshot_path: str = "",
+        ) -> None:
+            ev = evaluate_predictions(
+                va_cases,
+                preds,
+                gc_golds,
+                active_vocab_size=len(doc_vocab),
+                k=5,
+                core_herbs=core_by_thr["0.40"],
+                core_herbs_by_threshold=core_by_thr,
+                n_boot=5000,
+                seed=42,
+            )
+            doc_evals[arm_label] = ev
+            pooled_per_case.setdefault(arm_label, {})
+            for cid, row in ev["per_case"].items():
+                pooled_per_case[arm_label][f"{doc_id}:{cid}"] = row
+
+            j_clean = None
+            if not args.no_llm_judge:
+                judge_arm_key = reused_from if reused_from else arm_label
+                j_res = _run_llm_judge_for_arm(
+                    doc_id,
+                    judge_arm_key,
+                    ablation_step,
+                    va_cases,
+                    preds,
+                    gc_golds,
+                    out_dir=out_dir,
+                    mock=args.mock,
+                    base_url=args.base_url,
+                    model=args.model,
+                    workers=args.judge_workers,
+                )
+                doc_judges[arm_label] = j_res
+                j_clean = {jk: jv for jk, jv in j_res.items() if jk != "per_case"}
+
+            doc_arms[arm_label] = {
+                "reused_from": reused_from,
+                "snapshot_path": snapshot_path,
+                "eval_wall_sec": eval_wall_sec,
+                "eval_cost": eval_cost or _ledger_delta(CostLedger().summary(), CostLedger().summary()),
+                "eval_truncated_preds": sum(
+                    1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
+                ),
+                "metrics": ev["summary"],
+                "judge": j_clean,
+            }
+
+        # --- B1: ExpeL 3-arm at step=ablation_step ---
+        expel_snap = out_dir / "snapshots" / doc_id / "expel" / f"step_{ablation_step}.json"
+        if expel_snap.exists():
+            expel_snap_rel = str(expel_snap.relative_to(ROOT)).replace("\\", "/") if expel_snap.is_relative_to(ROOT) else str(expel_snap)
+            base_expel_pf = out_dir / "preds" / doc_id / f"expel_step{ablation_step}_val.jsonl"
+            base_expel_preds = _load_preds_map(base_expel_pf)
+            if len(base_expel_preds) == len(va_cases):
+                _eval_and_judge_arm("expel_full", base_expel_preds, reused_from="expel", snapshot_path=expel_snap_rel)
+                print(f"  [Stage6][{doc_id}][expel_full] Reused existing expel@step{ablation_step} (0 extra calls)", flush=True)
+
+            for amode in ("insights_only", "retrieval_only"):
+                arm_name = f"expel_{amode}"
+                ledger = CostLedger()
+                llm = _make_llm(
+                    mock=args.mock,
+                    base_url=args.base_url,
+                    model=args.model,
+                    cache_path=out_dir / "caches" / f"{doc_id}_{arm_name}.sqlite",
+                    max_tokens=args.max_tokens,
+                    temperature=0.0,
+                    ledger=ledger,
+                    extra_body=extra_body,
+                )
+                agent = ExpeLAgent(llm, ablation_mode=amode, normalizer=norm, temperature=0.0)
+                agent.load_snapshot_file(expel_snap)
+                agent.set_eval_mode(True)
+                agent._success_ret._ensure()
+                agent._all_ret._ensure()
+
+                t_a0 = time.monotonic()
+                pred_file = out_dir / "preds" / doc_id / f"{arm_name}_step{ablation_step}_val.jsonl"
+                preds, _ = engine.run(
+                    va_cases,
+                    GoldStore(gc_golds),
+                    agent,
+                    eval_mem,
+                    pred_file,
+                    update=False,
+                    workers=1 if args.mock else args.eval_workers,
+                    resume=True,
+                )
+                wall = round(time.monotonic() - t_a0, 2)
+                ev_cost = _ledger_delta(ledger.summary(), CostLedger().summary())
+                mp = meta_dir / f"{arm_name}_step{ablation_step}_eval_meta.json"
+                if ev_cost["calls"] == 0 and mp.exists():
+                    saved = json.loads(mp.read_text(encoding="utf-8"))
+                    ev_cost = saved.get("eval_cost", ev_cost)
+                    wall = saved.get("eval_wall_sec", wall)
+                else:
+                    mp.write_text(json.dumps({"eval_wall_sec": wall, "eval_cost": ev_cost}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                if hasattr(llm, "close"):
+                    llm.close()
+
+                _eval_and_judge_arm(arm_name, preds, eval_cost=ev_cost, eval_wall_sec=wall, snapshot_path=expel_snap_rel)
+                print(
+                    f"  [Stage6][{doc_id}][{arm_name}@step{ablation_step}] Done in {wall:.1f}s | "
+                    f"calls={ev_cost['calls']} F1@15={doc_evals[arm_name]['summary']['f1@15']*100:.2f}% "
+                    f"NC_F1@15={doc_evals[arm_name]['summary']['noncore_f1@15']*100:.2f}%",
+                    flush=True,
+                )
+
+        # --- B2: ReasoningBank 2-arm at step=ablation_step ---
+        rb_snap = out_dir / "snapshots" / doc_id / "reasoning_bank" / f"step_{ablation_step}.json"
+        if rb_snap.exists():
+            rb_snap_rel = str(rb_snap.relative_to(ROOT)).replace("\\", "/") if rb_snap.is_relative_to(ROOT) else str(rb_snap)
+            base_rb_pf = out_dir / "preds" / doc_id / f"reasoning_bank_step{ablation_step}_val.jsonl"
+            base_rb_preds = _load_preds_map(base_rb_pf)
+            if len(base_rb_preds) == len(va_cases):
+                _eval_and_judge_arm(
+                    "reasoning_bank_items_only",
+                    base_rb_preds,
+                    reused_from="reasoning_bank",
+                    snapshot_path=rb_snap_rel,
+                )
+                print(
+                    f"  [Stage6][{doc_id}][reasoning_bank_items_only] Reused existing reasoning_bank@step{ablation_step} (0 extra calls)",
+                    flush=True,
+                )
+
+            arm_name = "reasoning_bank_items_plus_source"
+            ledger = CostLedger()
+            llm = _make_llm(
+                mock=args.mock,
+                base_url=args.base_url,
+                model=args.model,
+                cache_path=out_dir / "caches" / f"{doc_id}_{arm_name}.sqlite",
+                max_tokens=args.max_tokens,
+                temperature=0.0,
+                ledger=ledger,
+                extra_body=extra_body,
+            )
+            agent_rb = ReasoningBankAgent(
+                llm,
+                embedder=shared_embedder,
+                ablation_mode="items_plus_source",
+                normalizer=norm,
+                temperature=0.0,
+            )
+            agent_rb.load_snapshot_file(rb_snap)
+            agent_rb.set_eval_mode(True)
+            agent_rb._ensure_embeddings()
+
+            t_b0 = time.monotonic()
+            pred_file = out_dir / "preds" / doc_id / f"{arm_name}_step{ablation_step}_val.jsonl"
+            preds, _ = engine.run(
+                va_cases,
+                GoldStore(gc_golds),
+                agent_rb,
+                eval_mem,
+                pred_file,
+                update=False,
+                workers=1 if args.mock else args.eval_workers,
+                resume=True,
+            )
+            wall = round(time.monotonic() - t_b0, 2)
+            ev_cost = _ledger_delta(ledger.summary(), CostLedger().summary())
+            mp = meta_dir / f"{arm_name}_step{ablation_step}_eval_meta.json"
+            if ev_cost["calls"] == 0 and mp.exists():
+                saved = json.loads(mp.read_text(encoding="utf-8"))
+                ev_cost = saved.get("eval_cost", ev_cost)
+                wall = saved.get("eval_wall_sec", wall)
+            else:
+                mp.write_text(json.dumps({"eval_wall_sec": wall, "eval_cost": ev_cost}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if hasattr(llm, "close"):
+                llm.close()
+
+            _eval_and_judge_arm(arm_name, preds, eval_cost=ev_cost, eval_wall_sec=wall, snapshot_path=rb_snap_rel)
+            print(
+                f"  [Stage6][{doc_id}][{arm_name}@step{ablation_step}] Done in {wall:.1f}s | "
+                f"calls={ev_cost['calls']} F1@15={doc_evals[arm_name]['summary']['f1@15']*100:.2f}% "
+                f"NC_F1@15={doc_evals[arm_name]['summary']['noncore_f1@15']*100:.2f}%",
+                flush=True,
+            )
+
+        # Paired contrasts within doctor
+        doc_contrasts: dict[str, Any] = {}
+        pairs = [
+            ("expel_insights_only", "expel_full"),
+            ("expel_retrieval_only", "expel_full"),
+            ("expel_insights_only", "expel_retrieval_only"),
+            ("reasoning_bank_items_plus_source", "reasoning_bank_items_only"),
+        ]
+        for left_m, right_m in pairs:
+            if left_m in doc_evals and right_m in doc_evals:
+                doc_contrasts[f"{left_m}_vs_{right_m}"] = {
+                    met: cluster_paired_bootstrap(
+                        {cid: doc_evals[left_m]["per_case"][cid][met] for cid in grp},
+                        {cid: doc_evals[right_m]["per_case"][cid][met] for cid in grp},
+                        grp,
+                        n_boot=5000,
+                        seed=42,
+                    )
+                    for met in ("p@5", "f1@15", "noncore_f1@15")
+                }
+
+        per_doc_report[doc_id] = {
+            "step": ablation_step,
+            "arms": doc_arms,
+            "contrasts": doc_contrasts,
+        }
+
+    # Pooled summary & paired contrasts across target_doctors
+    pooled_summary: dict[str, Any] = {}
+    for arm_label, pc_map in pooled_per_case.items():
+        if len(pc_map) == len(pooled_groups) and pooled_groups:
+            pooled_summary[arm_label] = {
+                met: cluster_bootstrap_ci({cid: pc_map[cid][met] for cid in pooled_groups}, pooled_groups, n_boot=5000, seed=42)
+                for met in ("p@5", "f1@15", "noncore_p@15", "noncore_r@15", "noncore_f1@15")
+            }
+
+    pooled_contrasts: dict[str, Any] = {}
+    for left_m, right_m in (
+        ("expel_insights_only", "expel_full"),
+        ("expel_retrieval_only", "expel_full"),
+        ("expel_insights_only", "expel_retrieval_only"),
+        ("reasoning_bank_items_plus_source", "reasoning_bank_items_only"),
+    ):
+        if left_m in pooled_summary and right_m in pooled_summary:
+            pooled_contrasts[f"{left_m}_vs_{right_m}"] = {
+                met: cluster_paired_bootstrap(
+                    {cid: pooled_per_case[left_m][cid][met] for cid in pooled_groups},
+                    {cid: pooled_per_case[right_m][cid][met] for cid in pooled_groups},
+                    pooled_groups,
+                    n_boot=5000,
+                    seed=42,
+                )
+                for met in ("p@5", "f1@15", "noncore_f1@15")
+            }
+
+    stage6_payload = {
+        "ablation_step": ablation_step,
+        "doctors": target_doctors,
+        "b1_arms": list(STAGE6_B1_ARMS),
+        "b2_arms": list(STAGE6_B2_ARMS),
+        "wall_sec": round(time.monotonic() - t0, 2),
+        "pooled_summary": pooled_summary,
+        "pooled_contrasts": pooled_contrasts,
+        "per_doctor": per_doc_report,
+    }
+    s6_path = out_dir / "stage6_ablations.json"
+    tmp = s6_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(stage6_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(s6_path)
+    print(f"[Stage 6 DONE] Saved B1/B2 ablation results to {s6_path} in {stage6_payload['wall_sec']:.1f}s", flush=True)
+    return stage6_payload
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", default="runs/p1_full")
@@ -1149,7 +1493,11 @@ def main() -> None:
     ap.add_argument("--max_tokens", type=int, default=1024)
     ap.add_argument("--dc_curator_mode", choices=("magpie_long",), default="magpie_long")
     ap.add_argument("--dc_curator_max_tokens", type=int, default=4096)
-    ap.add_argument("--resume_priority", action="store_true", help="Run strictly in 5-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu)")
+    ap.add_argument(
+        "--resume_priority",
+        action="store_true",
+        help="Run strictly in 6-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations)",
+    )
     ap.add_argument("--doctor_workers", type=int, default=1, help="Number of doctors to run concurrently")
     ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods in parallel per doctor")
     ap.add_argument("--eval_workers", type=int, default=4, help="Parallel eval workers per method")
@@ -1237,13 +1585,14 @@ def main() -> None:
 
     if args.resume_priority:
         print(
-            "[P1 PRIORITY RESUME] Executing strictly in budget-priority order across all doctors:\n"
+            "[P1 PRIORITY RESUME] Executing strictly in 6-stage budget-priority order across all doctors:\n"
             "  Stage 0: Verify/load 10 reference baselines & completed (star_rationale, expel, hypogenic, htt)\n"
             "  Stage 1: ace remaining val evals\n"
             "  Stage 2: training_free_grpo remaining train & val evals\n"
             "  Stage 3: reasoning_bank (BAAI/bge-m3) remaining train & val evals\n"
             "  Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods\n"
-            "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n",
+            "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n"
+            f"  Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={max(checkpoints)} + Judge\n",
             flush=True,
         )
         dw = 1 if args.mock else min(args.doctor_workers, len(target_doctors))
@@ -1355,9 +1704,9 @@ def main() -> None:
                                 workers=args.judge_workers,
                             )
 
-        # Stage 5 (LAST): Fixed Dynamic Cheatsheet (step 0 -> 500 + val evals + Judge)
+        # Stage 5 (LAST of core 18 methods): Fixed Dynamic Cheatsheet (step 0 -> 500 + val evals + Judge)
         _pre_run_stage("Stage 5 (Fixed Dynamic Cheatsheet)", ["dynamic_cheatsheet"])
-        print("\n>>> [Stage 6] Aggregating complete 18-method results & final DC-Cu Judge", flush=True)
+        print("\n>>> [Stage 5b] Aggregating complete 18-method results & final DC-Cu Judge (before Stage 6)", flush=True)
 
     pooled_f1_all: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
     pooled_syn_all: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
@@ -1423,6 +1772,22 @@ def main() -> None:
             for m in sorted(pooled_syn_all[k])
             if m in pooled_f1_all[k]
         }
+
+    # Stage 6 (strictly after Stage 1-5 & DC-Cu Judge): B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations
+    if args.resume_priority:
+        final_report["stage6_ablations"] = _run_stage6_ablations(
+            target_doctors,
+            max(checkpoints),
+            manifest=manifest,
+            train_by_id=train_by_id,
+            val_by_id=val_by_id,
+            canon_train=canon_splits["train"],
+            gc_golds=gc_golds,
+            out_dir=out_dir,
+            norm=norm,
+            shared_embedder=shared_embedder,
+            args=args,
+        )
 
     if shared_opencode_client is not None:
         final_report["opencode_ledger"] = shared_opencode_client.ledger.summary()

@@ -41,6 +41,8 @@ class ExpeLAgent(EvolvingAgent):
 
     name = "expel"
 
+    _VALID_ABLATION_MODES = ("full", "insights_only", "retrieval_only")
+
     def __init__(
         self,
         llm_client,
@@ -50,12 +52,19 @@ class ExpeLAgent(EvolvingAgent):
         init_count: int = 2,
         max_insights: int = 25,
         compare_success_every: int = 5,
+        ablation_mode: str = "full",
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
         max_herbs: int = 30,
         max_neighbor_chars: int = 260,
     ) -> None:
+        if ablation_mode not in self._VALID_ABLATION_MODES:
+            raise ValueError(
+                f"Unsupported ExpeL ablation_mode {ablation_mode!r}; expected one of {self._VALID_ABLATION_MODES}"
+            )
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)
+        self.ablation_mode = str(ablation_mode)
+        self.name = "expel" if self.ablation_mode == "full" else f"expel_{self.ablation_mode}"
         self.k = int(k)
         self.success_threshold = float(success_threshold)
         self.init_count = int(init_count)
@@ -105,27 +114,48 @@ class ExpeLAgent(EvolvingAgent):
     def _build_messages(
         self, case_input: CaseInput, demos: list[tuple[float, dict[str, Any]]]
     ) -> list[dict[str, str]]:
-        demo_blocks = []
-        for idx, (sim, rec) in enumerate(demos, 1):
-            demo_blocks.append(
-                f"[成功参考病例{idx} 相似度={sim:.2f}]\n"
-                f"病历：{clip_text(rec['text'], self.max_neighbor_chars)}\n"
-                f"专家处方：{format_herb_list(rec['herbs'])}"
+        if self.ablation_mode == "insights_only":
+            user_msg = (
+                f"【已总结的临床开方经验（Insights）】\n{self._format_insights_block()}\n\n"
+                f"当前患者病历：\n{case_input.text}\n\n"
+                "请结合上述经验，给出当前患者的中医证候、治法、基础方剂及按重要性排序的具体中药处方 JSON。"
             )
-        demo_sec = "\n\n".join(demo_blocks) if demo_blocks else "（暂无历史参考病例）"
-        user_msg = (
-            f"【已总结的临床开方经验（Insights）】\n{self._format_insights_block()}\n\n"
-            f"【检索到的 {len(demos)} 例相似成功历史病例】\n{demo_sec}\n\n"
-            f"当前患者病历：\n{case_input.text}\n\n"
-            "请结合上述经验与相似病例，给出当前患者的中医证候、治法、基础方剂及按重要性排序的具体中药处方 JSON。"
-        )
+        elif self.ablation_mode == "retrieval_only":
+            demo_blocks = []
+            for idx, (sim, rec) in enumerate(demos, 1):
+                demo_blocks.append(
+                    f"[成功参考病例{idx} 相似度={sim:.2f}]\n"
+                    f"病历：{clip_text(rec['text'], self.max_neighbor_chars)}\n"
+                    f"专家处方：{format_herb_list(rec['herbs'])}"
+                )
+            demo_sec = "\n\n".join(demo_blocks) if demo_blocks else "（暂无历史参考病例）"
+            user_msg = (
+                f"【检索到的 {len(demos)} 例相似成功历史病例】\n{demo_sec}\n\n"
+                f"当前患者病历：\n{case_input.text}\n\n"
+                "请结合上述相似病例，给出当前患者的中医证候、治法、基础方剂及按重要性排序的具体中药处方 JSON。"
+            )
+        else:
+            demo_blocks = []
+            for idx, (sim, rec) in enumerate(demos, 1):
+                demo_blocks.append(
+                    f"[成功参考病例{idx} 相似度={sim:.2f}]\n"
+                    f"病历：{clip_text(rec['text'], self.max_neighbor_chars)}\n"
+                    f"专家处方：{format_herb_list(rec['herbs'])}"
+                )
+            demo_sec = "\n\n".join(demo_blocks) if demo_blocks else "（暂无历史参考病例）"
+            user_msg = (
+                f"【已总结的临床开方经验（Insights）】\n{self._format_insights_block()}\n\n"
+                f"【检索到的 {len(demos)} 例相似成功历史病例】\n{demo_sec}\n\n"
+                f"当前患者病历：\n{case_input.text}\n\n"
+                "请结合上述经验与相似病例，给出当前患者的中医证候、治法、基础方剂及按重要性排序的具体中药处方 JSON。"
+            )
         return [
             {"role": "system", "content": UNIFIED_PRESCRIBE_SYSTEM_PROMPT},
             {"role": "user", "content": user_msg},
         ]
 
     def predict(self, case_input: CaseInput, memory: MemoryState) -> Prediction:
-        demos = self._retrieve_demos(case_input)
+        demos = [] if self.ablation_mode == "insights_only" else self._retrieve_demos(case_input)
         messages = self._build_messages(case_input, demos)
         res = self.llm.chat_json(
             messages,
@@ -140,7 +170,8 @@ class ExpeLAgent(EvolvingAgent):
             max_herbs=self.max_herbs,
             method=self.name,
             extra_meta={
-                "n_insights": len(self.insights),
+                "ablation_mode": self.ablation_mode,
+                "n_insights": 0 if self.ablation_mode == "retrieval_only" else len(self.insights),
                 "neighbor_ids": [d["case_id"] for _, d in demos],
             },
         )

@@ -49,6 +49,8 @@ class ReasoningBankAgent(EvolvingAgent):
 
     name = "reasoning_bank"
 
+    _VALID_ABLATION_MODES = ("items_only", "items_plus_source")
+
     def __init__(
         self,
         llm_client,
@@ -57,11 +59,24 @@ class ReasoningBankAgent(EvolvingAgent):
         k_mem: int = 5,
         success_threshold: float = 0.60,
         max_items: int = 200,
+        ablation_mode: str = "items_only",
+        max_source_chars: int = 260,
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
         max_herbs: int = 30,
     ) -> None:
+        if ablation_mode not in self._VALID_ABLATION_MODES:
+            raise ValueError(
+                f"Unsupported ReasoningBank ablation_mode {ablation_mode!r}; expected one of {self._VALID_ABLATION_MODES}"
+            )
         super().__init__(llm_client, normalizer=normalizer, temperature=temperature, max_herbs=max_herbs)
+        self.ablation_mode = str(ablation_mode)
+        self.name = (
+            "reasoning_bank"
+            if self.ablation_mode == "items_only"
+            else f"reasoning_bank_{self.ablation_mode}"
+        )
+        self.max_source_chars = int(max_source_chars)
         self.embedder: Embedder = embedder if embedder is not None else TfidfSVDEmbedder()
         self.k_mem = int(k_mem)
         self.success_threshold = float(success_threshold)
@@ -122,24 +137,48 @@ class ReasoningBankAgent(EvolvingAgent):
 
     def predict(self, case_input: CaseInput, memory: MemoryState) -> Prediction:
         retrieved = self._retrieve_items(case_input)
+        attached_source_ids: list[str] = []
         if retrieved:
             blocks = []
             for idx, (sim, it) in enumerate(retrieved, 1):
                 tag = "成功策略" if it.get("outcome") == "success" else "纠错教训"
-                blocks.append(
+                block = (
                     f"[记忆{idx} | {tag} | 相似度={sim:.2f}] {it['title']}\n"
                     f"摘要：{it['description']}\n"
                     f"细则：{it['content']}"
                 )
+                if self.ablation_mode == "items_plus_source":
+                    src_cid = str(it.get("source_case_id") or "")
+                    src_rec = memory.get(src_cid) if (src_cid and hasattr(memory, "get")) else None
+                    if (
+                        src_rec is not None
+                        and src_rec.case_id != case_input.case_id
+                        and src_rec.text_key != case_input.text_key
+                    ):
+                        # Strictly attach ONLY raw symptom text + expert herbs (NO hidden rationale!)
+                        block += (
+                            f"\n[来源训练病例]\n"
+                            f"病历：{clip_text(src_rec.text, self.max_source_chars)}\n"
+                            f"专家处方：{format_herb_list(src_rec.herbs)}"
+                        )
+                        attached_source_ids.append(src_rec.case_id)
+                blocks.append(block)
             mem_section = "\n\n".join(blocks)
         else:
             mem_section = "（ReasoningBank 尚无历史记忆条目）"
 
-        user_msg = (
-            f"【检索到的相关推理记忆（ReasoningBank Top-{len(retrieved)}）】\n{mem_section}\n\n"
-            f"当前患者病历：\n{case_input.text}\n\n"
-            "请参考上述临床推理记忆并结合当前患者病历辨证施治，输出四字段处方 JSON。"
-        )
+        if self.ablation_mode == "items_plus_source":
+            user_msg = (
+                f"【检索到的相关推理记忆及对应来源训练病例（ReasoningBank Top-{len(retrieved)}）】\n{mem_section}\n\n"
+                f"当前患者病历：\n{case_input.text}\n\n"
+                "请参考上述临床推理记忆及来源病例的真实处方，结合当前患者病历辨证施治，输出四字段处方 JSON。"
+            )
+        else:
+            user_msg = (
+                f"【检索到的相关推理记忆（ReasoningBank Top-{len(retrieved)}）】\n{mem_section}\n\n"
+                f"当前患者病历：\n{case_input.text}\n\n"
+                "请参考上述临床推理记忆并结合当前患者病历辨证施治，输出四字段处方 JSON。"
+            )
         res = self.llm.chat_json(
             [
                 {"role": "system", "content": UNIFIED_PRESCRIBE_SYSTEM_PROMPT},
@@ -149,17 +188,22 @@ class ReasoningBankAgent(EvolvingAgent):
             sample_id=f"{self.name}:pred:{case_input.case_id}:s{self.steps_seen}",
             temperature=self.temperature,
         )
+        extra_meta: dict[str, Any] = {
+            "retrieved_item_ids": [it["id"] for _, it in retrieved],
+            "bank_size": len(self.items),
+            "embedder": self.embedder.name,
+        }
+        if self.ablation_mode != "items_only":
+            extra_meta["ablation_mode"] = self.ablation_mode
+            extra_meta["source_case_ids"] = attached_source_ids
+            extra_meta["source_attached_count"] = len(attached_source_ids)
         return parse_prescription_response(
             res,
             case_input.case_id,
             self.normalizer,
             max_herbs=self.max_herbs,
             method=self.name,
-            extra_meta={
-                "retrieved_item_ids": [it["id"] for _, it in retrieved],
-                "bank_size": len(self.items),
-                "embedder": self.embedder.name,
-            },
+            extra_meta=extra_meta,
         )
 
     def update(self, memory: MemoryState, case_input: CaseInput, pred: Prediction, gold: CaseGold) -> None:

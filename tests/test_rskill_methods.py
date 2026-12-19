@@ -531,3 +531,206 @@ def test_dc_curator_routing_finish_reason_and_budget_breaker(tmp_path: Path):
 
     main_client.close()
     cur_client.close()
+
+
+def test_b1_expel_ablation_modes_isolation_and_counterfactual_blindness(tmp_path: Path):
+    """B1: ExpeL step=k snapshot reloaded into full / insights_only / retrieval_only must strictly
+    isolate prompt components and remain counterfactually blind to val gold labels."""
+    tr_cases, va_cases, golds = _make_single_doctor_cases()
+    engine = OnlineEngine(fsync=False)
+
+    with pytest.raises(ValueError):
+        ExpeLAgent(MockRSkillLLM(handler=_smart_mock_handler), ablation_mode="bad_mode")
+
+    # Train base ExpeL and save snapshot
+    mem_tr = MemoryState()
+    base_agent = ExpeLAgent(MockRSkillLLM(handler=_smart_mock_handler), compare_success_every=2)
+    engine.run(tr_cases, GoldStore(golds), base_agent, mem_tr, tmp_path / "expel_tr.jsonl", update=True, resume=False)
+    assert len(base_agent.insights) >= 1 and len(base_agent.all_cases) == len(tr_cases)
+    snap_path = tmp_path / "expel_step6.json"
+    base_agent.save_snapshot(snap_path, step=len(tr_cases))
+
+    def _run_mode(amode: str, eval_golds: dict[str, CaseGold], tag: str):
+        captured: list[str] = []
+
+        def capturing_handler(messages, task, sample_id):
+            captured.append(messages[-1]["content"])
+            return _smart_mock_handler(messages, task, sample_id)
+
+        ag = ExpeLAgent(MockRSkillLLM(handler=capturing_handler), ablation_mode=amode)
+        ag.load_snapshot_file(snap_path)
+        ag.set_eval_mode(True)
+        pf = tmp_path / f"{amode}_{tag}.jsonl"
+        preds, _ = engine.run(va_cases, GoldStore(eval_golds), ag, mem_tr, pf, update=False, resume=False)
+        return ag, preds, captured, pf.read_bytes()
+
+    ag_full, p_full, cap_full, _ = _run_mode("full", golds, "orig")
+    ag_ins, p_ins, cap_ins, raw_ins_orig = _run_mode("insights_only", golds, "orig")
+    ag_ret, p_ret, cap_ret, raw_ret_orig = _run_mode("retrieval_only", golds, "orig")
+
+    assert ag_full.name == "expel"
+    assert ag_ins.name == "expel_insights_only"
+    assert ag_ret.name == "expel_retrieval_only"
+
+    insight_texts = [it["text"] for it in base_agent.insights]
+    train_snippets = [c.text[:14] for c in tr_cases]
+
+    # 1. insights_only: MUST include insights, MUST NOT include ANY training case text or demo markers
+    for prompt in cap_ins:
+        assert "【已总结的临床开方经验（Insights）】" in prompt
+        assert any(itxt in prompt for itxt in insight_texts)
+        assert "[成功参考病例" not in prompt
+        for sn in train_snippets:
+            assert sn not in prompt
+    for c in va_cases:
+        assert p_ins[c.case_id].ok
+        assert p_ins[c.case_id].meta["ablation_mode"] == "insights_only"
+        assert p_ins[c.case_id].meta["neighbor_ids"] == []
+        assert p_ins[c.case_id].meta["n_insights"] == len(base_agent.insights)
+
+    # 2. retrieval_only: MUST include retrieved demos, MUST NOT include ANY insight text or insight header
+    for prompt in cap_ret:
+        assert "[成功参考病例1" in prompt
+        assert any(sn in prompt for sn in train_snippets)
+        assert "【已总结的临床开方经验" not in prompt
+        for itxt in insight_texts:
+            assert itxt not in prompt
+    for c in va_cases:
+        assert p_ret[c.case_id].ok
+        assert p_ret[c.case_id].meta["ablation_mode"] == "retrieval_only"
+        assert p_ret[c.case_id].meta["n_insights"] == 0
+        assert len(p_ret[c.case_id].meta["neighbor_ids"]) >= 1
+        assert p_ret[c.case_id].meta["neighbor_ids"] == p_full[c.case_id].meta["neighbor_ids"]
+
+    # 3. full: MUST include BOTH insights and retrieved demos
+    for prompt in cap_full:
+        assert "【已总结的临床开方经验（Insights）】" in prompt
+        assert "[成功参考病例1" in prompt
+
+    # 4. Counterfactual val gold mutation MUST yield byte-for-byte identical prompts & predictions
+    mut_val_golds = dict(golds)
+    for c in va_cases:
+        mut_val_golds[c.case_id] = CaseGold(
+            case_id=c.case_id,
+            herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            raw_herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            syndrome=("篡改验证证候",),
+            treatment=("篡改验证治法",),
+            formula=("篡改验证方剂",),
+        )
+    _, _, cap_ins_mut, raw_ins_mut = _run_mode("insights_only", mut_val_golds, "mut")
+    _, _, cap_ret_mut, raw_ret_mut = _run_mode("retrieval_only", mut_val_golds, "mut")
+    assert cap_ins == cap_ins_mut and raw_ins_orig == raw_ins_mut
+    assert cap_ret == cap_ret_mut and raw_ret_orig == raw_ret_mut
+
+
+def test_b2_reasoning_bank_ablation_items_plus_source_and_zero_rationale_leak(tmp_path: Path):
+    """B2: ReasoningBank items_plus_source attaches exact source (x, y) alongside each retrieved
+    distilled item, NEVER leaks hidden syndrome/treatment/formula/disease, and is val-gold-blind."""
+    tr_cases, va_cases, base_golds = _make_single_doctor_cases()
+    engine = OnlineEngine(fsync=False)
+
+    with pytest.raises(ValueError):
+        ReasoningBankAgent(MockRSkillLLM(handler=_smart_mock_handler), ablation_mode="bad_mode")
+
+    # Inject unique secret markers into every train case's hidden rationale fields
+    secret_golds: dict[str, CaseGold] = {}
+    for cid, g in base_golds.items():
+        secret_golds[cid] = CaseGold(
+            case_id=g.case_id,
+            herbs=g.herbs,
+            raw_herbs=g.raw_herbs,
+            disease=(f"SECRET_DIS_{cid}",),
+            syndrome=(f"SECRET_SYN_{cid}",),
+            treatment=(f"SECRET_TRT_{cid}",),
+            formula=(f"SECRET_FRM_{cid}",),
+        )
+
+    mem_tr = MemoryState()
+    emb = TfidfSVDEmbedder(n_components=16)
+    base_rb = ReasoningBankAgent(MockRSkillLLM(handler=_smart_mock_handler), embedder=emb, k_mem=3)
+    engine.run(tr_cases, GoldStore(secret_golds), base_rb, mem_tr, tmp_path / "rb_tr.jsonl", update=True, resume=False)
+    assert len(base_rb.items) == len(tr_cases)
+    assert all("source_case_id" in it and it["source_case_id"] for it in base_rb.items)
+
+    snap_path = tmp_path / "rb_step6.json"
+    base_rb.save_snapshot(snap_path, step=len(tr_cases))
+
+    # Build both a standard eval memory (include_rationale=False) AND an adversarial memory (include_rationale=True)
+    # to prove ReasoningBankAgent NEVER renders hidden rationale fields even if present on MemoryRecord!
+    mem_eval_clean = MemoryState()
+    mem_eval_adv = MemoryState()
+    for c in tr_cases:
+        mem_eval_clean.add(c, secret_golds[c.case_id], include_rationale=False)
+        mem_eval_adv.add(c, secret_golds[c.case_id], include_rationale=True)
+
+    def _run_rb_mode(amode: str, eval_mem: MemoryState, eval_golds: dict[str, CaseGold], tag: str):
+        captured: list[str] = []
+
+        def capturing_handler(messages, task, sample_id):
+            captured.append(messages[-1]["content"])
+            return _smart_mock_handler(messages, task, sample_id)
+
+        ag = ReasoningBankAgent(
+            MockRSkillLLM(handler=capturing_handler),
+            embedder=TfidfSVDEmbedder(n_components=16),
+            k_mem=3,
+            ablation_mode=amode,
+        )
+        ag.load_snapshot_file(snap_path)
+        ag.set_eval_mode(True)
+        pf = tmp_path / f"rb_{amode}_{tag}.jsonl"
+        preds, _ = engine.run(va_cases, GoldStore(eval_golds), ag, eval_mem, pf, update=False, resume=False)
+        return ag, preds, captured, pf.read_bytes()
+
+    ag_only, p_only, cap_only, _ = _run_rb_mode("items_only", mem_eval_clean, secret_golds, "orig")
+    ag_src, p_src, cap_src, raw_src_orig = _run_rb_mode("items_plus_source", mem_eval_clean, secret_golds, "orig")
+    _, _, cap_src_adv, raw_src_adv = _run_rb_mode("items_plus_source", mem_eval_adv, secret_golds, "adv")
+
+    assert ag_only.name == "reasoning_bank"
+    assert ag_src.name == "reasoning_bank_items_plus_source"
+
+    tr_by_id = {c.case_id: c for c in tr_cases}
+    item_by_id = {it["id"]: it for it in base_rb.items}
+
+    # 1. items_only: NO source case block attached
+    for prompt in cap_only:
+        assert "[来源训练病例]" not in prompt
+
+    # 2. items_plus_source: EXACT same retrieved items + exact source (x, y) attached + ZERO hidden rationale leakage
+    for idx, c in enumerate(va_cases):
+        pr_o = p_only[c.case_id]
+        pr_s = p_src[c.case_id]
+        assert pr_s.ok
+        assert pr_s.meta["retrieved_item_ids"] == pr_o.meta["retrieved_item_ids"]
+        assert pr_s.meta["ablation_mode"] == "items_plus_source"
+        assert pr_s.meta["source_attached_count"] == len(pr_s.meta["retrieved_item_ids"])
+        expected_src_ids = [item_by_id[mid]["source_case_id"] for mid in pr_s.meta["retrieved_item_ids"]]
+        assert pr_s.meta["source_case_ids"] == expected_src_ids
+
+        prompt = cap_src[idx]
+        assert "[来源训练病例]" in prompt
+        for scid in expected_src_ids:
+            assert tr_by_id[scid].text[:18] in prompt
+            assert "、".join(secret_golds[scid].herbs) in prompt
+        for secret_prefix in ("SECRET_DIS_", "SECRET_SYN_", "SECRET_TRT_", "SECRET_FRM_"):
+            assert secret_prefix not in prompt
+            assert secret_prefix not in cap_src_adv[idx]
+
+    # Even with adversarial include_rationale=True MemoryState, prompts & predictions MUST remain identical
+    assert cap_src == cap_src_adv and raw_src_orig == raw_src_adv
+
+    # 3. Counterfactual val gold mutation MUST yield byte-for-byte identical prompts & predictions
+    mut_val_golds = dict(secret_golds)
+    for c in va_cases:
+        mut_val_golds[c.case_id] = CaseGold(
+            case_id=c.case_id,
+            herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            raw_herbs=("附子", "乌头", "干姜", "细辛", "肉桂"),
+            syndrome=("篡改验证证候",),
+            treatment=("篡改验证治法",),
+            formula=("篡改验证方剂",),
+        )
+    _, _, cap_src_mut, raw_src_mut = _run_rb_mode("items_plus_source", mem_eval_clean, mut_val_golds, "mut")
+    assert cap_src == cap_src_mut and raw_src_orig == raw_src_mut
+
