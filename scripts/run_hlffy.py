@@ -27,6 +27,7 @@ from tcm_evo.dual_skill.hlffy import (
     HLFFYMemory,
     HLFFYStreamRunner,
     evaluate_hlffy_frozen,
+    evaluate_symbolic_card_transfer,
 )
 from tcm_evo.dual_skill.io_utils import load_dual_config, make_dual_llm, read_json, save_json
 from tcm_evo.dual_skill.memory import DualSkillMemory
@@ -76,6 +77,7 @@ def _hlffy_kwargs(cfg) -> dict:
         "episodic_k": getattr(sec, "episodic_k", 30),
         "episodic_power": getattr(sec, "episodic_power", 3.2),
         "episodic_floor_ratio": getattr(sec, "episodic_floor_ratio", 0.45),
+        "li_mode": getattr(sec, "li_mode", "autonomous"),
         "seed": getattr(cfg, "seed", 42),
     }
 
@@ -504,6 +506,20 @@ def _cmd_ablate(args) -> None:
     sm_nos2, pc_nos2 = _eval_mem(base_mem, sys1_text_only=True)
     ablations.append(("w/o System-2 Deliberation (System-1 Text LFFY Only)", sm_nos2, pc_nos2))
 
+    # Compare Zero-Handcrafted-Rule Autonomous Li/Fa vs Handcrafted 36-Node Ontology Rules Li/Fa
+    alt_li_mode = "ontology_rules" if base_mem.li_mode == "autonomous" else "autonomous"
+    alt_mem = copy.deepcopy(base_mem)
+    alt_mem.li_mode = alt_li_mode
+    if alt_mem.n_cases >= 4:
+        alt_mem.consolidate_hierarchy(kb)
+    alt_label = (
+        "Handcrafted 36-Node Ontology Rules Li-Fa (vs Default Zero-Rule Autonomous)"
+        if alt_li_mode == "ontology_rules"
+        else "Zero-Handcrafted-Rule Autonomous Li-Fa (vs Ontology Rules)"
+    )
+    sm_alt, pc_alt = _eval_mem(alt_mem)
+    ablations.append((alt_label, sm_alt, pc_alt))
+
     cids = sorted(full_pc)
     ab_rows = []
     for label, sm, pc in ablations:
@@ -557,6 +573,93 @@ def _cmd_ablate(args) -> None:
     md_path = out / "ablation_report.md"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"[hlffy:ablate] Wrote {md_path}", flush=True)
+
+
+def _cmd_transfer(args) -> None:
+    overrides = list(args.set)
+    if args.llm:
+        overrides.append(f"llm.provider={args.llm}")
+    cfg = load_dual_config(args.config, overrides)
+    kb, splits, _ = resources_from_config(cfg)
+    eval_cases = _select_eval_slice(splits, args.split, args.eval_start, args.n_eval)
+    top20 = _top20_herbs(splits["train"][: max(500, args.top20_n)])
+    group_by_cid = {c.cid: (getattr(c, "text_key", "") or c.cid) for c in eval_cases}
+
+    skills_obj = read_json(Path(args.skills_json))
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    cache_path = Path(args.cache_path) if args.cache_path else (out / "llm_cache.sqlite")
+    llm = make_dual_llm(cfg, cache_path)
+    try:
+        res = evaluate_symbolic_card_transfer(
+            kb,
+            llm,
+            skills_obj,
+            eval_cases,
+            out,
+            workers=args.workers or cfg.llm.workers,
+            top20=top20,
+            verbose=True,
+        )
+    finally:
+        llm.close()
+
+    zs = res["zero_shot_summary"]
+    st = res["symbolic_transfer_summary"]
+    ot = res["orthogonal_symbolic_summary"]
+    z_pc = res["zero_shot_per_case"]
+    s_pc = res["symbolic_transfer_per_case"]
+    o_pc = res["orthogonal_symbolic_per_case"]
+    cids = sorted(z_pc)
+    boot_1c = {
+        m: clustered_paired_bootstrap({c: s_pc[c][m] for c in cids}, {c: z_pc[c][m] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42)
+        for m in ("p@5", "r@5", "f1@5", "tail_p@5")
+    }
+    boot_2c = {
+        m: clustered_paired_bootstrap({c: o_pc[c][m] for c in cids}, {c: z_pc[c][m] for c in cids}, group_by_cid, samples=args.bootstrap, seed=42)
+        for m in ("p@5", "r@5", "f1@5", "tail_p@5")
+    }
+    report = {
+        "target_model": cfg.llm.model,
+        "source_skills_json": str(args.skills_json),
+        "split": args.split,
+        "n_eval": len(eval_cases),
+        "n_text_groups": len(set(group_by_cid.values())),
+        "n_transferred_cards": res["n_transferred_cards"],
+        "symbolic_packets_fired": res["symbolic_packets_fired"],
+        "consultation_fit_counts": res["consultation_fit_counts"],
+        "zero_shot_summary": zs,
+        "symbolic_transfer_1call_summary": st,
+        "orthogonal_symbolic_2call_summary": ot,
+        "bootstrap_1call_vs_zeroshot": boot_1c,
+        "bootstrap_2call_vs_zeroshot": boot_2c,
+    }
+    save_json(out / "transfer_report.json", report)
+
+    lines = [
+        f"# Zero-Weight Cross-Backbone Symbolic LFFY Skill-Card Transfer (`{cfg.llm.model}`, {args.split}[{args.eval_start}:{args.eval_start+len(eval_cases)}], n={len(eval_cases)})",
+        "",
+        f"- **Source Symbolic Skill Library**: `{args.skills_json}` (`{res['n_transferred_cards']}` `FormulaSyndromeCard`s, ZERO System-1 weights, ZERO training precedents, ZERO gradient updates)",
+        f"- **Target Backbone**: `{cfg.llm.model}`",
+        f"- **Symbolic Packets Fired**: `{res['symbolic_packets_fired']} / {len(eval_cases)}` (fit counts: `{res['consultation_fit_counts']}`)",
+        "",
+        "| Target Arm (Zero System-1 Weights) | Calls/Case | P@5 | R@5 | F1@5 | F1@1 | NDCG@5 | Tail P@5 | Safety |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        f"| `{cfg.llm.model} (Zero-Shot Deliberate)` | 1.00 | **{_pct(zs['p@5'])}** | {_pct(zs['r@5'])} | {_pct(zs['f1@5'])} | {_pct(zs['f1@1'])} | {_pct(zs['ndcg@5'])} | {_pct(zs['tail_p@5'])} | {_pct(zs['safety'])} |",
+        f"| `{cfg.llm.model} + Symbolic LFFY Cards (1-Call)` | 1.00 | **{_pct(st['p@5'])}** | {_pct(st['r@5'])} | {_pct(st['f1@5'])} | {_pct(st['f1@1'])} | {_pct(st['ndcg@5'])} | {_pct(st['tail_p@5'])} | {_pct(st['safety'])} |",
+        f"| `{cfg.llm.model} + Orthogonal Symbolic LFFY Cards (2-Call)` | 2.00 | **{_pct(ot['p@5'])}** | **{_pct(ot['r@5'])}** | **{_pct(ot['f1@5'])}** | {_pct(ot['f1@1'])} | {_pct(ot['ndcg@5'])} | {_pct(ot['tail_p@5'])} | {_pct(ot['safety'])} |",
+        "",
+        f"- **1-Call Symbolic ΔP@5 vs Zero-Shot**: {_pp(boot_1c['p@5']['mean_difference'])} {_ci(boot_1c['p@5'])}",
+        f"- **2-Call Orthogonal Symbolic ΔP@5 vs Zero-Shot**: {_pp(boot_2c['p@5']['mean_difference'])} {_ci(boot_2c['p@5'])}",
+        f"- **2-Call Orthogonal Symbolic ΔF1@5 vs Zero-Shot**: {_pp(boot_2c['f1@5']['mean_difference'])} {_ci(boot_2c['f1@5'])}",
+    ]
+    md_path = out / "transfer_report.md"
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(
+        f"[hlffy:transfer] ZeroShot P@5={zs['p@5']*100:.2f}% -> 1Call P@5={st['p@5']*100:.2f}% ({_pp(boot_1c['p@5']['mean_difference'])}) "
+        f"-> 2Call-Ortho P@5={ot['p@5']*100:.2f}% ({_pp(boot_2c['p@5']['mean_difference'])}) | Wrote {md_path}",
+        flush=True,
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -627,6 +730,20 @@ def main(argv: list[str] | None = None) -> None:
     p_ab.add_argument("--bootstrap", type=int, default=10000)
     p_ab.add_argument("--set", action="append", default=[])
 
+    p_xf = sub.add_parser("transfer")
+    p_xf.add_argument("--config", default="configs/hlffy.yaml")
+    p_xf.add_argument("--skills_json", required=True)
+    p_xf.add_argument("--out", required=True)
+    p_xf.add_argument("--cache_path", default="")
+    p_xf.add_argument("--llm", choices=["mock", "openai_compatible"], default=None)
+    p_xf.add_argument("--split", choices=["val", "test"], default="test")
+    p_xf.add_argument("--eval_start", type=int, default=0)
+    p_xf.add_argument("--n_eval", type=int, default=0)
+    p_xf.add_argument("--top20_n", type=int, default=1000)
+    p_xf.add_argument("--workers", type=int, default=0)
+    p_xf.add_argument("--bootstrap", type=int, default=10000)
+    p_xf.add_argument("--set", action="append", default=[])
+
     args = parser.parse_args(argv)
     if args.cmd == "train":
         _cmd_train(args)
@@ -638,6 +755,8 @@ def main(argv: list[str] | None = None) -> None:
         _cmd_benchmark(args)
     elif args.cmd == "ablate":
         _cmd_ablate(args)
+    elif args.cmd == "transfer":
+        _cmd_transfer(args)
 
 
 if __name__ == "__main__":

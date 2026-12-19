@@ -916,5 +916,110 @@ def run_llm_agent_baselines(
                 }
 
             out[m] = eval_single_arm(m, _memrl_pl)
+        elif m == "Self_Consistency_2Call":
+            # Wang et al. (ICLR 2023) Self-Consistency @ 2-Call Budget:
+            # Exact 2-Call compute-matched baseline (T=0.0 greedy + T=0.7 stochastic sample -> Reciprocal Rank Fusion).
+            arm_dir = out_root / m
+            ro_dir = arm_dir / "rollouts"
+            ro_dir.mkdir(parents=True, exist_ok=True)
+            t0 = time.monotonic()
+
+            def run_sc2(case):
+                rpath = ro_dir / f"{case.cid}.json"
+                if rpath.exists():
+                    saved = read_json(rpath)
+                    if saved.get("case") == case.public():
+                        return saved
+                tkey = getattr(case, "text_key", "") or text_key(case.text)
+                pl1: dict = {"case_text": case.text}
+                pl2: dict = {"case_text": case.text, "perspective": "请从鉴别证候与代表方骨另一视角独立核验遣药"}
+                if is_mock:
+                    pl1["vocabulary"] = kb.lexicon.labels
+                    pl2["vocabulary"] = kb.lexicon.labels
+                r1 = llm.chat_json(prompts.build_baseline_messages(pl1, vocab_text), temperature=0.0, sample_key=f"{tkey[:16]}:base:S0_clean", task="baseline_prescribe")
+                r2 = llm.chat_json(prompts.build_baseline_messages(pl2, vocab_text), temperature=0.7, sample_key=f"{tkey[:16]}:base:SC2_s2", task="baseline_prescribe")
+                h1 = _parse_baseline_herbs(r1, kb)
+                h2 = _parse_baseline_herbs(r2, kb)
+                rrf: dict[str, float] = {}
+                for rnk, h in enumerate(h1):
+                    rrf[h] = rrf.get(h, 0.0) + 1.0 / (3.0 + rnk)
+                for rnk, h in enumerate(h2):
+                    rrf[h] = rrf.get(h, 0.0) + 0.92 / (3.0 + rnk)
+                merged = [h for h, _ in sorted(rrf.items(), key=lambda kv: (-kv[1], kv[0]))]
+                safe_h: list[str] = []
+                for h in merged:
+                    if not kb.safety.violations(safe_h + [h]):
+                        safe_h.append(h)
+                        if len(safe_h) >= 12:
+                            break
+                ro = {"case": case.public(), "method": m, "herbs": safe_h, "sample1": h1, "sample2": h2}
+                save_json(rpath, ro)
+                return ro
+
+            if eff_w > 1 and len(eval_cases) > 1:
+                with ThreadPoolExecutor(max_workers=eff_w) as pool:
+                    rollouts = list(pool.map(run_sc2, eval_cases))
+            else:
+                rollouts = [run_sc2(c) for c in eval_cases]
+            per_case = {c.cid: score_prediction(ro["herbs"], list(c.herbs), kb, top20=top20) for c, ro in zip(eval_cases, rollouts)}
+            summ = summarize_metrics(list(per_case.values()))
+            save_json(arm_dir / "results.json", {"method": m, "summary": summ, "per_case": per_case})
+            if verbose:
+                print(f"[baseline:{m:20s}] P@5={summ['p@5']*100:.2f}% R@5={summ['r@5']*100:.2f}% F1@5={summ['f1@5']*100:.2f}% ({time.monotonic()-t0:.1f}s)", flush=True)
+            out[m] = {"summary": summ, "per_case": per_case}
+        elif m == "Case_RAG_2Call":
+            # 2-Call Iterative Case-RAG (Draft -> Draft-Expanded Precedent Retrieval -> Refine):
+            # Exact 2-Call compute-matched RAG baseline!
+            arm_dir = out_root / m
+            ro_dir = arm_dir / "rollouts"
+            ro_dir.mkdir(parents=True, exist_ok=True)
+            t0 = time.monotonic()
+
+            tr_exp_vec = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), sublinear_tf=True, min_df=1)
+            tr_exp_mat = (
+                tr_exp_vec.fit_transform([f"{c.text} {' '.join(list(c.herbs)[:8])}" for c in train_cases])
+                if train_cases
+                else None
+            )
+
+            def run_rag2(case):
+                rpath = ro_dir / f"{case.cid}.json"
+                if rpath.exists():
+                    saved = read_json(rpath)
+                    if saved.get("case") == case.public():
+                        return saved
+                tkey = getattr(case, "text_key", "") or text_key(case.text)
+                pl1: dict = {"case_text": case.text}
+                if is_mock:
+                    pl1["vocabulary"] = kb.lexicon.labels
+                r1 = llm.chat_json(prompts.build_baseline_messages(pl1, vocab_text), temperature=0.0, sample_key=f"{tkey[:16]}:base:S0_clean", task="baseline_prescribe")
+                draft_h = _parse_baseline_herbs(r1, kb)
+                rag_cases = []
+                if tr_exp_mat is not None:
+                    q_txt = f"{case.text} {' '.join(draft_h[:6])}"
+                    sims = (tr_exp_mat @ tr_exp_vec.transform([q_txt]).T).toarray().ravel()
+                    for ii in np.argsort(-sims)[:5]:
+                        if sims[ii] > 0.05:
+                            rag_cases.append({"text": train_cases[int(ii)].text[:120], "herbs": list(train_cases[int(ii)].herbs)[:10]})
+                pl2: dict = {"case_text": case.text, "initial_draft_herbs": draft_h[:8], "cases": rag_cases}
+                if is_mock:
+                    pl2["vocabulary"] = kb.lexicon.labels
+                r2 = llm.chat_json(prompts.build_baseline_messages(pl2, vocab_text), temperature=0.0, sample_key=f"{tkey[:16]}:base:RAG2_r2", task="baseline_prescribe")
+                h2 = _parse_baseline_herbs(r2, kb) or draft_h
+                ro = {"case": case.public(), "method": m, "herbs": h2, "draft": draft_h}
+                save_json(rpath, ro)
+                return ro
+
+            if eff_w > 1 and len(eval_cases) > 1:
+                with ThreadPoolExecutor(max_workers=eff_w) as pool:
+                    rollouts = list(pool.map(run_rag2, eval_cases))
+            else:
+                rollouts = [run_rag2(c) for c in eval_cases]
+            per_case = {c.cid: score_prediction(ro["herbs"], list(c.herbs), kb, top20=top20) for c, ro in zip(eval_cases, rollouts)}
+            summ = summarize_metrics(list(per_case.values()))
+            save_json(arm_dir / "results.json", {"method": m, "summary": summ, "per_case": per_case})
+            if verbose:
+                print(f"[baseline:{m:20s}] P@5={summ['p@5']*100:.2f}% R@5={summ['r@5']*100:.2f}% F1@5={summ['f1@5']*100:.2f}% ({time.monotonic()-t0:.1f}s)", flush=True)
+            out[m] = {"summary": summ, "per_case": per_case}
 
     return out

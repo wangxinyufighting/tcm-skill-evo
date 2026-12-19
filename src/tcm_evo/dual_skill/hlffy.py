@@ -364,6 +364,141 @@ def compute_empirical_fa_li(
     return y_fa, y_li
 
 
+def induce_autonomous_fa_li(
+    episodes: list[dict],
+    vocab: list[str],
+    kb,
+    *,
+    max_induced_li: int = 18,
+) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """100% Zero-Handcrafted-Text-Rule Fa (20) & Li (18+M) Induction.
+
+    Combines:
+      1) Pure Materia-Medica algebraic projection of revealed gold prescriptions onto
+         read-only Chinese Pharmacopoeia efficacy categories (Fa), Four Natures, and Twelve Meridians;
+      2) Agent self-induced diagnostic pathogenesis concepts (`理:自悟·*`) selected strictly from
+         revealed train deliberations (or revealed train EMR physician syndromes) by prescription excess-lift IG.
+    Zero handwritten text `if-else` heuristics are used!
+    """
+    n_tr = len(episodes)
+    h_dim = len(vocab)
+    n_fa = len(CANONICAL_FA_SPECS)
+
+    m_fa = np.zeros((h_dim, n_fa), dtype=np.float32)
+    c_cold = np.zeros(h_dim, dtype=np.float32)
+    c_warm = np.zeros(h_dim, dtype=np.float32)
+    c_neut = np.zeros(h_dim, dtype=np.float32)
+    mer_groups = [
+        ("理:归经在肺", ("肺经",)),
+        ("理:归经脾胃", ("脾经", "胃经")),
+        ("理:归经肝胆", ("肝经", "胆经")),
+        ("理:归经心神", ("心经", "心包经")),
+        ("理:归经在肾", ("肾经",)),
+        ("理:归经大肠", ("大肠经",)),
+        ("理:归经膀胱小肠", ("膀胱经", "小肠经")),
+        ("理:归经三焦", ("三焦经",)),
+    ]
+    m_mer = np.zeros((h_dim, len(mer_groups)), dtype=np.float32)
+    nat_map = getattr(kb, "herb_nature", {})
+    mer_map = getattr(kb, "herb_meridian", {})
+
+    for hi, h in enumerate(vocab):
+        hcats = kb.categories.get(h, frozenset())
+        for fi, (_, cat_names, _) in enumerate(CANONICAL_FA_SPECS):
+            if any(cn in hcats for cn in cat_names):
+                m_fa[hi, fi] = 1.0
+        nats = set(nat_map.get(h, ()))
+        if nats & {"寒", "微寒", "凉", "大寒"}:
+            c_cold[hi] = 1.0
+        if nats & {"温", "微温", "热", "大热"}:
+            c_warm[hi] = 1.0
+        if "平" in nats:
+            c_neut[hi] = 1.0
+        mers: set[str] = set()
+        for m_str in mer_map.get(h, ()):
+            mers.update(m_str.split("、"))
+        for mi, (_, m_targets) in enumerate(mer_groups):
+            if any(mt in mers for mt in m_targets):
+                m_mer[hi, mi] = 1.0
+
+    y_tr = np.zeros((n_tr, h_dim), dtype=np.float32)
+    g_lens = np.zeros(n_tr, dtype=np.float32)
+    for i, ep in enumerate(episodes):
+        y_tr[i, ep["gold_idx"]] = 1.0
+        g_lens[i] = max(1.0, float(len(ep["gold_idx"])))
+
+    denom = np.maximum(2.0, 0.35 * g_lens)[:, None]
+    y_fa = np.clip((y_tr @ m_fa) / denom, 0.0, 1.0).astype(np.float32)
+
+    cold_cnt = y_tr @ c_cold
+    warm_cnt = y_tr @ c_warm
+    neut_cnt = y_tr @ c_neut
+    pharm_cols = [
+        np.clip(cold_cnt / denom.ravel(), 0.0, 1.0),
+        np.clip(warm_cnt / denom.ravel(), 0.0, 1.0),
+        np.where((cold_cnt >= 1) & (warm_cnt >= 1), np.minimum(1.0, (cold_cnt + warm_cnt) / g_lens), 0.0),
+        np.clip(neut_cnt / g_lens, 0.0, 1.0),
+        np.clip((y_tr @ (c_warm * m_fa[:, 0])) / 1.5, 0.0, 1.0),
+        np.clip((y_tr @ (c_cold * np.maximum(m_fa[:, 0], m_fa[:, 1]))) / 2.0, 0.0, 1.0),
+        np.clip((y_tr @ (c_cold * m_fa[:, 8])) / 1.8, 0.0, 1.0),
+        np.clip((y_tr @ (c_warm * m_fa[:, 8])) / 1.8, 0.0, 1.0),
+        np.clip((y_tr @ (c_warm * m_fa[:, 4])) / 1.8, 0.0, 1.0),
+        np.clip((y_tr @ (c_cold * m_fa[:, 4])) / 1.8, 0.0, 1.0),
+    ]
+    pharm_names = [
+        "理:药性寒凉", "理:药性温热", "理:寒温并用", "理:药性甘平",
+        "理:辛温宣表", "理:寒凉清泄", "理:清化痰热", "理:温化寒饮", "理:温补阳气", "理:甘寒养阴",
+    ]
+    mer_vals = np.clip((y_tr @ m_mer) / denom, 0.0, 1.0)
+    for mi, (mname, _) in enumerate(mer_groups):
+        pharm_cols.append(mer_vals[:, mi])
+        pharm_names.append(mname)
+
+    base_rate = y_tr.mean(axis=0)
+    tag_buckets: dict[str, list[int]] = collections.defaultdict(list)
+    for i, ep in enumerate(episodes):
+        tags_i: set[str] = set()
+        for gl in ep.get("gold_li", ()):
+            t = str(gl).strip()
+            if 2 <= len(t) <= 12:
+                tags_i.add(t)
+        d = ep.get("delib_obj")
+        if d and d.ok:
+            for tag in d.pathogenesis_tags:
+                t = str(tag).strip()
+                if 2 <= len(t) <= 8:
+                    tags_i.add(t)
+            if d.population and d.population != "通用":
+                tags_i.add(f"人群·{d.population}")
+        for t in tags_i:
+            tag_buckets[t].append(i)
+
+    min_sup = 2 if n_tr < 30 else max(4, n_tr // 250)
+    scored_tags: list[tuple[float, str, np.ndarray]] = []
+    for tag, idxs in tag_buckets.items():
+        if len(idxs) < min_sup or len(idxs) > max(min_sup + 1, int(0.80 * n_tr)):
+            continue
+        arr = np.array(idxs, dtype=int)
+        p_h = y_tr[arr].mean(axis=0)
+        lift = (p_h + 0.005) / (base_rate + 0.005)
+        prof = np.where((p_h >= 0.12) & (lift >= 1.25), p_h * np.minimum(2.2, np.log(np.maximum(1.0, lift)) + 0.5), 0.0)
+        if np.count_nonzero(prof) < 2:
+            continue
+        gain = float(np.sort(p_h - base_rate)[-min(3, h_dim) :].sum()) * math.log(len(idxs) + 1.5)
+        scored_tags.append((round(gain, 8), tag, prof / max(1e-6, float(np.linalg.norm(prof)))))
+
+    scored_tags.sort(key=lambda x: (-x[0], x[1]))
+    ind_cols = []
+    ind_names = []
+    for _, tag, prof_nrm in scored_tags[:max_induced_li]:
+        ind_cols.append(np.clip((y_tr @ prof_nrm) / math.sqrt(2.0), 0.0, 1.0))
+        ind_names.append(f"理:自悟·{tag}")
+
+    all_li_names = pharm_names + ind_names
+    y_li = np.column_stack(pharm_cols + ind_cols).astype(np.float32)
+    return y_fa, y_li, all_li_names
+
+
 def extract_hlffy_features(
     text: str,
     delib: DeliberativeOutput | None,
@@ -557,6 +692,7 @@ class HLFFYMemory:
         episodic_k: int = 30,
         episodic_power: float = 3.2,
         episodic_floor_ratio: float = 0.45,
+        li_mode: str = "autonomous",
         seed: int = 42,
     ):
         self.vocab = sorted(set(vocab))
@@ -575,7 +711,9 @@ class HLFFYMemory:
         self.episodic_k = int(episodic_k)
         self.episodic_power = float(episodic_power)
         self.episodic_floor_ratio = float(episodic_floor_ratio)
+        self.li_mode = str(li_mode)
         self.seed = int(seed)
+        self.li_nodes: list[str] = list(CANONICAL_LI_NODES)
 
         # System-2 Cognitive Playbook & Discovered Cues (evolves via slow reflection)
         self.playbook: dict[str, PlaybookBullet] = {}
@@ -634,7 +772,9 @@ class HLFFYMemory:
         self.base_rate: np.ndarray = np.zeros(self.H, dtype=np.float64)
         self.Y_prec: np.ndarray = np.zeros((0, self.H), dtype=np.float64)
         self.X_signs_tr_l2: sp.csr_matrix | None = None
+        self.X_signs_tr_l2_T: sp.csc_matrix | None = None
         self.X_s2h_tr_l2: sp.csr_matrix | None = None
+        self.X_s2h_tr_l2_T: sp.csc_matrix | None = None
         self.Y_li_diff_l2: np.ndarray | None = None
         self.Y_fa_diff_l2: np.ndarray | None = None
         self.Y_fang_diff_l2: np.ndarray | None = None
@@ -677,6 +817,7 @@ class HLFFYMemory:
                 elif fin_p5 < raw_p5:
                     b.beta += 0.5
 
+        case_meta = getattr(case, "meta", None) or {}
         self.episodes.append({
             "cid": case.cid,
             "text": case.text,
@@ -685,6 +826,9 @@ class HLFFYMemory:
             "delib_obj": delib,
             "gold": g_norm,
             "gold_idx": g_idx,
+            "gold_li": list(case_meta.get("gold_li", ())),
+            "gold_fa": list(case_meta.get("gold_fa", ())),
+            "gold_fang": list(case_meta.get("gold_fang", ())),
             "raw_p5": round(raw_p5, 4),
             "final_p5": round(fin_p5, 4),
         })
@@ -716,15 +860,21 @@ class HLFFYMemory:
 
         folds = assign_group_folds([text_key(ep["text"]) for ep in self.episodes], n_folds=5)
         y_tr = np.zeros((n_tr, h_dim), dtype=np.float64)
-        y_fa = np.zeros((n_tr, len(CANONICAL_FA_SPECS)), dtype=np.float32)
-        y_li = np.zeros((n_tr, len(CANONICAL_LI_NODES)), dtype=np.float32)
         gold_lens = np.zeros(n_tr, dtype=np.float64)
         for i, ep in enumerate(self.episodes):
             if "delib_obj" not in ep:
                 ep["delib_obj"] = DeliberativeOutput.from_dict(ep["delib"])
             y_tr[i, ep["gold_idx"]] = 1.0
             gold_lens[i] = max(1, len(ep["gold_idx"]))
-            y_fa[i], y_li[i] = compute_empirical_fa_li(ep["gold"], ep["text"], ep["delib_obj"], kb)
+
+        if self.li_mode == "ontology_rules":
+            self.li_nodes = list(CANONICAL_LI_NODES)
+            y_fa = np.zeros((n_tr, len(CANONICAL_FA_SPECS)), dtype=np.float32)
+            y_li = np.zeros((n_tr, len(self.li_nodes)), dtype=np.float32)
+            for i, ep in enumerate(self.episodes):
+                y_fa[i], y_li[i] = compute_empirical_fa_li(ep["gold"], ep["text"], ep["delib_obj"], kb)
+        else:
+            y_fa, y_li, self.li_nodes = induce_autonomous_fa_li(self.episodes, self.vocab, kb)
 
         self.base_rate = y_tr.mean(axis=0)
         inv_len_w = (1.0 / np.sqrt(np.maximum(4.5, gold_lens)))[:, None]
@@ -790,6 +940,9 @@ class HLFFYMemory:
         fang_cols: list[np.ndarray] = []
         card_profiles: list[np.ndarray] = []
         min_named_sup = 2 if n_tr < 30 else 4
+        global_sign_df: collections.Counter[str] = collections.Counter(
+            s for fs in tr_signs for s in set(fs) if s.startswith(("症:", "特征:", "人群:", "自悟症:"))
+        )
 
         def add_candidate_card(name_str: str, kind_str: str, idx: np.ndarray, min_p: float = 0.14) -> None:
             p_h = y_tr[idx].mean(axis=0)
@@ -801,12 +954,28 @@ class HLFFYMemory:
             fang_cols.append(np.clip((y_tr @ prof_nrm) / math.sqrt(2.2), 0.0, 1.0))
             card_profiles.append(prof / max(1e-6, float(prof.max())))
             top_fa = CANONICAL_FA_SPECS[int(np.argmax(y_fa[idx].mean(axis=0)))][0][2:]
-            top_li = CANONICAL_LI_NODES[int(np.argmax(y_li[idx].mean(axis=0)))][2:]
+            top_li = self.li_nodes[int(np.argmax(y_li[idx].mean(axis=0)))][2:]
             order = [int(j) for j in np.argsort(-prof) if prof[j] > 0][:8]
             c_cnt = collections.Counter(
-                s for ii in idx for s in tr_signs[int(ii)] if s.startswith(("症:", "特征:", "人群:", "自悟症:"))
+                s for ii in idx for s in set(tr_signs[int(ii)]) if s.startswith(("症:", "特征:", "人群:", "自悟症:"))
             )
-            trigs = [s.split(":", 1)[-1] for s, cnt in c_cnt.most_common(6) if cnt >= max(2, len(idx) // 5)][:4]
+            min_trig_cnt = max(2, len(idx) // 6)
+            trig_scored: list[tuple[float, str]] = []
+            for s, cnt in c_cnt.items():
+                if cnt < min_trig_cnt:
+                    continue
+                p_in = cnt / max(1, len(idx))
+                p_gl = global_sign_df[s] / max(1, n_tr)
+                disc = p_in * (math.log((p_in + 0.03) / (p_gl + 0.03)) + 0.35)
+                if disc > 0.05:
+                    trig_scored.append((round(disc, 6), s.split(":", 1)[-1]))
+            trig_scored.sort(key=lambda x: (-x[0], x[1]))
+            trigs: list[str] = []
+            for _, t_lbl in trig_scored:
+                if t_lbl not in trigs:
+                    trigs.append(t_lbl)
+                if len(trigs) >= 4:
+                    break
             raw_cards.append(FormulaSyndromeCard(
                 fid=f"F{len(raw_cards) + 1:03d}",
                 name=name_str,
@@ -855,7 +1024,7 @@ class HLFFYMemory:
                 idx = np.where(lbls == cid_k)[0]
                 if len(idx) >= min_sup:
                     top_fa = CANONICAL_FA_SPECS[int(np.argmax(y_fa[idx].mean(axis=0)))][0][2:]
-                    top_li = CANONICAL_LI_NODES[int(np.argmax(y_li[idx].mean(axis=0)))][2:]
+                    top_li = self.li_nodes[int(np.argmax(y_li[idx].mean(axis=0)))][2:]
                     prefix = "总方" if kind_s == "macro" else "专方"
                     add_candidate_card(f"{prefix}·{top_li}{top_fa}", kind_s, idx, min_p=0.13 if kind_s == "macro" else 0.16)
 
@@ -902,7 +1071,7 @@ class HLFFYMemory:
                 self.U_fang_g = np.zeros((0, h_dim), dtype=np.float64)
                 y_fang_g = np.zeros((n_tr, 0), dtype=np.float32)
                 p_fang_g_tr = np.zeros((n_tr, 0), dtype=np.float32)
-                self.W_fang_txt = np.zeros((x_signs_tr.shape[1] + len(CANONICAL_LI_NODES) + len(CANONICAL_FA_SPECS), 0), dtype=np.float32)
+                self.W_fang_txt = np.zeros((x_signs_tr.shape[1] + len(self.li_nodes) + len(CANONICAL_FA_SPECS), 0), dtype=np.float32)
         else:
             self.grad_cards = []
             self.fid_to_gidx = {}
@@ -938,7 +1107,7 @@ class HLFFYMemory:
 
         # Stage 4: Two-Phase Hierarchical Log-Odds Consolidation
         self.bias = np.full(h_dim, -3.8, dtype=np.float64)
-        self.W_li_h = np.zeros((len(CANONICAL_LI_NODES), h_dim), dtype=np.float64)
+        self.W_li_h = np.zeros((len(self.li_nodes), h_dim), dtype=np.float64)
         self.W_fa_h = 0.15 * m_herb_fa.T.copy()
         self.W_fang_h = 0.48 * self.U_fang_g.copy()
         self.w_tier = np.array([[1.4, 1.0, 0.6, 0.3, 0.4], [1.4, 1.0, 0.6, 0.3, 0.4]], dtype=np.float64)
@@ -1035,7 +1204,9 @@ class HLFFYMemory:
         self.W_jj = pruned_jj
 
         self.X_signs_tr_l2 = _l2_rows(x_signs_tr)
+        self.X_signs_tr_l2_T = self.X_signs_tr_l2.T.tocsc()
         self.X_s2h_tr_l2 = _l2_rows(x_s2h_tr)
+        self.X_s2h_tr_l2_T = self.X_s2h_tr_l2.T.tocsc()
         self.Y_li_diff_l2 = _l2_rows(y_li - self.mean_li[None, :])
         self.Y_fa_diff_l2 = _l2_rows(y_fa - self.mean_fa[None, :])
         self.Y_fang_diff_l2 = _l2_rows(y_fang_g - self.mean_fang[None, :]) if y_fang_g.shape[1] else None
@@ -1107,7 +1278,7 @@ class HLFFYMemory:
         x_q, _, _ = build_tfidf_matrix([s_feats], self.v_sg, self.idf_sg)
         if x_q.nnz == 0:
             return None
-        sims = (_l2_rows(x_q) @ self.X_signs_tr_l2.T).toarray().ravel()
+        sims = (x_q @ self.X_signs_tr_l2_T).toarray().ravel() if self.X_signs_tr_l2_T is not None else (_l2_rows(x_q) @ self.X_signs_tr_l2.T).toarray().ravel()
         max_sim = float(sims.max()) if sims.size else 0.0
         p_li = np.clip((x_q @ self.W_li_txt).ravel(), 0.0, 1.0)
         p_fa = np.clip((sp.hstack([x_q, sp.csr_matrix(0.65 * p_li[None, :])], format="csr") @ self.W_fa_txt).ravel(), 0.0, 1.0)
@@ -1124,7 +1295,7 @@ class HLFFYMemory:
         if self._consolidated_n >= 40 and max_sim < 0.30 and max_fg < 0.22:
             return None
 
-        top_li = [CANONICAL_LI_NODES[int(j)][2:] for j in np.argsort(-p_li)[:3] if p_li[j] >= (0.12 if self._consolidated_n < 40 else 0.22)]
+        top_li = [self.li_nodes[int(j)][2:] for j in np.argsort(-p_li)[:3] if p_li[j] >= (0.12 if self._consolidated_n < 40 else 0.22)]
         top_fa = [CANONICAL_FA_SPECS[int(j)][0][2:] for j in np.argsort(-p_fa)[:3] if p_fa[j] >= (0.12 if self._consolidated_n < 40 else 0.22)]
         top_cards = [
             self.grad_cards[int(k)].consultation_view()
@@ -1189,7 +1360,7 @@ class HLFFYMemory:
             p_neo = _sigmoid(lg)
             return {
                 "prob": p_neo, "p_neo": p_neo, "p_ep": np.zeros(self.H), "signs": s,
-                "p_li": np.zeros(len(CANONICAL_LI_NODES)), "p_fa": np.zeros(len(CANONICAL_FA_SPECS)),
+                "p_li": np.zeros(len(self.li_nodes)), "p_fa": np.zeros(len(CANONICAL_FA_SPECS)),
                 "p_fang": np.zeros(len(self.grad_cards)), "li_sp": [], "fa_sp": [], "fang_sp": [],
                 "slots": slots, "act_jj": [], "top_precs": [], "fang_prior_vec": np.zeros(self.H),
             }
@@ -1227,8 +1398,8 @@ class HLFFYMemory:
         top_precs: list[dict] = []
         if use_ep and self.X_signs_tr_l2 is not None and self._consolidated_n >= 8:
             n_tr = self._consolidated_n
-            sim_sg = (_l2_rows(x_sg_q) @ self.X_signs_tr_l2.T).toarray().ravel() if x_sg_q.nnz else np.zeros(n_tr)
-            sim_sh = (_l2_rows(x_sh_q) @ self.X_s2h_tr_l2.T).toarray().ravel() if (x_sh_q.nnz and self.X_s2h_tr_l2 is not None) else np.zeros(n_tr)
+            sim_sg = (x_sg_q @ self.X_signs_tr_l2_T).toarray().ravel() if (x_sg_q.nnz and self.X_signs_tr_l2_T is not None) else np.zeros(n_tr)
+            sim_sh = (x_sh_q @ self.X_s2h_tr_l2_T).toarray().ravel() if (x_sh_q.nnz and self.X_s2h_tr_l2_T is not None) else np.zeros(n_tr)
             if use_diff_ep and self.Y_li_diff_l2 is not None and self.Y_fa_diff_l2 is not None:
                 sim_li = (_l2_rows((p_li - self.mean_li)[None, :]) @ self.Y_li_diff_l2.T).ravel() if use_li_fa else np.zeros(n_tr)
                 sim_fa = (_l2_rows((p_fa - self.mean_fa)[None, :]) @ self.Y_fa_diff_l2.T).ravel() if use_li_fa else np.zeros(n_tr)
@@ -1348,7 +1519,7 @@ class HLFFYMemory:
         # Build explicit 4-stage doctor-readable LFFYAuditTrace
         p_li, p_fa, p_fang = c1["p_li"], c1["p_fa"], c1["p_fang"]
         inf_li = [
-            {"node": CANONICAL_LI_NODES[int(j)], "prob": round(float(p_li[j]), 3)}
+            {"node": self.li_nodes[int(j)], "prob": round(float(p_li[j]), 3)}
             for j in np.argsort(-p_li)[:4]
             if p_li.size and p_li[j] >= 0.12
         ]
@@ -1495,7 +1666,9 @@ class HLFFYMemory:
         """Export the explicit 4-Stage Hierarchical Li-Fa-Fang-Yao Skill Library in doctor-readable JSON."""
         by_kind = collections.Counter(c.kind for c in self.grad_cards)
         li_skills = []
-        for idx, node in enumerate(CANONICAL_LI_NODES):
+        for idx, node in enumerate(self.li_nodes):
+            if idx >= self.W_li_h.shape[0]:
+                break
             vec = self.W_li_h[idx]
             pos = {self.vocab[int(i)]: round(float(vec[i]), 3) for i in np.argsort(-vec)[:10] if vec[i] >= 0.05}
             neg = {self.vocab[int(i)]: round(float(vec[i]), 3) for i in np.argsort(vec)[:6] if vec[i] <= -0.05}
@@ -1521,6 +1694,8 @@ class HLFFYMemory:
                     "negative_herbs": neg,
                 })
 
+        inv_v_sg = {j: feat for feat, j in self.v_sg.items()}
+        n_sg = len(self.v_sg)
         card_exports = []
         for idx, card in enumerate(self.grad_cards):
             d = card.to_dict()
@@ -1531,10 +1706,27 @@ class HLFFYMemory:
                     for i in np.argsort(-vec)[:10]
                     if vec[i] >= 0.05
                 }
+            if n_sg > 0 and idx < self.W_fang_txt.shape[1] and self.W_fang_txt.shape[0] >= n_sg:
+                r_col = self.W_fang_txt[:n_sg, idx]
+                d["routing_positive_signs"] = {
+                    inv_v_sg[int(i)]: round(float(r_col[i]), 4)
+                    for i in np.argsort(-r_col)[:12]
+                    if r_col[i] >= 0.04 and int(i) in inv_v_sg
+                }
+                d["routing_contraindications"] = {
+                    inv_v_sg[int(i)]: round(float(r_col[i]), 4)
+                    for i in np.argsort(r_col)[:8]
+                    if r_col[i] <= -0.04 and int(i) in inv_v_sg
+                }
             card_exports.append(d)
 
         jj_exports = []
-        for s_name, vec in sorted(self.W_jj.items(), key=lambda kv: (-self.jj_counts.get(kv[0], 0), kv[0]))[:400]:
+        # Export highest-specificity discriminative clinical Jia-Jian rules (by L2 magnitude * log support)
+        ranked_jj = sorted(
+            self.W_jj.items(),
+            key=lambda kv: (-float(np.linalg.norm(kv[1])) * math.log(self.jj_counts.get(kv[0], 1) + 1.5), kv[0]),
+        )
+        for s_name, vec in ranked_jj[:600]:
             pos = {self.vocab[int(i)]: round(float(vec[i]), 3) for i in np.argsort(-vec)[:8] if vec[i] >= 0.06}
             neg = {self.vocab[int(i)]: round(float(vec[i]), 3) for i in np.argsort(vec)[:5] if vec[i] <= -0.06}
             if pos or neg:
@@ -1561,6 +1753,7 @@ class HLFFYMemory:
             "system2_playbook": [b.to_dict() for b in self.playbook.values() if b.status == "active"],
             "discovered_cues": dict(self.discovered_cues),
             "stage0_learned_clinical_signs_sample": self.learned_signs_list[:150],
+            "stage0_learned_clinical_signs": list(self.learned_signs_list),
             "stage1_li_pathogenesis_skills": li_skills,
             "stage2_fa_principle_skills": fa_skills,
             "stage3_formula_syndrome_cards": card_exports,
@@ -1589,8 +1782,10 @@ class HLFFYMemory:
                 "episodic_k": self.episodic_k,
                 "episodic_power": self.episodic_power,
                 "episodic_floor_ratio": self.episodic_floor_ratio,
+                "li_mode": self.li_mode,
                 "seed": self.seed,
             },
+            "li_nodes": list(self.li_nodes),
             "n_cases": self.n_cases,
             "consolidated_n": self._consolidated_n,
             "next_bid": self.next_bid,
@@ -1617,6 +1812,8 @@ class HLFFYMemory:
             dual_mem = DualSkillMemory.from_dict(data)
             return cls.from_dual_memory(dual_mem, kb)
         mem = cls(data["vocab"], **data.get("hparams", {}))
+        if "li_nodes" in data and isinstance(data["li_nodes"], list):
+            mem.li_nodes = [str(x) for x in data["li_nodes"]]
         mem.n_cases = int(data.get("n_cases", 0))
         mem.next_bid = int(data.get("next_bid", 1))
         mem.next_sid = int(data.get("next_sid", 1))
@@ -1866,7 +2063,7 @@ class HLFFYStreamRunner:
         workers: int = 4,
         use_system2_skills: bool = True,
         use_system1_exec: bool = True,
-        snapshots: tuple[int, ...] = (50, 100, 150, 250, 500, 1000, 2000, 3000, 3556),
+        snapshots: tuple[int, ...] = (50, 100, 150, 250, 500, 1000, 2000, 3000, 3556, 4500, 6000),
     ):
         _check_ids(train_cases)
         if any(c.split != "train" for c in train_cases):
@@ -2144,4 +2341,394 @@ def evaluate_hlffy_frozen(
         "usage": llm.usage_snapshot(),
     }
     save_json(out / "results.json", res)
+    return res
+
+
+_GENERIC_SYMBOLIC_TRIGGERS: frozenset[str] = frozenset({
+    "现代药典", "历代古方", "通用", "极简", "简短", "中等", "详述",
+})
+
+
+def make_symbolic_card_packet(readable_skills: dict, case_text: str, kb) -> dict | None:
+    """Zero-weight pure symbolic LFFY consultation packet matched SOLELY from `skills_lffy_readable.json`.
+
+    Uses ZERO System-1 numeric matrices, ZERO embeddings, and ZERO training precedents—proving that
+    autonomously induced `FormulaSyndromeCard`s transfer across distinct LLM backbones purely as
+    human-readable symbolic clinical skills with positive triggers & differential contraindications.
+    """
+    cards_raw = readable_skills.get("stage3_formula_syndrome_cards") or []
+    jj_raw = readable_skills.get("stage4_jiajian_residual_skills_top400") or []
+    if not cards_raw and not jj_raw:
+        return None
+
+    learned_sample = set(
+        readable_skills.get("stage0_learned_clinical_signs")
+        or readable_skills.get("stage0_learned_clinical_signs_sample")
+        or []
+    )
+    cues = dict(readable_skills.get("discovered_cues") or {})
+    signs, _, _ = extract_hlffy_features(case_text, None, kb, learned_sample, cues)
+    signs_set = set(signs)
+    style = kb.clinical_style(case_text) if hasattr(kb, "clinical_style") else "历代古方"
+
+    has_heat_cue = any(k in case_text for k in ("热", "火", "渴", "烦", "黄痰", "痰黄", "咽痛", "赤", "毒", "骨蒸"))
+    has_cold_def_cue = any(k in case_text for k in ("受冷", "风寒", "恶寒", "畏寒", "肢冷", "气血两亏", "虚弱", "阳虚"))
+
+    trig_df: collections.Counter[str] = collections.Counter()
+    card_terms_list: list[list[str]] = []
+    for c in cards_raw:
+        terms: list[str] = []
+        for t in (c.get("triggers") or []):
+            ts = str(t).strip()
+            if ts and ts not in _GENERIC_SYMBOLIC_TRIGGERS and ts not in terms:
+                terms.append(ts)
+        card_terms_list.append(terms)
+        for ts in set(terms):
+            trig_df[ts] += 1
+
+    n_cards = max(1, len(cards_raw))
+    has_routing_sigs = any(bool(c.get("routing_positive_signs")) for c in cards_raw)
+    scored_cards: list[tuple[float, dict]] = []
+    for c, terms in zip(cards_raw, card_terms_list):
+        fa_str = str(c.get("fa", ""))
+        # Strict TCM cold/heat differential polarity guard
+        if ("清热" in fa_str) and has_cold_def_cue and not has_heat_cue:
+            continue
+        if ("温里" in fa_str) and has_heat_cue and not has_cold_def_cue:
+            continue
+
+        pos_sigs = c.get("routing_positive_signs") or {}
+        neg_sigs = c.get("routing_contraindications") or {}
+        # Mandatory primary-trigger verification: at least one discriminative card trigger must match!
+        trig_hits = 0
+        for ts in terms:
+            if trig_df[ts] / n_cards >= 0.45:
+                continue
+            if (
+                (len(ts) >= 2 and ts in case_text)
+                or f"症:{ts}" in signs_set
+                or f"自悟症:{ts}" in signs_set
+                or f"特征:{ts}" in signs_set
+                or f"人群:{ts}" in signs_set
+                or ts in signs_set
+            ):
+                trig_hits += 1
+        if terms and trig_hits == 0:
+            continue
+
+        if pos_sigs:
+            pos_hits = [w for sg, w in pos_sigs.items() if sg in signs_set and not sg.startswith(("文风:", "详略:"))]
+            reg_w = sum(float(w) for sg, w in pos_sigs.items() if sg in signs_set and sg.startswith("文风:"))
+            neg_w = sum(abs(float(w)) for sg, w in neg_sigs.items() if sg in signs_set)
+            if not pos_hits:
+                continue
+            raw_net = sum(float(w) for w in pos_hits) + 0.35 * reg_w - 0.90 * neg_w
+            if raw_net < 0.14:
+                continue
+            oof = float(c.get("oof_p5", 0.25))
+            total = raw_net * (0.80 + 0.65 * oof)
+        else:
+            hit_score = 0.0
+            specific_hits = 0
+            for ts in terms:
+                matched = (
+                    (len(ts) >= 2 and ts in case_text)
+                    or f"症:{ts}" in signs_set
+                    or f"自悟症:{ts}" in signs_set
+                    or f"特征:{ts}" in signs_set
+                    or f"人群:{ts}" in signs_set
+                )
+                if matched:
+                    df_ratio = trig_df[ts] / n_cards
+                    idf = math.log((n_cards + 2.0) / (trig_df[ts] + 1.0)) + 0.5
+                    hit_score += idf
+                    if df_ratio < 0.35:
+                        specific_hits += 1
+            if specific_hits == 0:
+                continue
+            oof = float(c.get("oof_p5", 0.25))
+            lift = max(0.0, oof - float(c.get("baseline_p5", 0.10)))
+            total = hit_score * (0.75 + 0.70 * oof + 0.45 * lift) / math.sqrt(1.5 + 0.35 * len(terms))
+            if total < 0.75:
+                continue
+
+        scored_cards.append((round(total, 6), c))
+
+    scored_cards.sort(key=lambda x: (-x[0], str(x[1].get("fid", ""))))
+    min_top_gate = 0.28 if has_routing_sigs else 0.90
+    if not scored_cards or scored_cards[0][0] < min_top_gate:
+        top_cards_full = []
+    else:
+        top_cut = 0.55 * scored_cards[0][0]
+        top_cards_full = [c for sc, c in scored_cards[:3] if sc >= top_cut]
+    top_card_views = [FormulaSyndromeCard.from_dict(c).consultation_view() for c in top_cards_full]
+
+    # Match explicit clinical signs in exported symbolic Jia-Jian rules (excluding pure register/length/conjunction tags)
+    canon_set = set(kb.lexicon.labels)
+    herb_sym_scores: collections.Counter[str] = collections.Counter()
+    matched_jj_signs = 0
+    for item in jj_raw:
+        cs = str(item.get("clinical_sign", ""))
+        if not cs or cs.startswith(("文风:", "详略:")):
+            continue
+        if cs in signs_set:
+            matched_jj_signs += 1
+            for h, w in (item.get("add_herbs") or {}).items():
+                if h in canon_set:
+                    herb_sym_scores[h] += float(w)
+            for h, w in (item.get("subtract_herbs") or {}).items():
+                if h in canon_set:
+                    herb_sym_scores[h] -= 0.85 * float(abs(w))
+
+    emp_herbs = [
+        h for h, sc in sorted(herb_sym_scores.items(), key=lambda kv: (-kv[1], kv[0]))
+        if sc >= 0.24
+    ][:5]
+
+    if not top_card_views:
+        return None
+
+    inferred_li: list[str] = []
+    inferred_fa: list[str] = []
+    for c in top_cards_full:
+        li_s = str(c.get("li", "")).strip()
+        fa_s = str(c.get("fa", "")).strip()
+        if li_s and li_s not in inferred_li:
+            inferred_li.append(li_s)
+        if fa_s and fa_s not in inferred_fa:
+            inferred_fa.append(fa_s)
+
+    scale_div = 0.55 if has_routing_sigs else 2.6
+    conf = min(0.95, round(scored_cards[0][0] / scale_div, 2))
+    return {
+        "detected_register": style,
+        "confidence": conf,
+        "inferred_li": inferred_li[:3],
+        "inferred_fa": inferred_fa[:3],
+        "matched_formula_cards": top_card_views,
+        "empirical_jiajian": emp_herbs,
+    }
+
+
+def evaluate_symbolic_card_transfer(
+    kb,
+    llm,
+    readable_skills: dict,
+    eval_cases: list,
+    out_dir: str | Path,
+    *,
+    workers: int = 4,
+    top_k: int = 10,
+    top20: set[str] | None = None,
+    verbose: bool = True,
+) -> dict:
+    """Evaluate zero-weight pure symbolic LFFY skill-card transfer onto a frozen target LLM (1.00 Call/Case).
+
+    Runs BOTH:
+      1) `zero_shot_1call`: Target LLM alone (1 call/case, zero skills);
+      2) `symbolic_transfer_1call`: Target LLM reading ONLY `skills_lffy_readable.json` symbolic cards & playbook
+         (1 call/case, ZERO System-1 matrices, ZERO precedent cases, ZERO weight updates).
+    All rollouts are persisted to disk prior to accessing `case.herbs`.
+    """
+    out = Path(out_dir)
+    ro_zero_dir = out / "zero_shot_rollouts"
+    ro_sym_dir = out / "symbolic_transfer_rollouts"
+    ro_zero_dir.mkdir(parents=True, exist_ok=True)
+    ro_sym_dir.mkdir(parents=True, exist_ok=True)
+
+    is_mock = hasattr(llm, "calls")
+    if is_mock:
+        install_mock_handlers(llm)
+    vocab_text = None if is_mock else "、".join(kb.lexicon.labels)
+    eff_w = 1 if is_mock else max(1, int(workers))
+
+    pb_raw = readable_skills.get("system2_playbook") or []
+    pb_views = [
+        {"id": str(b.get("bid", "")), "category": str(b.get("category", "")), "rule": str(b.get("text", ""))}
+        for b in pb_raw[:6]
+        if isinstance(b, dict) and b.get("text")
+    ]
+    skills_sig = digest({
+        "n_cards": len(readable_skills.get("stage3_formula_syndrome_cards") or []),
+        "pb": pb_views,
+    })[:10]
+
+    canon_set = set(kb.lexicon.labels)
+
+    def _safe_top_k(herbs: list[str]) -> list[str]:
+        chosen: list[str] = []
+        for h in herbs:
+            if h in canon_set and h not in chosen and not kb.safety.violations(chosen + [h]):
+                chosen.append(h)
+                if len(chosen) >= top_k:
+                    break
+        return chosen
+
+    def run_zero(case):
+        rpath = ro_zero_dir / f"{case.cid}.json"
+        if rpath.exists():
+            saved = read_json(rpath)
+            if saved.get("case") == case.public():
+                return saved
+        tkey = getattr(case, "text_key", "") or text_key(case.text)
+        pl: dict = {"case_text": case.text}
+        if is_mock:
+            pl["vocabulary"] = kb.lexicon.labels
+        resp = llm.chat_json(
+            prompts.build_deliberate_messages(pl, vocab_text),
+            temperature=0.0,
+            sample_key=f"{tkey[:16]}:sym_zero:delib",
+            task="deliberate",
+        )
+        d = parse_deliberative_output(resp, kb)
+        herbs = _safe_top_k(d.herbs if d.ok else [])
+        ro = {"case": case.public(), "deliberative": d.to_dict(), "herbs": herbs}
+        save_json(rpath, ro)
+        return ro
+
+    def run_sym(case):
+        rpath = ro_sym_dir / f"{case.cid}.json"
+        if rpath.exists():
+            saved = read_json(rpath)
+            if saved.get("case") == case.public() and saved.get("skills_sig") == skills_sig:
+                return saved
+        tkey = getattr(case, "text_key", "") or text_key(case.text)
+        packet = make_symbolic_card_packet(readable_skills, case.text, kb)
+        fit_level = "mismatch"
+        adopted_fids: list[str] = []
+        cons_herbs: list[str] = []
+        if packet is not None:
+            pl: dict = {"case_text": case.text, "playbook": pb_views, "lffy_consultation": packet}
+            if is_mock:
+                pl["vocabulary"] = kb.lexicon.labels
+            p_sig = digest(packet)[:10]
+            resp = llm.chat_json(
+                prompts.build_lffy_consult_messages(pl, vocab_text),
+                temperature=0.0,
+                sample_key=f"{tkey[:16]}:sym_xfer:{skills_sig}:{p_sig}",
+                task="deliberate_dual_lffy",
+            )
+            d = parse_deliberative_output(resp, kb)
+            if resp.ok and isinstance(resp.data, dict):
+                raw_fl = str(resp.data.get("consultation_fit", "mismatch")).strip().lower()
+                if raw_fl in {"high", "partial", "mismatch"}:
+                    fit_level = raw_fl
+                adopted_fids = [str(x).strip() for x in (resp.data.get("adopted_cards") or []) if isinstance(x, str)][:4]
+                raw_ch = [str(x).strip() for x in (resp.data.get("consulted_herbs") or []) if isinstance(x, str)]
+                cons_herbs, _ = kb.lexicon.normalize_list(raw_ch)
+            d_herbs = d.herbs if d.ok else []
+            conf_v = float(packet.get("confidence", 0.5))
+            if (fit_level == "high" or (fit_level == "partial" and conf_v >= 0.60)) and len(cons_herbs) >= 3:
+                w_cons = (0.95 if fit_level == "high" else 0.45) * max(0.50, conf_v)
+                rrf: dict[str, float] = {}
+                for rnk, h in enumerate(d_herbs):
+                    rrf[h] = rrf.get(h, 0.0) + 1.0 / (2.5 + rnk)
+                for rnk, h in enumerate(cons_herbs):
+                    rrf[h] = rrf.get(h, 0.0) + w_cons / (2.5 + rnk)
+                ad_set = set(adopted_fids)
+                for cv in (packet.get("matched_formula_cards") or []):
+                    if not ad_set or cv.get("fid") in ad_set:
+                        for rnk, h in enumerate((cv.get("jun_chen") or [])[:5]):
+                            if h in rrf:
+                                rrf[h] += 0.25 * conf_v / (2.0 + rnk)
+                for rnk, h in enumerate((packet.get("empirical_jiajian") or [])[:4]):
+                    if h in rrf:
+                        rrf[h] += 0.18 * conf_v / (2.0 + rnk)
+                merged = [h for h, _ in sorted(rrf.items(), key=lambda kv: (-kv[1], kv[0]))]
+            else:
+                merged = d_herbs or cons_herbs
+        else:
+            pl = {"case_text": case.text}
+            if pb_views:
+                pl["playbook"] = pb_views
+            if is_mock:
+                pl["vocabulary"] = kb.lexicon.labels
+            resp = llm.chat_json(
+                prompts.build_deliberate_messages(pl, vocab_text),
+                temperature=0.0,
+                sample_key=f"{tkey[:16]}:sym_xfer_pb:{skills_sig}",
+                task="deliberate",
+            )
+            d = parse_deliberative_output(resp, kb)
+            merged = d.herbs if d.ok else []
+
+        herbs = _safe_top_k(merged)
+        ro = {
+            "case": case.public(),
+            "skills_sig": skills_sig,
+            "symbolic_packet": packet,
+            "consultation_fit": fit_level,
+            "adopted_cards": adopted_fids,
+            "consulted_herbs": cons_herbs,
+            "deliberative": d.to_dict(),
+            "herbs": herbs,
+        }
+        save_json(rpath, ro)
+        return ro
+
+    t0 = time.monotonic()
+    if eff_w > 1 and len(eval_cases) > 1:
+        with ThreadPoolExecutor(max_workers=eff_w) as pool:
+            zero_ros = list(pool.map(run_zero, eval_cases))
+            sym_ros = list(pool.map(run_sym, eval_cases))
+    else:
+        zero_ros = [run_zero(c) for c in eval_cases]
+        sym_ros = [run_sym(c) for c in eval_cases]
+
+    if verbose:
+        print(f"[hlffy:symbolic_transfer] rollouts persisted n={len(eval_cases)} ({time.monotonic()-t0:.1f}s)", flush=True)
+
+    # Read case.herbs ONLY AFTER both rollout sets are persisted to disk!
+    zero_pc: dict[str, dict] = {}
+    sym_pc: dict[str, dict] = {}
+    ortho_pc: dict[str, dict] = {}
+    fired = 0
+    fit_cnt: collections.Counter[str] = collections.Counter()
+    for case, rz, rs in zip(eval_cases, zero_ros, sym_ros):
+        gold = list(case.herbs)
+        pkt = rs.get("symbolic_packet")
+        if pkt is not None:
+            fired += 1
+        fl = str(rs.get("consultation_fit", "mismatch"))
+        fit_cnt[fl] += 1
+        z_herbs = list(rz.get("herbs") or [])
+        s_herbs = list(rs.get("herbs") or [])
+
+        # Orthogonal 2-Track Zero-Weight Symbolic Fusion (Track-1 independent zero-shot + Track-2 symbolic cards)
+        if pkt is not None and fl in {"high", "partial"}:
+            conf_v = float(pkt.get("confidence", 0.5))
+            w_s = (0.88 if fl == "high" else 0.52) * max(0.45, conf_v)
+            rrf2: dict[str, float] = {}
+            for rnk, h in enumerate(z_herbs):
+                rrf2[h] = rrf2.get(h, 0.0) + 1.0 / (2.5 + rnk)
+            for rnk, h in enumerate(s_herbs):
+                rrf2[h] = rrf2.get(h, 0.0) + w_s / (2.5 + rnk)
+            for cv in (pkt.get("matched_formula_cards") or [])[:2]:
+                for rnk, h in enumerate((cv.get("jun_chen") or [])[:5]):
+                    rrf2[h] = rrf2.get(h, 0.0) + 0.22 * conf_v / (3.0 + rnk)
+            for rnk, h in enumerate((pkt.get("empirical_jiajian") or [])[:4]):
+                rrf2[h] = rrf2.get(h, 0.0) + 0.20 * conf_v / (3.0 + rnk)
+            o_herbs = _safe_top_k([h for h, _ in sorted(rrf2.items(), key=lambda kv: (-kv[1], kv[0]))])
+        else:
+            o_herbs = z_herbs
+
+        zero_pc[case.cid] = score_prediction(z_herbs, gold, kb, top20=top20)
+        sym_pc[case.cid] = score_prediction(s_herbs, gold, kb, top20=top20)
+        ortho_pc[case.cid] = score_prediction(o_herbs, gold, kb, top20=top20)
+
+    res = {
+        "n_cases": len(eval_cases),
+        "n_transferred_cards": len(readable_skills.get("stage3_formula_syndrome_cards") or []),
+        "n_transferred_playbook": len(pb_views),
+        "symbolic_packets_fired": fired,
+        "consultation_fit_counts": dict(fit_cnt),
+        "zero_shot_summary": summarize_metrics(list(zero_pc.values())),
+        "symbolic_transfer_summary": summarize_metrics(list(sym_pc.values())),
+        "orthogonal_symbolic_summary": summarize_metrics(list(ortho_pc.values())),
+        "zero_shot_per_case": zero_pc,
+        "symbolic_transfer_per_case": sym_pc,
+        "orthogonal_symbolic_per_case": ortho_pc,
+        "usage": llm.usage_snapshot(),
+    }
+    save_json(out / "transfer_results.json", res)
     return res

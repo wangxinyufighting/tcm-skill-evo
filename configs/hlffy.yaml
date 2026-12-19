@@ -42,6 +42,7 @@ hlffy:
   consolidate_every: 50
   reflect_every: 100
   consult_mode: 1call
+  li_mode: autonomous
   max_learned_signs: 3800
   min_sign_df: 3
   max_named_cards: 85

@@ -87,6 +87,45 @@ def read_json(path: str | Path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def extract_json_text(raw: str) -> str:
+    """Strip reasoning prefixes (`<think>...</think>`, `## Final Response`, markdown fences) and isolate `{...}`."""
+    s = str(raw or "").strip()
+    if "</think>" in s:
+        s = s.split("</think>", 1)[1].strip()
+    if "## Final Response" in s:
+        s = s.split("## Final Response", 1)[1].strip()
+    if s.startswith("```"):
+        lines = s.splitlines()
+        if len(lines) >= 2:
+            body = lines[1:-1] if lines[-1].strip() == "```" else lines[1:]
+            s = "\n".join(body).strip()
+    if not s.startswith("{"):
+        l_idx = s.find("{")
+        r_idx = s.rfind("}")
+        if l_idx != -1 and r_idx > l_idx:
+            s = s[l_idx : r_idx + 1]
+    return s
+
+
+def parse_json_object(raw: str, *, strip_fences: bool = True) -> tuple[dict | None, str]:
+    s = extract_json_text(raw) if strip_fences else str(raw or "").strip()
+    try:
+        obj = json.loads(s)
+        if isinstance(obj, dict):
+            return obj, "ok"
+    except Exception:
+        pass
+    try:
+        import json_repair  # type: ignore
+
+        obj = json_repair.loads(s)
+        if isinstance(obj, dict):
+            return obj, "repaired"
+    except Exception:
+        pass
+    return None, "invalid"
+
+
 @contextmanager
 def dir_lock(directory: str | Path):
     """Cross-platform (Windows + POSIX) advisory directory lock."""
@@ -131,6 +170,11 @@ class DualSkillLLMClient(LLMClient):
         self._rr_lock = threading.Lock()
         self._rr_idx = 0
         self._dead_keys: set[str] = set()
+        if transport is None and (
+            bool(getattr(cfg, "fast_local", False))
+            or ":18425" in str(getattr(cfg, "base_url", ""))
+        ):
+            transport = lambda payload: self._http(payload)  # noqa: E731
         super().__init__(cfg, cache_path, transport=transport)
 
     def _active_keys(self) -> list[str]:
@@ -171,10 +215,35 @@ class DualSkillLLMClient(LLMClient):
                 if len(keys) > 1 and "x-opencode-session" in headers:
                     k_tag = hashlib.sha256(key.encode("utf-8")).hexdigest()[:6]
                     headers["x-opencode-session"] = f"{headers['x-opencode-session']}-{k_tag}"
+            def _clean_res(r: dict) -> dict:
+                try:
+                    ch0 = (r.get("choices") or [None])[0]
+                    if isinstance(ch0, dict) and isinstance(ch0.get("message"), dict):
+                        cnt = ch0["message"].get("content")
+                        if isinstance(cnt, str) and ("</think>" in cnt or "## Final Response" in cnt or not cnt.lstrip().startswith("{")):
+                            cand = extract_json_text(cnt)
+                            if cand.startswith("{") and cand.endswith("}"):
+                                ch0["message"]["content"] = cand
+                except Exception:
+                    pass
+                return r
+
             try:
-                return self._send_once(url, body, headers)
+                return _clean_res(self._send_once(url, body, headers))
             except urllib.error.HTTPError as exc:
                 last_exc = exc
+                if exc.code == 400:
+                    try:
+                        err_txt = exc.read().decode("utf-8", errors="ignore")
+                        m_ctx = re.search(r"maximum context length is (\d+).*?at least (\d+) input tokens", err_txt)
+                        if m_ctx:
+                            max_ctx, in_toks = int(m_ctx.group(1)), int(m_ctx.group(2))
+                            safe_mt = max(256, max_ctx - in_toks - 32)
+                            clamped = dict(payload)
+                            clamped["max_tokens"] = safe_mt
+                            return _clean_res(self._send_once(url, json.dumps(clamped, ensure_ascii=False).encode("utf-8"), headers))
+                    except Exception:
+                        pass
                 if key and len(keys) > 1 and exc.code in {401, 403}:
                     with self._rr_lock:
                         self._dead_keys.add(key)

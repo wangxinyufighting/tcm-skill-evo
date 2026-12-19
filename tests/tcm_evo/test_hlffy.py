@@ -16,11 +16,14 @@ from tcm_evo.config import Cfg
 from tcm_evo.data.dataset import text_key
 from tcm_evo.data.lexicon import HerbLexicon, IncompatibilityChecker
 from tcm_evo.dual_skill.agent import DualSkillStreamRunner
+from tcm_evo.dual_skill.baselines import run_llm_agent_baselines
 from tcm_evo.dual_skill.hlffy import (
     HLFFYAgent,
     HLFFYMemory,
     HLFFYStreamRunner,
     evaluate_hlffy_frozen,
+    evaluate_symbolic_card_transfer,
+    make_symbolic_card_packet,
 )
 from tcm_evo.dual_skill.io_utils import DualSkillLLMClient
 from tcm_evo.dual_skill.schema import DeliberativeOutput
@@ -241,3 +244,59 @@ def test_hlffy_upgrade_from_dual_memory_and_multikey_failover(tmp_path, monkeypa
         assert any("good_key_2" in a for a in seen_auth)
     finally:
         client.close()
+
+
+def test_hlffy_zero_rule_autonomous_li_symbolic_transfer_and_2call_baselines(tmp_path):
+    kb, train_cases, val_cases = _make_hlffy_fixture()
+
+    # 1. Verify default `li_mode == "autonomous"` (100% zero handcrafted text if-else rules)
+    runner = HLFFYStreamRunner(
+        kb,
+        MockLLM(),
+        train_cases[:24],
+        tmp_path / "auto_li",
+        memory_kwargs={"li_mode": "autonomous"},
+        consult_mode="1call",
+        batch_size=6,
+        consolidate_every=12,
+        reflect_every=0,
+    )
+    runner.run()
+    assert runner.memory.li_mode == "autonomous"
+    assert any(n.startswith(("理:药性", "理:归经", "理:自悟·")) for n in runner.memory.li_nodes)
+    assert len(runner.memory.grad_cards) >= 2
+
+    readable = runner.memory.export_readable_lffy_skills()
+    pkt = make_symbolic_card_packet(readable, val_cases[0].text, kb)
+    assert pkt is not None
+    assert pkt["matched_formula_cards"] or pkt["empirical_jiajian"]
+
+    # 2. Verify zero-weight pure symbolic card transfer with GuardCase pre-reveal persistence
+    xfer_dir = tmp_path / "sym_xfer"
+    guarded_val = [_GuardCase(c, xfer_dir / "symbolic_transfer_rollouts" / f"{c.cid}.json") for c in val_cases[:4]]
+    xfer_res = evaluate_symbolic_card_transfer(
+        kb,
+        MockLLM(),
+        readable,
+        guarded_val,
+        xfer_dir,
+        verbose=False,
+    )
+    assert xfer_res["n_cases"] == 4
+    assert xfer_res["symbolic_transfer_summary"]["safety"] == 1.0
+    assert xfer_res["zero_shot_summary"]["safety"] == 1.0
+
+    # 3. Verify compute-matched 2-Call baselines (Self_Consistency_2Call & Case_RAG_2Call)
+    b_res = run_llm_agent_baselines(
+        train_cases[:16],
+        val_cases[:4],
+        kb,
+        MockLLM(),
+        tmp_path / "baselines_2call",
+        methods=["Self_Consistency_2Call", "Case_RAG_2Call"],
+        verbose=False,
+    )
+    assert "Self_Consistency_2Call" in b_res
+    assert "Case_RAG_2Call" in b_res
+    assert b_res["Self_Consistency_2Call"]["summary"]["safety"] == 1.0
+    assert b_res["Case_RAG_2Call"]["summary"]["safety"] == 1.0
