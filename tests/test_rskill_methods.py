@@ -1,0 +1,388 @@
+"""Offline unit, anti-leakage, snapshot, and cache-key tests for all 8 evolving methods."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from rskill.baselines import CaseRAGBaseline, ZeroShotLLMBaseline
+from rskill.data import text_key
+from rskill.engine import OnlineEngine
+from rskill.llm import CostLedger, MockRSkillLLM, RSkillLLMClient
+from rskill.methods import (
+    GENERAL_METHODS,
+    ACEAgent,
+    DynamicCheatsheetAgent,
+    ExpeLAgent,
+    HtTAgent,
+    HypoGeniCAgent,
+    ReasoningBankAgent,
+    STaRRationaleAgent,
+    TfidfSVDEmbedder,
+    TrainingFreeGRPOAgent,
+    build_evolving_method,
+)
+from rskill.metrics import LLMRationaleJudge
+from rskill.schema import CaseGold, CaseInput, GoldStore, MemoryState
+
+
+def _make_single_doctor_cases() -> tuple[list[CaseInput], list[CaseInput], dict[str, CaseGold]]:
+    train_raw = [
+        ("tr01", "主诉:鼻塞流涕打喷嚏2周。现病史:晨起加重，鼻痒，舌淡红苔薄白，脉浮。", ("柴胡", "黄芩", "甘草", "辛夷", "苍耳子", "防风")),
+        ("tr02", "主诉:小儿咳嗽痰白3天。现病史:夜间咳甚，鼻塞流清涕，苔薄白，脉浮滑。", ("麻黄", "杏仁", "甘草", "紫苏梗", "蝉蜕", "前胡")),
+        ("tr03", "主诉:鼻塞喷嚏反复1月。现病史:遇冷风加重，鼻流清涕，舌淡苔白，脉细。", ("黄芪", "白术", "防风", "辛夷", "苍耳子", "甘草")),
+        ("tr04", "主诉:咳嗽咽痒声嘶5天。现病史:痰少难咯，鼻塞，舌红苔薄黄，脉浮数。", ("柴胡", "黄芩", "蝉蜕", "桔梗", "甘草", "紫苏梗")),
+        ("tr05", "主诉:发热咳嗽2天。现病史:微恶风，鼻塞流涕，咽红，舌红苔薄白，脉数。", ("银花", "连翘", "柴胡", "黄芩", "甘草", "蝉蜕")),
+        ("tr06", "主诉:反复鼻痒鼻塞2月。现病史:晨起喷嚏连作，纳呆，苔白腻，脉滑。", ("柴胡", "黄芩", "苍耳子", "辛夷", "白术", "茯苓")),
+    ]
+    val_raw = [
+        ("va01", "主诉:鼻塞流清涕喷嚏1周。现病史:遇风加重，舌淡苔薄白，脉浮细。", ("柴胡", "黄芩", "辛夷", "苍耳子", "甘草", "防风")),
+        ("va02", "主诉:小儿咳嗽伴鼻塞4天。现病史:痰白量少，咽痒，苔薄白，脉浮。", ("柴胡", "黄芩", "紫苏梗", "蝉蜕", "甘草", "杏仁")),
+    ]
+    tr_cases, va_cases, golds = [], [], {}
+    for cid, txt, herbs in train_raw:
+        tr_cases.append(CaseInput(cid, txt, text_key(txt), "train", "doc_A", f"pg_{cid}"))
+        golds[cid] = CaseGold(
+            cid,
+            herbs,
+            herbs,
+            ("鼻鼽",),
+            ("风寒袭肺证",),
+            ("疏风通窍",),
+            ("苍耳子散",),
+        )
+    for cid, txt, herbs in val_raw:
+        va_cases.append(CaseInput(cid, txt, text_key(txt), "val", "doc_A", f"pg_{cid}"))
+        golds[cid] = CaseGold(
+            cid,
+            herbs,
+            herbs,
+            ("鼻鼽",),
+            ("风寒袭肺证",),
+            ("疏风通窍",),
+            ("苍耳子散",),
+        )
+    return tr_cases, va_cases, golds
+
+
+def _smart_mock_handler(messages: list[dict[str, str]], task: str, sample_id: str) -> dict[str, Any]:
+    """Deterministic task-aware mock handler exercising every method's update & memory ops."""
+    user = messages[-1]["content"]
+    if "rationalize" in task:
+        return {
+            "reasoning": "鼻塞流涕配伍柴胡黄芩辛夷苍耳子疏风通窍。",
+            "inferred_syndrome": ["风寒束表证"],
+            "inferred_treatment": ["疏风通窍"],
+            "inferred_formula": ["苍耳子散"],
+        }
+    if task.startswith("expel_update"):
+        return {
+            "operations": [
+                {"op": "ADD", "text": f"鼻塞流涕优先考虑柴胡、黄芩、辛夷、苍耳子配伍（{sample_id[-4:]}）。"},
+                {"op": "UPVOTE", "index": 1},
+            ]
+        }
+    if task == "dynamic_cheatsheet_curate":
+        return {
+            "cheatsheet": f"<cheatsheet>\n- 鼻塞喷嚏核心药：柴胡、黄芩、辛夷、苍耳子、甘草\n- 咳嗽咽痒配伍：紫苏梗、蝉蜕（步{sample_id[-4:]}）\n</cheatsheet>"
+        }
+    if task == "ace_generate":
+        return {
+            "bullet_ids": ["B001"],
+            "reasoning": "风寒鼻塞疏风通窍",
+            "syndrome": ["风寒袭肺证"],
+            "treatment": ["疏风通窍"],
+            "formula": ["苍耳子散"],
+            "herbs": ["柴胡", "黄芩", "甘草", "辛夷", "防风", "茯苓"],
+        }
+    if task == "ace_reflect":
+        return {
+            "error_analysis": "需强化苍耳子、紫苏梗在鼻塞咳嗽中的权重。",
+            "bullet_tags": [{"id": "B001", "tag": "helpful"}],
+            "candidate_insights": [
+                {"section": "核心用药与高频配伍", "content": "鼻塞流涕常联合柴胡、黄芩、辛夷、苍耳子。"}
+            ],
+        }
+    if task == "ace_curate":
+        return {
+            "operations": [
+                {"op": "ADD", "section": "核心用药与高频配伍", "content": f"鼻塞流涕首选柴胡黄芩辛夷苍耳子（{sample_id[-4:]}）"},
+                {"op": "TAG", "id": "B001", "tag": "helpful"},
+            ]
+        }
+    if task.startswith("hypogenic_gen"):
+        return {
+            "hypotheses": [
+                f"鼻塞流清涕患者优先选用柴胡、黄芩、辛夷、苍耳子（{sample_id[-4:]}）。",
+                f"咳嗽咽痒伴鼻塞优先加入紫苏梗与蝉蜕（{sample_id[-4:]}）。",
+            ]
+        }
+    if task == "htt_induce":
+        return {
+            "rules": [
+                {
+                    "if_pattern": "鼻塞流涕或喷嚏",
+                    "condition_keywords": ["鼻塞", "流涕"],
+                    "then_herbs": ["柴胡", "黄芩", "辛夷", "苍耳子"],
+                    "rationale": "疏风清热通窍",
+                }
+            ]
+        }
+    if task == "training_free_grpo_sem_adv":
+        return {"semantic_advantage": f"高分采样包含柴胡黄芩辛夷苍耳子，应强化鼻窍用药（{sample_id[-4:]}）。"}
+    if task == "training_free_grpo_exp_update":
+        return {
+            "operations": [
+                {"op": "ADD", "content": f"鼻塞喷嚏优先选用柴胡、黄芩、辛夷、苍耳子（{sample_id[-4:]}）。"}
+            ]
+        }
+    if task.startswith("reasoning_bank_distill"):
+        return {
+            "items": [
+                {
+                    "title": f"鼻塞通窍策略{sample_id[-3:]}",
+                    "description": "鼻塞流涕优先配伍柴胡黄芩辛夷苍耳子",
+                    "content": "遇鼻塞、喷嚏、流涕，核心君臣药优先考虑柴胡、黄芩、甘草、辛夷、苍耳子。",
+                }
+            ]
+        }
+    # Vary rollout slightly by sample_id so GRPO sees non-zero variance across G=4
+    if "training_free_grpo" in task and sample_id.endswith("g1"):
+        herbs = ["柴胡", "黄芩", "甘草", "苍耳子", "辛夷", "防风"]
+    elif "training_free_grpo" in task and sample_id.endswith("g2"):
+        herbs = ["茯苓", "白术", "陈皮", "半夏", "甘草", "党参"]
+    elif "咳嗽" in user:
+        herbs = ["柴胡", "黄芩", "紫苏梗", "蝉蜕", "甘草", "杏仁"]
+    else:
+        herbs = ["柴胡", "黄芩", "甘草", "辛夷", "防风", "白术"]
+    return {
+        "reasoning": "辨证为风寒/风热犯肺，予疏风通窍止咳。",
+        "syndrome": ["风寒袭肺证"],
+        "treatment": ["疏风通窍"],
+        "formula": ["苍耳子散"],
+        "herbs": herbs,
+    }
+
+
+def _make_agent(method_name: str, llm) -> Any:
+    kwargs: dict[str, Any] = {}
+    if method_name == "hypogenic":
+        kwargs = {"init_batch_size": 2, "wrong_pool_size": 2}
+    elif method_name == "htt":
+        kwargs = {"min_occ": 2, "min_acc": 0.4}
+    elif method_name == "training_free_grpo":
+        kwargs = {"group_size": 4, "update_batch_size": 2, "rollout_workers": 1}
+    elif method_name == "expel":
+        kwargs = {"compare_success_every": 2}
+    elif method_name == "reasoning_bank":
+        kwargs = {"embedder": TfidfSVDEmbedder(n_components=16)}
+    return build_evolving_method(method_name, llm, **kwargs)
+
+
+@pytest.mark.parametrize("method_name", GENERAL_METHODS)
+def test_all_8_methods_online_anti_leakage_and_no_hidden_rationale(method_name: str, tmp_path: Path):
+    """For every method:
+    1) Counterfactually mutating gold.herbs at step >= t MUST NOT affect predictions at <= t.
+    2) Mutating ALL hidden rationales (syndrome/treatment/formula/disease) MUST yield identical
+       predictions and identical memory snapshots (proving training never reads hidden labels).
+    """
+    tr_cases, _, golds = _make_single_doctor_cases()
+    t = 3
+
+    mut_future = dict(golds)
+    for c in tr_cases[t:]:
+        mut_future[c.case_id] = CaseGold(
+            case_id=c.case_id,
+            herbs=("附子", "干姜", "肉桂", "细辛", "乌头"),
+            raw_herbs=("附子", "干姜", "肉桂", "细辛", "乌头"),
+            disease=("篡改疾病",),
+            syndrome=("篡改证候",),
+            treatment=("篡改治法",),
+            formula=("篡改方剂",),
+        )
+
+    mut_rationale = {
+        cid: CaseGold(
+            case_id=g.case_id,
+            herbs=g.herbs,
+            raw_herbs=g.raw_herbs,
+            disease=("完全不同的假病",),
+            syndrome=("完全不同的假证候",),
+            treatment=("完全不同的假治法",),
+            formula=("完全不同的假方剂",),
+        )
+        for cid, g in golds.items()
+    }
+
+    engine = OnlineEngine(fsync=False)
+    p_orig = tmp_path / f"{method_name}_orig.jsonl"
+    p_fut = tmp_path / f"{method_name}_fut.jsonl"
+    p_rat = tmp_path / f"{method_name}_rat.jsonl"
+
+    ag_orig = _make_agent(method_name, MockRSkillLLM(handler=_smart_mock_handler))
+    ag_fut = _make_agent(method_name, MockRSkillLLM(handler=_smart_mock_handler))
+    ag_rat = _make_agent(method_name, MockRSkillLLM(handler=_smart_mock_handler))
+
+    engine.run(tr_cases, GoldStore(golds), ag_orig, MemoryState(), p_orig, update=True, resume=False)
+    engine.run(tr_cases, GoldStore(mut_future), ag_fut, MemoryState(), p_fut, update=True, resume=False)
+    engine.run(tr_cases, GoldStore(mut_rationale), ag_rat, MemoryState(), p_rat, update=True, resume=False)
+
+    # 1. Steps 0..t (inclusive) MUST be byte-for-byte identical despite future mutation
+    orig_lines = p_orig.read_text(encoding="utf-8").splitlines()
+    fut_lines = p_fut.read_text(encoding="utf-8").splitlines()
+    assert orig_lines[: t + 1] == fut_lines[: t + 1], f"{method_name} leaked future gold!"
+
+    # 2. Mutating hidden rationales MUST yield identical predictions & snapshots
+    assert p_orig.read_bytes() == p_rat.read_bytes(), f"{method_name} read hidden rationale!"
+    assert ag_orig.export_snapshot() == ag_rat.export_snapshot()
+    assert "完全不同的假证候" not in ag_rat.render_memory_text()
+    assert "完全不同的假治法" not in ag_rat.render_memory_text()
+    assert "完全不同的假方剂" not in ag_rat.render_memory_text()
+
+
+@pytest.mark.parametrize("method_name", GENERAL_METHODS)
+def test_all_8_methods_snapshot_save_load_and_frozen_eval_equivalence(method_name: str, tmp_path: Path):
+    """Exporting a checkpoint snapshot, reloading into a fresh agent, and running frozen eval
+    must yield byte-for-byte identical predictions and non-empty memory."""
+    tr_cases, va_cases, golds = _make_single_doctor_cases()
+    engine = OnlineEngine(fsync=False)
+
+    mem = MemoryState()
+    ag_trained = _make_agent(method_name, MockRSkillLLM(handler=_smart_mock_handler))
+    engine.run(tr_cases, GoldStore(golds), ag_trained, mem, tmp_path / f"{method_name}_tr.jsonl", update=True, resume=False)
+
+    snap_path = tmp_path / f"{method_name}_step6.json"
+    snap = ag_trained.save_snapshot(snap_path, step=len(tr_cases))
+    for req_key in ("method", "step", "entry_count", "char_count", "est_tokens", "memory_text", "state"):
+        assert req_key in snap
+    assert snap["method"] == method_name
+    assert snap["step"] == len(tr_cases)
+    assert snap["entry_count"] >= 1
+    assert snap["char_count"] > 0 and snap["est_tokens"] > 0
+
+    # Eval directly with trained agent vs fresh agent loaded from snapshot
+    ag_trained.set_eval_mode(True)
+    ag_reloaded = _make_agent(method_name, MockRSkillLLM(handler=_smart_mock_handler))
+    ag_reloaded.load_snapshot_file(snap_path)
+    ag_reloaded.set_eval_mode(True)
+
+    ev1 = tmp_path / f"{method_name}_eval1.jsonl"
+    ev2 = tmp_path / f"{method_name}_eval2.jsonl"
+    preds1, _ = engine.run(va_cases, GoldStore(golds), ag_trained, mem, ev1, update=False, resume=False)
+    preds2, _ = engine.run(va_cases, GoldStore(golds), ag_reloaded, mem, ev2, update=False, resume=False)
+
+    assert ev1.read_bytes() == ev2.read_bytes()
+    for c in va_cases:
+        pr = preds1[c.case_id]
+        assert pr.ok and pr.herbs and pr.syndrome and pr.treatment and pr.formula
+
+
+def test_training_free_grpo_g4_cache_keys_and_eval_temp0(tmp_path: Path):
+    """Training-Free GRPO must invoke G=4 distinct sample_ids with temperature=0.7 on train,
+    hit distinct (model, prompt, sample_id) cache keys, reuse all 4 on replay, and use T=0 on eval."""
+    tr_cases, va_cases, golds = _make_single_doctor_cases()
+    transport_log: list[dict[str, Any]] = []
+
+    def fake_transport(payload, api_key):
+        idx = len(transport_log)
+        transport_log.append({
+            "temperature": payload["temperature"],
+            "model": payload["model"],
+            "n_msgs": len(payload["messages"]),
+        })
+        herbs = ["柴胡", "黄芩", "辛夷", "苍耳子", "甘草"] if idx % 2 == 0 else ["茯苓", "白术", "陈皮", "半夏", "甘草"]
+        content = json.dumps(
+            {
+                "syndrome": ["风寒袭肺证"],
+                "treatment": ["疏风通窍"],
+                "formula": ["苍耳子散"],
+                "herbs": herbs,
+                "semantic_advantage": "强化柴胡黄芩辛夷苍耳子",
+                "operations": [{"op": "ADD", "content": "鼻塞流涕首选柴胡黄芩辛夷苍耳子"}],
+            },
+            ensure_ascii=False,
+        )
+        return {
+            "model": payload["model"],
+            "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 15, "total_tokens": 35},
+        }
+
+    db_path = tmp_path / "grpo_cache.sqlite"
+    client = RSkillLLMClient(model="ds-test", cache_path=db_path, transport=fake_transport)
+    agent = TrainingFreeGRPOAgent(client, group_size=4, rollout_temperature=0.7, update_batch_size=1, rollout_workers=1)
+
+    # First pass on tr_cases[0]: 4 rollouts at T=0.7
+    pred1 = agent.predict(tr_cases[0], MemoryState())
+    assert len(pred1.meta["group_rollouts"]) == 4
+    sids = [r["sample_id"] for r in pred1.meta["group_rollouts"]]
+    assert len(set(sids)) == 4
+    assert len(transport_log) == 4
+    assert all(abs(e["temperature"] - 0.7) < 1e-6 for e in transport_log)
+
+    # Replay same predict BEFORE update -> all 4 MUST hit SQLite cache (0 new transport calls!)
+    pred1_replay = agent.predict(tr_cases[0], MemoryState())
+    assert len(transport_log) == 4
+    assert pred1_replay.meta["group_rollouts"] == pred1.meta["group_rollouts"]
+
+    # Update runs semantic advantage (T=0.0) + exp updater (T=0.0)
+    mem = MemoryState()
+    agent.update(mem, tr_cases[0], pred1, golds[tr_cases[0].case_id])
+    assert agent.memory_entry_count() == 1
+
+    # Frozen eval: single call at temperature=0.0
+    n_before_eval = len(transport_log)
+    agent.set_eval_mode(True)
+    eval_pred = agent.predict(va_cases[0], mem)
+    assert eval_pred.ok and len(transport_log) == n_before_eval + 1
+    assert transport_log[-1]["temperature"] == 0.0
+    client.close()
+
+
+def test_llm_rationale_judge_format_repair_retry(tmp_path: Path):
+    """LLMRationaleJudge retries once with a format-repair prompt when the first response is invalid JSON."""
+    calls = {"n": 0}
+
+    def flaky_json_transport(payload, api_key):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            content = "我认为这两者语义基本一致，打分 0.85（忘了输出JSON）"
+        else:
+            content = '{"equivalent": true, "score": 0.85, "matched_gold_count": 1, "reason": "语义等价"}'
+        return {
+            "model": payload["model"],
+            "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": 30, "completion_tokens": 20, "total_tokens": 50},
+        }
+
+    client = RSkillLLMClient(model="ds-judge", cache_path=tmp_path / "judge.sqlite", transport=flaky_json_transport)
+    judge = LLMRationaleJudge(client)
+    res = judge.judge("c01", "syndrome", ["肝气郁结证"], ["肝郁气滞证"])
+    assert calls["n"] == 2
+    assert res["ok"] is True
+    assert res["repaired"] is True
+    assert res["equivalent"] is True
+    assert res["score"] == pytest.approx(0.85)
+    client.close()
+
+
+def test_unified_4_field_baselines():
+    """ZeroShotLLMBaseline and CaseRAGBaseline parse and populate all 4 fields including formula."""
+    tr_cases, va_cases, golds = _make_single_doctor_cases()
+    mem = MemoryState()
+    for c in tr_cases:
+        mem.add(c, golds[c.case_id], include_rationale=False)
+    mock = MockRSkillLLM(handler=_smart_mock_handler)
+    zs = ZeroShotLLMBaseline(mock)
+    rag = CaseRAGBaseline(mock, k=3)
+    p_zs = zs.predict(va_cases[0], mem)
+    p_rag = rag.predict(va_cases[0], mem)
+    assert p_zs.ok and p_zs.formula == ["苍耳子散"]
+    assert p_rag.ok and p_rag.formula == ["苍耳子散"]

@@ -141,11 +141,11 @@ class KNNVotingBaseline(BaseAgent):
 _PRESCRIBE_SYSTEM_PROMPT = (
     "你是资深中医临床医师。请根据患者病历信息完成辨证论治并开具中药处方。\n"
     "请严格仅输出一个合法的 JSON 对象，不要输出 Markdown 代码块或任何多余解释：\n"
-    '{"syndrome": ["证候1", ...], "treatment": ["治法1", ...], "herbs": ["核心君药1", "核心药2", ...]}\n'
+    '{"syndrome": ["证候1", ...], "treatment": ["治法1", ...], "formula": ["基础方剂1", ...], "herbs": ["核心君药1", "核心药2", ...]}\n'
     "要求：\n"
     "1. herbs 为按临床重要性（君臣佐使/核心程度）排序的 10~18 味纯中药名称列表，不要包含剂量、克数或括号说明；\n"
     "2. 前 5 味药必须是最核心的主药；\n"
-    "3. syndrome 与 treatment 使用规范中医术语列表。"
+    "3. syndrome、treatment、formula 使用规范中医术语列表。"
 )
 
 
@@ -196,7 +196,7 @@ class ZeroShotLLMBaseline(BaseAgent):
                 lines.append(f"主治医生已选定的基础方剂：{frm}")
             lines.append("\n请严格遵循上述已确定的临床辨证/治法（及基础方剂），给出具体中药处方 JSON。")
         else:
-            lines.append("\n请给出中医证候、治法及按重要性排序的具体中药处方 JSON。")
+            lines.append("\n请给出中医证候、治法、基础方剂及按重要性排序的具体中药处方 JSON。")
         return [
             {"role": "system", "content": _PRESCRIBE_SYSTEM_PROMPT},
             {"role": "user", "content": "\n".join(lines)},
@@ -221,11 +221,13 @@ class ZeroShotLLMBaseline(BaseAgent):
         herbs = self.normalizer.normalize_list(_extract_list(res.data.get("herbs")))[: self.max_herbs]
         syn = _extract_list(res.data.get("syndrome"))
         trt = _extract_list(res.data.get("treatment"))
+        frm = _extract_list(res.data.get("formula"))
         if not herbs:
             return Prediction(
                 case_id=case_input.case_id,
                 syndrome=syn,
                 treatment=trt,
+                formula=frm,
                 ok=False,
                 error="empty_prescription",
                 raw_response=res.raw,
@@ -236,6 +238,7 @@ class ZeroShotLLMBaseline(BaseAgent):
             herbs=herbs,
             syndrome=syn,
             treatment=trt,
+            formula=frm,
             ok=True,
             raw_response=res.raw,
             meta={"method": self.name, "cached": res.cached},
@@ -280,7 +283,7 @@ class CaseRAGBaseline(BaseAgent):
             f"以下是检索到的 {len(neighbors)} 例相似历史病例及其专家处方（仅供参考，请结合当前患者具体症状辩证调整）：\n\n"
             f"{ref_section}\n\n"
             f"当前患者病历：\n{case_input.text}\n\n"
-            "请给出当前患者的中医证候、治法及按重要性排序的具体中药处方 JSON。"
+            "请给出当前患者的中医证候、治法、基础方剂及按重要性排序的具体中药处方 JSON。"
         )
         return [
             {"role": "system", "content": _PRESCRIBE_SYSTEM_PROMPT},
@@ -307,11 +310,13 @@ class CaseRAGBaseline(BaseAgent):
         herbs = self.normalizer.normalize_list(_extract_list(res.data.get("herbs")))[: self.max_herbs]
         syn = _extract_list(res.data.get("syndrome"))
         trt = _extract_list(res.data.get("treatment"))
+        frm = _extract_list(res.data.get("formula"))
         if not herbs:
             return Prediction(
                 case_id=case_input.case_id,
                 syndrome=syn,
                 treatment=trt,
+                formula=frm,
                 ok=False,
                 error="empty_prescription",
                 raw_response=res.raw,
@@ -322,6 +327,7 @@ class CaseRAGBaseline(BaseAgent):
             herbs=herbs,
             syndrome=syn,
             treatment=trt,
+            formula=frm,
             ok=True,
             raw_response=res.raw,
             meta={

@@ -30,4 +30,6 @@ phase*.sh
 !src/tcm_evo/data/
 !src/tcm_evo/data/*.py
 !tests/test_rskill.py
+!tests/test_rskill_methods.py
 !reports/p0_rationale_induction_report.md
+!reports/p1_t0_and_smoke_report.md

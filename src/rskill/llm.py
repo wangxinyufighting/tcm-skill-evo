@@ -275,8 +275,9 @@ class RSkillLLMClient:
         self.key_pool = APIKeyPool(resolved_keys)
 
         Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(cache_path), check_same_thread=False)
+        self._conn = sqlite3.connect(str(cache_path), timeout=60.0, check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA busy_timeout=60000")
         self._conn.execute("CREATE TABLE IF NOT EXISTS responses (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         self._conn.commit()
 
@@ -443,6 +444,7 @@ class MockRSkillLLM:
             data = {
                 "syndrome": ["脾虚湿困证"],
                 "treatment": ["健脾祛湿"],
+                "formula": ["参苓白术散"],
                 "herbs": ["茯苓", "白术", "甘草", "陈皮", "党参"],
             }
         raw = json.dumps(data, ensure_ascii=False)

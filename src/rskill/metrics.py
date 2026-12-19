@@ -155,21 +155,62 @@ class LLMRationaleJudge:
         res = self.llm.chat_json(
             messages,
             task=f"{self.task_prefix}_{field_name}",
-            sample_key=f"{case_id}:{field_name}",
+            sample_id=f"{case_id}:{field_name}",
             temperature=0.0,
         )
+        repaired = False
         if not res.ok or not isinstance(res.data, dict):
-            return {"equivalent": False, "score": 0.0, "matched_gold_count": 0, "reason": res.error or "parse_error", "ok": False}
-        score = float(res.data.get("score", 0.0))
+            # One low-cost format-repair retry to eliminate transient non-JSON judge outputs
+            repair_messages = [
+                {"role": "system", "content": self.SYSTEM_PROMPT},
+                {
+                    "role": "user",
+                    "content": (
+                        f"{user_prompt}\n\n"
+                        f"注意：上一次输出未能解析为合法 JSON（原输出片段：{str(res.raw or '')[:240]}）。\n"
+                        '请只输出一行严格合法的 JSON 对象，例如：{"equivalent": false, "score": 0.3, "matched_gold_count": 0, "reason": "简短理由"}。'
+                    ),
+                },
+            ]
+            res = self.llm.chat_json(
+                repair_messages,
+                task=f"{self.task_prefix}_{field_name}_repair",
+                sample_id=f"{case_id}:{field_name}:repair1",
+                temperature=0.0,
+                max_tokens=256,
+            )
+            repaired = True
+        if not res.ok or not isinstance(res.data, dict):
+            return {
+                "equivalent": False,
+                "score": 0.0,
+                "matched_gold_count": 0,
+                "reason": res.error or "parse_error",
+                "ok": False,
+                "repaired": repaired,
+            }
+        try:
+            score = float(res.data.get("score", 0.0))
+        except (TypeError, ValueError):
+            score = 0.0
         score = max(0.0, min(1.0, score))
-        eq = bool(res.data.get("equivalent", score >= 0.5))
+        raw_eq = res.data.get("equivalent", score >= 0.5)
+        if isinstance(raw_eq, str):
+            eq = raw_eq.strip().lower() in {"true", "1", "yes"}
+        else:
+            eq = bool(raw_eq)
+        try:
+            mgc = int(res.data.get("matched_gold_count", 0) or 0)
+        except (TypeError, ValueError):
+            mgc = 0
         return {
             "equivalent": eq,
             "score": score,
-            "matched_gold_count": int(res.data.get("matched_gold_count", 0) or 0),
+            "matched_gold_count": mgc,
             "reason": str(res.data.get("reason", ""))[:120],
             "ok": True,
             "shortcut": False,
+            "repaired": repaired,
         }
 
 
