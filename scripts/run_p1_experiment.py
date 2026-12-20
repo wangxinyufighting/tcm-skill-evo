@@ -21,8 +21,8 @@ Upgraded Protocol (v2 — Full P1):
       * Persistent `finish_reason` + truncation auditing in LLMResponse / SQLite cache / CostLedger.
       * ACE uncapped natural growth (`max_bullets=None`) + lexical near-duplicate dedup.
       * DC-Cu fixed with explicit prompt length ceiling (`<=2,800` chars) and hard `finish_reason=="length"`
-        interception + single compacting retry (`:retry_compact`), running strictly on local free Magpie
-        (`workbuddy-ai/deepseek-v4.1-flash`, `reasoning_effort='none'`, `max_tokens=4096`). OpenCode routing is disabled.
+        interception + single compacting retry (`:retry_compact`), using the configured WorkBuddy-first
+        endpoint route (`reasoning_effort='none'`, `max_tokens=4096`).
       * ReasoningBank supports dense `BAAI/bge-m3` via HTTP tunnel (`HTTPEmbedder`) or deterministic `TfidfSVDEmbedder`.
   - Priority resume (`--resume_priority`):
       1) `ace` remaining val evals (skipping completed 500-step snapshots)
@@ -36,7 +36,7 @@ Upgraded Protocol (v2 — Full P1):
       7) Low-budget LLM case-reading references (`casebook_{10,25,50}` + `case_rag_k5_pool_{10,25,50}`)
          strictly over A2 k-means prototype pools (`3 doctors x 100 val x 6 arms = 1,800` calls, no Judge)
       8) Pre-generate zero-shot `d0` drafts for each doctor's `train[:max(checkpoints)]` stream
-         (`3 doctors x 500 train = 1,500` calls on local free Magpie, strictly label-blind `CaseInput` only,
+         (`3 doctors x 500 train = 1,500` calls on the configured endpoint route, strictly label-blind `CaseInput` only,
          no Judge, NO DiffSkill online run), persisted per-case to `d0_drafts/<doctor_id>_train<N>_d0.jsonl`
          for future P3 DiffSkill reuse.
       9) `stage9_diffskill_smoke`: Strictly scoped to doctor `108635` x first `100` train cases + `100` val
@@ -87,6 +87,7 @@ from rskill.llm import (
     ENDPOINT_OPENCODE_GO,
     CostLedger,
     DualEndpointLLMClient,
+    DualEndpointUnavailableError,
     EndpointQuotaExhaustedError,
     MockRSkillLLM,
     RSkillLLMClient,
@@ -136,7 +137,7 @@ NON_ORACLE_LLM_METHODS: tuple[str, ...] = (
     "case_rag_k10",
 ) + GENERAL_METHODS
 
-# Strict budget-priority resume order (OpenCode disabled; free local Magpie only)
+# Strict budget-priority resume order (configured WorkBuddy-first endpoint routing)
 STAGE7_BUDGETS: tuple[int, ...] = (10, 25, 50)
 STAGE7_ARMS: tuple[str, ...] = (
     "casebook_10",
@@ -329,7 +330,7 @@ def _snapshot_progress() -> dict[str, Any]:
 
 def _write_paused_checkpoint(
     out_dir: Path,
-    exc: EndpointQuotaExhaustedError,
+    exc: EndpointQuotaExhaustedError | DualEndpointUnavailableError,
     *,
     args: argparse.Namespace,
     target_doctors: list[str],
@@ -356,7 +357,7 @@ def _write_paused_checkpoint(
                 str(p.relative_to(snaps_root)).replace("\\", "/") for p in doc_dir.rglob("step_*.json")
             )
     payload = {
-        "status": "paused_quota_exhausted",
+        "status": "paused_endpoint_unavailable",
         "paused_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "endpoint": getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
         "failed_endpoint_id": exc.endpoint_id,
@@ -371,12 +372,50 @@ def _write_paused_checkpoint(
         "checkpoints": list(checkpoints),
         "persisted_preds_rows": preds_summary,
         "persisted_snapshots": snaps_summary,
+        "endpoint_router": DualEndpointLLMClient.routing_snapshot(),
     }
     pause_path = out_dir / "paused_checkpoint.json"
     tmp = pause_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(pause_path)
     return pause_path
+
+
+def _run_measured_stage(
+    stage_name: str,
+    stage_path: Path,
+    *,
+    args: argparse.Namespace,
+    run_stage: Any,
+) -> dict[str, Any]:
+    """Run one resume-priority stage and append measured endpoint/cache telemetry."""
+    previous_runs: list[dict[str, Any]] = []
+    if stage_path.exists():
+        try:
+            previous = json.loads(stage_path.read_text(encoding="utf-8"))
+            previous_runs = list(previous.get("endpoint_router_runs", []))
+        except (OSError, json.JSONDecodeError, AttributeError):
+            previous_runs = []
+
+    started_at = dt.datetime.now(dt.timezone.utc).isoformat()
+    t0 = time.monotonic()
+    DualEndpointLLMClient.reset_routing_window()
+    payload = run_stage()
+    snapshot = DualEndpointLLMClient.routing_snapshot()
+    run_meta = {
+        "stage": stage_name,
+        "started_at_utc": started_at,
+        "elapsed_seconds": round(time.monotonic() - t0, 3),
+        "routing_mode": getattr(args, "routing_mode", "concurrent"),
+        "scheduler": snapshot,
+    }
+    payload["routing_mode"] = run_meta["routing_mode"]
+    payload["endpoint_router"] = snapshot
+    payload["endpoint_router_runs"] = [*previous_runs, run_meta]
+    tmp = stage_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(stage_path)
+    return payload
 
 
 def _make_llm(
@@ -393,6 +432,7 @@ def _make_llm(
     api_key_env: str = "DEEPSEEK_API_KEY",
     env_file: str | Path | None = None,
     max_live_calls: int | None = None,
+    routing_mode: str = "concurrent",
 ):
     ep = str(endpoint or ENDPOINT_MAGPIE_WORKBUDDY).strip()
     if mock:
@@ -418,20 +458,6 @@ def _make_llm(
             ledger=ledger,
         )
     if ep == ENDPOINT_AUTO_DUAL:
-        go_cli = RSkillLLMClient.from_endpoint(
-            ENDPOINT_OPENCODE_GO,
-            cache_path=cache_path,
-            env_file=env_file,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            timeout=180,
-            max_retries=8,
-            rate_limit_cooldown=12.0,
-            consecutive_429_threshold=6,
-            max_live_calls=max_live_calls,
-            extra_body=extra_body,
-            ledger=ledger,
-        )
         wb_cli = RSkillLLMClient.from_endpoint(
             ENDPOINT_MAGPIE_WORKBUDDY,
             base_url=base_url,
@@ -448,7 +474,23 @@ def _make_llm(
             extra_body=extra_body,
             ledger=ledger,
         )
-        return DualEndpointLLMClient([go_cli, wb_cli], ledger=ledger)
+        go_cli = RSkillLLMClient.from_endpoint(
+            ENDPOINT_OPENCODE_GO,
+            cache_path=cache_path,
+            env_file=env_file,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            timeout=180,
+            max_retries=8,
+            rate_limit_cooldown=12.0,
+            consecutive_429_threshold=6,
+            max_live_calls=max_live_calls,
+            extra_body=extra_body,
+            ledger=ledger,
+        )
+        return DualEndpointLLMClient(
+            [wb_cli, go_cli], ledger=ledger, routing_mode=routing_mode
+        )
     return RSkillLLMClient(
         endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY,
         base_url=base_url,
@@ -593,6 +635,7 @@ def _run_evolving_method_for_doctor(
     endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
     env_file: str | Path | None = None,
     grpo_rollout_workers: int = 4,
+    routing_mode: str = "concurrent",
 ) -> dict[int, dict[str, Any]]:
     """Run one evolving method sequentially along train_stream, freezing & evaluating each checkpoint."""
     ckpt_set = sorted(set(checkpoints))
@@ -609,6 +652,7 @@ def _run_evolving_method_for_doctor(
         ledger=ledger,
         endpoint=endpoint,
         env_file=env_file,
+        routing_mode=routing_mode,
         extra_body=main_extra_body,
     )
 
@@ -636,6 +680,7 @@ def _run_evolving_method_for_doctor(
             ledger=curator_ledger,
             endpoint=endpoint,
             env_file=env_file,
+            routing_mode=routing_mode,
             extra_body={"reasoning_effort": "none"} if not mock else None,
         )
         own_curator_llm = True
@@ -925,6 +970,7 @@ def _run_reference_baselines_for_doctor(
     eval_workers: int,
     endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
     env_file: str | Path | None = None,
+    routing_mode: str = "concurrent",
 ) -> dict[str, dict[int, dict[str, Any]]]:
     """Run all 10 reference baselines at each checkpoint."""
     ckpt_set = sorted(set(checkpoints))
@@ -964,6 +1010,7 @@ def _run_reference_baselines_for_doctor(
             ledger=ledger,
             endpoint=endpoint,
             env_file=env_file,
+            routing_mode=routing_mode,
             extra_body=extra_body,
         )
         agent = ZeroShotLLMBaseline(
@@ -1063,6 +1110,7 @@ def _run_reference_baselines_for_doctor(
                 ledger=ledger,
                 endpoint=endpoint,
                 env_file=env_file,
+                routing_mode=routing_mode,
                 extra_body=extra_body,
             )
             agent = builder(llm)
@@ -1124,6 +1172,7 @@ def _run_llm_judge_for_arm(
     workers: int,
     endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
     env_file: str | Path | None = None,
+    routing_mode: str = "concurrent",
 ) -> dict[str, Any]:
     """Run LLMRationaleJudge (syndrome & treatment) with 1-retry JSON repair and disk persistence."""
     file_tag = f"{arm_name}_invariant.json" if arm_name == "zero_shot_llm" else f"{arm_name}_step{step_k}.json"
@@ -1148,6 +1197,7 @@ def _run_llm_judge_for_arm(
         ledger=ledger,
         endpoint=endpoint,
         env_file=env_file,
+        routing_mode=routing_mode,
         extra_body={"reasoning_effort": "none"} if not mock else None,
     )
     judge = LLMRationaleJudge(llm, task_prefix=f"judge_{arm_name}")
@@ -1397,7 +1447,7 @@ def _run_single_doctor(
                         workers=args.judge_workers,
                         endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
                         env_file=getattr(args, "env_file", None),
-                        grpo_rollout_workers=getattr(args, "grpo_rollout_workers", 4),
+                        routing_mode=getattr(args, "routing_mode", "concurrent"),
                     )
                     if m == "zero_shot_llm":
                         cached_zs_judge = j_res
@@ -1569,7 +1619,7 @@ def _run_stage6_ablations(
 ) -> dict[str, Any]:
     """Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step=ablation_step + Judge.
 
-    Strictly local free Magpie (or --mock); 0 OpenCode calls; 0 extra calls for reused base arms
+    Uses the configured endpoint route (or --mock); 0 extra calls for reused base arms
     (`expel_full` -> `expel`, `reasoning_bank_items_only` -> `reasoning_bank`).
     """
     t0 = time.monotonic()
@@ -1899,7 +1949,7 @@ def _run_stage7_low_budget_llm(
 
     Runs `casebook_{10,25,50}` (no retrieval, full m prototypes in prompt) and
     `case_rag_k5_pool_{10,25,50}` (TF-IDF k=5 restricted strictly to those m prototypes).
-    Uses free local Magpie (`reasoning_effort="none"`, `max_tokens=1024`, 0 OpenCode, 0 Judge).
+    Uses the configured endpoint route (`reasoning_effort="none"`, `max_tokens=1024`, 0 Judge).
     Fully crash-resumable per-case via independent JSONL files and SQLite caches.
     """
     t0 = time.monotonic()
@@ -2278,8 +2328,8 @@ def _run_stage8_train_d0_drafts(
 ) -> dict[str, Any]:
     """Stage 8: Pre-generate label-blind zero-shot `d0` drafts for each doctor's `train[:n_train]`.
 
-    Strictly uses local free Magpie (`temperature=0.0`, `max_tokens=1024`, `reasoning_effort="none"`,
-    0 OpenCode, 0 Judge) and passes ONLY `CaseInput` with an empty `MemoryState` (0 label leakage).
+    Uses the configured endpoint route (`temperature=0.0`, `max_tokens=1024`, `reasoning_effort="none"`,
+    0 Judge) and passes ONLY `CaseInput` with an empty `MemoryState` (0 label leakage).
     Persists per-case to `d0_drafts/<doctor_id>_train<n_train>_d0.jsonl` with an independent SQLite
     cache for full crash-resume support. Strictly generates `d0` drafts ONLY (never runs DiffSkill).
     """
@@ -2290,7 +2340,7 @@ def _run_stage8_train_d0_drafts(
     draft_dir.mkdir(parents=True, exist_ok=True)
     print(
         f"\n>>> [Stage 8] Generating label-blind zero-shot train d0 drafts (n_train={n_train}) "
-        f"across doctors={target_doctors} (local Magpie only, 0 OpenCode, 0 Judge, NO DiffSkill)",
+        f"across doctors={target_doctors} (configured endpoint route, 0 Judge, NO DiffSkill)",
         flush=True,
     )
 
@@ -2403,7 +2453,7 @@ def _run_stage8_train_d0_drafts(
         "temperature": 0.0,
         "max_tokens": args.max_tokens,
         "reasoning_effort": "none",
-        "opencode_disabled": True,
+        "opencode_disabled": args.endpoint == ENDPOINT_MAGPIE_WORKBUDDY,
         "judge_skipped": True,
         "diffskill_executed": False,
         "wall_sec": round(time.monotonic() - t0, 2),
@@ -2803,7 +2853,7 @@ def _run_stage9_diffskill_smoke(
         "ref_step": ref_step,
         "batch_size": batch_size,
         "full_diffskill_executed": False,
-        "opencode_disabled": True,
+        "opencode_disabled": args.endpoint == ENDPOINT_MAGPIE_WORKBUDDY,
         "d0_cache_stats": {
             "train_d0_path": str(train_d0_path.relative_to(ROOT)).replace("\\", "/") if train_d0_path.is_relative_to(ROOT) else str(train_d0_path),
             "val_d0_path": str(val_d0_path.relative_to(ROOT)).replace("\\", "/") if val_d0_path.is_relative_to(ROOT) else str(val_d0_path),
@@ -3021,13 +3071,14 @@ def main() -> None:
             cache_file=out_dir / "qwen3_embedding_cache.npz",
         )
 
-    # OpenCode routing is strictly disabled: local free Magpie only (0 OpenCode calls)
+    # Stage 6–9 share the configured endpoint router and process-wide concurrency limits.
     shared_opencode_client = None
 
     final_report: dict[str, Any] = {
         "config": {
             "out_dir": str(out_dir),
             "endpoint": args.endpoint,
+            "routing_mode": getattr(args, "routing_mode", "concurrent"),
             "model": resolved_model_display,
             "base_url": resolved_url_display,
             "max_tokens": args.max_tokens,
@@ -3068,7 +3119,7 @@ def main() -> None:
             final_report=final_report,
             t_global_start=t_global_start,
         )
-    except EndpointQuotaExhaustedError as exc:
+    except (EndpointQuotaExhaustedError, DualEndpointUnavailableError) as exc:
         pause_path = _write_paused_checkpoint(
             out_dir,
             exc,
@@ -3077,7 +3128,7 @@ def main() -> None:
             checkpoints=checkpoints,
         )
         print(
-            f"\n[P1 PAUSED — QUOTA EXHAUSTED] {exc}\n"
+            f"\n[P1 PAUSED — ENDPOINTS UNAVAILABLE] {exc}\n"
             f"  Cursor: {_snapshot_progress()}\n"
             f"  Saved pause checkpoint atomically to {pause_path} (all completed JSONL/snapshots/SQLite preserved).",
             flush=True,
@@ -3114,7 +3165,7 @@ def _execute_p1_pipeline(
             "  Stage 5: Fixed dynamic_cheatsheet (step 0 -> 500 + val evals + Judge)\n"
             f"  Stage 6: B1 (ExpeL 3-arm) & B2 (ReasoningBank 2-arm) ablations at step={max(checkpoints)} + Judge\n"
             f"  Stage 7: Low-budget LLM references (casebook_{{10,25,50}} + case_rag_k5_pool_{{10,25,50}}) at step={max(checkpoints)} (no Judge)\n"
-            f"  Stage 8: Zero-shot train[:{max(checkpoints)}] d0 drafts (local Magpie only, 0 OpenCode, 0 Judge, NO DiffSkill)\n"
+            f"  Stage 8: Zero-shot train[:{max(checkpoints)}] d0 drafts (configured endpoint route, 0 Judge, NO DiffSkill)\n"
             f"  Stage 9: DiffSkill smoke on doctor 108635 x first {min(STAGE9_MAX_TRAIN, max(checkpoints))} train + 100 val (diffskill + diffskill_programmatic, full_diffskill_executed=False)\n",
             flush=True,
         )
@@ -3365,63 +3416,88 @@ def _execute_p1_pipeline(
     # Stage 8 (strictly after Stage 7): Zero-shot train[:max(checkpoints)] d0 draft pre-generation (NO DiffSkill run!)
     if args.resume_priority:
         max_stage = int(getattr(args, "max_stage", 9))
-        final_report["stage6_ablations"] = _run_stage6_ablations(
-            target_doctors,
-            max(checkpoints),
-            manifest=manifest,
-            train_by_id=train_by_id,
-            val_by_id=val_by_id,
-            canon_train=canon_train,
-            gc_golds=gc_golds,
-            out_dir=out_dir,
-            norm=norm,
-            shared_embedder=shared_embedder,
+        pre_stage6_router = DualEndpointLLMClient.routing_snapshot()
+        final_report["pre_stage6_endpoint_router"] = pre_stage6_router
+        final_report["stage6_ablations"] = _run_measured_stage(
+            "stage6_ablations",
+            out_dir / "stage6_ablations.json",
             args=args,
+            run_stage=lambda: {
+                **_run_stage6_ablations(
+                    target_doctors,
+                    max(checkpoints),
+                    manifest=manifest,
+                    train_by_id=train_by_id,
+                    val_by_id=val_by_id,
+                    canon_train=canon_train,
+                    gc_golds=gc_golds,
+                    out_dir=out_dir,
+                    norm=norm,
+                    shared_embedder=shared_embedder,
+                    args=args,
+                ),
+                "pre_stage6_endpoint_router": pre_stage6_router,
+            },
         )
         if max_stage <= 6:
             print(f"\n[P1 STAGE STOP] Completed up to Stage 6 in {time.monotonic() - t_global_start:.1f}s", flush=True)
             return
-        final_report["stage7_low_budget_llm"] = _run_stage7_low_budget_llm(
-            target_doctors,
-            max(checkpoints),
-            manifest=manifest,
-            train_by_id=train_by_id,
-            val_by_id=val_by_id,
-            canon_train=canon_train,
-            gc_golds=gc_golds,
-            out_dir=out_dir,
-            norm=norm,
+        final_report["stage7_low_budget_llm"] = _run_measured_stage(
+            "stage7_low_budget_llm",
+            out_dir / "stage7_low_budget_llm.json",
             args=args,
+            run_stage=lambda: _run_stage7_low_budget_llm(
+                target_doctors,
+                max(checkpoints),
+                manifest=manifest,
+                train_by_id=train_by_id,
+                val_by_id=val_by_id,
+                canon_train=canon_train,
+                gc_golds=gc_golds,
+                out_dir=out_dir,
+                norm=norm,
+                args=args,
+            ),
         )
         if max_stage <= 7:
             print(f"\n[P1 STAGE STOP] Completed up to Stage 7 in {time.monotonic() - t_global_start:.1f}s", flush=True)
             return
-        final_report["stage8_train_d0_drafts"] = _run_stage8_train_d0_drafts(
-            target_doctors,
-            max(checkpoints),
-            manifest=manifest,
-            train_by_id=train_by_id,
-            gc_golds=gc_golds,
-            out_dir=out_dir,
-            norm=norm,
+        final_report["stage8_train_d0_drafts"] = _run_measured_stage(
+            "stage8_train_d0_drafts",
+            out_dir / "stage8_train_d0_drafts.json",
             args=args,
+            run_stage=lambda: _run_stage8_train_d0_drafts(
+                target_doctors,
+                max(checkpoints),
+                manifest=manifest,
+                train_by_id=train_by_id,
+                gc_golds=gc_golds,
+                out_dir=out_dir,
+                norm=norm,
+                args=args,
+            ),
         )
         if max_stage <= 8:
             print(f"\n[P1 STAGE STOP] Completed up to Stage 8 in {time.monotonic() - t_global_start:.1f}s", flush=True)
             return
-        final_report["stage9_diffskill_smoke"] = _run_stage9_diffskill_smoke(
-            target_doctors,
-            max(checkpoints),
-            checkpoints,
-            manifest=manifest,
-            train_by_id=train_by_id,
-            val_by_id=val_by_id,
-            canon_train=canon_train,
-            gc_golds=gc_golds,
-            out_dir=out_dir,
-            norm=norm,
-            shared_embedder=shared_embedder,
+        final_report["stage9_diffskill_smoke"] = _run_measured_stage(
+            "stage9_diffskill_smoke",
+            out_dir / "stage9_diffskill_smoke.json",
             args=args,
+            run_stage=lambda: _run_stage9_diffskill_smoke(
+                target_doctors,
+                max(checkpoints),
+                checkpoints,
+                manifest=manifest,
+                train_by_id=train_by_id,
+                val_by_id=val_by_id,
+                canon_train=canon_train,
+                gc_golds=gc_golds,
+                out_dir=out_dir,
+                norm=norm,
+                shared_embedder=shared_embedder,
+                args=args,
+            ),
         )
 
     final_report["endpoint_provenance"] = _build_endpoint_provenance_summary(final_report)

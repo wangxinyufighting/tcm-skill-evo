@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
+import time
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from urllib.error import HTTPError
 
 import pytest
 
@@ -37,6 +41,7 @@ from rskill.llm import (
     BudgetExceededError,
     CostLedger,
     DualEndpointLLMClient,
+    DualEndpointUnavailableError,
     EndpointQuotaExhaustedError,
     MockRSkillLLM,
     RSkillLLMClient,
@@ -407,6 +412,257 @@ def test_multi_key_round_robin_and_failover(tmp_path):
     assert r2.ok
     assert seen_failover == ["k_bad", "k_good", "k_good"]
     client2.close()
+
+
+def test_dual_endpoint_is_priority_ordered_and_fails_over_once(tmp_path):
+    """Auto-dual sticks to its first endpoint and fails over without exposing error bodies."""
+    calls: list[str] = []
+
+    def make_transport(name: str, *, fail: bool = False):
+        def transport(payload, api_key):
+            calls.append(name)
+            if fail:
+                raise RuntimeError("transport failure with sensitive body omitted")
+            return {
+                "model": payload["model"],
+                "choices": [{"message": {"content": '{"herbs": ["鐢樿崏"]}'}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            }
+
+        return transport
+
+    preferred = RSkillLLMClient(
+        endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY,
+        model="m1",
+        api_keys=["synthetic-preferred-key"],
+        cache_path=tmp_path / "preferred.sqlite",
+        max_retries=1,
+        transport=make_transport("workbuddy"),
+    )
+    fallback = RSkillLLMClient(
+        endpoint_id=ENDPOINT_OPENCODE_GO,
+        base_url="https://opencode.ai/zen/go/v1",
+        model="m1",
+        api_keys=["synthetic-fallback-key"],
+        cache_path=tmp_path / "fallback.sqlite",
+        max_retries=1,
+        transport=make_transport("go"),
+    )
+    dual = DualEndpointLLMClient([preferred, fallback])
+    for i in range(3):
+        response = dual.chat_json([{"role": "user", "content": f"priority {i}"}])
+        assert response.ok
+    assert calls == ["workbuddy", "workbuddy", "workbuddy"]
+    dual.close()
+
+    calls.clear()
+    preferred_fail = RSkillLLMClient(
+        endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY,
+        model="m1",
+        api_keys=["synthetic-preferred-key"],
+        cache_path=tmp_path / "preferred_fail.sqlite",
+        max_retries=1,
+        transport=make_transport("workbuddy", fail=True),
+    )
+    fallback_ok = RSkillLLMClient(
+        endpoint_id=ENDPOINT_OPENCODE_GO,
+        base_url="https://opencode.ai/zen/go/v1",
+        model="m1",
+        api_keys=["synthetic-fallback-key"],
+        cache_path=tmp_path / "fallback_ok.sqlite",
+        max_retries=1,
+        transport=make_transport("go"),
+    )
+    dual_fallback = DualEndpointLLMClient([preferred_fail, fallback_ok], routing_mode="failover")
+    assert dual_fallback.chat_json([{"role": "user", "content": "fallback"}]).ok
+    assert dual_fallback.chat_json([{"role": "user", "content": "fallback again"}]).ok
+    assert calls == ["workbuddy", "workbuddy", "go", "go"]
+    dual_fallback.close()
+
+
+def test_dual_endpoint_aggregates_failures_without_error_bodies(tmp_path):
+    def failed_transport(payload, api_key):
+        raise RuntimeError("secret-value-must-not-escape")
+
+    clients = [
+        RSkillLLMClient(
+            endpoint_id=endpoint,
+            base_url=(
+                "http://127.0.0.1:3425/v1"
+                if endpoint == ENDPOINT_MAGPIE_WORKBUDDY
+                else "https://opencode.ai/zen/go/v1"
+            ),
+            model="m1",
+            api_keys=[f"synthetic-{endpoint}"],
+            cache_path=tmp_path / f"{endpoint}.sqlite",
+            max_retries=1,
+            transport=failed_transport,
+        )
+        for endpoint in (ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO)
+    ]
+    dual = DualEndpointLLMClient(clients)
+    with pytest.raises(DualEndpointUnavailableError) as exc_info:
+        dual.chat_json([{"role": "user", "content": "both fail"}])
+    assert exc_info.value.endpoint_id == "auto_dual"
+    assert "secret-value-must-not-escape" not in str(exc_info.value)
+    assert "request details omitted" in str(exc_info.value)
+    dual.close()
+
+
+def _response_for_router_test(payload):
+    return {
+        "model": payload["model"],
+        "choices": [{"message": {"content": '{"herbs": ["甘草"]}'}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 7, "completion_tokens": 3, "total_tokens": 10},
+    }
+
+
+def _router_test_clients(tmp_path, *, transports, limits=None, threshold=6, retries=0):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    ledger = CostLedger()
+    clients = [
+        RSkillLLMClient(
+            endpoint_id=endpoint,
+            base_url=(
+                "http://127.0.0.1:3425/v1"
+                if endpoint == ENDPOINT_MAGPIE_WORKBUDDY
+                else "https://opencode.ai/zen/go/v1"
+            ),
+            model="m1",
+            api_keys=[f"synthetic-{endpoint}"],
+            cache_path=tmp_path / f"router-{endpoint}.sqlite",
+            max_retries=retries,
+            consecutive_429_threshold=threshold,
+            transport=transports[endpoint],
+            ledger=ledger,
+        )
+        for endpoint in (ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO)
+    ]
+    return DualEndpointLLMClient(clients, ledger=ledger, concurrency_limits=limits), ledger
+
+
+def test_dual_endpoint_concurrent_router_balances_under_global_caps(tmp_path):
+    DualEndpointLLMClient.reset_router_for_tests()
+    lock = threading.Lock()
+    active = {ENDPOINT_MAGPIE_WORKBUDDY: 0, ENDPOINT_OPENCODE_GO: 0}
+    peak = dict(active)
+    calls = {ENDPOINT_MAGPIE_WORKBUDDY: 0, ENDPOINT_OPENCODE_GO: 0}
+
+    def make_transport(endpoint):
+        def transport(payload, api_key):
+            with lock:
+                calls[endpoint] += 1
+                active[endpoint] += 1
+                peak[endpoint] = max(peak[endpoint], active[endpoint])
+            time.sleep(0.025)
+            with lock:
+                active[endpoint] -= 1
+            return _response_for_router_test(payload)
+
+        return transport
+
+    dual, _ = _router_test_clients(
+        tmp_path,
+        transports={ep: make_transport(ep) for ep in (ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO)},
+        limits={ENDPOINT_MAGPIE_WORKBUDDY: 3, ENDPOINT_OPENCODE_GO: 2},
+    )
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(
+            pool.map(
+                lambda i: dual.chat_json(
+                    [{"role": "user", "content": f"distinct request {i}"}],
+                    task="parallel",
+                    sample_id=f"parallel-{i}",
+                ),
+                range(12),
+            )
+        )
+    assert all(result.ok for result in results)
+    snap = DualEndpointLLMClient.routing_snapshot()
+    assert calls[ENDPOINT_MAGPIE_WORKBUDDY] > 0 and calls[ENDPOINT_OPENCODE_GO] > 0
+    assert peak[ENDPOINT_MAGPIE_WORKBUDDY] <= 3
+    assert peak[ENDPOINT_OPENCODE_GO] <= 2
+    assert snap["peak_total_in_flight"] <= 5
+    assert snap["peak_total_in_flight"] > 1
+    assert snap["total_http_attempts"] == 12
+    dual.close()
+    DualEndpointLLMClient.reset_router_for_tests()
+
+
+def test_dual_endpoint_deduplicates_inflight_and_reuses_endpoint_cache(tmp_path):
+    DualEndpointLLMClient.reset_router_for_tests()
+    calls = {ENDPOINT_MAGPIE_WORKBUDDY: 0, ENDPOINT_OPENCODE_GO: 0}
+
+    def make_transport(endpoint):
+        def transport(payload, api_key):
+            calls[endpoint] += 1
+            time.sleep(0.04)
+            return _response_for_router_test(payload)
+
+        return transport
+
+    dual, ledger = _router_test_clients(
+        tmp_path,
+        transports={ep: make_transport(ep) for ep in (ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO)},
+    )
+    messages = [{"role": "user", "content": "duplicate request"}]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(
+            pool.map(
+                lambda _: dual.chat_json(messages, task="dedupe", sample_id="same"),
+                range(8),
+            )
+        )
+    assert calls[ENDPOINT_MAGPIE_WORKBUDDY] + calls[ENDPOINT_OPENCODE_GO] == 1
+    assert sum(1 for result in results if result.cached) >= 7
+    snap = DualEndpointLLMClient.routing_snapshot()
+    assert snap["total_http_attempts"] == 1
+    assert snap["total_cache_hits"] == 7
+    assert ledger.summary()["totals"]["cache_hits"] == 7
+    dual.close()
+    DualEndpointLLMClient.reset_router_for_tests()
+
+
+def test_dual_endpoint_cache_first_and_quota_exhaustion_are_isolated(tmp_path):
+    DualEndpointLLMClient.reset_router_for_tests()
+    calls = {ENDPOINT_MAGPIE_WORKBUDDY: 0, ENDPOINT_OPENCODE_GO: 0}
+
+    def make_transport(endpoint):
+        def transport(payload, api_key):
+            calls[endpoint] += 1
+            return _response_for_router_test(payload)
+
+        return transport
+
+    dual, _ = _router_test_clients(
+        tmp_path,
+        transports={ep: make_transport(ep) for ep in (ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO)},
+    )
+    messages = [{"role": "user", "content": "cached request"}]
+    dual.clients[0].chat_json(messages, task="cached", sample_id="cached")
+    cached = dual.chat_json(messages, task="cached", sample_id="cached")
+    assert cached.cached and cached.endpoint_id == ENDPOINT_MAGPIE_WORKBUDDY
+    assert calls[ENDPOINT_MAGPIE_WORKBUDDY] == 1 and calls[ENDPOINT_OPENCODE_GO] == 0
+    assert DualEndpointLLMClient.routing_snapshot()["total_http_attempts"] == 0
+    assert DualEndpointLLMClient.routing_snapshot()["total_cache_hits"] == 1
+    dual.close()
+    DualEndpointLLMClient.reset_router_for_tests()
+
+    def quota_transport(payload, api_key):
+        raise HTTPError("https://unit.test", 429, "synthetic quota detail", None, None)
+
+    quota_dual, _ = _router_test_clients(
+        tmp_path / "quota",
+        transports={ENDPOINT_MAGPIE_WORKBUDDY: quota_transport, ENDPOINT_OPENCODE_GO: quota_transport},
+        threshold=1,
+    )
+    with pytest.raises(EndpointQuotaExhaustedError) as exc_info:
+        quota_dual.chat_json([{"role": "user", "content": "quota"}], sample_id="quota")
+    assert exc_info.value.endpoint_id == "auto_dual"
+    assert "synthetic quota detail" not in str(exc_info.value)
+    assert DualEndpointLLMClient.routing_snapshot()["total_http_attempts"] == 2
+    quota_dual.close()
+    DualEndpointLLMClient.reset_router_for_tests()
 
 
 def test_cache_key_strictly_model_prompt_sample_id(tmp_path):

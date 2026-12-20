@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -27,6 +27,10 @@ MAGPIE_DEFAULT_MODEL = "workbuddy-ai/deepseek-v4.1-flash"
 OPENCODE_GO_DEFAULT_BASE_URL = "https://opencode.ai/zen/go/v1"
 OPENCODE_GO_DEFAULT_MODEL = "deepseek-v4.1-flash"
 OPENCODE_GO_REQUIRED_URL_SUBSTR = "/zen/go/v1"
+DEFAULT_ENDPOINT_CONCURRENCY = {
+    ENDPOINT_MAGPIE_WORKBUDDY: 8,
+    ENDPOINT_OPENCODE_GO: 4,
+}
 
 DEFAULT_LLM_KEYS_ENV_FILE = Path(
     r"C:\Users\yyzy\AppData\Roaming\orca\agy-sessions"
@@ -39,6 +43,10 @@ _NON_LLM_METHOD_NAMES = frozenset({"global_freq", "knn_k5", "knn_k10", "knn_voti
 
 class LLMTransportError(RuntimeError):
     """Raised when an HTTP/API request fails after retries (never scored as F1=0)."""
+
+    def __init__(self, message: str, *, http_attempts: int = 0) -> None:
+        self.http_attempts = max(0, int(http_attempts))
+        super().__init__(message)
 
 
 class BudgetExceededError(RuntimeError):
@@ -58,6 +66,7 @@ class EndpointQuotaExhaustedError(LLMTransportError):
         keys_tried: int,
         total_keys: int,
         last_error: str,
+        http_attempts: int = 0,
     ) -> None:
         self.endpoint_id = str(endpoint_id)
         self.consecutive_429 = int(consecutive_429)
@@ -66,11 +75,36 @@ class EndpointQuotaExhaustedError(LLMTransportError):
         self.keys_tried = int(keys_tried)
         self.total_keys = int(total_keys)
         self.last_error = str(last_error)
+        self.http_attempts = max(0, int(http_attempts))
+        if self.consecutive_429:
+            failure_summary = (
+                f"quota exhausted after {self.consecutive_429} consecutive HTTP 429 responses "
+                f"across {self.keys_tried}/{self.total_keys} key(s)"
+            )
+        else:
+            failure_summary = "unavailable after transport/API failures"
         super().__init__(
-            f"Endpoint '{self.endpoint_id}' quota exhausted: {self.consecutive_429} consecutive HTTP 429 "
-            f"responses across {self.keys_tried}/{self.total_keys} key(s) "
+            f"Endpoint '{self.endpoint_id}' {failure_summary} "
             f"(completed_cached_calls={self.completed_cached_calls}, live_calls={self.total_live_calls}). "
-            f"Last error: {self.last_error}"
+            f"Last error: {self.last_error}",
+            http_attempts=http_attempts,
+        )
+
+
+class DualEndpointUnavailableError(LLMTransportError):
+    """Raised when both routes fail transiently and the caller should pause/resume."""
+
+    def __init__(self, *, last_error: str, total_live_calls: int = 0) -> None:
+        self.endpoint_id = ENDPOINT_AUTO_DUAL
+        self.consecutive_429 = 0
+        self.completed_cached_calls = 0
+        self.total_live_calls = int(total_live_calls)
+        self.keys_tried = 0
+        self.total_keys = 0
+        self.last_error = str(last_error)
+        super().__init__(
+            "All configured endpoints are temporarily unavailable; "
+            "request details omitted; resume from the saved checkpoint."
         )
 
 
@@ -374,6 +408,7 @@ class CostLedger:
         return {
             "calls": 0,
             "live_calls": 0,
+            "http_attempts": 0,
             "cache_hits": 0,
             "retries": 0,
             "errors": 0,
@@ -415,12 +450,14 @@ class CostLedger:
         tt: int,
         elapsed: float,
         fr: str,
+        http_attempts: int,
     ) -> None:
         bucket["calls"] += 1
         if cached:
             bucket["cache_hits"] += 1
         else:
             bucket["live_calls"] += 1
+        bucket["http_attempts"] += max(0, int(http_attempts))
         bucket["retries"] += int(retries)
         if not ok:
             bucket["errors"] += 1
@@ -445,6 +482,7 @@ class CostLedger:
         elapsed: float = 0.0,
         finish_reason: str = "",
         endpoint_id: str = "",
+        http_attempts: int | None = None,
     ) -> None:
         u = usage or {}
         pt = int(u.get("prompt_tokens", 0) or 0)
@@ -453,6 +491,9 @@ class CostLedger:
         tt = int(u.get("total_tokens", pt + ct) or (pt + ct))
         fr = str(finish_reason or "").strip().lower()
         ep = str(endpoint_id or "").strip() or "unknown"
+        attempts = 0 if cached else max(1, int(retries) + 1)
+        if http_attempts is not None:
+            attempts = max(0, int(http_attempts))
         with self._lock:
             s = self._slot(method)
             self._accumulate(
@@ -466,6 +507,7 @@ class CostLedger:
                 tt=tt,
                 elapsed=elapsed,
                 fr=fr,
+                http_attempts=attempts,
             )
             s["endpoints"][ep] = int(s["endpoints"].get(ep, 0)) + 1
 
@@ -481,6 +523,7 @@ class CostLedger:
                 tt=tt,
                 elapsed=elapsed,
                 fr=fr,
+                http_attempts=attempts,
             )
 
     def total_live_calls(self) -> int:
@@ -521,6 +564,7 @@ class CostLedger:
         totals = {
             "calls": total_calls,
             "live_calls": sum(v["live_calls"] for v in by_m.values()),
+            "http_attempts": sum(v.get("http_attempts", 0) for v in by_m.values()),
             "cache_hits": sum(v["cache_hits"] for v in by_m.values()),
             "retries": sum(v["retries"] for v in by_m.values()),
             "errors": sum(v["errors"] for v in by_m.values()),
@@ -843,6 +887,7 @@ class RSkillLLMClient:
                 elapsed=0.0,
                 finish_reason=cached_res.finish_reason,
                 endpoint_id=cached_res.endpoint_id or self.endpoint_id,
+                http_attempts=0,
             )
             return cached_res
 
@@ -904,6 +949,7 @@ class RSkillLLMClient:
                     elapsed=elapsed,
                     finish_reason=finish_reason,
                     endpoint_id=self.endpoint_id,
+                    http_attempts=retries_used + 1,
                 )
                 return res
             except (
@@ -930,7 +976,7 @@ class RSkillLLMClient:
                         n_keys = len(self.key_pool)
                         all_keys_tried = (n_keys == 0) or (len(self._keys_seen_429_streak) >= n_keys)
                         if self._consecutive_429 >= self.consecutive_429_threshold and all_keys_tried:
-                            err_summary = f"{type(exc).__name__}: {str(exc)[:200]}"
+                            err_summary = type(exc).__name__
                             c429 = self._consecutive_429
                             ccached = self._completed_cached_calls
                             clive = self._live_calls_made
@@ -944,6 +990,7 @@ class RSkillLLMClient:
                                 usage={},
                                 elapsed=time.monotonic() - t0,
                                 endpoint_id=self.endpoint_id,
+                                http_attempts=retries_used,
                             )
                             raise EndpointQuotaExhaustedError(
                                 endpoint_id=self.endpoint_id,
@@ -953,13 +1000,9 @@ class RSkillLLMClient:
                                 keys_tried=ktried,
                                 total_keys=ktotal,
                                 last_error=err_summary,
+                                http_attempts=retries_used,
                             ) from exc
                 if isinstance(exc, urllib.error.HTTPError) and getattr(exc, "code", None) in {400, 401, 403, 404}:
-                    err_body = ""
-                    try:
-                        err_body = exc.read().decode("utf-8", errors="replace")[:300]
-                    except Exception:
-                        pass
                     self.ledger.record(
                         task,
                         cached=False,
@@ -968,9 +1011,11 @@ class RSkillLLMClient:
                         usage={},
                         elapsed=time.monotonic() - t0,
                         endpoint_id=self.endpoint_id,
+                        http_attempts=retries_used,
                     )
                     raise LLMTransportError(
-                        f"Non-retriable HTTP {exc.code} from endpoint '{self.endpoint_id}': {err_body or exc.reason}"
+                        f"Non-retriable HTTP {exc.code} from endpoint '{self.endpoint_id}'; response body omitted",
+                        http_attempts=retries_used,
                     ) from exc
                 if attempt < self.max_retries:
                     # Only sleep when all keys are exhausted or single-key mode; otherwise rotate immediately
@@ -988,65 +1033,466 @@ class RSkillLLMClient:
                         usage={},
                         elapsed=time.monotonic() - t0,
                         endpoint_id=self.endpoint_id,
+                        http_attempts=retries_used,
                     )
-                    raise LLMTransportError(f"LLM transport failed after {retries_used} attempts: {type(exc).__name__}") from exc
+                    raise LLMTransportError(
+                        f"LLM transport failed after {retries_used} attempts: {type(exc).__name__}",
+                        http_attempts=retries_used,
+                    ) from exc
         raise LLMTransportError(f"LLM transport failed: {type(last_err).__name__ if last_err else 'unknown'}")
 
     def close(self) -> None:
         self._conn.close()
 
+    @property
+    def http_attempt_count(self) -> int:
+        """Total HTTP attempts made by this client, including retry attempts."""
+        with self._lock:
+            return self._live_calls_made
+
+
+@dataclass
+class _EndpointLoad:
+    limit: int
+    in_flight: int = 0
+    queued: int = 0
+    avg_latency_seconds: float = 1.0
+    cooldown_until: float = 0.0
+    exhausted: bool = False
+    started: int = 0
+    completed: int = 0
+    successes: int = 0
+    failures: int = 0
+    cache_hits: int = 0
+    http_attempts: int = 0
+    total_service_seconds: float = 0.0
+    peak_in_flight: int = 0
+
+
+@dataclass(frozen=True)
+class _EndpointLease:
+    endpoint_id: str
+    started_at: float
+
+
+class _NoEndpointSlot(RuntimeError):
+    def __init__(self, endpoint_ids: Sequence[str]) -> None:
+        self.endpoint_ids = tuple(endpoint_ids)
+        super().__init__("no healthy endpoint slot")
+
+
+class _SharedEndpointScheduler:
+    """One process-wide admission controller shared by every dual-client instance."""
+
+    def __init__(self) -> None:
+        self._condition = threading.Condition(threading.RLock())
+        self._limits = dict(DEFAULT_ENDPOINT_CONCURRENCY)
+        self._states: dict[str, _EndpointLoad] = {}
+        self._cooldown_seconds = 2.0
+        self._window_started_at = time.monotonic()
+        self._total_peak_in_flight = 0
+
+    def _state(self, endpoint_id: str) -> _EndpointLoad:
+        ep = str(endpoint_id)
+        state = self._states.get(ep)
+        if state is None:
+            state = _EndpointLoad(limit=max(1, int(self._limits.get(ep, 1))))
+            self._states[ep] = state
+        return state
+
+    def configure(self, limits: Mapping[str, int] | None) -> None:
+        if limits is None:
+            return
+        with self._condition:
+            for endpoint_id, limit in limits.items():
+                normalized = str(endpoint_id).strip()
+                if not normalized:
+                    continue
+                value = int(limit)
+                if value < 1:
+                    raise ValueError("endpoint concurrency limits must be positive")
+                self._limits[normalized] = value
+                self._state(normalized).limit = value
+            self._condition.notify_all()
+
+    def acquire(self, endpoint_ids: Sequence[str]) -> _EndpointLease:
+        ordered = tuple(dict.fromkeys(str(ep) for ep in endpoint_ids))
+        if not ordered:
+            raise _NoEndpointSlot(())
+        queued_endpoint: str | None = None
+        with self._condition:
+            for ep in ordered:
+                self._state(ep)
+            try:
+                while True:
+                    now = time.monotonic()
+                    healthy = [ep for ep in ordered if not self._state(ep).exhausted]
+                    if not healthy:
+                        raise _NoEndpointSlot(ordered)
+                    ready = [ep for ep in healthy if self._state(ep).cooldown_until <= now]
+                    available = [ep for ep in ready if self._state(ep).in_flight < self._state(ep).limit]
+                    if available:
+                        # A free endpoint is preferred by estimated completion time, then input order.
+                        ep = min(
+                            available,
+                            key=lambda candidate: (
+                                self._state(candidate).avg_latency_seconds
+                                * (self._state(candidate).in_flight + 1),
+                                ordered.index(candidate),
+                            ),
+                        )
+                        if queued_endpoint is not None:
+                            self._state(queued_endpoint).queued -= 1
+                            queued_endpoint = None
+                        state = self._state(ep)
+                        state.in_flight += 1
+                        state.started += 1
+                        state.peak_in_flight = max(state.peak_in_flight, state.in_flight)
+                        total_in_flight = sum(item.in_flight for item in self._states.values())
+                        self._total_peak_in_flight = max(self._total_peak_in_flight, total_in_flight)
+                        return _EndpointLease(ep, time.monotonic())
+
+                    if ready:
+                        # Both healthy endpoints are full; queue at the endpoint with the shortest
+                        # estimated completion time (service latency x active and queued work).
+                        target = min(
+                            ready,
+                            key=lambda candidate: (
+                                self._state(candidate).avg_latency_seconds
+                                * (
+                                    self._state(candidate).in_flight
+                                    + self._state(candidate).queued
+                                    + 1
+                                ),
+                                ordered.index(candidate),
+                            ),
+                        )
+                        if queued_endpoint != target:
+                            if queued_endpoint is not None:
+                                self._state(queued_endpoint).queued -= 1
+                            self._state(target).queued += 1
+                            queued_endpoint = target
+                        self._condition.wait(timeout=0.5)
+                        continue
+
+                    if queued_endpoint is not None:
+                        self._state(queued_endpoint).queued -= 1
+                        queued_endpoint = None
+                    next_ready = min(self._state(ep).cooldown_until for ep in healthy)
+                    # Cooldowns are short. Wake periodically as well as on slot release so a
+                    # stale clock or notification cannot strand a waiter indefinitely.
+                    self._condition.wait(timeout=max(0.01, min(0.5, next_ready - now)))
+            finally:
+                if queued_endpoint is not None:
+                    self._state(queued_endpoint).queued -= 1
+
+    def release(
+        self,
+        lease: _EndpointLease,
+        *,
+        error: LLMTransportError | None,
+        http_attempts: int,
+    ) -> None:
+        elapsed = max(0.0, time.monotonic() - lease.started_at)
+        with self._condition:
+            state = self._state(lease.endpoint_id)
+            state.in_flight = max(0, state.in_flight - 1)
+            state.completed += 1
+            state.total_service_seconds += elapsed
+            state.http_attempts += max(0, int(http_attempts))
+            state.avg_latency_seconds = 0.8 * state.avg_latency_seconds + 0.2 * max(0.001, elapsed)
+            if error is None:
+                state.successes += 1
+            else:
+                state.failures += 1
+                if isinstance(error, EndpointQuotaExhaustedError):
+                    state.exhausted = True
+                else:
+                    state.cooldown_until = max(
+                        state.cooldown_until,
+                        time.monotonic() + self._cooldown_seconds,
+                    )
+            self._condition.notify_all()
+
+    def all_exhausted(self, endpoint_ids: Sequence[str]) -> bool:
+        ordered = tuple(dict.fromkeys(str(ep) for ep in endpoint_ids))
+        with self._condition:
+            return bool(ordered) and all(self._state(ep).exhausted for ep in ordered)
+
+    def record_cache_hit(self, endpoint_id: str) -> None:
+        with self._condition:
+            self._state(endpoint_id).cache_hits += 1
+
+    def snapshot(self) -> dict[str, Any]:
+        now = time.monotonic()
+        with self._condition:
+            endpoints = {
+                ep: {
+                    "limit": state.limit,
+                    "in_flight": state.in_flight,
+                    "queued": state.queued,
+                    "avg_latency_seconds": round(state.avg_latency_seconds, 4),
+                    "cooldown_remaining_seconds": round(max(0.0, state.cooldown_until - now), 3),
+                    "exhausted": state.exhausted,
+                    "started": state.started,
+                    "completed": state.completed,
+                    "successes": state.successes,
+                    "failures": state.failures,
+                    "cache_hits": state.cache_hits,
+                    "http_attempts": state.http_attempts,
+                    "total_service_seconds": round(state.total_service_seconds, 3),
+                    "peak_in_flight": state.peak_in_flight,
+                }
+                for ep, state in sorted(self._states.items())
+            }
+            return {
+                "window_seconds": round(max(0.0, now - self._window_started_at), 3),
+                "total_in_flight": sum(state.in_flight for state in self._states.values()),
+                "total_queued": sum(state.queued for state in self._states.values()),
+                "total_started": sum(state.started for state in self._states.values()),
+                "total_completed": sum(state.completed for state in self._states.values()),
+                "total_successes": sum(state.successes for state in self._states.values()),
+                "total_failures": sum(state.failures for state in self._states.values()),
+                "total_cache_hits": sum(state.cache_hits for state in self._states.values()),
+                "total_http_attempts": sum(state.http_attempts for state in self._states.values()),
+                "peak_total_in_flight": self._total_peak_in_flight,
+                "endpoints": endpoints,
+            }
+
+    def reset_window(self) -> None:
+        with self._condition:
+            for state in self._states.values():
+                state.started = 0
+                state.completed = 0
+                state.successes = 0
+                state.failures = 0
+                state.cache_hits = 0
+                state.http_attempts = 0
+                state.total_service_seconds = 0.0
+                state.peak_in_flight = state.in_flight
+            self._total_peak_in_flight = sum(state.in_flight for state in self._states.values())
+            self._window_started_at = time.monotonic()
+
+    def reset_for_tests(self) -> None:
+        with self._condition:
+            self._states.clear()
+            self._limits = dict(DEFAULT_ENDPOINT_CONCURRENCY)
+            self._window_started_at = time.monotonic()
+            self._total_peak_in_flight = 0
+            self._condition.notify_all()
+
+
+_SHARED_ENDPOINT_SCHEDULER = _SharedEndpointScheduler()
+
+
+@dataclass
+class _InFlightRouteCall:
+    event: threading.Event = field(default_factory=threading.Event)
+    response: LLMResponse | None = None
+    error: BaseException | None = None
+
 
 class DualEndpointLLMClient:
-    """Optional cooperative dual-endpoint router (`opencode_go` + `magpie_workbuddy`).
+    """Shared-capacity WorkBuddy/OpenCode router with cache-first concurrent routing.
 
-    Each sub-client preserves its own `endpoint_id` and endpoint-isolated cache keys.
-    NEVER falls back to `/zen/v1`, `-free`, or legacy keys.
+    `concurrent` chooses a healthy endpoint by estimated completion time and enforces
+    process-wide per-endpoint concurrency limits. `failover` retains ordered primary
+    then backup behavior. Both modes keep endpoint cache keys and provenance isolated.
     """
 
-    def __init__(self, clients: Sequence[RSkillLLMClient], *, ledger: CostLedger | None = None) -> None:
+    def __init__(
+        self,
+        clients: Sequence[RSkillLLMClient],
+        *,
+        ledger: CostLedger | None = None,
+        routing_mode: str = "concurrent",
+        concurrency_limits: Mapping[str, int] | None = None,
+    ) -> None:
         if not clients:
             raise ValueError("DualEndpointLLMClient requires at least one sub-client")
         self.clients: list[RSkillLLMClient] = list(clients)
+        endpoint_ids = [str(cli.endpoint_id) for cli in self.clients]
+        if len(set(endpoint_ids)) != len(endpoint_ids):
+            raise ValueError("DualEndpointLLMClient requires unique endpoint IDs")
+        if any(ep not in {ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO} for ep in endpoint_ids):
+            raise ValueError("DualEndpointLLMClient only supports calibrated WorkBuddy and OpenCode Go endpoints")
+        mode = str(routing_mode).strip().lower()
+        if mode not in {"concurrent", "failover"}:
+            raise ValueError("routing_mode must be 'concurrent' or 'failover'")
+        _SHARED_ENDPOINT_SCHEDULER.configure(concurrency_limits)
+        self.routing_mode = mode
         self.ledger = ledger or self.clients[0].ledger
         self.endpoint_id = ENDPOINT_AUTO_DUAL
         self.model = self.clients[0].model
-        self._lock = threading.Lock()
-        self._cursor = 0
-        self._exhausted: set[str] = set()
+        self._lock = threading.RLock()
+        self._failover_disabled: set[str] = set()
+        self._inflight: dict[str, _InFlightRouteCall] = {}
 
-    def chat_json(self, messages: list[dict[str, str]], **kwargs: Any) -> LLMResponse:
-        # First check caches across all configured clients (prefer existing cached results, zero live calls)
+    @classmethod
+    def routing_snapshot(cls) -> dict[str, Any]:
+        return _SHARED_ENDPOINT_SCHEDULER.snapshot()
+
+    @classmethod
+    def reset_routing_window(cls) -> None:
+        _SHARED_ENDPOINT_SCHEDULER.reset_window()
+
+    @classmethod
+    def reset_router_for_tests(cls) -> None:
+        _SHARED_ENDPOINT_SCHEDULER.reset_for_tests()
+
+    @staticmethod
+    def _route_key(messages: list[dict[str, str]], kwargs: Mapping[str, Any]) -> str:
+        sample_id = kwargs.get("sample_id")
+        if sample_id is None:
+            sample_id = kwargs.get("sample_key")
+        request = {
+            "messages": messages,
+            "task": kwargs.get("task", "default"),
+            "sample_id": sample_id,
+            "temperature": kwargs.get("temperature"),
+            "max_tokens": kwargs.get("max_tokens"),
+            "extra_body": kwargs.get("extra_body"),
+        }
+        blob = json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+    def _cached_response(self, messages: list[dict[str, str]], kwargs: Mapping[str, Any]) -> LLMResponse | None:
         sid = kwargs.get("sample_id") if kwargs.get("sample_id") is not None else kwargs.get("sample_key")
         for cli in self.clients:
             cached_res, _ = cli.lookup_cache(messages, sample_id=sid)
             if cached_res is not None:
-                return cli.chat_json(messages, **kwargs)
+                _SHARED_ENDPOINT_SCHEDULER.record_cache_hit(cli.endpoint_id)
+                return cli.chat_json(messages, **dict(kwargs))
+        return None
 
-        last_quota_exc: EndpointQuotaExhaustedError | None = None
-        for _ in range(len(self.clients)):
-            with self._lock:
-                avail = [c for c in self.clients if c.endpoint_id not in self._exhausted]
-                if not avail:
-                    break
-                cli = avail[self._cursor % len(avail)]
-                self._cursor += 1
-            try:
-                return cli.chat_json(messages, **kwargs)
-            except EndpointQuotaExhaustedError as exc:
-                last_quota_exc = exc
-                with self._lock:
-                    self._exhausted.add(cli.endpoint_id)
-        if last_quota_exc is not None:
-            raise last_quota_exc
-        raise EndpointQuotaExhaustedError(
-            endpoint_id=self.endpoint_id,
-            consecutive_429=0,
-            completed_cached_calls=0,
+    def _raise_unavailable(
+        self,
+        failures: Sequence[tuple[str, LLMTransportError]],
+        *,
+        endpoint_ids: Sequence[str],
+    ) -> None:
+        if _SHARED_ENDPOINT_SCHEDULER.all_exhausted(endpoint_ids):
+            quota_failures = [exc for _, exc in failures if isinstance(exc, EndpointQuotaExhaustedError)]
+            raise EndpointQuotaExhaustedError(
+                endpoint_id=self.endpoint_id,
+                consecutive_429=max((exc.consecutive_429 for exc in quota_failures), default=0),
+                completed_cached_calls=sum(exc.completed_cached_calls for exc in quota_failures),
+                total_live_calls=self.ledger.total_live_calls(),
+                keys_tried=sum(exc.keys_tried for exc in quota_failures),
+                total_keys=sum(exc.total_keys for exc in quota_failures),
+                last_error="All configured endpoints exhausted quota; response details omitted",
+                http_attempts=sum(exc.http_attempts for exc in quota_failures),
+            )
+        summary = ", ".join(f"{endpoint}={type(exc).__name__}" for endpoint, exc in failures)
+        raise DualEndpointUnavailableError(
+            last_error=(
+                f"No endpoint succeeded ({summary or 'all routes cooling or exhausted'}); "
+                "response details omitted"
+            ),
             total_live_calls=self.ledger.total_live_calls(),
-            keys_tried=0,
-            total_keys=len(self.clients),
-            last_error="all dual endpoints exhausted",
         )
+
+    def _route_concurrent(self, messages: list[dict[str, str]], kwargs: Mapping[str, Any]) -> LLMResponse:
+        endpoint_ids = [cli.endpoint_id for cli in self.clients]
+        attempted: set[str] = set()
+        failures: list[tuple[str, LLMTransportError]] = []
+        while len(attempted) < len(self.clients):
+            remaining = [cli.endpoint_id for cli in self.clients if cli.endpoint_id not in attempted]
+            try:
+                lease = _SHARED_ENDPOINT_SCHEDULER.acquire(remaining)
+            except _NoEndpointSlot:
+                self._raise_unavailable(failures, endpoint_ids=endpoint_ids)
+            cli = next(client for client in self.clients if client.endpoint_id == lease.endpoint_id)
+            attempted.add(cli.endpoint_id)
+            try:
+                result = cli.chat_json(messages, **dict(kwargs))
+            except LLMTransportError as exc:
+                _SHARED_ENDPOINT_SCHEDULER.release(lease, error=exc, http_attempts=exc.http_attempts)
+                failures.append((cli.endpoint_id, exc))
+            except BaseException:
+                _SHARED_ENDPOINT_SCHEDULER.release(lease, error=None, http_attempts=0)
+                raise
+            else:
+                attempts = max(0, int(result.retries) + 1) if not result.cached else 0
+                _SHARED_ENDPOINT_SCHEDULER.release(lease, error=None, http_attempts=attempts)
+                return result
+        self._raise_unavailable(failures, endpoint_ids=endpoint_ids)
+        raise AssertionError("unreachable")
+
+    def _route_failover(self, messages: list[dict[str, str]], kwargs: Mapping[str, Any]) -> LLMResponse:
+        failures: list[tuple[str, LLMTransportError]] = []
+        for cli in self.clients:
+            with self._lock:
+                if cli.endpoint_id in self._failover_disabled:
+                    continue
+            try:
+                lease = _SHARED_ENDPOINT_SCHEDULER.acquire([cli.endpoint_id])
+            except _NoEndpointSlot:
+                continue
+            try:
+                result = cli.chat_json(messages, **dict(kwargs))
+            except LLMTransportError as exc:
+                _SHARED_ENDPOINT_SCHEDULER.release(lease, error=exc, http_attempts=exc.http_attempts)
+                failures.append((cli.endpoint_id, exc))
+                with self._lock:
+                    self._failover_disabled.add(cli.endpoint_id)
+            except BaseException:
+                _SHARED_ENDPOINT_SCHEDULER.release(lease, error=None, http_attempts=0)
+                raise
+            else:
+                attempts = max(0, int(result.retries) + 1) if not result.cached else 0
+                _SHARED_ENDPOINT_SCHEDULER.release(lease, error=None, http_attempts=attempts)
+                return result
+        self._raise_unavailable(failures, endpoint_ids=[cli.endpoint_id for cli in self.clients])
+        raise AssertionError("unreachable")
+
+    def _chat_json_owner(self, messages: list[dict[str, str]], kwargs: Mapping[str, Any]) -> LLMResponse:
+        cached = self._cached_response(messages, kwargs)
+        if cached is not None:
+            return cached
+        if self.routing_mode == "failover":
+            return self._route_failover(messages, kwargs)
+        return self._route_concurrent(messages, kwargs)
+
+    def chat_json(self, messages: list[dict[str, str]], **kwargs: Any) -> LLMResponse:
+        route_key = self._route_key(messages, kwargs)
+        with self._lock:
+            inflight = self._inflight.get(route_key)
+            is_owner = inflight is None
+            if inflight is None:
+                inflight = _InFlightRouteCall()
+                self._inflight[route_key] = inflight
+        if not is_owner:
+            inflight.event.wait()
+            if inflight.error is not None:
+                raise inflight.error
+            if inflight.response is None:
+                raise LLMTransportError("Concurrent route completed without a response")
+            response = replace(inflight.response, cached=True)
+            self.ledger.record(
+                str(kwargs.get("task", "default")),
+                cached=True,
+                ok=response.ok,
+                usage=response.usage,
+                elapsed=0.0,
+                finish_reason=response.finish_reason,
+                endpoint_id=response.endpoint_id,
+                http_attempts=0,
+            )
+            _SHARED_ENDPOINT_SCHEDULER.record_cache_hit(response.endpoint_id)
+            return response
+
+        try:
+            response = self._chat_json_owner(messages, kwargs)
+            inflight.response = response
+            return response
+        except BaseException as exc:
+            inflight.error = exc
+            raise
+        finally:
+            inflight.event.set()
+            with self._lock:
+                self._inflight.pop(route_key, None)
 
     def close(self) -> None:
         for cli in self.clients:
