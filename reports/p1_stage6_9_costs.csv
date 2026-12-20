@@ -1,0 +1,56 @@
+﻿stage,doctor,arm,scope,calls,live_calls,cache_hits,retries,errors,truncated_calls,truncation_rate,prompt_tokens,completion_tokens,reasoning_tokens,total_tokens,finish_reasons,response_endpoints,endpoint_counts,api_elapsed_seconds
+Stage 6,108635,expel_full,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy (legacy)"": 100}",0.0
+Stage 6,108635,expel_full,judge,200,200,0,0,0,0,0.0,36063,10575,0,46638,"{""stop"": 200}","{""magpie_workbuddy"": 200}",{},417.409
+Stage 6,108635,expel_insights_only,validation,100,100,0,0,0,0,0.0,236860,14733,0,251593,"{""stop"": 100}","{""magpie_workbuddy"": 95, ""opencode_go"": 5}","{""magpie_workbuddy"": 95, ""opencode_go"": 5}",268.157
+Stage 6,108635,expel_insights_only,judge,200,200,0,0,0,0,0.0,36132,10594,0,46726,"{""stop"": 200}","{""magpie_workbuddy"": 197, ""opencode_go"": 3}",{},356.919
+Stage 6,108635,expel_retrieval_only,validation,100,100,0,0,0,0,0.0,196455,13702,0,210157,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",222.472
+Stage 6,108635,expel_retrieval_only,judge,200,200,0,0,0,0,0.0,35780,10515,0,46295,"{""stop"": 200}","{""magpie_workbuddy"": 199, ""opencode_go"": 1}",{},280.95
+Stage 6,108635,reasoning_bank_items_only,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy"": 50, ""opencode_go"": 50}",0.0
+Stage 6,108635,reasoning_bank_items_only,judge,200,200,0,0,0,0,0.0,36132,10473,0,46605,"{""stop"": 200}","{""magpie_workbuddy"": 200}",{},493.75
+Stage 6,108635,reasoning_bank_items_plus_source,validation,100,100,0,0,0,0,0.0,275048,13530,0,288578,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",199.686
+Stage 6,108635,reasoning_bank_items_plus_source,judge,200,200,0,0,0,0,0.0,35897,10573,0,46470,"{""stop"": 200}","{""magpie_workbuddy"": 198, ""opencode_go"": 2}",{},335.344
+Stage 7,108635,casebook_10,validation,100,100,0,0,0,0,0.0,388660,13657,0,402317,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",224.611
+Stage 7,108635,casebook_25,validation,100,100,0,0,0,0,0.0,860360,13916,0,874276,"{""stop"": 100}","{""magpie_workbuddy"": 98, ""opencode_go"": 2}","{""magpie_workbuddy"": 98, ""opencode_go"": 2}",219.624
+Stage 7,108635,casebook_50,validation,100,100,0,0,0,0,0.0,1723260,14032,0,1737292,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",174.659
+Stage 7,108635,case_rag_k5_pool_10,validation,100,100,0,0,0,0,0.0,212913,13733,0,226646,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",208.028
+Stage 7,108635,case_rag_k5_pool_25,validation,100,100,0,0,0,0,0.0,212176,13809,0,225985,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",253.233
+Stage 7,108635,case_rag_k5_pool_50,validation,100,100,0,0,0,0,0.0,218008,13974,0,231982,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",183.594
+Stage 8,108635,zero_shot_d0_train,training,500,500,0,0,0,0,0.0,252168,68832,0,321000,"{""stop"": 500}","{""magpie_workbuddy"": 500}","{""magpie_workbuddy"": 500}",867.175
+Stage 6,124126,expel_full,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy (legacy)"": 100}",0.0
+Stage 6,124126,expel_full,judge,200,200,0,0,0,0,0.0,34882,10246,0,45128,"{""stop"": 200}","{""magpie_workbuddy"": 200}",{},402.346
+Stage 6,124126,expel_insights_only,validation,100,100,0,0,0,0,0.0,227843,14592,0,242435,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",216.734
+Stage 6,124126,expel_insights_only,judge,200,200,0,0,0,0,0.0,35125,10161,0,45286,"{""stop"": 200}","{""magpie_workbuddy"": 198, ""opencode_go"": 2}",{},342.032
+Stage 6,124126,expel_retrieval_only,validation,100,100,0,0,0,0,0.0,199952,13657,0,213609,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",154.115
+Stage 6,124126,expel_retrieval_only,judge,200,200,0,0,0,0,0.0,34722,10057,0,44779,"{""stop"": 200}","{""magpie_workbuddy"": 199, ""opencode_go"": 1}",{},349.302
+Stage 6,124126,reasoning_bank_items_only,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy"": 50, ""opencode_go"": 50}",0.0
+Stage 6,124126,reasoning_bank_items_only,judge,200,200,0,0,0,0,0.0,35009,10218,0,45227,"{""stop"": 200}","{""magpie_workbuddy"": 200}",{},332.139
+Stage 6,124126,reasoning_bank_items_plus_source,validation,100,100,0,0,0,0,0.0,276553,13433,0,289986,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",170.827
+Stage 6,124126,reasoning_bank_items_plus_source,judge,200,200,0,0,0,0,0.0,34817,10214,0,45031,"{""stop"": 200}","{""magpie_workbuddy"": 198, ""opencode_go"": 2}",{},318.811
+Stage 7,124126,casebook_10,validation,100,100,0,0,0,0,0.0,509843,13585,0,523428,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",179.645
+Stage 7,124126,casebook_25,validation,100,100,0,0,0,0,0.0,1192843,13495,0,1206338,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",215.218
+Stage 7,124126,casebook_50,validation,100,100,0,0,0,0,0.0,2199243,13681,0,2212924,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",159.72
+Stage 7,124126,case_rag_k5_pool_10,validation,100,100,0,0,0,0,0.0,223285,14088,0,237373,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",204.455
+Stage 7,124126,case_rag_k5_pool_25,validation,100,100,0,0,0,0,0.0,222797,14124,0,236921,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",146.35
+Stage 7,124126,case_rag_k5_pool_50,validation,100,100,0,0,0,0,0.0,222592,14066,0,236658,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",206.934
+Stage 8,124126,zero_shot_d0_train,training,500,500,0,0,1,0,0.0,298458,70913,0,369371,"{""stop"": 500}","{""magpie_workbuddy"": 499, ""opencode_go"": 1}","{""magpie_workbuddy"": 499, ""opencode_go"": 1}",857.997
+Stage 6,182,expel_full,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy (legacy)"": 100}",0.0
+Stage 6,182,expel_full,judge,200,200,0,0,0,0,0.0,35876,10367,0,46243,"{""stop"": 200}","{""magpie_workbuddy"": 200}",{},669.741
+Stage 6,182,expel_insights_only,validation,100,100,0,0,0,0,0.0,215917,15253,0,231170,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",203.766
+Stage 6,182,expel_insights_only,judge,200,200,0,0,0,0,0.0,35923,10373,0,46296,"{""stop"": 200}","{""magpie_workbuddy"": 197, ""opencode_go"": 3}",{},382.85
+Stage 6,182,expel_retrieval_only,validation,100,100,0,0,0,0,0.0,189705,13951,0,203656,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",190.108
+Stage 6,182,expel_retrieval_only,judge,200,200,0,0,0,0,0.0,35702,10414,0,46116,"{""stop"": 200}","{""magpie_workbuddy"": 199, ""opencode_go"": 1}",{},281.284
+Stage 6,182,reasoning_bank_items_only,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy"": 50, ""opencode_go"": 50}",0.0
+Stage 6,182,reasoning_bank_items_only,judge,200,200,0,0,0,0,0.0,35870,10452,0,46322,"{""stop"": 200}","{""magpie_workbuddy"": 200}",{},719.605
+Stage 6,182,reasoning_bank_items_plus_source,validation,100,100,0,0,0,0,0.0,264227,13956,0,278183,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",210.422
+Stage 6,182,reasoning_bank_items_plus_source,judge,200,200,0,0,0,0,0.0,35626,10435,0,46061,"{""stop"": 200}","{""magpie_workbuddy"": 198, ""opencode_go"": 2}",{},340.363
+Stage 7,182,casebook_10,validation,100,100,0,0,0,0,0.0,372817,13635,0,386452,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",158.734
+Stage 7,182,casebook_25,validation,100,100,0,0,0,0,0.0,782717,13624,0,796341,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",184.153
+Stage 7,182,casebook_50,validation,100,100,0,0,0,0,0.0,1624717,14016,0,1638733,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",193.592
+Stage 7,182,case_rag_k5_pool_10,validation,100,100,0,0,0,0,0.0,208296,14075,0,222371,"{""stop"": 100}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}","{""magpie_workbuddy"": 99, ""opencode_go"": 1}",172.314
+Stage 7,182,case_rag_k5_pool_25,validation,100,100,0,0,0,0,0.0,197797,13887,0,211684,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",171.702
+Stage 7,182,case_rag_k5_pool_50,validation,100,100,0,0,0,0,0.0,205419,14056,0,219475,"{""stop"": 100}","{""magpie_workbuddy"": 100}","{""magpie_workbuddy"": 100}",150.324
+Stage 8,182,zero_shot_d0_train,training,500,500,0,0,0,0,0.0,247175,74665,0,321840,"{""stop"": 500}","{""magpie_workbuddy"": 500}","{""magpie_workbuddy"": 500}",844.748
+Stage 9,108635,diffskill,training,10,10,0,0,0,0,0.0,29344,5634,0,34978,"{""stop"": 10}","{""magpie_workbuddy"": 9, ""opencode_go"": 1}",{},55.297
+Stage 9,108635,diffskill,validation,8,8,0,0,0,0,0.0,7440,2403,0,9843,"{""stop"": 8}","{""magpie_workbuddy"": 7, ""opencode_go"": 1}","{""magpie_workbuddy"": 7, ""magpie_workbuddy (legacy)"": 92, ""opencode_go"": 1}",35.17
+Stage 9,108635,diffskill,judge,200,200,0,0,0,0,0.0,35793,10517,0,46310,"{""stop"": 200}","{""magpie_workbuddy"": 196, ""opencode_go"": 4}",{},354.048
+Stage 9,108635,diffskill_programmatic,validation,0,0,0,0,0,0,0.0,0,0,0,0,{},{},"{""magpie_workbuddy (legacy)"": 100}",0.0

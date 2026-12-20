@@ -1,0 +1,6 @@
+﻿batch,step,proposals,accepted_new,accepted_from_pending,accepted_total,deferred_to_pending,reject_clause_too_long,reject_too_many_clauses,reject_ungrounded,reject_low_support,reject_wilson_threshold,reject_nonpositive_gain,reject_malformed,proposal_truncated,proposal_retried,oos_support_values
+1,20,3,0,0,0,3,0,0,0,0,0,0,0,0,0,[]
+2,40,3,0,0,0,1,0,2,0,0,1,0,0,0,0,[]
+3,60,3,1,0,1,1,0,0,0,0,2,0,0,0,0,[6]
+4,80,3,0,0,0,1,0,0,0,1,3,0,0,0,0,[7]
+5,100,3,0,0,0,2,0,0,1,1,0,0,0,0,0,[8]

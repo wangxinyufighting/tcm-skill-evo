@@ -1914,6 +1914,27 @@ def _run_stage6_ablations(
                 for met in ("p@5", "f1@15", "noncore_f1@15")
             }
 
+    # Apply Holm separately to the B1 three-pair family and B2 single-pair family per metric.
+    b1_contrast_names = [name for name in pooled_contrasts if name.startswith("expel_")]
+    b2_contrast_names = [name for name in pooled_contrasts if name.startswith("reasoning_bank_")]
+    for met in ("p@5", "f1@15", "noncore_f1@15"):
+        b1_p = {
+            name: float(pooled_contrasts[name][met]["p_value"])
+            for name in b1_contrast_names
+            if met in pooled_contrasts[name]
+        }
+        for name, adjusted in holm_bonferroni(b1_p).items():
+            pooled_contrasts[name][met]["p_holm"] = adjusted
+            pooled_contrasts[name][met]["holm_family"] = f"B1 pairwise {met} (3 planned contrasts)"
+        b2_p = {
+            name: float(pooled_contrasts[name][met]["p_value"])
+            for name in b2_contrast_names
+            if met in pooled_contrasts[name]
+        }
+        for name, adjusted in holm_bonferroni(b2_p).items():
+            pooled_contrasts[name][met]["p_holm"] = adjusted
+            pooled_contrasts[name][met]["holm_family"] = f"B2 pairwise {met} (1 planned contrast)"
+
     stage6_payload = {
         "ablation_step": ablation_step,
         "doctors": target_doctors,

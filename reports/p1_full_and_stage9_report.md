@@ -1,0 +1,220 @@
+# P1 全量结果与 Stage 9 DiffSkill 单医生冒烟报告
+
+**范围：** P1 Stage 4–8 三医生完整运行，Stage 9 仅医生 `108635` 的前 100 例训练流与 100 例 val。底层模型保持冻结，结果仅来自已落盘 P1 train/val 产物。结果 JSON：[`runs/p1_full/results.json`](../runs/p1_full/results.json)；Stage 9 快照：[`runs/p1_full/stage9_diffskill_smoke.json`](../runs/p1_full/stage9_diffskill_smoke.json)。
+
+> **数据访问注记：** 研究方核实规范 GroupSplit seed=42 为 train 18,000 / val 2,000 / test 5,000，三者互斥；P1 三位医生的 1,500 训练和 300 val 记录分别完全属于规范 train/val，与冻结 test 交集为零。原官方 split 的 4 组跨组重复已弃用。按各医生 P1 ID 清单聚合前缀（本报告不输出具体 ID）：108635 train `gc_test_` 357/500 (71.4%)、val 21/100 (21.0%)；124126 为 347/500 (69.4%)、19/100 (19.0%)；182 为 374/500 (74.8%)、19/100 (19.0%)；合计 train 1,078/1,500 (71.9%)，val 59/300 (19.7%)。`gc_test_` 是原始 Parquet split 的来源标签，不是规范 split 标签；P1 清单按 `case_id` 字典序选取医生前 500/100 条，故前缀比例高不代表命中规范 test。证据见 [P0 报告](p0_rationale_induction_report.md) §1.1、L145、L340 与 [`src/rskill/data.py`](../src/rskill/data.py#L399) 的原始 ID 生成和 L518–599 的 GroupSplit/manifest 实现。
+
+> **边界问题披露：** 当前 runner 在 [`scripts/run_p1_experiment.py`](../scripts/run_p1_experiment.py#L3075) 先调用 `load_gancao_emr()`；该函数会逐份读取官方 `train/valid/test` Parquet（[`src/rskill/data.py`](../src/rskill/data.py#L369-L399)），之后才在内存中套用规范 split manifest（runner L3076–3078）。因此本轮 runner 启动时确实物化了规范 test 的原始记录；规范 test 没有进入 P1 训练索引、预测、评分或报告，P1 实际计算只用 train/val，但“绝不读取冻结 test 病例”的字面限制没有满足。报告生成脚本不加载 split manifest、源数据、预测 JSONL 或 test；本轮不再访问原始数据。
+
+## 1. 完成范围与 Stage 4 计数
+
+| 阶段 | 已完成范围 | 可核查计数 |
+|---|---|---:|
+| Stage 0–3 | 既有 53 个 SQLite 缓存和 18 方法结果 | 53 个缓存文件；沿用既有产物 |
+| Stage 4 | 12 个非 DC、非 Oracle LLM 方法的 LLMRationaleJudge | 102/102 个独立 Judge 文件；每医生 34 个 |
+| Stage 5 | 修复版 dynamic_cheatsheet 从训练流 0–500，step 100/250/500 val + Judge | 3×500 train；9 个 checkpoint 评测/Judge |
+| Stage 6 | B1 三臂 + B2 两臂，三医生各 100 val + Judge | 15 个 arm×doctor 评测单元；9 个新 Judge 文件，基线重用 6 个 |
+| Stage 7 | 6 个低预算读病例 LLM 参照 | 6×3×100=1,800 val；按设计无 Judge |
+| Stage 8 | 三医生各自前 500 训练流 d0 草稿 | 1,500 草稿；1,499 个有效、1 个无效；截断 0 |
+| Stage 9 | 108635×100 train/100 val 两种应用 | 2 arms；100 val；100/100 train 和 val d0 均复用 |
+
+既有 `runs/p1_full/bge_m3_embedding_cache.npz` 中 3,297 个 1,024 维向量覆盖 B2 的 600 条记忆及 300 条 val 查询，文件保留未覆盖；Stage 4–8 的 resume 从已有产物恢复，没有新增嵌入服务调用。
+
+`12×3×3=108` 是把每个方法都当成 3 个独立 checkpoint 的名义格数；`zero_shot_llm` 的 3 个 checkpoint 使用同一医生不变输出，故每医生只落一份 invariant Judge。唯一文件数因此是 `3×(11×3+1)=102`。进度条 `72/102` 是当时已落盘的唯一 Judge 文件数（不是最终数）；最终为 102/102。`judge/` 目录总计 121 个 JSON：102 Stage 4、9 Stage 5、9 Stage 6 新增、1 Stage 9；Stage 6 的另外 6 个 arm 复用了 Stage 4 的 ExpeL-full 与 ReasoningBank 基线 Judge。
+
+## 2. 统计口径
+
+P1 每医生每 checkpoint 为 100 个 val `text_key` 簇，三医生宏平均是三个医生均值的算术平均，不按病例数量重加权；因此主表 `n=300` 是覆盖数，CI 不通过平均单医生区间构造。Stage 6/7 使用三医生 val 案例的 pooled `text_key` 分组 cluster bootstrap。预存区间和配对差值均为 5,000 次、seed 42。P1 对照的 `p_holm` 保留 runner 已计算的 family：每个医生×checkpoint×baseline×metric 内对 17 个非自身方法做 Holm（证候语义分 family 对 Judge 可用方法）；runner 为进化方法另存 8 方法 family 的拓展指标。主表 N/A 表示无 Judge 或不适用，绝不补造。
+
+完整逐医生数值、配对检验、成本、端点归属和相关性见 [逐医生指标](p1_full_metrics_by_doctor.csv)、[宏平均指标](p1_full_macro_metrics.csv)、[配对差值与 p_holm](p1_full_macro_deltas.csv)、[逐医生配对检验](p1_full_paired_contrasts_by_doctor.csv)、[逐例 F1@15–证候语义分相关](p1_full_correlations.csv)。
+
+## 3. P1 主结果：18 方法 × 3 checkpoint
+
+百分比是三医生均值；NonCore F1 的主阈值为训练集医生级药物频率 ≥40%，30%/50% 仅作阈值敏感性分析。Judge 指标为同医生同 checkpoint 的 LLMRationaleJudge 等价率与语义分。
+
+| Step | 方法 | P@5 | F1@10 | F1@15 | NDCG@5 | MacroR@5 | Cov@5 | NC-F1@15 30% | NC-F1@15 40% | NC-F1@15 50% | 证候等价 | 证候语义 | 治法等价 | 治法语义 |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 100 | Global frequency | 63.1% | 39.5% | 44.0% | 66.1% | 2.8% | 1.6% | 9.7% | 18.2% | 26.4% | N/A | N/A | N/A | N/A |
+| 100 | kNN k=5 | 71.1% | 46.7% | 52.5% | 71.5% | 5.1% | 13.5% | 31.3% | 36.8% | 42.1% | N/A | N/A | N/A | N/A |
+| 100 | kNN k=10 | 73.3% | 48.2% | 53.1% | 74.7% | 4.7% | 10.3% | 29.0% | 35.7% | 42.0% | N/A | N/A | N/A | N/A |
+| 100 | Zero-shot LLM | 46.5% | 30.7% | 34.5% | 47.1% | 7.6% | 23.7% | 20.9% | 23.5% | 28.3% | 28.0% | 44.6% | 18.0% | 38.3% |
+| 100 | Zero-shot profile | 64.7% | 40.1% | 43.9% | 67.0% | 4.6% | 11.0% | 16.7% | 23.5% | 31.9% | 30.3% | 46.5% | 17.0% | 37.9% |
+| 100 | Case RAG k=5 | 60.4% | 39.3% | 44.6% | 61.2% | 8.1% | 23.0% | 30.8% | 34.6% | 39.0% | 32.0% | 48.1% | 19.7% | 40.2% |
+| 100 | Case RAG k=5 + profile | 67.9% | 43.0% | 48.4% | 69.4% | 6.3% | 15.2% | 23.0% | 29.0% | 37.3% | 30.0% | 46.6% | 20.3% | 40.0% |
+| 100 | Case RAG k=10 | 62.3% | 40.6% | 46.4% | 63.5% | 8.9% | 22.5% | 31.7% | 35.8% | 40.3% | 32.3% | 49.6% | 22.0% | 41.0% |
+| 100 | Oracle syndrome+treatment | 53.5% | 34.0% | 36.6% | 55.9% | 9.0% | 24.4% | 21.1% | 24.0% | 29.3% | N/A | N/A | N/A | N/A |
+| 100 | Oracle + formula | 60.8% | 36.0% | 37.6% | 62.8% | 10.7% | 25.7% | 22.3% | 24.8% | 30.4% | N/A | N/A | N/A | N/A |
+| 100 | STaR rationale | 59.9% | 39.6% | 45.3% | 60.3% | 7.7% | 19.6% | 30.5% | 34.5% | 39.3% | 29.0% | 46.8% | 14.7% | 38.3% |
+| 100 | ExpeL full | 63.7% | 41.1% | 46.6% | 65.5% | 7.5% | 18.6% | 30.0% | 34.9% | 38.8% | 27.0% | 45.7% | 17.7% | 39.3% |
+| 100 | Dynamic cheatsheet | 64.3% | 40.8% | 44.7% | 66.4% | 7.5% | 17.8% | 29.1% | 33.9% | 38.1% | 21.0% | 40.9% | 17.0% | 39.4% |
+| 100 | ACE | 64.0% | 40.2% | 45.6% | 65.4% | 7.2% | 18.2% | 29.4% | 34.6% | 38.7% | 21.7% | 39.8% | 10.0% | 33.5% |
+| 100 | HypoGeniC | 61.0% | 38.2% | 41.0% | 63.3% | 6.6% | 18.2% | 25.4% | 29.8% | 32.6% | 25.7% | 44.5% | 15.0% | 37.6% |
+| 100 | HtT | 58.1% | 35.7% | 39.6% | 59.4% | 7.4% | 16.3% | 23.0% | 27.2% | 31.7% | 25.0% | 43.0% | 20.0% | 38.6% |
+| 100 | Training-free GRPO | 59.0% | 36.0% | 39.5% | 60.5% | 6.9% | 17.5% | 25.9% | 29.2% | 33.0% | 25.0% | 45.2% | 18.3% | 38.9% |
+| 100 | ReasoningBank | 58.0% | 37.1% | 43.0% | 58.9% | 7.7% | 21.6% | 28.5% | 32.7% | 37.0% | 25.3% | 45.0% | 19.7% | 39.5% |
+| 250 | Global frequency | 63.8% | 39.6% | 44.4% | 66.4% | 2.8% | 1.6% | 6.2% | 15.0% | 27.3% | N/A | N/A | N/A | N/A |
+| 250 | kNN k=5 | 73.1% | 47.6% | 53.5% | 74.3% | 5.9% | 15.7% | 33.2% | 38.6% | 43.8% | N/A | N/A | N/A | N/A |
+| 250 | kNN k=10 | 75.9% | 49.8% | 55.7% | 77.5% | 5.4% | 12.7% | 33.4% | 39.9% | 45.7% | N/A | N/A | N/A | N/A |
+| 250 | Zero-shot LLM | 46.5% | 30.7% | 34.5% | 47.1% | 7.6% | 23.7% | 20.9% | 23.5% | 28.3% | 28.0% | 44.6% | 18.0% | 38.3% |
+| 250 | Zero-shot profile | 63.3% | 40.3% | 44.6% | 65.2% | 4.8% | 11.5% | 17.6% | 24.0% | 33.0% | 32.3% | 46.3% | 16.0% | 37.9% |
+| 250 | Case RAG k=5 | 61.5% | 40.0% | 46.5% | 62.3% | 9.3% | 22.2% | 31.9% | 35.7% | 40.5% | 29.7% | 47.4% | 17.7% | 39.0% |
+| 250 | Case RAG k=5 + profile | 66.8% | 43.8% | 49.3% | 68.4% | 6.4% | 15.2% | 25.4% | 31.3% | 38.7% | 28.3% | 46.7% | 21.0% | 40.6% |
+| 250 | Case RAG k=10 | 62.5% | 40.5% | 47.5% | 63.5% | 9.4% | 22.9% | 33.6% | 37.2% | 41.8% | 35.3% | 49.9% | 17.7% | 38.6% |
+| 250 | Oracle syndrome+treatment | 53.5% | 34.0% | 36.6% | 55.9% | 9.0% | 24.4% | 21.1% | 24.0% | 29.3% | N/A | N/A | N/A | N/A |
+| 250 | Oracle + formula | 60.8% | 36.0% | 37.6% | 62.8% | 10.7% | 25.7% | 22.3% | 24.8% | 30.4% | N/A | N/A | N/A | N/A |
+| 250 | STaR rationale | 59.8% | 39.6% | 45.5% | 60.8% | 8.7% | 21.3% | 31.1% | 35.2% | 39.8% | 27.7% | 46.6% | 17.3% | 39.5% |
+| 250 | ExpeL full | 65.2% | 41.2% | 47.1% | 66.7% | 8.4% | 20.4% | 32.2% | 36.2% | 40.1% | 26.0% | 45.2% | 15.7% | 38.0% |
+| 250 | Dynamic cheatsheet | 61.2% | 40.0% | 44.8% | 63.3% | 7.0% | 17.9% | 29.7% | 33.3% | 38.5% | 23.7% | 43.2% | 21.7% | 39.0% |
+| 250 | ACE | 66.5% | 40.6% | 45.9% | 67.7% | 7.9% | 20.2% | 30.9% | 35.1% | 39.0% | 21.3% | 40.6% | 15.0% | 36.6% |
+| 250 | HypoGeniC | 60.6% | 37.1% | 40.1% | 62.6% | 7.2% | 20.5% | 23.3% | 27.6% | 31.2% | 32.7% | 48.5% | 19.3% | 39.8% |
+| 250 | HtT | 58.7% | 37.5% | 41.0% | 60.4% | 6.3% | 16.1% | 23.9% | 28.2% | 32.9% | 26.3% | 44.9% | 20.7% | 39.2% |
+| 250 | Training-free GRPO | 61.2% | 37.5% | 41.1% | 61.8% | 6.9% | 16.9% | 26.8% | 30.6% | 34.3% | 25.3% | 46.5% | 20.3% | 39.8% |
+| 250 | ReasoningBank | 59.9% | 38.5% | 43.8% | 61.0% | 8.0% | 19.0% | 29.8% | 33.5% | 38.1% | 25.3% | 44.4% | 20.3% | 39.2% |
+| 500 | Global frequency | 64.1% | 39.8% | 44.3% | 67.1% | 2.8% | 1.6% | 6.7% | 15.1% | 26.6% | N/A | N/A | N/A | N/A |
+| 500 | kNN k=5 | 72.9% | 48.5% | 55.1% | 72.8% | 6.2% | 17.0% | 34.8% | 40.5% | 45.9% | N/A | N/A | N/A | N/A |
+| 500 | kNN k=10 | 77.4% | 51.0% | 56.5% | 78.5% | 6.0% | 13.9% | 34.4% | 40.9% | 46.7% | N/A | N/A | N/A | N/A |
+| 500 | Zero-shot LLM | 46.5% | 30.7% | 34.5% | 47.1% | 7.6% | 23.7% | 20.9% | 23.5% | 28.3% | 28.0% | 44.6% | 18.0% | 38.3% |
+| 500 | Zero-shot profile | 64.4% | 40.8% | 45.0% | 67.0% | 4.9% | 12.0% | 17.2% | 23.5% | 32.8% | 28.7% | 46.4% | 15.7% | 37.9% |
+| 500 | Case RAG k=5 | 61.5% | 40.9% | 47.5% | 62.5% | 8.9% | 22.1% | 32.5% | 36.6% | 41.6% | 27.7% | 47.3% | 20.3% | 40.3% |
+| 500 | Case RAG k=5 + profile | 67.8% | 44.2% | 49.7% | 69.5% | 6.9% | 16.6% | 25.4% | 30.9% | 39.2% | 28.7% | 46.8% | 19.0% | 39.5% |
+| 500 | Case RAG k=10 | 61.9% | 41.3% | 47.7% | 63.2% | 8.4% | 21.6% | 33.0% | 37.3% | 41.9% | 29.3% | 48.1% | 18.7% | 38.7% |
+| 500 | Oracle syndrome+treatment | 53.5% | 34.0% | 36.6% | 55.9% | 9.0% | 24.4% | 21.1% | 24.0% | 29.3% | N/A | N/A | N/A | N/A |
+| 500 | Oracle + formula | 60.8% | 36.0% | 37.6% | 62.8% | 10.7% | 25.7% | 22.3% | 24.8% | 30.4% | N/A | N/A | N/A | N/A |
+| 500 | STaR rationale | 59.5% | 40.4% | 46.9% | 60.1% | 8.5% | 21.4% | 32.7% | 36.7% | 41.3% | 22.7% | 44.4% | 17.3% | 38.6% |
+| 500 | ExpeL full | 64.9% | 41.9% | 48.5% | 67.2% | 7.1% | 20.1% | 33.2% | 37.8% | 40.8% | 28.0% | 45.2% | 19.0% | 39.5% |
+| 500 | Dynamic cheatsheet | 63.3% | 40.3% | 44.4% | 64.7% | 7.6% | 16.9% | 29.0% | 32.5% | 37.3% | 27.7% | 45.0% | 14.7% | 38.2% |
+| 500 | ACE | 56.7% | 33.9% | 38.1% | 57.7% | 6.8% | 19.0% | 26.7% | 30.7% | 33.4% | 20.7% | 35.9% | 9.7% | 30.2% |
+| 500 | HypoGeniC | 59.2% | 36.5% | 40.2% | 61.6% | 6.5% | 18.3% | 22.9% | 28.1% | 31.2% | 30.0% | 46.5% | 20.3% | 39.3% |
+| 500 | HtT | 60.2% | 37.6% | 41.1% | 61.7% | 6.6% | 15.9% | 23.0% | 27.4% | 32.8% | 30.3% | 46.4% | 20.3% | 38.7% |
+| 500 | Training-free GRPO | 61.3% | 38.4% | 41.8% | 62.0% | 7.6% | 18.5% | 26.3% | 30.5% | 34.3% | 26.7% | 45.6% | 15.3% | 39.0% |
+| 500 | ReasoningBank | 59.9% | 37.8% | 42.5% | 61.0% | 7.7% | 18.6% | 27.9% | 31.8% | 36.2% | 23.7% | 42.4% | 18.3% | 38.4% |
+
+每项指标相对 `zero_shot_llm`、`case_rag_k5`、`zero_shot_profile` 的宏平均差值都在附表中；只对 runner 实际保存了配对 cluster bootstrap 的 metric/family 给出 `p_holm`，其他差值为描述性比较并标为未执行推断检验。`NonCore_F1@15` 逐例相关性对 Judge 证候语义分的 Pearson 与 Spearman 结果见相关性 CSV；方法无 Judge 时为 N/A。
+
+## 4. 调用、token 与端点
+
+逐方法逐医生逐 checkpoint 的累计训练、主训练、curator、val 和 Judge 成本在 [成本附表](p1_full_costs_endpoints.csv)。其中累计训练各 checkpoint 不是独立新增量；应以 `live_calls`、`cache_hits` 和 `finish_reasons` 分列读取，token 列按 ledger 记录，缺值即不可追溯。`endpoints` 是缓存响应的端点来源标签，部分旧行保留 `legacy` 后缀；不能把它等同为 Stage 6–9 的实时 HTTP 请求分布。
+各 cost ledger 记录 arm/method 级 prompt/completion/reasoning/total tokens；没有可复核的逐端点 token 细分，故不能按端点响应数比例反推 token 消耗。
+
+Stage 6–9 的 scheduler telemetry 是实际 HTTP attempt 口径：Stage 6 `2,700` 次（WorkBuddy 2,674、Go 26，806.906 秒，峰值并发 8）；Stage 7 `1,800`（1,795/5，683.531 秒，峰值 6）；Stage 8 `1,500`（1,499/1，435.828 秒，峰值 6）；Stage 9 `218`（212/6，134.812 秒，峰值 8）。四阶段合计 6,218 次，其中 WorkBuddy 6,180 (99.39%)、OpenCode Go 38 (0.61%)；所有记录成功、失败 0。按阶段 wall time 折算 3.35、2.63、3.44、1.62 attempts/s，是包含等待与并行重叠的阶段平均值，不是单端基准吞吐。Stage 6–9 的端点各自配置上限为 8/4；实测峰值与服务时间总和大于 wall time 均支持实际并行重叠。详细窗口、峰值和平均延迟见 [scheduler telemetry](p1_endpoint_router_telemetry.csv)。
+
+Stage 6–9 使用 `auto_dual` 并发路由，端点仅为校准过的 WorkBuddy (`http://127.0.0.1:3425/v1`) 与 OpenCode Go (`https://opencode.ai/zen/go/v1`)。改造目的在于让已校准的低并发 Go 端与 WorkBuddy 同时承接请求、以共享并发上限与缓存去重，避免多个 doctor/client 把每个客户端的并发上限倍增；路由不复制单次请求。Stage 0–5 在本次恢复窗口的 `pre_stage6_endpoint_router` 记录为 0 attempt/0 cache hit，意味着它们以已落盘结果恢复；Stage 6–8 再聚合窗口也是 0 attempt，而早先唯一实跑窗口已在上表单独报告。旧 `opencode_ledger` 为 0，不代表 Go 未用；Stage 6–9 的权威 Go 计数来自 scheduler。
+
+## 5. 修复版 Dynamic Cheatsheet 与截断控制
+
+归档 `dc_truncated_control` 对 250-step curator 缓存显示 98.0%–98.46% 的 `finish_reason=length`，各医生 step100 与 step250 快照相同，且只记录 4–5 次更新。修复版增加了记忆项落盘和可增长快照：step500 的 memory 约为 5–12 条、3,334–4,110 估计 token；三个 checkpoint 的走势和对应 val 效果见 [DC 对照表](p1_dynamic_cheatsheet_truncation.csv)。
+
+**修复版没有消除 curator 截断。** step500 curator 累计截断率仍为 62.5%–69.3%（全训练调用数口径为 39.3%–44.3%）；因此旧版明显停滞被修复，但截断仍是运行问题。归档控制只保留训练 cost/meta 与 step100/250 快照，没有同口径 val/Judge 指标，无法给出控制组与修复组效果差值；本报告不从不同历史运行拼造因果对比。
+
+## 6. Stage 6：B1/B2 消融
+
+| Arm | P@5 (95% CI) | F1@15 (95% CI) | NC-F1@15 (95% CI) |
+|---|---:|---:|---:|
+| expel_full | 64.9% [61.3%, 68.4%] | 48.5% [46.5%, 50.5%] | 37.8% [35.6%, 40.0%] |
+| expel_insights_only | 61.1% [57.9%, 64.4%] | 42.9% [41.0%, 44.7%] | 32.0% [30.0%, 34.0%] |
+| expel_retrieval_only | 62.3% [59.0%, 65.5%] | 47.2% [45.1%, 49.3%] | 36.8% [34.5%, 39.0%] |
+| reasoning_bank_items_only | 59.9% [56.6%, 63.1%] | 42.5% [40.7%, 44.4%] | 31.8% [29.8%, 33.8%] |
+| reasoning_bank_items_plus_source | 62.4% [59.1%, 65.5%] | 46.4% [44.4%, 48.3%] | 35.1% [33.0%, 37.3%] |
+
+| 计划差值 | Metric | Δ | 95% CI | p | p_holm | Holm family |
+|---|---|---:|---:|---:|---:|---|
+| expel_insights_only_vs_expel_full | p@5 | -3.7% | [-6.1%, -1.3%] | 0.0026 | 0.0078 | B1 pairwise p@5 (3 planned contrasts) |
+| expel_insights_only_vs_expel_full | f1@15 | -5.6% | [-6.8%, -4.4%] | 0.0002 | 0.0006 | B1 pairwise f1@15 (3 planned contrasts) |
+| expel_insights_only_vs_expel_full | noncore_f1@15 | -5.8% | [-7.5%, -4.1%] | 0.0002 | 0.0006 | B1 pairwise noncore_f1@15 (3 planned contrasts) |
+| expel_retrieval_only_vs_expel_full | p@5 | -2.6% | [-5.2%, 0.1%] | 0.0602 | 0.1204 | B1 pairwise p@5 (3 planned contrasts) |
+| expel_retrieval_only_vs_expel_full | f1@15 | -1.3% | [-2.7%, 0.1%] | 0.0698 | 0.0698 | B1 pairwise f1@15 (3 planned contrasts) |
+| expel_retrieval_only_vs_expel_full | noncore_f1@15 | -1.1% | [-2.8%, 0.8%] | 0.2420 | 0.2420 | B1 pairwise noncore_f1@15 (3 planned contrasts) |
+| expel_insights_only_vs_expel_retrieval_only | p@5 | -1.1% | [-4.1%, 1.7%] | 0.4723 | 0.4723 | B1 pairwise p@5 (3 planned contrasts) |
+| expel_insights_only_vs_expel_retrieval_only | f1@15 | -4.3% | [-6.0%, -2.7%] | 0.0002 | 0.0006 | B1 pairwise f1@15 (3 planned contrasts) |
+| expel_insights_only_vs_expel_retrieval_only | noncore_f1@15 | -4.7% | [-7.0%, -2.6%] | 0.0002 | 0.0006 | B1 pairwise noncore_f1@15 (3 planned contrasts) |
+| reasoning_bank_items_plus_source_vs_reasoning_bank_items_only | p@5 | 2.5% | [0.6%, 4.5%] | 0.0100 | 0.0100 | B2 pairwise p@5 (1 planned contrast) |
+| reasoning_bank_items_plus_source_vs_reasoning_bank_items_only | f1@15 | 3.8% | [2.8%, 4.8%] | 0.0002 | 0.0002 | B2 pairwise f1@15 (1 planned contrast) |
+| reasoning_bank_items_plus_source_vs_reasoning_bank_items_only | noncore_f1@15 | 3.3% | [1.8%, 4.7%] | 0.0002 | 0.0002 | B2 pairwise noncore_f1@15 (1 planned contrast) |
+
+Stage 6 `n=300`，差值方向是 contrast 名称中的前项减后项。B1 三个 pairwise 对照按每个指标 3 个 planned contrasts 校正；B2 每个指标只有 1 个 planned contrast。原始医生级表见 [Stage 6 附表](p1_stage6_results.csv)。
+
+## 7. Stage 7：低预算病例参照与预算前沿
+
+| Arm | 注入记忆 token 均值 | P@5 | F1@15 | NC-F1@15 | Judge |
+|---|---:|---:|---:|---:|---|
+| casebook_10 | 3218 | 60.9% | 45.1% | 31.6% | 未执行 |
+| casebook_25 | 7826 | 63.0% | 46.8% | 34.7% | 未执行 |
+| casebook_50 | 15984 | 63.7% | 46.8% | 34.4% | 未执行 |
+| case_rag_k5_pool_10 | 3218 | 56.8% | 41.8% | 30.0% | 未执行 |
+| case_rag_k5_pool_25 | 7826 | 59.1% | 42.9% | 31.8% | 未执行 |
+| case_rag_k5_pool_50 | 15984 | 57.5% | 43.4% | 32.5% | 未执行 |
+
+![3 医生 P1 与 Stage 7 记忆预算前沿](figures/p2_memory_budget_frontier_full.png)
+
+三医生前沿图横轴为记忆文本估计 token（symlog）；P1 方法显示 step100/250/500，Stage 7 使用裁剪后实际注入 prompt 的 memory token 均值。结构化 kNN/频率点的序列化记忆文本为 0；oracle 使用金标准信息，标为不可比。RAG/Casebook 是每次查询检索病例上下文，不能与持久化技能记忆视为同一设置。纵轴均按医生 core-herb 40% 阈值算 NonCore F1@15；P1/Stage 7 每医生 100 val，宏/pooled `n=300`。Stage 7 在三医生汇总达到的 NC-F1 数值与所有方法见附图和 [Stage 7 表](p1_stage7_results.csv)。
+
+| 医生 | 分医生预算前沿 |
+|---|---|
+| 108635 | ![doctor 108635](figures/p2_memory_budget_frontier_108635.png) |
+| 124126 | ![doctor 124126](figures/p2_memory_budget_frontier_124126.png) |
+| 182 | ![doctor 182](figures/p2_memory_budget_frontier_182.png) |
+
+## 8. Stage 8：d0 草稿
+
+Stage 8 共 `1500` 条训练草稿，成功解析 `1499`，截断 `0`，实际调用 `1500`，温度 `0.0`、max_tokens `1024`。Stage 9 只加载 108635 的 100 条前缀，train/val d0 分别 `100/100`；Stage 8 其余两医生草稿保留，不扩展成 Stage 9。
+
+## 9. Stage 9：108635 单医生 DiffSkill 冒烟
+
+| 方法 | n | P@5 | F1@10 | F1@15 | NDCG@5 | MacroR@5 | Cov@5 | NC-F1@15 30% | NC-F1@15 40% | NC-F1@15 50% | 证候等价 | 证候分 | 治法等价 | 治法分 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| global_freq | 100 | 78.2% | 46.6% | 51.7% | 81.7% | 2.9% | 1.6% | 0.0% | 7.7% | 21.7% | N/A | N/A | N/A | N/A |
+| zero_shot_llm | 100 | 42.0% | 27.1% | 32.7% | 42.7% | 6.3% | 23.1% | 15.9% | 18.1% | 26.7% | 24.0% | 41.8% | 6.0% | 30.6% |
+| zero_shot_profile | 100 | 75.8% | 45.0% | 51.6% | 78.4% | 3.8% | 8.2% | 5.3% | 12.2% | 31.0% | 26.0% | 43.6% | 11.0% | 31.6% |
+| case_rag_k5 | 100 | 57.2% | 36.2% | 45.5% | 57.5% | 6.4% | 22.2% | 25.6% | 29.3% | 37.8% | 27.0% | 45.0% | 12.0% | 33.2% |
+| expel | 100 | 67.2% | 40.7% | 48.5% | 69.4% | 4.9% | 14.9% | 20.7% | 27.4% | 35.1% | 23.0% | 42.7% | 11.0% | 34.8% |
+| knn_k10 | 100 | 84.2% | 52.7% | 59.8% | 85.7% | 4.0% | 9.2% | 20.5% | 30.6% | 42.8% | N/A | N/A | N/A | N/A |
+| diffskill | 100 | 43.6% | 27.4% | 33.0% | 43.9% | 6.3% | 23.1% | 15.9% | 18.2% | 26.8% | 21.0% | 41.4% | 11.0% | 31.7% |
+| diffskill_programmatic | 100 | 42.0% | 27.1% | 32.7% | 42.7% | 6.3% | 23.1% | 15.9% | 18.1% | 26.7% | N/A | N/A | N/A | N/A |
+
+Stage 9 的完整指标也保存在 [Stage 9 结果表](p1_stage9_results.csv)；样本外支持数、逐批提案/按原因拒收/接受数见 [批次诊断表](p1_stage9_batch_diagnostics.csv)。五批共 15 个提案、接受 1、转 pending 8；拒收原因计数：too-many-clauses 2、ungrounded 1、low-support 2、Wilson threshold 6；其余 hard reject 原因 0。类别计数是拒收/复核事件，不是互斥 proposal 行数：同一 pending 候选可跨批复核并再次记 reject。Pending 与 accepted 也属于状态转移，不按互斥类别相加。Active skill 的批次 OOS support 依次为 6、7、8；最终 `active=1, pending=3`。
+Stage 9 的 zero-shot/case-rag/expel Judge 指标复用 Stage 4 中 108635、step100、同一 100 例 val 的落盘结果；global frequency 与 kNN 无 Judge。`diffskill_programmatic` 是程序化处方应用，不调用 Judge；因此 Judge N/A 不代表分数为 0。
+
+DiffSkill LLM application 与 programmatic application 的 NC-F1@15 差 `0.1%`；本冒烟不据此做泛化结论。Judge 只用于 LLM 应用：证候等价 `21.0%`、语义分 `41.4%`，治法等价 `11.0%`、语义分 `31.7%`；每项 n=100，5000 次 bootstrap、seed42。
+
+**批次接受技能原文（全量，因仅有 1 条）：**
+
+```text
+[DS005] (oos_supp=8, prec=38%, ΔNC_F1=+0.5pp, util=0.043)
+触发条件：[全部满足] 过敏体质 / 眼痒
+差分操作：SUPPRESS(桂枝)：症见鼻痒喷嚏偏风热，医师未用桂枝温散。
+临床理法：证候:风热痰浊、气机郁滞 | 治法:疏风通窍、清热化痰、理气养血 | 该医师在鼻病发作期偏好辛夷配伍柴胡、黄芩、蝉蜕、石菖蒲等疏风清热通窍之品，少用苍耳子、白术、桂枝等温补固涩药。
+```
+
+Stage 9 的实际 embedder 为 `tfidf_svd_offline`，不重算 Stage 4–8 之前落盘的 BGE-M3 embedding cache。SSH 可连且远端服务脚本与解释器可用，但启动检查显示远程 GPU 4 是 RTX 4090（不是请求描述的 A6000）且被其他进程占用；按约定回退，没有启动远端服务或本机 SSH 隧道，也没有停止/改动占用进程。因而本任务自身没有 GPU server/隧道需清理；GPU 4 仍由别的进程占用。本机复核无实验 runner/隧道残留。
+
+## 10. 记忆快照摘录与问题
+
+每种通用进化方法各给出 step100/250/500 一条代表性快照，来源、选择规则与脱敏摘录见 [记忆快照原文附表](p1_memory_snapshot_excerpts.csv)。只替换原始来源 ID 和可能的直接数字标识；表中不含病例 ID、姓名或联系方式。
+
+问题与建议：
+
+1. DC 修复后仍有高 curator length 截断率，建议后续独立实验检查 curator 输出长度/增量更新策略，并在更改 protocol 或预算前另行版本化；本次结果口径不改。
+2. Stage 7 没有 Judge，不能把病例参照的处方指标误读为理法等价性结论。
+3. Stage 9 只有一位医生、100 例验证和 1 条被接受技能，是范围受限的 smoke test；尚不能支持三医生或 500 步结论。
+4. 历史 Stage 4–5 的 scheduler request window 没有与当前路由一同记录；逐方法成本 ledger 可复核调用/token，而 endpoint router 的可靠 attempt 分布从 Stage 6 开始。
+5. runner 启动时物化全体原始 Parquet 的数据边界问题需要单独修复后才能声称字面意义上的 test 不读取；本报告与本次离线构建不再访问源 test。
+
+## 附录索引
+
+- [每医生 18×3 指标、阈值与 memory size](p1_full_metrics_by_doctor.csv)
+- [三医生宏平均指标](p1_full_macro_metrics.csv)
+- [宏平均差值与预存 p_holm](p1_full_macro_deltas.csv)
+- [逐医生配对 bootstrap](p1_full_paired_contrasts_by_doctor.csv)
+- [每方法调用、token、截断和端点来源](p1_full_costs_endpoints.csv)
+- [F1@15 与证候语义分逐例相关性](p1_full_correlations.csv)
+- [Stage 6 B1/B2 汇总与 Holm 检验](p1_stage6_results.csv)
+- [Stage 7 分医生/pooled 结果](p1_stage7_results.csv)
+- [Stage 9 应用与基线指标](p1_stage9_results.csv)
+- [Stage 9 配对差值与 p_holm](p1_stage9_contrasts.csv)
+- [Stage 9 五批诊断](p1_stage9_batch_diagnostics.csv)
+- [Stage 6–9 方法级 cost ledger](p1_stage6_9_costs.csv)
+- [Stage 6–9 scheduler endpoint telemetry](p1_endpoint_router_telemetry.csv)
+- [Dynamic Cheatsheet 截断/记忆走势](p1_dynamic_cheatsheet_truncation.csv)
+- [8 种方法的 24 条记忆快照摘录](p1_memory_snapshot_excerpts.csv)
+
+运行环境：本地 Windows 工作区，分支 `research/rationale-induction`。构建命令：`python scripts/build_p1_full_stage9_report.py`。
