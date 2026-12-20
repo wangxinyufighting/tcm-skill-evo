@@ -28,7 +28,21 @@ from rskill.data import (
     text_key,
 )
 from rskill.engine import OnlineEngine
-from rskill.llm import APIKeyPool, BudgetExceededError, CostLedger, MockRSkillLLM, RSkillLLMClient
+from rskill.calibration import compute_calibration_group_stats, evaluate_equivalence_gate, select_stratified_val_subset
+from rskill.llm import (
+    ENDPOINT_MAGPIE_WORKBUDDY,
+    ENDPOINT_OPENCODE_GO,
+    LEGACY_ENDPOINT_LABEL,
+    APIKeyPool,
+    BudgetExceededError,
+    CostLedger,
+    DualEndpointLLMClient,
+    EndpointQuotaExhaustedError,
+    MockRSkillLLM,
+    RSkillLLMClient,
+    summarize_prediction_endpoints,
+    validate_endpoint_config,
+)
 from rskill.metrics import (
     LLMRationaleJudge,
     case_level_correlation,
@@ -583,3 +597,296 @@ def test_full_prescription_noncore_win_tie_loss_and_correlation():
     assert corr["n"] == 4 and corr["pearson_r"] > 0.99 and corr["spearman_rho"] == pytest.approx(1.0)
     corr_const = case_level_correlation({"a": 0.5, "b": 0.5, "c": 0.5}, {"a": 0.1, "b": 0.5, "c": 0.9})
     assert corr_const["constant"] is True and corr_const["pearson_r"] == 0.0
+
+
+def test_endpoint_isolated_cache_and_legacy_workbuddy_compat(tmp_path):
+    """opencode_go & magpie_workbuddy never overwrite or cross-read each other;
+    magpie_workbuddy seamlessly falls back to legacy un-prefixed cache rows while opencode_go never does."""
+    import sqlite3
+
+    db = tmp_path / "shared_cache.sqlite"
+    msg = [{"role": "user", "content": "主诉：咳嗽3天，苔薄白。"}]
+    model = "deepseek-v4.1-flash"
+    sid = "zero_shot_llm:c01"
+
+    # 1. Seed a legacy 2-column WorkBuddy cache table (no endpoint_id column, old un-prefixed key)
+    legacy_key = RSkillLLMClient.make_legacy_cache_key(model, msg, sid)
+    legacy_val = {
+        "ok": True,
+        "data": {"herbs": ["麻黄", "桂枝", "甘草"]},
+        "raw": '{"herbs": ["麻黄", "桂枝", "甘草"]}',
+        "error": "",
+        "cached": False,
+        "model": model,
+        "usage": {"prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30},
+        "elapsed": 0.5,
+        "retries": 0,
+        "finish_reason": "stop",
+    }
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE responses (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    conn.execute("INSERT INTO responses (key, value) VALUES (?, ?)", (legacy_key, json.dumps(legacy_val, ensure_ascii=False)))
+    conn.commit()
+    conn.close()
+
+    wb_live_calls = {"n": 0}
+    go_live_calls = {"n": 0}
+    seen_go_payloads: list[dict] = []
+
+    def wb_transport(payload, api_key):
+        wb_live_calls["n"] += 1
+        return {
+            "model": payload["model"],
+            "choices": [{"finish_reason": "stop", "message": {"content": '{"herbs": ["黄芪", "白术"]}'}}],
+            "usage": {"prompt_tokens": 25, "completion_tokens": 12, "total_tokens": 37},
+        }
+
+    def go_transport(payload, api_key):
+        go_live_calls["n"] += 1
+        seen_go_payloads.append(dict(payload))
+        return {
+            "model": payload["model"],
+            "choices": [{"finish_reason": "stop", "message": {"content": '{"herbs": ["杏仁", "桔梗", "甘草"]}'}}],
+            "usage": {
+                "prompt_tokens": 20,
+                "completion_tokens": 11,
+                "total_tokens": 31,
+                "completion_tokens_details": {"reasoning_tokens": 0},
+            },
+        }
+
+    wb_client = RSkillLLMClient(
+        endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY,
+        base_url="http://127.0.0.1:3425/v1",
+        model=model,
+        cache_path=db,
+        transport=wb_transport,
+    )
+    go_client = RSkillLLMClient(
+        endpoint_id=ENDPOINT_OPENCODE_GO,
+        base_url="https://opencode.ai/zen/go/v1",
+        model=model,
+        api_key_env="OPENCODE_GO_API_KEYS",
+        api_keys=["go_k1", "go_k2"],
+        cache_path=db,
+        transport=go_transport,
+    )
+
+    # WorkBuddy hits legacy cache row seamlessly with 0 live calls
+    r_wb_legacy = wb_client.chat_json(msg, task="zs", sample_id=sid)
+    assert r_wb_legacy.cached is True
+    assert r_wb_legacy.endpoint_id == ENDPOINT_MAGPIE_WORKBUDDY
+    assert r_wb_legacy.data == {"herbs": ["麻黄", "桂枝", "甘草"]}
+    assert wb_live_calls["n"] == 0
+
+    # OpenCode Go MUST NOT read legacy WorkBuddy row; must issue its own live call with reasoning_effort='none'
+    r_go_live = go_client.chat_json(msg, task="zs", sample_id=sid)
+    assert r_go_live.cached is False
+    assert r_go_live.endpoint_id == ENDPOINT_OPENCODE_GO
+    assert r_go_live.data == {"herbs": ["杏仁", "桔梗", "甘草"]}
+    assert go_live_calls["n"] == 1
+    assert seen_go_payloads[0].get("reasoning_effort") == "none"
+
+    # Subsequent Go call hits Go's own endpoint-isolated cache key
+    r_go_cached = go_client.chat_json(msg, task="zs", sample_id=sid)
+    assert r_go_cached.cached is True
+    assert r_go_cached.endpoint_id == ENDPOINT_OPENCODE_GO
+    assert r_go_cached.data == {"herbs": ["杏仁", "桔梗", "甘草"]}
+    assert go_live_calls["n"] == 1
+
+    # WorkBuddy STILL reads legacy WorkBuddy row (never overwritten by Go!)
+    r_wb_again = wb_client.chat_json(msg, task="zs", sample_id=sid)
+    assert r_wb_again.cached is True
+    assert r_wb_again.data == {"herbs": ["麻黄", "桂枝", "甘草"]}
+    assert wb_live_calls["n"] == 0
+
+    # On a brand-new prompt written by both endpoints, keys remain completely isolated
+    msg_new = [{"role": "user", "content": "主诉：失眠多梦。"}]
+    r_wb_new = wb_client.chat_json(msg_new, task="zs", sample_id="s_new")
+    r_go_new = go_client.chat_json(msg_new, task="zs", sample_id="s_new")
+    assert wb_live_calls["n"] == 1 and go_live_calls["n"] == 2
+    assert r_wb_new.data == {"herbs": ["黄芪", "白术"]}
+    assert r_go_new.data == {"herbs": ["杏仁", "桔梗", "甘草"]}
+    assert wb_client.chat_json(msg_new, task="zs", sample_id="s_new").data == {"herbs": ["黄芪", "白术"]}
+    assert go_client.chat_json(msg_new, task="zs", sample_id="s_new").data == {"herbs": ["杏仁", "桔梗", "甘草"]}
+
+    # Verify SQLite table migrated smoothly to include endpoint_id column
+    wb_client.close()
+    go_client.close()
+    conn2 = sqlite3.connect(str(db))
+    cols = {r[1] for r in conn2.execute("PRAGMA table_info(responses)").fetchall()}
+    rows = conn2.execute("SELECT key, endpoint_id FROM responses").fetchall()
+    conn2.close()
+    assert "endpoint_id" in cols
+    ep_set = {ep for _, ep in rows}
+    assert ep_set == {ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO}
+
+
+def test_opencode_go_url_model_and_key_guardrails(tmp_path):
+    """opencode_go hard-asserts /zen/go/v1 URL, non-free model, and forbids legacy OPENCODE_API_KEYS."""
+    # Reject /zen/v1
+    with pytest.raises(ValueError, match="/zen/go/v1"):
+        validate_endpoint_config(ENDPOINT_OPENCODE_GO, "https://opencode.ai/zen/v1", "deepseek-v4.1-flash")
+    with pytest.raises(ValueError, match="/zen/go/v1"):
+        RSkillLLMClient(
+            endpoint_id=ENDPOINT_OPENCODE_GO,
+            base_url="https://opencode.ai/zen/v1",
+            model="deepseek-v4.1-flash",
+            cache_path=tmp_path / "bad_url.sqlite",
+        )
+    # Reject -free model
+    with pytest.raises(ValueError, match="-free"):
+        validate_endpoint_config(ENDPOINT_OPENCODE_GO, "https://opencode.ai/zen/go/v1", "deepseek-v4.1-flash-free")
+    with pytest.raises(ValueError, match="-free"):
+        RSkillLLMClient(
+            endpoint_id=ENDPOINT_OPENCODE_GO,
+            base_url="https://opencode.ai/zen/go/v1",
+            model="minimax-m2.5-free",
+            cache_path=tmp_path / "bad_model.sqlite",
+        )
+    # Reject legacy OPENCODE_API_KEYS
+    with pytest.raises(ValueError, match="OPENCODE_API_KEYS"):
+        RSkillLLMClient(
+            endpoint_id=ENDPOINT_OPENCODE_GO,
+            base_url="https://opencode.ai/zen/go/v1",
+            model="deepseek-v4.1-flash",
+            api_key_env="OPENCODE_API_KEYS",
+            cache_path=tmp_path / "bad_env.sqlite",
+        )
+
+
+def test_consecutive_429_circuit_breaker_and_no_endpoint_fallback(tmp_path):
+    """EndpointQuotaExhaustedError trips after >=6 consecutive 429s across all keys without switching endpoint/model."""
+    import io
+    import urllib.error
+
+    seen_calls: list[tuple[str, str]] = []
+
+    def transport_429_after_one(payload, api_key):
+        seen_calls.append((payload["model"], api_key))
+        if len(seen_calls) == 1:
+            return {
+                "model": payload["model"],
+                "choices": [{"finish_reason": "stop", "message": {"content": '{"herbs": ["甘草"]}'}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
+            }
+        raise urllib.error.HTTPError(
+            url="https://opencode.ai/zen/go/v1/chat/completions",
+            code=429,
+            msg="Too Many Requests",
+            hdrs=None,
+            fp=io.BytesIO(b"rate limit exceeded"),
+        )
+
+    cli = RSkillLLMClient(
+        endpoint_id=ENDPOINT_OPENCODE_GO,
+        base_url="https://opencode.ai/zen/go/v1",
+        model="deepseek-v4.1-flash",
+        api_key_env="OPENCODE_GO_API_KEYS",
+        api_keys=["go_key_A", "go_key_B"],
+        cache_path=tmp_path / "cb.sqlite",
+        max_retries=10,
+        rate_limit_cooldown=0.0,
+        consecutive_429_threshold=6,
+        retry_backoff_scale=0.0,
+        transport=transport_429_after_one,
+    )
+    # First call succeeds and caches 1 response
+    r0 = cli.chat_json([{"role": "user", "content": "case 0"}], sample_id="c0")
+    assert r0.ok and r0.endpoint_id == ENDPOINT_OPENCODE_GO
+
+    # Second call encounters 6 consecutive 429s across both keys -> trips EndpointQuotaExhaustedError immediately
+    with pytest.raises(EndpointQuotaExhaustedError) as exc_info:
+        cli.chat_json([{"role": "user", "content": "case 1"}], sample_id="c1")
+    err = exc_info.value
+    assert err.endpoint_id == ENDPOINT_OPENCODE_GO
+    assert err.consecutive_429 == 6
+    assert err.completed_cached_calls == 1
+    assert err.keys_tried == 2 and err.total_keys == 2
+    # Never switched model or fell back to another endpoint or leaked keys
+    assert all(m == "deepseek-v4.1-flash" for m, _ in seen_calls)
+    assert len(seen_calls) == 1 + 6
+    assert "go_key_A" not in str(err) and "go_key_B" not in str(err)
+    cli.close()
+
+
+def test_equivalence_gate_pass_fail_boundaries_and_endpoint_provenance():
+    """Verify Equivalence Gate PASS/FAIL boundaries and endpoint provenance summarization."""
+    def _mk_method(p5_d, p5_ci, f15_d, f15_ci, nc_d, nc_ci):
+        return {
+            "metrics": {
+                "p@5": {"diff_go_minus_wb": {"diff": p5_d, "ci95": list(p5_ci), "p_value": 0.5}},
+                "f1@15": {"diff_go_minus_wb": {"diff": f15_d, "ci95": list(f15_ci), "p_value": 0.5}},
+                "noncore_f1@15": {"diff_go_minus_wb": {"diff": nc_d, "ci95": list(nc_ci), "p_value": 0.5}},
+            }
+        }
+
+    # Exact PASS boundary: |diff| == 0.015 (1.5pp) and 0 lies inside CI95 on all 6 checks
+    pass_stats = {
+        "zero_shot_llm": _mk_method(0.015, [-0.005, 0.030], -0.010, [-0.025, 0.000], 0.000, [-0.010, 0.010]),
+        "case_rag_k5": _mk_method(-0.015, [-0.030, 0.000], 0.008, [-0.010, 0.025], 0.012, [-0.002, 0.026]),
+    }
+    comb_ok = _mk_method(0.002, [-0.010, 0.014], -0.001, [-0.010, 0.008], 0.006, [-0.004, 0.016])
+    g_pass = evaluate_equivalence_gate(pass_stats, combined_stats=comb_ok)
+    assert g_pass["primary_passed"] is True
+    assert g_pass["verdict"] == "EQUIVALENT (PASS)"
+    assert g_pass["n_primary_passed"] == 6 and g_pass["failed_primary_checks"] == []
+    assert g_pass["combined_passed"] is True
+
+    # FAIL boundary 1: |diff| > 1.5pp (1.6pp) even though CI includes 0
+    fail_margin = {
+        "zero_shot_llm": _mk_method(0.016, [-0.005, 0.035], 0.0, [-0.01, 0.01], 0.0, [-0.01, 0.01]),
+        "case_rag_k5": _mk_method(0.0, [-0.01, 0.01], 0.0, [-0.01, 0.01], 0.0, [-0.01, 0.01]),
+    }
+    g_fail1 = evaluate_equivalence_gate(fail_margin)
+    assert g_fail1["primary_passed"] is False
+    assert g_fail1["verdict"] == "NOT_EQUIVALENT (FAIL)"
+    assert g_fail1["failed_primary_checks"] == ["zero_shot_llm:p@5"]
+
+    # FAIL boundary 2: |diff| <= 1.5pp (1.0pp) BUT CI excludes 0 ([+0.2pp, +1.8pp])
+    fail_ci = {
+        "zero_shot_llm": _mk_method(0.0, [-0.01, 0.01], 0.0, [-0.01, 0.01], 0.0, [-0.01, 0.01]),
+        "case_rag_k5": _mk_method(0.0, [-0.01, 0.01], 0.010, [0.002, 0.018], 0.0, [-0.01, 0.01]),
+    }
+    g_fail2 = evaluate_equivalence_gate(fail_ci)
+    assert g_fail2["primary_passed"] is False
+    assert g_fail2["verdict"] == "NOT_EQUIVALENT (FAIL)"
+    assert g_fail2["failed_primary_checks"] == ["case_rag_k5:f1@15"]
+
+    # Stratified subset selection exact counts (34 / 33 / 33 = 100)
+    val_map = {
+        "108635": [f"a{i}" for i in range(100)],
+        "124126": [f"b{i}" for i in range(100)],
+        "182": [f"c{i}" for i in range(100)],
+    }
+    sel = select_stratified_val_subset(val_map)
+    assert (len(sel["108635"]), len(sel["124126"]), len(sel["182"])) == (34, 33, 33)
+
+    # Endpoint provenance tracking on ZeroShotLLMBaseline, CaseRAGBaseline, and legacy records
+    cases, golds = _make_synthetic_dataset()
+    mem = MemoryState()
+    for c in cases[:4]:
+        mem.add(c, golds[c.case_id])
+    q = CaseInput(cases[4].case_id, cases[4].text, cases[4].text_key, "val", cases[4].doctor_id, cases[4].patient_group_id)
+    zs = ZeroShotLLMBaseline(MockRSkillLLM(endpoint_id=ENDPOINT_OPENCODE_GO))
+    rag = CaseRAGBaseline(MockRSkillLLM(endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY), k=3)
+    p_go = zs.predict(q, mem)
+    p_wb = rag.predict(q, mem)
+    assert p_go.meta["endpoint_id"] == ENDPOINT_OPENCODE_GO
+    assert p_wb.meta["endpoint_id"] == ENDPOINT_MAGPIE_WORKBUDDY
+
+    from rskill.schema import Prediction as _Pred
+
+    mixed = {
+        "c1": p_go,
+        "c2": p_wb,
+        "c3": _Pred(case_id="c3", herbs=["甘草"], meta={"method": "zero_shot_llm"}),
+        "c4": _Pred(case_id="c4", herbs=["甘草"], meta={"method": "global_freq"}),
+    }
+    counts = summarize_prediction_endpoints(mixed)
+    assert counts == {
+        ENDPOINT_OPENCODE_GO: 1,
+        ENDPOINT_MAGPIE_WORKBUDDY: 1,
+        LEGACY_ENDPOINT_LABEL: 1,
+        "non_llm": 1,
+    }

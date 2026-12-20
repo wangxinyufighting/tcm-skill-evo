@@ -328,6 +328,7 @@ class LLMRationaleJudge:
                 "reason": res.error or "parse_error",
                 "ok": False,
                 "repaired": repaired,
+                "endpoint_id": str(getattr(res, "endpoint_id", "") or getattr(self.llm, "endpoint_id", "")),
             }
         try:
             score = float(res.data.get("score", 0.0))
@@ -351,6 +352,7 @@ class LLMRationaleJudge:
             "ok": True,
             "shortcut": False,
             "repaired": repaired,
+            "endpoint_id": str(getattr(res, "endpoint_id", "") or getattr(self.llm, "endpoint_id", "")),
         }
 
 

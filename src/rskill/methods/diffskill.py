@@ -1951,6 +1951,7 @@ class DiffSkillAgent(EvolvingAgent):
                     "prototype_case_ids": [],
                     "active_skill_count": len(self.library.active_skills()),
                     "secondary_llm_called": False,
+                    "endpoint_id": str(d0.meta.get("endpoint_id", "")),
                 },
             )
 
@@ -1975,6 +1976,7 @@ class DiffSkillAgent(EvolvingAgent):
                     "prototype_case_ids": [],
                     "active_skill_count": len(self.library.active_skills()),
                     "secondary_llm_called": False,
+                    "endpoint_id": str(d0.meta.get("endpoint_id", "")),
                 },
             )
 

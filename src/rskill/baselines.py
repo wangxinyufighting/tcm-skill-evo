@@ -394,6 +394,7 @@ class ZeroShotLLMBaseline(BaseAgent):
             "method": self.name,
             "cached": res.cached,
             "finish_reason": str(getattr(res, "finish_reason", "")),
+            "endpoint_id": str(getattr(res, "endpoint_id", "") or getattr(self.llm, "endpoint_id", "")),
         }
         if self.include_doctor_profile:
             base_meta["profile_n_train"] = len(memory)
@@ -509,6 +510,7 @@ class CaseRAGBaseline(BaseAgent):
             "method": self.name,
             "cached": res.cached,
             "finish_reason": str(getattr(res, "finish_reason", "")),
+            "endpoint_id": str(getattr(res, "endpoint_id", "") or getattr(self.llm, "endpoint_id", "")),
             "neighbor_ids": [r.case_id for _, r in neighbors],
         }
         if self.include_doctor_profile:
@@ -643,6 +645,7 @@ class CasebookBaseline(BaseAgent):
             "total_tokens": int(usage.get("total_tokens", 0) or 0),
             "cached": bool(res.cached),
             "finish_reason": str(getattr(res, "finish_reason", "")),
+            "endpoint_id": str(getattr(res, "endpoint_id", "") or getattr(self.llm, "endpoint_id", "")),
         }
         if not res.ok or not isinstance(res.data, dict):
             return Prediction(
@@ -752,6 +755,7 @@ class CaseRAGPoolBaseline(CaseRAGBaseline):
             "total_tokens": int(usage.get("total_tokens", 0) or 0),
             "cached": bool(res.cached),
             "finish_reason": str(getattr(res, "finish_reason", "")),
+            "endpoint_id": str(getattr(res, "endpoint_id", "") or getattr(self.llm, "endpoint_id", "")),
         }
         if not res.ok or not isinstance(res.data, dict):
             return Prediction(

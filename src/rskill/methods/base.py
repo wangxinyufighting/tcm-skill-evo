@@ -64,6 +64,7 @@ def parse_prescription_response(
         "method": method,
         "cached": bool(getattr(res, "cached", False)),
         "finish_reason": str(getattr(res, "finish_reason", "")),
+        "endpoint_id": str(getattr(res, "endpoint_id", "")),
     }
     if extra_meta:
         meta.update(extra_meta)

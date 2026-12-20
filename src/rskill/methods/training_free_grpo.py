@@ -178,6 +178,7 @@ class TrainingFreeGRPOAgent(EvolvingAgent):
                 "group_size": self.group_size,
                 "n_experiences": len(self.experiences),
                 "group_rollouts": group_payload,
+                "endpoint_id": str(primary.meta.get("endpoint_id", "")),
             },
         )
 

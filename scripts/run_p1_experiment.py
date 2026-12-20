@@ -54,9 +54,11 @@ Upgraded Protocol (v2 — Full P1):
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -78,7 +80,19 @@ from rskill.baselines import (
 )
 from rskill.data import HerbNormalizer, apply_saved_splits, load_gancao_emr
 from rskill.engine import OnlineEngine
-from rskill.llm import CostLedger, MockRSkillLLM, RSkillLLMClient
+from rskill.llm import (
+    DEFAULT_LLM_KEYS_ENV_FILE,
+    ENDPOINT_AUTO_DUAL,
+    ENDPOINT_MAGPIE_WORKBUDDY,
+    ENDPOINT_OPENCODE_GO,
+    CostLedger,
+    DualEndpointLLMClient,
+    EndpointQuotaExhaustedError,
+    MockRSkillLLM,
+    RSkillLLMClient,
+    resolve_endpoint_settings,
+    summarize_prediction_endpoints,
+)
 from rskill.methods import (
     GENERAL_METHODS,
     ExpeLAgent,
@@ -285,6 +299,86 @@ def _mock_handler(messages: list[dict[str, str]], task: str, sample_id: str) -> 
     }
 
 
+_PROGRESS_LOCK = threading.Lock()
+_RUN_PROGRESS: dict[str, Any] = {
+    "stage": "init",
+    "doctor_id": "",
+    "method": "",
+    "step": 0,
+    "updated_at": "",
+}
+
+
+def _set_progress(*, stage: str | None = None, doctor_id: str | None = None, method: str | None = None, step: int | None = None) -> None:
+    with _PROGRESS_LOCK:
+        if stage is not None:
+            _RUN_PROGRESS["stage"] = str(stage)
+        if doctor_id is not None:
+            _RUN_PROGRESS["doctor_id"] = str(doctor_id)
+        if method is not None:
+            _RUN_PROGRESS["method"] = str(method)
+        if step is not None:
+            _RUN_PROGRESS["step"] = int(step)
+        _RUN_PROGRESS["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+
+
+def _snapshot_progress() -> dict[str, Any]:
+    with _PROGRESS_LOCK:
+        return dict(_RUN_PROGRESS)
+
+
+def _write_paused_checkpoint(
+    out_dir: Path,
+    exc: EndpointQuotaExhaustedError,
+    *,
+    args: argparse.Namespace,
+    target_doctors: list[str],
+    checkpoints: list[int],
+) -> Path:
+    """Persist exact pause state atomically without disturbing JSONL/snapshot/SQLite artifacts."""
+    preds_summary: dict[str, dict[str, int]] = {}
+    preds_root = out_dir / "preds"
+    if preds_root.exists():
+        for doc_dir in sorted(preds_root.iterdir()):
+            if not doc_dir.is_dir():
+                continue
+            doc_counts: dict[str, int] = {}
+            for jf in sorted(doc_dir.glob("*.jsonl")):
+                doc_counts[jf.name] = sum(1 for ln in jf.read_text(encoding="utf-8").splitlines() if ln.strip())
+            preds_summary[doc_dir.name] = doc_counts
+    snaps_summary: dict[str, list[str]] = {}
+    snaps_root = out_dir / "snapshots"
+    if snaps_root.exists():
+        for doc_dir in sorted(snaps_root.iterdir()):
+            if not doc_dir.is_dir():
+                continue
+            snaps_summary[doc_dir.name] = sorted(
+                str(p.relative_to(snaps_root)).replace("\\", "/") for p in doc_dir.rglob("step_*.json")
+            )
+    payload = {
+        "status": "paused_quota_exhausted",
+        "paused_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "endpoint": getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+        "failed_endpoint_id": exc.endpoint_id,
+        "consecutive_429": exc.consecutive_429,
+        "completed_cached_calls": exc.completed_cached_calls,
+        "total_live_calls": exc.total_live_calls,
+        "keys_tried": exc.keys_tried,
+        "total_keys": exc.total_keys,
+        "last_error": exc.last_error,
+        "cursor": _snapshot_progress(),
+        "target_doctors": list(target_doctors),
+        "checkpoints": list(checkpoints),
+        "persisted_preds_rows": preds_summary,
+        "persisted_snapshots": snaps_summary,
+    }
+    pause_path = out_dir / "paused_checkpoint.json"
+    tmp = pause_path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(pause_path)
+    return pause_path
+
+
 def _make_llm(
     *,
     mock: bool,
@@ -294,14 +388,69 @@ def _make_llm(
     max_tokens: int,
     temperature: float,
     ledger: CostLedger,
+    endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
     extra_body: dict[str, Any] | None = None,
     api_key_env: str = "DEEPSEEK_API_KEY",
     env_file: str | Path | None = None,
     max_live_calls: int | None = None,
 ):
+    ep = str(endpoint or ENDPOINT_MAGPIE_WORKBUDDY).strip()
     if mock:
-        return MockRSkillLLM(handler=_mock_handler, ledger=ledger, max_live_calls=max_live_calls)
+        return MockRSkillLLM(
+            handler=_mock_handler,
+            ledger=ledger,
+            max_live_calls=max_live_calls,
+            endpoint_id=f"mock:{ep}",
+        )
+    if ep == ENDPOINT_OPENCODE_GO:
+        return RSkillLLMClient.from_endpoint(
+            ENDPOINT_OPENCODE_GO,
+            cache_path=cache_path,
+            env_file=env_file,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            timeout=180,
+            max_retries=8,
+            rate_limit_cooldown=12.0,
+            consecutive_429_threshold=6,
+            max_live_calls=max_live_calls,
+            extra_body=extra_body,
+            ledger=ledger,
+        )
+    if ep == ENDPOINT_AUTO_DUAL:
+        go_cli = RSkillLLMClient.from_endpoint(
+            ENDPOINT_OPENCODE_GO,
+            cache_path=cache_path,
+            env_file=env_file,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            timeout=180,
+            max_retries=8,
+            rate_limit_cooldown=12.0,
+            consecutive_429_threshold=6,
+            max_live_calls=max_live_calls,
+            extra_body=extra_body,
+            ledger=ledger,
+        )
+        wb_cli = RSkillLLMClient.from_endpoint(
+            ENDPOINT_MAGPIE_WORKBUDDY,
+            base_url=base_url,
+            model=model,
+            cache_path=cache_path,
+            env_file=env_file,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            timeout=180,
+            max_retries=8,
+            rate_limit_cooldown=12.0,
+            consecutive_429_threshold=6,
+            max_live_calls=max_live_calls,
+            extra_body=extra_body,
+            ledger=ledger,
+        )
+        return DualEndpointLLMClient([go_cli, wb_cli], ledger=ledger)
     return RSkillLLMClient(
+        endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY,
         base_url=base_url,
         model=model,
         api_key_env=api_key_env,
@@ -312,6 +461,7 @@ def _make_llm(
         timeout=180,
         max_retries=8,
         rate_limit_cooldown=12.0,
+        consecutive_429_threshold=6,
         max_live_calls=max_live_calls,
         extra_body=extra_body,
         ledger=ledger,
@@ -330,6 +480,13 @@ def _ledger_delta(after: dict[str, Any], before: dict[str, Any]) -> dict[str, An
         v = int(fr_after.get(k, 0)) - int(fr_before.get(k, 0))
         if v > 0:
             fr_delta[k] = v
+    ep_after = dict(ta.get("endpoints") or {})
+    ep_before = dict(tb.get("endpoints") or {})
+    ep_delta: dict[str, int] = {}
+    for k in set(ep_after) | set(ep_before):
+        v = int(ep_after.get(k, 0)) - int(ep_before.get(k, 0))
+        if v > 0:
+            ep_delta[k] = v
     return {
         "calls": calls,
         "live_calls": int(ta["live_calls"] - tb["live_calls"]),
@@ -339,8 +496,10 @@ def _ledger_delta(after: dict[str, Any], before: dict[str, Any]) -> dict[str, An
         "truncated_calls": trunc,
         "truncation_rate": round(trunc / float(calls), 6) if calls > 0 else 0.0,
         "finish_reasons": fr_delta,
+        "endpoints": ep_delta,
         "prompt_tokens": int(ta["prompt_tokens"] - tb["prompt_tokens"]),
         "completion_tokens": int(ta["completion_tokens"] - tb["completion_tokens"]),
+        "reasoning_tokens": int(ta.get("reasoning_tokens", 0) - tb.get("reasoning_tokens", 0)),
         "total_tokens": int(ta["total_tokens"] - tb["total_tokens"]),
         "api_elapsed_seconds": round(float(ta["elapsed_seconds"] - tb["elapsed_seconds"]), 3),
     }
@@ -352,6 +511,9 @@ def _merge_costs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     fr: dict[str, int] = dict(a.get("finish_reasons") or {})
     for k, v in (b.get("finish_reasons") or {}).items():
         fr[k] = int(fr.get(k, 0)) + int(v)
+    ep: dict[str, int] = dict(a.get("endpoints") or {})
+    for k, v in (b.get("endpoints") or {}).items():
+        ep[k] = int(ep.get(k, 0)) + int(v)
     return {
         "calls": calls,
         "live_calls": int(a.get("live_calls", 0)) + int(b.get("live_calls", 0)),
@@ -361,8 +523,10 @@ def _merge_costs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
         "truncated_calls": trunc,
         "truncation_rate": round(trunc / float(calls), 6) if calls > 0 else 0.0,
         "finish_reasons": fr,
+        "endpoints": ep,
         "prompt_tokens": int(a.get("prompt_tokens", 0)) + int(b.get("prompt_tokens", 0)),
         "completion_tokens": int(a.get("completion_tokens", 0)) + int(b.get("completion_tokens", 0)),
+        "reasoning_tokens": int(a.get("reasoning_tokens", 0)) + int(b.get("reasoning_tokens", 0)),
         "total_tokens": int(a.get("total_tokens", 0)) + int(b.get("total_tokens", 0)),
         "api_elapsed_seconds": round(
             float(a.get("api_elapsed_seconds", 0.0)) + float(b.get("api_elapsed_seconds", 0.0)), 3
@@ -389,6 +553,8 @@ def _run_evolving_method_for_doctor(
     dc_curator_mode: str = "magpie_long",
     dc_curator_max_tokens: int = 4096,
     shared_opencode_client: Any = None,
+    endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
+    env_file: str | Path | None = None,
 ) -> dict[int, dict[str, Any]]:
     """Run one evolving method sequentially along train_stream, freezing & evaluating each checkpoint."""
     ckpt_set = sorted(set(checkpoints))
@@ -403,12 +569,14 @@ def _run_evolving_method_for_doctor(
         max_tokens=max_tokens,
         temperature=0.0,
         ledger=ledger,
+        endpoint=endpoint,
+        env_file=env_file,
         extra_body=main_extra_body,
     )
 
     curator_llm = None
     curator_ledger: CostLedger | None = None
-    curator_provider = "magpie"
+    curator_provider = endpoint
     own_curator_llm = False
     extra_kwargs: dict[str, Any] = {}
     if method_name == "training_free_grpo":
@@ -428,10 +596,12 @@ def _run_evolving_method_for_doctor(
             max_tokens=dc_curator_max_tokens,
             temperature=0.0,
             ledger=curator_ledger,
+            endpoint=endpoint,
+            env_file=env_file,
             extra_body={"reasoning_effort": "none"} if not mock else None,
         )
         own_curator_llm = True
-        curator_provider = "magpie_long"
+        curator_provider = f"{endpoint}_long"
         extra_kwargs["curator_llm"] = curator_llm
 
     agent = build_evolving_method(
@@ -507,6 +677,7 @@ def _run_evolving_method_for_doctor(
             slice_sz = 50
             for pos in range(0, len(chunk), slice_sz):
                 sub = chunk[pos : pos + slice_sz]
+                _set_progress(doctor_id=doctor_id, method=method_name, step=step_prev + pos)
                 engine.run(
                     sub,
                     gold_store_train,
@@ -518,6 +689,7 @@ def _run_evolving_method_for_doctor(
                     resume=True,
                 )
                 cur_step = step_prev + pos + len(sub)
+                _set_progress(doctor_id=doctor_id, method=method_name, step=cur_step)
                 if cur_step < k:
                     el = round(cum_wall_prev + (time.monotonic() - t_train_start), 1)
                     print(
@@ -582,6 +754,7 @@ def _run_evolving_method_for_doctor(
 
         ev_led_before = ledger.summary()
         t_ev0 = time.monotonic()
+        _set_progress(doctor_id=doctor_id, method=f"{method_name}:eval", step=k)
         pred_file = out_dir / "preds" / doctor_id / f"{method_name}_step{k}_val.jsonl"
         preds, _ = engine.run(
             val_cases,
@@ -617,6 +790,7 @@ def _run_evolving_method_for_doctor(
             "eval_wall_sec": ev_wall,
             "eval_cost": ev_cost,
             "eval_truncated_preds": eval_trunc_preds,
+            "endpoint_counts": summarize_prediction_endpoints(preds),
             "snapshot_path": str(snap_path.relative_to(ROOT)).replace("\\", "/"),
             "snapshot_summary": {
                 "entry_count": snap["entry_count"],
@@ -651,6 +825,8 @@ def _run_reference_baselines_for_doctor(
     model: str,
     max_tokens: int,
     eval_workers: int,
+    endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
+    env_file: str | Path | None = None,
 ) -> dict[str, dict[int, dict[str, Any]]]:
     """Run all 10 reference baselines at each checkpoint."""
     ckpt_set = sorted(set(checkpoints))
@@ -678,6 +854,7 @@ def _run_reference_baselines_for_doctor(
     ]
     empty_mem = MemoryState()
     for arm_name, omode in invariant_arms:
+        _set_progress(doctor_id=doctor_id, method=arm_name, step=0)
         ledger = CostLedger()
         llm = _make_llm(
             mock=mock,
@@ -687,6 +864,8 @@ def _run_reference_baselines_for_doctor(
             max_tokens=max_tokens,
             temperature=0.0,
             ledger=ledger,
+            endpoint=endpoint,
+            env_file=env_file,
             extra_body=extra_body,
         )
         agent = ZeroShotLLMBaseline(
@@ -723,6 +902,7 @@ def _run_reference_baselines_for_doctor(
         eval_trunc_preds = sum(
             1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
         )
+        ep_counts = summarize_prediction_endpoints(preds)
         for k in ckpt_set:
             out[arm_name][k] = {
                 "preds": preds,
@@ -730,6 +910,7 @@ def _run_reference_baselines_for_doctor(
                 "eval_wall_sec": wall,
                 "eval_cost": ev_cost,
                 "eval_truncated_preds": eval_trunc_preds,
+                "endpoint_counts": ep_counts,
                 "snapshot_path": "",
                 "snapshot_summary": {"entry_count": 0, "char_count": 0, "est_tokens": 0},
             }
@@ -759,6 +940,7 @@ def _run_reference_baselines_for_doctor(
                 "eval_wall_sec": wall,
                 "eval_cost": _ledger_delta(CostLedger().summary(), CostLedger().summary()),
                 "eval_truncated_preds": 0,
+                "endpoint_counts": summarize_prediction_endpoints(preds),
                 "snapshot_path": "",
                 "snapshot_summary": {"entry_count": k, "char_count": 0, "est_tokens": 0},
             }
@@ -771,6 +953,7 @@ def _run_reference_baselines_for_doctor(
             ("case_rag_k10", lambda llm_c: CaseRAGBaseline(llm_c, k=10, normalizer=norm, include_doctor_profile=False, task_name="case_rag_k10", temperature=0.0)),
         ]
         for arm_name, builder in ckpt_llm_specs:
+            _set_progress(doctor_id=doctor_id, method=arm_name, step=k)
             ledger = CostLedger()
             llm = _make_llm(
                 mock=mock,
@@ -780,6 +963,8 @@ def _run_reference_baselines_for_doctor(
                 max_tokens=max_tokens,
                 temperature=0.0,
                 ledger=ledger,
+                endpoint=endpoint,
+                env_file=env_file,
                 extra_body=extra_body,
             )
             agent = builder(llm)
@@ -817,6 +1002,7 @@ def _run_reference_baselines_for_doctor(
                 "eval_wall_sec": wall,
                 "eval_cost": ev_cost,
                 "eval_truncated_preds": eval_trunc_preds,
+                "endpoint_counts": summarize_prediction_endpoints(preds),
                 "snapshot_path": "",
                 "snapshot_summary": {"entry_count": k, "char_count": 0, "est_tokens": 0},
             }
@@ -838,6 +1024,8 @@ def _run_llm_judge_for_arm(
     base_url: str,
     model: str,
     workers: int,
+    endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
+    env_file: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run LLMRationaleJudge (syndrome & treatment) with 1-retry JSON repair and disk persistence."""
     file_tag = f"{arm_name}_invariant.json" if arm_name == "zero_shot_llm" else f"{arm_name}_step{step_k}.json"
@@ -850,6 +1038,7 @@ def _run_llm_judge_for_arm(
         if len(saved.get("per_case", {})) == len(val_cases):
             return saved
 
+    _set_progress(doctor_id=doctor_id, method=f"judge:{arm_name}", step=step_k)
     ledger = CostLedger()
     llm = _make_llm(
         mock=mock,
@@ -859,6 +1048,8 @@ def _run_llm_judge_for_arm(
         max_tokens=384,
         temperature=0.0,
         ledger=ledger,
+        endpoint=endpoint,
+        env_file=env_file,
         extra_body={"reasoning_effort": "none"} if not mock else None,
     )
     judge = LLMRationaleJudge(llm, task_prefix=f"judge_{arm_name}")
@@ -987,6 +1178,8 @@ def _run_single_doctor(
         model=args.model,
         max_tokens=args.max_tokens,
         eval_workers=max(args.eval_workers, 6) if not args.mock else 1,
+        endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+        env_file=getattr(args, "env_file", None),
     )
     ref_wall = round(time.monotonic() - t_ref0, 2)
     print(f"  [{doc_id}] All {len(REFERENCE_METHODS)} reference baselines finished in {ref_wall:.1f}s", flush=True)
@@ -1017,6 +1210,8 @@ def _run_single_doctor(
                     dc_curator_mode=args.dc_curator_mode,
                     dc_curator_max_tokens=args.dc_curator_max_tokens,
                     shared_opencode_client=shared_opencode_client,
+                    endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                    env_file=getattr(args, "env_file", None),
                 ): m
                 for m in evolving_list
             }
@@ -1043,6 +1238,8 @@ def _run_single_doctor(
                 dc_curator_mode=args.dc_curator_mode,
                 dc_curator_max_tokens=args.dc_curator_max_tokens,
                 shared_opencode_client=shared_opencode_client,
+                endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                env_file=getattr(args, "env_file", None),
             )
     evo_wall = round(time.monotonic() - t_evo0, 2)
     print(f"  [{doc_id}] All {len(evolving_list)} evolving methods finished in {evo_wall:.1f}s (parallel={mw})", flush=True)
@@ -1100,6 +1297,8 @@ def _run_single_doctor(
                         base_url=args.base_url,
                         model=args.model,
                         workers=args.judge_workers,
+                        endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                        env_file=getattr(args, "env_file", None),
                     )
                     if m == "zero_shot_llm":
                         cached_zs_judge = j_res
@@ -1216,6 +1415,7 @@ def _run_single_doctor(
                 "eval_wall_sec": rec["eval_wall_sec"],
                 "eval_cost": rec["eval_cost"],
                 "eval_truncated_preds": rec.get("eval_truncated_preds", 0),
+                "endpoint_counts": rec.get("endpoint_counts") or summarize_prediction_endpoints(rec["preds"]),
                 "snapshot_path": rec["snapshot_path"],
                 "snapshot_summary": rec["snapshot_summary"],
             }
@@ -1351,6 +1551,8 @@ def _run_stage6_ablations(
                     base_url=args.base_url,
                     model=args.model,
                     workers=args.judge_workers,
+                    endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                    env_file=getattr(args, "env_file", None),
                 )
                 doc_judges[arm_label] = j_res
                 j_clean = {jk: jv for jk, jv in j_res.items() if jk != "per_case"}
@@ -1363,6 +1565,7 @@ def _run_stage6_ablations(
                 "eval_truncated_preds": sum(
                     1 for p in preds.values() if str(p.meta.get("finish_reason", "")).strip().lower() == "length"
                 ),
+                "endpoint_counts": summarize_prediction_endpoints(preds),
                 "metrics": ev["summary"],
                 "judge": j_clean,
             }
@@ -1379,6 +1582,7 @@ def _run_stage6_ablations(
 
             for amode in ("insights_only", "retrieval_only"):
                 arm_name = f"expel_{amode}"
+                _set_progress(stage="stage6_b1_b2_ablations", doctor_id=doc_id, method=arm_name, step=ablation_step)
                 ledger = CostLedger()
                 llm = _make_llm(
                     mock=args.mock,
@@ -1388,6 +1592,8 @@ def _run_stage6_ablations(
                     max_tokens=args.max_tokens,
                     temperature=0.0,
                     ledger=ledger,
+                    endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                    env_file=getattr(args, "env_file", None),
                     extra_body=extra_body,
                 )
                 agent = ExpeLAgent(llm, ablation_mode=amode, normalizer=norm, temperature=0.0)
@@ -1447,6 +1653,7 @@ def _run_stage6_ablations(
                 )
 
             arm_name = "reasoning_bank_items_plus_source"
+            _set_progress(stage="stage6_b1_b2_ablations", doctor_id=doc_id, method=arm_name, step=ablation_step)
             ledger = CostLedger()
             llm = _make_llm(
                 mock=args.mock,
@@ -1456,6 +1663,8 @@ def _run_stage6_ablations(
                 max_tokens=args.max_tokens,
                 temperature=0.0,
                 ledger=ledger,
+                endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                env_file=getattr(args, "env_file", None),
                 extra_body=extra_body,
             )
             agent_rb = ReasoningBankAgent(
@@ -1699,6 +1908,7 @@ def _run_stage7_low_budget_llm(
         for arm_name, kind, m in arm_specs:
             proto_cases, proto_mem, mem_tok_full, mem_tok_clip = pools_by_m[m]
             pool_ids = [c.case_id for c in proto_cases]
+            _set_progress(stage="stage7_low_budget_llm", doctor_id=doc_id, method=arm_name, step=base_step)
 
             ledger = CostLedger()
             llm = _make_llm(
@@ -1709,6 +1919,8 @@ def _run_stage7_low_budget_llm(
                 max_tokens=args.max_tokens,
                 temperature=0.0,
                 ledger=ledger,
+                endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                env_file=getattr(args, "env_file", None),
                 extra_body=extra_body,
             )
             if kind == "casebook":
@@ -1806,6 +2018,7 @@ def _run_stage7_low_budget_llm(
                 "eval_wall_sec": wall,
                 "eval_cost": ev_cost,
                 "eval_truncated_preds": eval_trunc,
+                "endpoint_counts": summarize_prediction_endpoints(preds),
                 "metrics": ev["summary"],
                 "vs_global_freq_f1@15": vs_gf,
             }
@@ -1998,6 +2211,7 @@ def _run_stage8_train_d0_drafts(
         meta_dir = out_dir / "meta" / doc_id
         meta_dir.mkdir(parents=True, exist_ok=True)
 
+        _set_progress(stage="stage8_train_d0_drafts", doctor_id=doc_id, method="zero_shot_d0_train", step=n_train)
         ledger = CostLedger()
         llm = _make_llm(
             mock=args.mock,
@@ -2007,6 +2221,8 @@ def _run_stage8_train_d0_drafts(
             max_tokens=args.max_tokens,
             temperature=0.0,
             ledger=ledger,
+            endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+            env_file=getattr(args, "env_file", None),
             extra_body=extra_body,
         )
         agent = ZeroShotLLMBaseline(
@@ -2067,6 +2283,7 @@ def _run_stage8_train_d0_drafts(
             "truncated_preds": n_trunc,
             "wall_sec": wall,
             "cost": d_cost,
+            "endpoint_counts": summarize_prediction_endpoints(preds),
             "draft_path": rel_draft,
             "cache_path": rel_cache,
         }
@@ -2198,6 +2415,7 @@ def _run_stage9_diffskill_smoke(
     snap_path = snap_dir / f"step_{n_train}.json"
 
     # 1. Train `diffskill` on 108635 train[:n_train] (or resume from existing snapshot)
+    _set_progress(stage="stage9_diffskill_smoke", doctor_id=doc_id, method="diffskill", step=0)
     train_ledger = CostLedger()
     llm_main = _make_llm(
         mock=args.mock,
@@ -2207,6 +2425,8 @@ def _run_stage9_diffskill_smoke(
         max_tokens=args.max_tokens,
         temperature=0.0,
         ledger=train_ledger,
+        endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+        env_file=getattr(args, "env_file", None),
         extra_body=extra_body,
     )
     agent_llm = build_diffskill_agent(
@@ -2310,6 +2530,8 @@ def _run_stage9_diffskill_smoke(
         max_tokens=args.max_tokens,
         temperature=0.0,
         ledger=prog_ledger,
+        endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+        env_file=getattr(args, "env_file", None),
         extra_body=extra_body,
     )
     agent_prog = build_diffskill_agent(
@@ -2375,6 +2597,8 @@ def _run_stage9_diffskill_smoke(
             base_url=args.base_url,
             model=args.model,
             workers=args.judge_workers,
+            endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+            env_file=getattr(args, "env_file", None),
         )
         judge_clean = {jk: jv for jk, jv in j_res.items() if jk != "per_case"}
         x_f1 = {cid: arm_evals["diffskill"]["per_case"][cid]["f1@15"] for cid in group_by_cid}
@@ -2498,6 +2722,7 @@ def _run_stage9_diffskill_smoke(
                 "eval_wall_sec": ev_wall_llm,
                 "eval_cost": ev_cost_llm,
                 "eval_truncated_preds": llm_trunc,
+                "endpoint_counts": summarize_prediction_endpoints(preds_llm),
                 "triggered_case_rate": round(llm_trig_rate, 4),
                 "snapshot_path": rel_snap,
             },
@@ -2507,6 +2732,7 @@ def _run_stage9_diffskill_smoke(
                 "vs_global_freq_f1@15": vs_gf_by_arm.get("diffskill_programmatic"),
                 "eval_wall_sec": ev_wall_prog,
                 "eval_cost": ev_cost_prog,
+                "endpoint_counts": summarize_prediction_endpoints(preds_prog),
                 "secondary_llm_calls": prog_sec_calls,
                 "triggered_case_rate": round(prog_trig_rate, 4),
                 "snapshot_path": rel_snap,
@@ -2541,6 +2767,57 @@ def _run_stage9_diffskill_smoke(
     return stage9_payload
 
 
+def _build_endpoint_provenance_summary(final_report: dict[str, Any]) -> dict[str, Any]:
+    """Aggregate prediction endpoint provenance across stages, methods, checkpoints, and doctors."""
+    totals: dict[str, int] = {}
+    rows: list[dict[str, Any]] = []
+
+    def _add(stage: str, doctor_id: str, method: str, step: int | str, ep_counts: dict[str, int]) -> None:
+        if not ep_counts:
+            return
+        for ep, cnt in ep_counts.items():
+            totals[ep] = totals.get(ep, 0) + int(cnt)
+        rows.append(
+            {
+                "stage": stage,
+                "doctor_id": doctor_id,
+                "method": method,
+                "step": step,
+                "endpoint_counts": dict(ep_counts),
+            }
+        )
+
+    for doc_id, doc_rep in (final_report.get("doctors") or {}).items():
+        for step_k, ck_rep in (doc_rep.get("checkpoints") or {}).items():
+            for method, m_rep in (ck_rep.get("methods") or {}).items():
+                _add("core_18", doc_id, method, step_k, dict(m_rep.get("endpoint_counts") or {}))
+
+    s6 = final_report.get("stage6_ablations") or {}
+    for doc_id, drep in (s6.get("per_doctor") or {}).items():
+        step_k = drep.get("step", "")
+        for arm_name, arep in (drep.get("arms") or {}).items():
+            _add("stage6_ablations", doc_id, arm_name, step_k, dict(arep.get("endpoint_counts") or {}))
+
+    s7 = final_report.get("stage7_low_budget_llm") or {}
+    for doc_id, drep in (s7.get("per_doctor") or {}).items():
+        step_k = drep.get("base_step", "")
+        for arm_name, arep in (drep.get("arms") or {}).items():
+            _add("stage7_low_budget_llm", doc_id, arm_name, step_k, dict(arep.get("endpoint_counts") or {}))
+
+    s8 = final_report.get("stage8_train_d0_drafts") or {}
+    for doc_id, drep in (s8.get("per_doctor") or {}).items():
+        _add("stage8_train_d0_drafts", doc_id, "zero_shot_d0_train", drep.get("n_train", ""), dict(drep.get("endpoint_counts") or {}))
+
+    s9 = final_report.get("stage9_diffskill_smoke") or {}
+    if s9 and not s9.get("skipped"):
+        doc_id = str(s9.get("doctor_id", ""))
+        step_k = s9.get("n_train", "")
+        for arm_name, arep in (s9.get("arms") or {}).items():
+            _add("stage9_diffskill_smoke", doc_id, arm_name, step_k, dict(arep.get("endpoint_counts") or {}))
+
+    return {"totals_by_endpoint": totals, "by_stage_method_doctor": rows}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir", default="runs/p1_full")
@@ -2548,6 +2825,17 @@ def main() -> None:
     ap.add_argument("--doctors", default="", help="Comma-separated doctor IDs; empty = smoke_doctor")
     ap.add_argument("--checkpoints", default="100,250,500", help="Comma-separated checkpoint steps")
     ap.add_argument("--methods", default="", help="Optional comma-separated subset of evolving methods (default: all 8)")
+    ap.add_argument(
+        "--endpoint",
+        choices=(ENDPOINT_MAGPIE_WORKBUDDY, ENDPOINT_OPENCODE_GO, ENDPOINT_AUTO_DUAL),
+        default=ENDPOINT_MAGPIE_WORKBUDDY,
+        help="LLM endpoint provider: magpie_workbuddy (default), opencode_go, or auto_dual",
+    )
+    ap.add_argument(
+        "--env_file",
+        default=str(DEFAULT_LLM_KEYS_ENV_FILE),
+        help="Optional local .env file for OPENCODE_GO_* keys (never logged or written to artifacts)",
+    )
     ap.add_argument("--base_url", default="http://127.0.0.1:3425/v1")
     ap.add_argument("--model", default="workbuddy-ai/deepseek-v4.1-flash")
     ap.add_argument("--max_tokens", type=int, default=1024)
@@ -2568,6 +2856,17 @@ def main() -> None:
     ap.add_argument("--mock", action="store_true")
     args = ap.parse_args()
 
+    # Validate endpoint configuration early when live opencode_go / auto_dual is requested
+    resolved_model_display = args.model
+    resolved_url_display = args.base_url
+    if not args.mock and args.endpoint in {ENDPOINT_OPENCODE_GO, ENDPOINT_AUTO_DUAL}:
+        go_cfg = resolve_endpoint_settings(ENDPOINT_OPENCODE_GO, env_file=args.env_file)
+        if not go_cfg["api_keys"]:
+            raise RuntimeError("OPENCODE_GO_API_KEYS is empty; cannot start opencode_go endpoint")
+        if args.endpoint == ENDPOINT_OPENCODE_GO:
+            resolved_model_display = go_cfg["model"]
+            resolved_url_display = go_cfg["base_url"]
+
     t_global_start = time.monotonic()
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2585,8 +2884,8 @@ def main() -> None:
     )
 
     print(
-        f"[P1] Starting run | out_dir={out_dir} | doctors={target_doctors} | checkpoints={checkpoints} | "
-        f"model={args.model} | dc_curator={args.dc_curator_mode}({args.dc_curator_max_tokens}) | "
+        f"[P1] Starting run | out_dir={out_dir} | endpoint={args.endpoint} | doctors={target_doctors} | checkpoints={checkpoints} | "
+        f"model={resolved_model_display} | dc_curator={args.dc_curator_mode}({args.dc_curator_max_tokens}) | "
         f"embedder={args.embedder} | doctor_workers={args.doctor_workers} | method_workers={args.method_workers} | mock={args.mock}",
         flush=True,
     )
@@ -2621,12 +2920,13 @@ def main() -> None:
     final_report: dict[str, Any] = {
         "config": {
             "out_dir": str(out_dir),
-            "model": args.model,
-            "base_url": args.base_url,
+            "endpoint": args.endpoint,
+            "model": resolved_model_display,
+            "base_url": resolved_url_display,
             "max_tokens": args.max_tokens,
             "dc_curator_mode": args.dc_curator_mode,
             "dc_curator_max_tokens": args.dc_curator_max_tokens,
-            "opencode_disabled": True,
+            "opencode_disabled": args.endpoint == ENDPOINT_MAGPIE_WORKBUDDY,
             "resume_priority": bool(args.resume_priority),
             "doctors": target_doctors,
             "checkpoints": checkpoints,
@@ -2643,6 +2943,59 @@ def main() -> None:
         "pooled_correlations": {},
     }
 
+    try:
+        _execute_p1_pipeline(
+            args=args,
+            out_dir=out_dir,
+            manifest=manifest,
+            target_doctors=target_doctors,
+            checkpoints=checkpoints,
+            evolving_list=evolving_list,
+            train_by_id=train_by_id,
+            val_by_id=val_by_id,
+            canon_train=canon_splits["train"],
+            gc_golds=gc_golds,
+            norm=norm,
+            shared_embedder=shared_embedder,
+            shared_opencode_client=shared_opencode_client,
+            final_report=final_report,
+            t_global_start=t_global_start,
+        )
+    except EndpointQuotaExhaustedError as exc:
+        pause_path = _write_paused_checkpoint(
+            out_dir,
+            exc,
+            args=args,
+            target_doctors=target_doctors,
+            checkpoints=checkpoints,
+        )
+        print(
+            f"\n[P1 PAUSED — QUOTA EXHAUSTED] {exc}\n"
+            f"  Cursor: {_snapshot_progress()}\n"
+            f"  Saved pause checkpoint atomically to {pause_path} (all completed JSONL/snapshots/SQLite preserved).",
+            flush=True,
+        )
+        sys.exit(42)
+
+
+def _execute_p1_pipeline(
+    *,
+    args: argparse.Namespace,
+    out_dir: Path,
+    manifest: dict[str, Any],
+    target_doctors: list[str],
+    checkpoints: list[int],
+    evolving_list: list[str],
+    train_by_id: dict[str, CaseInput],
+    val_by_id: dict[str, CaseInput],
+    canon_train: list[CaseInput],
+    gc_golds: dict[str, CaseGold],
+    norm: HerbNormalizer,
+    shared_embedder: Any,
+    shared_opencode_client: Any,
+    final_report: dict[str, Any],
+    t_global_start: float,
+) -> None:
     if args.resume_priority:
         print(
             "[P1 PRIORITY RESUME] Executing strictly in 9-stage budget-priority order across all doctors:\n"
@@ -2664,6 +3017,7 @@ def main() -> None:
             active = [m for m in methods_subset if m in evolving_list]
             if not active:
                 return
+            _set_progress(stage=stage_label)
             print(f"\n>>> [{stage_label}] methods={active} across doctors={target_doctors}", flush=True)
 
             def _one_doc_methods(doc_id: str) -> None:
@@ -2689,6 +3043,8 @@ def main() -> None:
                         dc_curator_mode=args.dc_curator_mode,
                         dc_curator_max_tokens=args.dc_curator_max_tokens,
                         shared_opencode_client=None,
+                        endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                        env_file=getattr(args, "env_file", None),
                     )
 
             if dw > 1:
@@ -2700,6 +3056,7 @@ def main() -> None:
                     _one_doc_methods(d)
 
         # Stage 0: Ensure all 10 reference baselines & 4 completed methods exist
+        _set_progress(stage="stage0_references")
         print("\n>>> [Stage 0] Verifying 10 reference baselines across all doctors", flush=True)
         for doc_id in target_doctors:
             d_info = manifest["doctors"][doc_id]
@@ -2718,6 +3075,8 @@ def main() -> None:
                 model=args.model,
                 max_tokens=args.max_tokens,
                 eval_workers=max(args.eval_workers, 4) if not args.mock else 1,
+                endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                env_file=getattr(args, "env_file", None),
             )
         _pre_run_stage("Stage 0b (already-done evolving)", ["star_rationale", "expel", "hypogenic", "htt"])
         # Stage 1: ACE remaining val evals
@@ -2729,6 +3088,7 @@ def main() -> None:
 
         # Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods BEFORE starting DC-Cu
         if not args.no_llm_judge:
+            _set_progress(stage="stage4_judge_non_dc")
             non_dc_judge_arms = [
                 m for m in NON_ORACLE_LLM_METHODS
                 if m != "dynamic_cheatsheet" and (m in REFERENCE_METHODS or m in evolving_list)
@@ -2765,6 +3125,8 @@ def main() -> None:
                                 base_url=args.base_url,
                                 model=args.model,
                                 workers=args.judge_workers,
+                                endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                                env_file=getattr(args, "env_file", None),
                             )
 
         # Stage 5 (LAST of core 18 methods): Fixed Dynamic Cheatsheet (step 0 -> 500 + val evals + Judge)
@@ -2784,7 +3146,7 @@ def main() -> None:
                     manifest=manifest,
                     train_by_id=train_by_id,
                     val_by_id=val_by_id,
-                    canon_train=canon_splits["train"],
+                    canon_train=canon_train,
                     gc_golds=gc_golds,
                     checkpoints=checkpoints,
                     evolving_list=evolving_list,
@@ -2811,7 +3173,7 @@ def main() -> None:
                 manifest=manifest,
                 train_by_id=train_by_id,
                 val_by_id=val_by_id,
-                canon_train=canon_splits["train"],
+                canon_train=canon_train,
                 gc_golds=gc_golds,
                 checkpoints=checkpoints,
                 evolving_list=evolving_list,
@@ -2846,7 +3208,7 @@ def main() -> None:
             manifest=manifest,
             train_by_id=train_by_id,
             val_by_id=val_by_id,
-            canon_train=canon_splits["train"],
+            canon_train=canon_train,
             gc_golds=gc_golds,
             out_dir=out_dir,
             norm=norm,
@@ -2859,7 +3221,7 @@ def main() -> None:
             manifest=manifest,
             train_by_id=train_by_id,
             val_by_id=val_by_id,
-            canon_train=canon_splits["train"],
+            canon_train=canon_train,
             gc_golds=gc_golds,
             out_dir=out_dir,
             norm=norm,
@@ -2882,13 +3244,15 @@ def main() -> None:
             manifest=manifest,
             train_by_id=train_by_id,
             val_by_id=val_by_id,
-            canon_train=canon_splits["train"],
+            canon_train=canon_train,
             gc_golds=gc_golds,
             out_dir=out_dir,
             norm=norm,
             shared_embedder=shared_embedder,
             args=args,
         )
+
+    final_report["endpoint_provenance"] = _build_endpoint_provenance_summary(final_report)
 
     if shared_opencode_client is not None:
         final_report["opencode_ledger"] = shared_opencode_client.ledger.summary()
