@@ -2,9 +2,9 @@ from __future__ import annotations
 
 """Build the offline P1 Stage 4–9 report from existing aggregate artifacts.
 
-Use --summaries-only to keep the existing redacted excerpts and archived
-control table. This mode reads results.json without opening snapshots, raw
-data, split manifests, prediction files, or the interim audit.
+Use --summaries-only to reuse the existing redacted excerpts, archived
+control table and aggregate inference supplement. Add --paired to rebuild
+that supplement from isolated P1 validation artifacts only.
 """
 
 import argparse
@@ -263,8 +263,27 @@ def write_memory_and_control_tables(data: dict[str, Any]) -> None:
     write_csv(REPORTS / "p1_dynamic_cheatsheet_truncation.csv", dc_rows)
 
 
-def main(*, summaries_only: bool = False) -> None:
+def main(*, summaries_only: bool = False, paired: bool = False) -> None:
     data = load_json(RESULTS_PATH)
+    supplement_path = REPORTS / "p1_full_paired_supplement.csv"
+    if paired:
+        from p1_paired_inference import supplement
+
+        summaries_only = True
+        try:
+            extra = supplement(data, DOCS, CHECKPOINTS, METHODS, BASELINES, EVOLVING_METHODS)
+        except Exception as exc:
+            # Avoid including a case ID, path or prediction in parse/alignment errors.
+            raise ValueError(f"P1 paired validation failed ({type(exc).__name__})") from None
+    else:
+        with supplement_path.open(encoding="utf-8-sig", newline="") as f:
+            extra = list(csv.DictReader(f))
+    macro_tests = {
+        (int(t["checkpoint"]), t["contrast_family"], t["method"], t["metric"]): t
+        for t in extra if t["scope"] == "macro"
+    }
+    if len(extra) != 2592 or len(macro_tests) != 945:
+        raise ValueError("Incomplete P1 supplement")
     if summaries_only:
         for name in ("p1_memory_snapshot_excerpts.csv", "p1_dynamic_cheatsheet_truncation.csv"):
             if not (REPORTS / name).is_file():
@@ -369,9 +388,10 @@ def main(*, summaries_only: bool = False) -> None:
                 "spearman_rho": corr["spearman_rho"], "spearman_p": corr["spearman_p"],
                 "applicable": True,
             })
-    write_csv(REPORTS / "p1_full_metrics_by_doctor.csv", out_rows)
-    write_csv(REPORTS / "p1_full_costs_endpoints.csv", cost_rows)
-    write_csv(REPORTS / "p1_full_correlations.csv", correlation_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_full_metrics_by_doctor.csv", out_rows)
+        write_csv(REPORTS / "p1_full_costs_endpoints.csv", cost_rows)
+        write_csv(REPORTS / "p1_full_correlations.csv", correlation_rows)
 
     # Arithmetic macro means across doctor-level means; no case reweighting.
     macro_rows: list[dict[str, Any]] = []
@@ -393,7 +413,8 @@ def main(*, summaries_only: bool = False) -> None:
                 lookup[key] = val
             macro_lookup[(step, method)] = lookup
             macro_rows.append(record)
-    write_csv(REPORTS / "p1_full_macro_metrics.csv", macro_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_full_macro_metrics.csv", macro_rows)
 
     # Existing paired tests are emitted as stored; no new inference is invented
     # where the experiment did not persist case-level inputs.
@@ -427,11 +448,11 @@ def main(*, summaries_only: bool = False) -> None:
                                     "seed": test.get("seed"),
                                 }
                             )
-    write_csv(REPORTS / "p1_full_paired_contrasts_by_doctor.csv", paired_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_full_paired_contrasts_by_doctor.csv", paired_rows)
 
-    # Descriptive macro deltas for all measures and three requested baselines.
-    # Keep both Holm families in the full contrast table. Identify which one
-    # supplies the compact per-doctor column when the two families overlap.
+    # Use the same family selection for the compact macro and doctor columns.
+    # Keep the complete supplemental families separate from the original tests.
     tests_index = {
         (r["doctor"], r["checkpoint"], r["contrast_family"], r["method"], r["metric"]): r
         for r in paired_rows
@@ -465,6 +486,11 @@ def main(*, summaries_only: bool = False) -> None:
                         for doc in DOCS
                     ]
                     observed = [x for x in doc_tests if x]
+                    macro_test = macro_tests.get((step, family, method, key), {})
+                    if macro_test and (delta is None or not math.isclose(
+                        float(macro_test["difference"]), delta, abs_tol=1e-12, rel_tol=0
+                    )):
+                        raise ValueError("Supplement differs from the reported macro delta")
                     macro_delta_rows.append(
                         {
                             "checkpoint": step,
@@ -472,7 +498,11 @@ def main(*, summaries_only: bool = False) -> None:
                             "method": method,
                             "metric": key,
                             "macro_delta": delta,
-                            "contrast_family": family if observed else None,
+                            "contrast_family": family if observed or macro_test else None,
+                            "macro_ci95_low": macro_test.get("ci95_low"),
+                            "macro_ci95_high": macro_test.get("ci95_high"),
+                            "macro_p_value": macro_test.get("p_value"),
+                            "macro_p_holm": macro_test.get("p_holm"),
                             "p_holm_by_doctor": dump(
                                 {
                                     doc: x["p_holm"]
@@ -482,11 +512,16 @@ def main(*, summaries_only: bool = False) -> None:
                             ),
                             "inferential_status": (
                                 "N/A" if delta is None else
-                                "stored paired cluster bootstrap; per-doctor p_holm" if observed else
+                                "supplemental macro and per-doctor paired tests" if macro_test else
+                                "descriptive macro delta; stored doctor tests" if observed else
                                 "descriptive delta only; no persisted matching test"
                             ),
                         }
                     )
+    if sum(row["macro_p_holm"] is not None for row in macro_delta_rows) != 585:
+        raise ValueError("Incomplete matching macro contrasts")
+    if paired:
+        write_csv(supplement_path, extra)
     write_csv(REPORTS / "p1_full_macro_deltas.csv", macro_delta_rows)
 
     s6 = data["stage6_ablations"]
@@ -574,7 +609,8 @@ def main(*, summaries_only: bool = False) -> None:
                         "family": "doctor-level raw contrast; pooled Holm in arm row_type=contrast",
                     }
                 )
-    write_csv(REPORTS / "p1_stage6_results.csv", s6_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_stage6_results.csv", s6_rows)
 
     s7 = data["stage7_low_budget_llm"]
     s7_rows: list[dict[str, Any]] = []
@@ -639,7 +675,8 @@ def main(*, summaries_only: bool = False) -> None:
                 "n_clusters": (met.get("f1@15") or {}).get("n_clusters"),
             }
         )
-    write_csv(REPORTS / "p1_stage7_results.csv", s7_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_stage7_results.csv", s7_rows)
 
     # Stage 6–9 method/doctor cost rows keep token accounting separate from the
     # scheduler's actual HTTP attempt windows below.
@@ -685,7 +722,8 @@ def main(*, summaries_only: bool = False) -> None:
         add_stage_cost("Stage 9", "108635", arm, "training", (obj.get("train_meta") or {}).get("train_cost"))
         add_stage_cost("Stage 9", "108635", arm, "validation", obj.get("eval_cost"), obj.get("endpoint_counts"))
         add_stage_cost("Stage 9", "108635", arm, "judge", (obj.get("judge") or {}).get("cost"))
-    write_csv(REPORTS / "p1_stage6_9_costs.csv", stage_cost_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_stage6_9_costs.csv", stage_cost_rows)
 
     s8 = data["stage8_train_d0_drafts"]
     router_rows: list[dict[str, Any]] = []
@@ -725,7 +763,8 @@ def main(*, summaries_only: bool = False) -> None:
                         "exhausted": e.get("exhausted"),
                     }
                 )
-    write_csv(REPORTS / "p1_endpoint_router_telemetry.csv", router_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_endpoint_router_telemetry.csv", router_rows)
 
     # Stage 9: full same-scope metric rows for both application arms and saved baselines.
     s9 = data["stage9_diffskill_smoke"]
@@ -761,7 +800,8 @@ def main(*, summaries_only: bool = False) -> None:
             {key: judge.get(key, {}).get("ci95") for key, _label in JUDGE_FIELDS if judge and judge.get(key)}
         )
         stage9_rows.append(row)
-    write_csv(REPORTS / "p1_stage9_results.csv", stage9_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_stage9_results.csv", stage9_rows)
 
     stage9_contrast_rows: list[dict[str, Any]] = []
     for contrast, metric_tests in s9.get("contrasts", {}).items():
@@ -785,7 +825,8 @@ def main(*, summaries_only: bool = False) -> None:
                         "seed": test.get("seed"),
                     }
                 )
-    write_csv(REPORTS / "p1_stage9_contrasts.csv", stage9_contrast_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_stage9_contrasts.csv", stage9_contrast_rows)
 
     stage9_batch_rows: list[dict[str, Any]] = []
     for b in s9.get("batch_diagnostics", []):
@@ -810,7 +851,8 @@ def main(*, summaries_only: bool = False) -> None:
                 "oos_support_values": dump((b.get("oos_support_distribution") or {}).get("values")),
             }
         )
-    write_csv(REPORTS / "p1_stage9_batch_diagnostics.csv", stage9_batch_rows)
+    if not paired:
+        write_csv(REPORTS / "p1_stage9_batch_diagnostics.csv", stage9_batch_rows)
 
     # Frontier: all 18 core methods at their 3 saved checkpoints plus 6 Stage 7 arms.
     plt.rcParams.update(
@@ -886,9 +928,10 @@ def main(*, summaries_only: bool = False) -> None:
         fig.savefig(path, dpi=220, bbox_inches="tight")
         plt.close(fig)
 
-    make_frontier(FIGURES / "p2_memory_budget_frontier_full.png", None)
-    for doctor in DOCS:
-        make_frontier(FIGURES / f"p2_memory_budget_frontier_{doctor}.png", doctor)
+    if not paired:
+        make_frontier(FIGURES / "p2_memory_budget_frontier_full.png", None)
+        for doctor in DOCS:
+            make_frontier(FIGURES / f"p2_memory_budget_frontier_{doctor}.png", doctor)
 
     # Count the window once. Both endpoints share its elapsed wall time.
     throughput_table = []
@@ -907,6 +950,17 @@ def main(*, summaries_only: bool = False) -> None:
         peak_total = max(r["peak_total_in_flight"] for r in rows)
         throughput_table.append(f"| {label} | {seconds:,.3f} | {cells[0]} | {cells[1]} | {peak_total} |")
 
+    macro_all = [r for r in extra if r["scope"] == "macro" and r["contrast_family"].startswith("all_vs_")]
+    supplement_summary = []
+    for key, label in (("cov@5", "Cov@5"), *JUDGE_FIELDS):
+        rows = [r for r in macro_all if r["metric"] == key]
+        significant = sum(float(r["p_holm"]) < 0.05 for r in rows)
+        ex = next(r for r in rows if int(r["checkpoint"]) == 500
+                  and r["method"] == "expel" and r["baseline"] == "case_rag_k5")
+        supplement_summary.append(
+            f"| {label} | {significant}/{len(rows)} | {float(ex['difference']):+.4f} | "
+            f"[{float(ex['ci95_low']):+.4f}, {float(ex['ci95_high']):+.4f}] | {float(ex['p_holm']):.4f} |"
+        )
     markdown: list[str] = []
     markdown.extend(
         [
@@ -916,7 +970,7 @@ def main(*, summaries_only: bool = False) -> None:
             "",
             "> **数据访问注记：** 研究方核实规范 GroupSplit seed=42 为 train 18,000 / val 2,000 / test 5,000，三者互斥；P1 三位医生的 1,500 训练和 300 val 记录分别完全属于规范 train/val，与冻结 test 交集为零。原官方 split 的 4 组跨组重复已弃用。按各医生 P1 ID 清单聚合前缀（本报告不输出具体 ID）：108635 train `gc_test_` 357/500 (71.4%)、val 21/100 (21.0%)；124126 为 347/500 (69.4%)、19/100 (19.0%)；182 为 374/500 (74.8%)、19/100 (19.0%)；合计 train 1,078/1,500 (71.9%)，val 59/300 (19.7%)。`gc_test_` 是原始 Parquet split 的来源标签，不是规范 split 标签；[选样代码](../scripts/run_p1_t0_analysis.py#L691)按 `case_id` 字典序取每位医生训练集前 500 条，因此 `gc_test_` 来源占比较高。验证集按医生用 seed 42 打乱，抽取 100 条后再排序。证据见 [P0 报告](p0_rationale_induction_report.md) §1.1、L145、L340 与 [`src/rskill/data.py`](../src/rskill/data.py#L399) 的原始 ID 生成和 L518–599 的 GroupSplit/manifest 实现。",
             "",
-            "> **边界问题披露：** 当前 runner 在 [`scripts/run_p1_experiment.py`](../scripts/run_p1_experiment.py#L3075) 先调用 `load_gancao_emr()`；该函数会逐份读取官方 `train/valid/test` Parquet（[`src/rskill/data.py`](../src/rskill/data.py#L369-L399)），之后才在内存中套用规范 split manifest（runner L3076–3078）。因此本轮 runner 启动时确实物化了规范 test 的原始记录，违反了冻结集不得读取的要求。可见的下游取样、训练、评测仅指定规范 train/val。全量标签映射仍在进程中，未经逐请求审计，具体限制见第 13 节。报告生成脚本不加载 split manifest、源数据、预测 JSONL 或 test；本轮不再访问原始数据。",
+            "> **边界问题披露：** 当前 runner 在 [`scripts/run_p1_experiment.py`](../scripts/run_p1_experiment.py#L3075) 先调用 `load_gancao_emr()`；该函数会逐份读取官方 `train/valid/test` Parquet（[`src/rskill/data.py`](../src/rskill/data.py#L369-L399)），之后才在内存中套用规范 split manifest（runner L3076–3078）。因此本轮 runner 启动时确实物化了规范 test 的原始记录，违反了冻结集不得读取的要求。可见的下游取样、训练、评测仅指定规范 train/val。全量标签映射仍在进程中，未经逐请求审计，具体限制见第 13 节。本轮离线补充只读取 P1 结果汇总、独立的三医生清单、对应 val 预测和 Judge 产物，未加载原始数据、全量划分或冻结集。",
             "",
             "## 1. 完成范围与 Stage 4 计数",
             "",
@@ -936,11 +990,33 @@ def main(*, summaries_only: bool = False) -> None:
             "",
             "## 2. 统计口径",
             "",
-            "P1 每医生每检查点固定 100 例 val、100 个 `text_key` 簇。宏平均等权合并三位医生的指标，覆盖 300 例。对照为 `zero_shot_llm`、`case_rag_k5`、`zero_shot_profile`。宏平均差值共 1,989 格，其中 1,809 格有值，180 格因无 Judge 不适用。现有汇总没有宏平均配对重抽样分布，无法从分医生区间或 p 值还原宏平均区间及 p_holm。宏平均差值只作描述。Stage 6/7 在三医生内按医生与 `text_key` 的组合键成簇后合并，n=300。",
+            "P1 以三医生等权平均为宏指标，对照为 `zero_shot_llm`、`case_rag_k5`、`zero_shot_profile`。每个差值均为方法减对照。1,989 格宏差值中，585 格有补充配对推断，1,224 格只报告差值，180 格因无 Judge 不适用。Stage 6/7 沿用按医生与 `text_key` 组合键成簇后合并的口径，n=300。",
             "",
-            "P1 [配对检验](../scripts/run_p1_experiment.py#L1485)按医生、检查点、对照、指标分别对同一批簇配对 bootstrap 5,000 次，seed 42。分医生表共 3,645 行，含重叠的两个 Holm 检验族。每个对照下，全部方法族对其余 17 种方法校正 P@5、F1@15、NC-F1@15（40%），对有 Judge 的其余 12 种方法校正证候语义分。8 种进化方法另成一族，覆盖这四项及 F1@5、NDCG@5、证候等价率、治法等价率、治法语义分。F1@10、MacroR@5、Cov@5、NC-F1@15 的 30%/50% 阈值无保存的配对检验。宏差值表的 `p_holm_by_doctor` 按 `contrast_family` 列出分医生结果，进化方法取 8 方法族，分医生表保留两族。",
+            "### 2.1 原检验与补充范围",
             "",
-            "完整逐医生数值、配对检验、成本、端点归属和相关性见 [逐医生指标](p1_full_metrics_by_doctor.csv)、[宏平均指标](p1_full_macro_metrics.csv)、[宏平均差值与分医生 p_holm](p1_full_macro_deltas.csv)、[逐医生配对检验](p1_full_paired_contrasts_by_doctor.csv)、[逐例 F1@15–证候语义分相关](p1_full_correlations.csv)。",
+            "原 [分医生检验](../scripts/run_p1_experiment.py#L1485) 的 3,645 行完整保留。每个医生、检查点、对照和指标分别做 Holm 校正。全部方法族对其余 17 种方法校正 P@5、F1@15、NC-F1@15（40%），对有 Judge 的其余 12 种方法校正证候语义分。8 种进化方法另成一族，覆盖这四项及 F1@5、NDCG@5、证候等价率、治法等价率、治法语义分。",
+            "",
+            "本次 [补充分析](p1_full_paired_supplement.csv) 覆盖三个检查点和三个对照。宏平均按检查点、对照和指标分别校正，Cov@5 用 17 方法族，四项 Judge 各用 12 方法族，另列各项的 8 方法族。共 945 行，含 585 个不同差值及 360 个重叠的进化方法比较。分医生新增 1,647 行，每医生 549 行，包含 Cov@5 两族及证候等价率、治法等价率、治法语义分的 12 方法族。已保存的检验不替换。补表 `scope` 中 `doctor_1` 至 `doctor_3` 按报告开头数据访问注记的医生列出顺序，`macro` 为等权宏平均。",
+            "",
+            "### 2.2 配对与重采样",
+            "",
+            "三医生清单的 [唯一文本计数](../scripts/run_p1_t0_analysis.py#L731) 与 [评测簇数](../src/rskill/metrics.py#L385) 均为每医生 100 例、100 个 `text_key`。去除跨检查点复用后，144 份 val 预测及 111 份 Judge 均与相应清单一一对应，三份清单合计 300 个互异验证 ID。每医生内一例即一簇，按排序后的验证 ID 对齐，仅在内存中处理键。现有清单和逐例产物没有原始 `text_key` 映射，[既有合并统计](../scripts/analyze_p1_interim.py#L220) 又加了医生前缀，无法证实跨医生文本互异。300 指三个医生层内合计的簇数，跨医生同文产生的相关性无法估计。",
+            "",
+            "先逐项核对 162 个 Cov@5 和 468 个 Judge 分医生点估计，全部与原表相符（绝对误差小于 10⁻¹²）。[补算程序](../scripts/p1_paired_inference.py) 用 seed 42 一次生成三个独立的医生抽样块，每层有放回抽取 100 簇，重复 5,000 次。同层各方法、对照、指标和检查点共享抽样，先在层内求配对差，再将同轮三个差值等权平均。按 [原双侧检验](../src/rskill/stats.py#L47) 取 2.5% 和 97.5% 分位区间，记原差为 Δ、抽样差为 Δ′，令 B 为 |Δ′ − Δ| ≥ |Δ| 的次数（浮点容差 10⁻¹⁵），双侧 p = (B + 1) / 5,001。原检验按文本键排序，补算按验证 ID 排序，有限次抽样结果不要求相同。",
+            "",
+            "Judge 直接使用 [原评分规则](../scripts/run_p1_experiment.py#L1231) 的等价指示与语义分。Cov@5 每次重算该医生抽中病例有效 Top-5 药名的去重并集大小，除以固定医生活跃词表大小，预测失败计空列表。覆盖率对稀有药和重复抽样敏感，分位区间可能偏移，作为探索性结果解读。",
+            "",
+            "下表的显著数汇集全部检查点和对照的全部方法族，阈值为各族内 p_holm < 0.05，未再跨族校正。后三列举第 500 步 ExpeL 减 Case RAG k=5 的同族宏差值，均用原始量纲。区间未作多重校正。",
+            "",
+            "| 指标 | 显著数 / 比较数 | 示例差值 | 示例 95% CI | 示例 p_holm |",
+            "|---|---:|---:|---:|---:|",
+            *supplement_summary,
+            "",
+            "### 2.3 无法补算的指标",
+            "",
+            "现有 [P1 结果](../scripts/run_p1_experiment.py#L1550) 和 [中期汇总](../scripts/analyze_p1_interim.py#L438) 未保存逐例处方指标，隔离产物也没有 val 处方金标准。P@5 缺逐例 Top-5 命中数，F1@10/15 缺逐例命中数与金标准药数，NDCG@5 缺各名次命中标记与理想折损增益，NC-F1@15（30%/40%/50%）缺各阈值去核心后的逐例命中和分母。MacroR@5 需要每次重新统计各药的金标准出现数及命中数，再对当次出现的药等权平均，缺逐例金标准药集合。以上八项各 153 格均无法新增宏推断，分医生亦仅保留原检验范围。未用汇总 p 值、置信区间或相关系数反推样本。",
+            "",
+            "[逐医生指标](p1_full_metrics_by_doctor.csv) · [宏平均指标](p1_full_macro_metrics.csv) · [宏平均差值与检验](p1_full_macro_deltas.csv) · [原分医生检验](p1_full_paired_contrasts_by_doctor.csv) · [补充检验](p1_full_paired_supplement.csv) · [逐例 F1@15–证候语义分相关](p1_full_correlations.csv)。宏差值表按 `contrast_family` 为进化方法选 8 方法族，其余选全部方法族。`macro_p_holm` 为补算结果，`p_holm_by_doctor` 只列原分医生结果，新增分医生检验请查补表。",
             "",
             "## 3. P1 主结果：18 方法 × 3 checkpoint",
             "",
@@ -1108,8 +1184,9 @@ def main(*, summaries_only: bool = False) -> None:
             "",
             "- [每医生 18×3 指标、阈值与 memory size](p1_full_metrics_by_doctor.csv)",
             "- [三医生宏平均指标](p1_full_macro_metrics.csv)",
-            "- [宏平均差值与预存 p_holm](p1_full_macro_deltas.csv)",
-            "- [逐医生配对 bootstrap](p1_full_paired_contrasts_by_doctor.csv)",
+            "- [宏平均差值、区间和 p_holm](p1_full_macro_deltas.csv)",
+            "- [原分医生配对 bootstrap](p1_full_paired_contrasts_by_doctor.csv)",
+            "- [宏平均和分医生配对补充检验](p1_full_paired_supplement.csv)",
             "- [每方法调用、token、截断和端点来源](p1_full_costs_endpoints.csv)",
             "- [F1@15 与证候语义分逐例相关性](p1_full_correlations.csv)",
             "- [Stage 6 B1/B2 汇总与 Holm 检验](p1_stage6_results.csv)",
@@ -1122,7 +1199,7 @@ def main(*, summaries_only: bool = False) -> None:
             "- [Dynamic Cheatsheet 截断/记忆走势](p1_dynamic_cheatsheet_truncation.csv)",
             "- [8 种方法的 24 条记忆快照摘录](p1_memory_snapshot_excerpts.csv)",
             "",
-            "Windows 工作区分支 `research/rationale-induction`。使用 `python scripts/build_p1_full_stage9_report.py --summaries-only` 从汇总重建，沿用归档对照表和记忆摘录。",
+            "Windows 工作区分支 `research/rationale-induction`。使用 `python scripts/build_p1_full_stage9_report.py --summaries-only` 从汇总重建，复用补充检验表、归档对照表和记忆摘录。具备隔离 P1 产物时可加 `--paired` 重新生成补充检验，无需调用模型。",
         ]
     )
 
@@ -1139,7 +1216,7 @@ def main(*, summaries_only: bool = False) -> None:
             "",
             "可见请求按选定 train/val 流构建，训练流提供记忆和案例检索。BGE 缓存覆盖 B2 的 600 条训练记忆和 300 条验证查询，其他条目来源未逐条核实。全量 gold 映射和分组信息均曾进入进程，[加载器](../src/rskill/data.py#L418)还对全库建立患者分组。未发现按规范 test 选样、拟合模型或评估的调用点。现有汇总无法证明请求正文、日志和历史缓存完全没有隐性影响。",
             "",
-            "本次补全使用 `--summaries-only`，复用已有记忆摘录与 DC 对照表，仅从结果汇总生成统计和图表。第 14 节的类型计数来自上次专项离线核对，此次没有再打开逐例输出、原始病例或划分清单。",
+            "本次补充分析使用 `--summaries-only --paired`，读取三医生专用的 `p1_single_doctor_splits.json`、对应的 P1 验证预测与 Judge 逐例输出，并用结果汇总交叉核对。逐例键和配对数据只在内存中使用，附表只写聚合统计。未访问原始病例、全库划分、全量金标准、冻结集或模型缓存。第 14 节的类型计数沿用上次专项核对。",
             "",
             "后续运行建议：先离线导出并固定仅含规范 train/val 的 CaseInput/CaseGold 文件，再让 runner 只加载该隔离产物；将 test ID/标签从进程可见的 `GoldStore` 移除，把病历处理和评估配置设为 allowlist；药名规范词表改用与该评估数据独立、明确版本化的词表；在端点、日志、SQLite cache 和 embedding cache 的写入边界加 split 标签及运行时拒绝 test。当前结果未重算或改口径；本报告中的 GroupSplit 零交集说明的是规范划分关系，不否认 runner 曾物理读取其 test 内容。",
             "",
@@ -1154,6 +1231,9 @@ def main(*, summaries_only: bool = False) -> None:
     report_path = REPORTS / "p1_full_and_stage9_report.md"
     report_path.write_text("\n".join(markdown) + "\n", encoding="utf-8")
     print(f"wrote {report_path.relative_to(ROOT)}")
+    if paired:
+        print(f"validated {len(extra)} supplemental contrasts, {len(macro_tests)} macro")
+        return
     for path in sorted(REPORTS.glob("p1_*.csv")):
         if summaries_only and path.name in ("p1_memory_snapshot_excerpts.csv", "p1_dynamic_cheatsheet_truncation.csv"):
             continue
@@ -1165,4 +1245,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summaries-only", action="store_true",
                         help="Reuse the existing memory excerpts and DC control table")
-    main(summaries_only=parser.parse_args().summaries_only)
+    parser.add_argument("--paired", action="store_true",
+                        help="Rebuild paired tests from isolated P1 val artifacts (implies --summaries-only)")
+    args = parser.parse_args()
+    main(summaries_only=args.summaries_only, paired=args.paired)
