@@ -330,7 +330,8 @@ def test_metrics_stats_judge_and_budget_guard(tmp_path):
 def test_herb_normalizer_handles_sku_and_processing():
     norm = HerbNormalizer.from_repo(
         aliases_path=ROOT / "kb" / "herb_aliases.json",
-        ptm_herbs_path=ROOT / "data" / "raw" / "PTM" / "data" / "herbs_contains.txt",
+        # Keep this normalizer unit test independent of the raw PTM lexicon.
+        ptm_herbs_path=None,
     )
     assert norm.normalize("炙甘草") == "甘草"
     assert norm.normalize("龟甲胶[康源](88折)") == "龟甲胶"

@@ -218,3 +218,23 @@ Stage 9 的实际 embedder 为 `tfidf_svd_offline`，不重算 Stage 4–8 之�
 - [8 种方法的 24 条记忆快照摘录](p1_memory_snapshot_excerpts.csv)
 
 运行环境：本地 Windows 工作区，分支 `research/rationale-induction`。构建命令：`python scripts/build_p1_full_stage9_report.py`。
+
+## 13. 数据访问路径审计与边界
+
+本节区分物理读取、规范划分、下游样本选择和证据限制。启动时 runner 在 [`scripts/run_p1_experiment.py:3071–3078`](../scripts/run_p1_experiment.py#L3071) 调用 `HerbNormalizer.from_repo` 与 `load_gancao_emr`；后者逐份读取官方 train/valid/test Parquet，并把全部病例文本和处方标签组装成 `CaseInput`/`CaseGold`（[`src/rskill/data.py:369–410`](../src/rskill/data.py#L369)）。之后 `apply_saved_splits` 用已有 seed=42 清单按 ID 建立 train/val/test 对象（[`src/rskill/data.py:619–627`](../src/rskill/data.py#L619)）。所以冻结规范 test 的病例内容确实在 runner 启动时被物理读入并短暂物化；不能表述为“从未读取”。
+
+下游范围按静态调用点可见为：训练流由医生 manifest 的 train ID 截取前 500（Stage 9 前 100），评估流只由 val ID 取 100；Stage 6/7/8/9 的 `engine.run` 使用这些列表（例如 [`scripts/run_p1_experiment.py:1640–1641`](../scripts/run_p1_experiment.py#L1640)、[`2538–2542`](../scripts/run_p1_experiment.py#L2538)）。医生词表、核心药统计和全局活跃词表使用规范 train（`canon_train`），不是规范 test（例如 runner L1278–1284、L2544–2546）。`gc_golds` 则由全量 loader 返回并作为完整 `GoldStore` 映射传入；静态代码中未见将 test ID 列表传入训练、预测、Judge 或指标函数，但没有做逐请求运行时捕获，故此结论限于可见调用路径，不能扩成对所有间接路径的绝对保证。GroupSplit/manifest 依赖病例键与 split ID，规范拆分过程及 P1 train/val/test 互斥依据见本报告数据注记和 P0 报告。
+
+另有一个独立于病例 Parquet 的词表路径：`HerbNormalizer.from_repo` 读取 `kb/herb_aliases.json`，并在文件存在时读取 `data/raw/PTM/data/herbs_contains.txt` 建立 `known_canon`（[`src/rskill/data.py:141–164`](../src/rskill/data.py#L141)）。此前目标 pytest 的 `test_herb_normalizer_handles_sku_and_processing` 使用该 raw 词表，已通过 63 项；为消除后续测试的 raw 读取，现将此单测改为只用 checked-in aliases（`ptm_herbs_path=None`），并重新运行目标测试。该词表不是逐例病历或处方记录，但其词汇来源是否覆盖规范 test 才出现的药名未经原始数据访问审计，可能产生全局药名词汇可见性；历史 pytest 对此有一次词表读取，未读取 test Parquet 病例。
+
+模型请求的输入列表在可见 runner 路径中是所选 train/val 流；训练记忆/案例检索由训练流构建，Stage 9 仅复用 Stage 8 的 train d0 和同一 val 的 d0。现有 BGE 缓存已知覆盖 B2 的 600 条训练记忆及 300 条 val 查询向量；其余缓存记录的来源键未在本次审计中读取或核实。端点 ledger/runner 结果与按 train/val 输入选择的一致性有既有遥测支持，但本次没有查看原始日志正文、逐例预测 JSONL、SQLite 请求正文或 embedding cache 内容，因此这些对象不能作为“所有缓存都绝无 test 派生内容”的独立证明。启动时物化的 test 没有出现在可见训练、预测、Judge 或报告参数中；实际影响是边界字面要求未满足，规范测试集没有被列为评估集，残余隐性路径未逐项动态验证。
+
+离线工具边界：报告生成器只导入标准库与 matplotlib，并读取既有 `results.json`、归档 DC 汇总、memory snapshot 文本和 Judge 文件名；代码注释与实现均未加载源数据、split manifest、prediction JSONL 或 test。目标 pytest 的模块导入路径本身不读取病例；原单测的 raw lexicon 访问已移除，本次最终 pytest 复跑只使用 checked-in aliases。报告重建只读代码、报告和聚合 JSON，没有重新运行实验、刷新数据、调用端点或打开原始/冻结病例。
+
+后续运行建议：先离线导出并固定仅含规范 train/val 的 CaseInput/CaseGold 文件，再让 runner 只加载该隔离产物；将 test ID/标签从进程可见的 `GoldStore` 移除，把病历处理和评估配置设为 allowlist；药名规范词表改用与该评估数据独立、明确版本化的词表；在端点、日志、SQLite cache 和 embedding cache 的写入边界加 split 标签及运行时拒绝 test。当前结果未重算或改口径；本报告中的 GroupSplit 零交集说明的是规范划分关系，不否认 runner 曾物理读取其 test 内容。
+
+阶段切换与清理：Stage 5→6 和 Stage 8→9 均正常完成，没有触发异常；`--max_stage` 边界按代码正常返回。Stage 0–5 的续跑 router snapshot 为 0 attempts/0 cache hits，Stage 6–8 的后续重聚合也为 0 attempts；阶段遥测首次运行的 HTTP 次数与成功/失败已在上一节分开列出。结束检查未发现本 worker 遗留的 runner、BGE 服务、SSH 隧道或本地 18432 监听；GPU 4 上原有的他人进程未被触碰。
+
+## 14. Stage 9 药名解析聚合审计
+
+Stage 9 `DiffSkillAgent` 的 d0 与 LLM application 使用共享 `parse_prescription_response`（[`src/rskill/methods/base.py:53–105`](../src/rskill/methods/base.py#L53)，调用点 [`src/rskill/methods/diffskill.py:1919`](../src/rskill/methods/diffskill.py#L1919)、[`2116–2125`](../src/rskill/methods/diffskill.py#L2116)）；`_extract_list` 将列表项转换成字符串后才交给 normalizer（[`src/rskill/baselines.py:310–315`](../src/rskill/baselines.py#L310)）。若某个 herbs 项是对象，当前代码会 `str(object)` 而不会读取嵌套的 `name`；programmatic 臂则对已缓存 d0 药名执行确定性操作，不解析 LLM herb 项（`diffskill.py:2031–2055`）。既有 Stage 9 汇总只有每臂总体指标，没有逐项 JSON 类型；两臂各 100 例、`ok=100%`，平均预测长度 17.66/14.98，LLM application 截断数 0，但这些聚合值不能排除非空对象被字符串化。为遵守不读取逐例预测的限制，本审计未查看预测 JSONL；没有证据足以改动既有主指标，也不据此声称已排除对象项影响。v3 先导分支未用于本 Stage 9。
