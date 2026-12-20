@@ -2474,7 +2474,7 @@ def _run_stage8_train_d0_drafts(
         "temperature": 0.0,
         "max_tokens": args.max_tokens,
         "reasoning_effort": "none",
-        "opencode_disabled": args.endpoint == ENDPOINT_MAGPIE_WORKBUDDY,
+        "opencode_disabled": getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY) == ENDPOINT_MAGPIE_WORKBUDDY,
         "judge_skipped": True,
         "diffskill_executed": False,
         "wall_sec": round(time.monotonic() - t0, 2),
@@ -2874,7 +2874,7 @@ def _run_stage9_diffskill_smoke(
         "ref_step": ref_step,
         "batch_size": batch_size,
         "full_diffskill_executed": False,
-        "opencode_disabled": args.endpoint == ENDPOINT_MAGPIE_WORKBUDDY,
+        "opencode_disabled": getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY) == ENDPOINT_MAGPIE_WORKBUDDY,
         "d0_cache_stats": {
             "train_d0_path": str(train_d0_path.relative_to(ROOT)).replace("\\", "/") if train_d0_path.is_relative_to(ROOT) else str(train_d0_path),
             "val_d0_path": str(val_d0_path.relative_to(ROOT)).replace("\\", "/") if val_d0_path.is_relative_to(ROOT) else str(val_d0_path),

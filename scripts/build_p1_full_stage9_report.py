@@ -1057,7 +1057,9 @@ def main(*, summaries_only: bool = False, paired: bool = False) -> None:
             "",
             "Stage 6–9 的 `auto_dual` 由顺序回退改为并发调度，让各医生共享端点容量。使用已校准的 WorkBuddy（`http://127.0.0.1:3425/v1`）和 OpenCode Go（`https://opencode.ai/zen/go/v1`），全局上限分别为 8、4。[调度器](../src/rskill/llm.py#L1132)从可用端点中优先选择延迟指数移动平均 ×（在途数 + 1）最小者。合计服务时长除以完成数，WorkBuddy 平均 1.71 秒、Go 平均 18.96 秒。请求偏向响应较快的 WorkBuddy，符合该选择规则。遥测的 `avg_latency_seconds` 为窗口末的指数移动平均。",
             "",
-            "并发路由和 5 个双端单测在独立提交 `5658ad64d11d067a35e7424b7fe94b7069148508` 中，提交时间为北京时间 03:37:20，Stage 6 首个计时窗口于 03:38:53 开始。[测试源码](../tests/test_rskill.py#L418)覆盖优先路由与切换、双端失败脱敏、共享并发上限、在途去重与缓存复用、缓存优先与额度隔离。最终三文件测试记录为 63 项通过，缺少带时间戳的启动前测试结果，不能据此确认 Stage 6 前的通过数。",
+            "并发路由和 5 个双端单测在独立提交 `5658ad64d11d067a35e7424b7fe94b7069148508` 中，提交时间为北京时间 03:37:20，Stage 6 首个计时窗口于 03:38:53 开始。[测试源码](../tests/test_rskill.py#L418)覆盖优先路由与切换、双端失败脱敏、共享并发上限、在途去重与缓存复用、缓存优先与额度隔离。缺少带时间戳的启动前测试结果，无法确认 Stage 6 前的通过数。",
+            "",
+            "**三文件离线验收。** 早先的 63 项通过来自含未提交 DiffSkill 代码和测试的工作区。该测试副本多两项，且冒烟用例显式提供了 `endpoint`。独立提交 `e77bf350` 上 60/61 通过，未提供该参数的原冒烟用例在 Stage 8 写汇总时失败。修复仅让 [Stage 8](../scripts/run_p1_experiment.py#L2477) 和 [Stage 9](../scripts/run_p1_experiment.py#L2877) 的 `opencode_disabled` 字段沿用历史缺省值，模拟调用仍走原有 Mock 路径。修复后的隔离源码快照运行 `python -m pytest tests/test_rskill.py tests/test_rskill_methods.py tests/test_diffskill.py`，61/61 通过。",
             "",
             "Stage 0–5 在并发版恢复时的 `pre_stage6_endpoint_router` 为零尝试，Stage 6–8 再汇总亦为零尝试。Stage 6 成本表中 ExpeL full 和 ReasoningBank items only 的 6 组 Judge 复用旧账本，合计 1,200 次不重复计费。Stage 6 新增 900 次验证和 1,800 次 Judge。旧 `opencode_ledger` 未反映并发路由，实网尝试按 scheduler 统计。",
             "",
@@ -1168,6 +1170,8 @@ def main(*, summaries_only: bool = False, paired: bool = False) -> None:
         [
             "Stage 9 使用 `tfidf_svd_offline`，保留 Stage 4–8 已有的 BGE-M3 缓存。启动检查时 SSH、服务脚本和解释器可用，GPU 4 实际为 RTX 4090，已有其他进程占用。因此冒烟回退到本地嵌入，没有启动远端服务或本机隧道，也未干预原占用进程。嵌入差异可能影响近邻检索，结果仅代表本次配置。",
             "",
+            "**实现版本限制。** `results.json` 与 `stage9_diffskill_smoke.json` 的五批诊断一致，`rejected_too_many_clauses` 合计 2，`pruned_ops_count` 合计 27，提案及修订重试计数均为 0。剪枝计数可含复核事件，不能按独立技能数解读。前两项字段与未提交的 DiffSkill 改动吻合，[交付版从头训练的批次诊断](../src/rskill/methods/diffskill.py#L2650) 不生成它们。两臂[共用技能快照](../scripts/run_p1_experiment.py#L2663)，[程序化臂也加载该快照](../scripts/run_p1_experiment.py#L2716)。子句拒收、样本外操作筛选和提案预算差异可能影响两臂，应用重试还可能影响 LLM 臂。[旧快照可恢复批次诊断](../src/rskill/methods/diffskill.py#L2714)，未留存可核验的当时源码快照，无法确定各步运行的确切版本或量化分数影响。表中保留历史实测值，未用交付代码重跑冒烟。",
+            "",
             "## 10. 记忆快照摘录与问题",
             "",
             "8 种进化方法在医生 108635 的第 100/250/500 步各选一条非标题内容，合计 24 条。STaR 保留抽象推理，三个检查点所选文字相同。其余 7 种方法各有 3 条不同摘录。详见[记忆快照来源、选择规则和脱敏摘录](p1_memory_snapshot_excerpts.csv)。",
@@ -1212,7 +1216,7 @@ def main(*, summaries_only: bool = False, paired: bool = False) -> None:
             "",
             "下游范围按静态调用点可见为：训练流由医生 manifest 的 train ID 截取前 500（Stage 9 前 100），评估流只由 val ID 取 100；Stage 6/7/8/9 的 `engine.run` 使用这些列表（例如 [`scripts/run_p1_experiment.py:1640–1641`](../scripts/run_p1_experiment.py#L1640)、[`2538–2542`](../scripts/run_p1_experiment.py#L2538)）。医生词表、核心药统计和全局活跃词表使用规范 train（`canon_train`），不是规范 test（例如 runner L1278–1284、L2544–2546）。`gc_golds` 则由全量 loader 返回并作为完整 `GoldStore` 映射传入；静态代码中未见将 test ID 列表传入训练、预测、Judge 或指标函数，但没有做逐请求运行时捕获，故此结论限于可见调用路径，不能扩成对所有间接路径的绝对保证。GroupSplit/manifest 依赖病例键与 split ID，规范拆分过程及 P1 train/val/test 互斥依据见本报告数据注记和 P0 报告。",
             "",
-            "另有一个独立于病例 Parquet 的词表路径：`HerbNormalizer.from_repo` 读取 `kb/herb_aliases.json`，并在文件存在时读取 `data/raw/PTM/data/herbs_contains.txt` 建立 `known_canon`（[`src/rskill/data.py:141–164`](../src/rskill/data.py#L141)）。此前目标 pytest 的 `test_herb_normalizer_handles_sku_and_processing` 使用该 raw 词表，已通过 63 项；为消除后续测试的 raw 读取，现将此单测改为只用 checked-in aliases（`ptm_herbs_path=None`），并重新运行目标测试。该词表不是逐例病历或处方记录，但其词汇来源是否覆盖规范 test 才出现的药名未经原始数据访问审计，可能产生全局药名词汇可见性；历史测试使用过该词表，未读取 test Parquet 病例。",
+            "另有一个独立于病例 Parquet 的词表路径：`HerbNormalizer.from_repo` 读取 `kb/herb_aliases.json`，并在文件存在时读取 `data/raw/PTM/data/herbs_contains.txt` 建立 `known_canon`（[`src/rskill/data.py:141–164`](../src/rskill/data.py#L141)）。历史工作区测试 `test_herb_normalizer_handles_sku_and_processing` 曾使用该 raw 词表。交付版单测仅使用仓库内的别名表（`ptm_herbs_path=None`），本次独立验收未读取 raw。该词表不是逐例病历或处方记录，但其词汇来源是否覆盖规范 test 才出现的药名未经原始数据访问审计，可能产生全局药名词汇可见性；历史测试使用过该词表，未读取 test Parquet 病例。",
             "",
             "可见请求按选定 train/val 流构建，训练流提供记忆和案例检索。BGE 缓存覆盖 B2 的 600 条训练记忆和 300 条验证查询，其他条目来源未逐条核实。全量 gold 映射和分组信息均曾进入进程，[加载器](../src/rskill/data.py#L418)还对全库建立患者分组。未发现按规范 test 选样、拟合模型或评估的调用点。现有汇总无法证明请求正文、日志和历史缓存完全没有隐性影响。",
             "",
@@ -1224,7 +1228,7 @@ def main(*, summaries_only: bool = False, paired: bool = False) -> None:
             "",
             "## 14. Stage 9 药名解析聚合审计",
             "",
-            "Stage 9 `DiffSkillAgent` 的 d0 与 LLM application 使用共享 `parse_prescription_response`（[`src/rskill/methods/base.py:53–105`](../src/rskill/methods/base.py#L53)，调用点 [`src/rskill/methods/diffskill.py:1919`](../src/rskill/methods/diffskill.py#L1919)、[`2116–2125`](../src/rskill/methods/diffskill.py#L2116)）；`_extract_list` 将列表项转换成字符串后才交给 normalizer（[`src/rskill/baselines.py:310–315`](../src/rskill/baselines.py#L310)）。若某个 herbs 项是对象，当前代码会 `str(object)` 而不会读取嵌套的 `name`；programmatic 臂则对已缓存 d0 药名执行确定性操作，不解析 LLM herb 项（`diffskill.py:2031–2055`）。此前按清单匹配 Stage 9 使用的 train/val 输出，离线统计 `raw_response` 与规范化 `herbs` 字段，仅保留聚合计数：train d0 100/100 例，raw response 可解析 100，`herbs` 字段为 list 100，原始 list 元素 str/dict/other=`1779/0/0`，受影响例 0/100；val d0 100/100 例，raw 可解析 100，字段为 list 100，元素 `1769/0/0`，受影响例 0/100；DiffSkill LLM 臂最终输出 100/100 例（含 92 条沿用的 d0），raw 可解析 100，字段为 list 100，元素 `1771/0/0`，受影响例 0/100。三组 normalized 预测元素均为字符串，分别 1777、1764、1766 个，形似对象残片均为 0；raw response 缺失或不可解析均为 0。以上给出 d0 两组各 100 的分母及应用臂 100 的分母，未输出 prompt、标签、病例字段或 ID。该 Stage 9 实际输出未见先导实验所疑的对象项截断；解析器的一般对象输入边界仍存在，但不据此改动当前指标。v3 先导分支未用于本 Stage 9。",
+            "按交付源码定位，`DiffSkillAgent` 的 d0 与 LLM application 使用共享 `parse_prescription_response`（[`src/rskill/methods/base.py:53–105`](../src/rskill/methods/base.py#L53)，调用点 [`src/rskill/methods/diffskill.py:1856`](../src/rskill/methods/diffskill.py#L1856)、[`2008–2017`](../src/rskill/methods/diffskill.py#L2008)）；`_extract_list` 将列表项转换成字符串后才交给 normalizer（[`src/rskill/baselines.py:310–315`](../src/rskill/baselines.py#L310)）。若某个 herbs 项是对象，当前代码会 `str(object)` 而不会读取嵌套的 `name`；programmatic 臂则对已缓存 d0 药名执行确定性操作，不解析 LLM herb 项（`diffskill.py:1928–1956`）。此前按清单匹配 Stage 9 使用的 train/val 输出，离线统计 `raw_response` 与规范化 `herbs` 字段，仅保留聚合计数：train d0 100/100 例，raw response 可解析 100，`herbs` 字段为 list 100，原始 list 元素 str/dict/other=`1779/0/0`，受影响例 0/100；val d0 100/100 例，raw 可解析 100，字段为 list 100，元素 `1769/0/0`，受影响例 0/100；DiffSkill LLM 臂最终输出 100/100 例（含 92 条沿用的 d0），raw 可解析 100，字段为 list 100，元素 `1771/0/0`，受影响例 0/100。三组 normalized 预测元素均为字符串，分别 1777、1764、1766 个，形似对象残片均为 0；raw response 缺失或不可解析均为 0。以上给出 d0 两组各 100 的分母及应用臂 100 的分母，未输出 prompt、标签、病例字段或 ID。该 Stage 9 实际输出未见先导实验所疑的对象项截断；解析器的一般对象输入边界仍存在，但不据此改动当前指标。历史实现与交付源码的差异见第 9 节。",
         ]
     )
 
