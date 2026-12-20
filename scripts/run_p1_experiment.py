@@ -534,6 +534,43 @@ def _merge_costs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+class _OfflineLegacyReplayWrapper:
+    """Read-only legacy WorkBuddy cache replayer for already-persisted training steps on resume.
+
+    Strict invariants:
+      - NEVER issues live HTTP calls to WorkBuddy (`wb_replay` has `max_live_calls=0`).
+      - ONLY used during `update=True` replay of cases already present in `train_preds/*.jsonl`.
+      - Falls through to `live_llm` (e.g. `opencode_go`) ONLY when a partial crash left an
+        unfinished post-prediction `update()` call uncached.
+    """
+
+    def __init__(self, wb_replay: RSkillLLMClient, live_llm: Any, ledger: CostLedger) -> None:
+        self._wb = wb_replay
+        self._live = live_llm
+        self._ledger = ledger
+        self.endpoint_id = getattr(live_llm, "endpoint_id", "")
+        self.model = getattr(live_llm, "model", "")
+        self.replayed_hits = 0
+
+    def chat_json(self, messages: list[dict[str, str]], **kwargs: Any) -> Any:
+        sid = kwargs.get("sample_id") if kwargs.get("sample_id") is not None else kwargs.get("sample_key")
+        cached_res, _ = self._wb.lookup_cache(messages, sample_id=sid)
+        if cached_res is not None:
+            self.replayed_hits += 1
+            self._ledger.record(
+                str(kwargs.get("task", "replay")),
+                cached=True,
+                ok=cached_res.ok,
+                retries=0,
+                usage=cached_res.usage,
+                elapsed=0.0,
+                finish_reason=cached_res.finish_reason,
+                endpoint_id=cached_res.endpoint_id or ENDPOINT_MAGPIE_WORKBUDDY,
+            )
+            return cached_res
+        return self._live.chat_json(messages, **kwargs)
+
+
 def _run_evolving_method_for_doctor(
     method_name: str,
     doctor_id: str,
@@ -555,6 +592,7 @@ def _run_evolving_method_for_doctor(
     shared_opencode_client: Any = None,
     endpoint: str = ENDPOINT_MAGPIE_WORKBUDDY,
     env_file: str | Path | None = None,
+    grpo_rollout_workers: int = 4,
 ) -> dict[int, dict[str, Any]]:
     """Run one evolving method sequentially along train_stream, freezing & evaluating each checkpoint."""
     ckpt_set = sorted(set(checkpoints))
@@ -580,7 +618,7 @@ def _run_evolving_method_for_doctor(
     own_curator_llm = False
     extra_kwargs: dict[str, Any] = {}
     if method_name == "training_free_grpo":
-        extra_kwargs["rollout_workers"] = 1 if mock else 2
+        extra_kwargs["rollout_workers"] = 1 if mock else max(1, int(grpo_rollout_workers))
         extra_kwargs["update_batch_size"] = 5
     elif method_name == "ace":
         extra_kwargs["max_bullets"] = None  # Uncapped natural Playbook growth
@@ -668,16 +706,71 @@ def _run_evolving_method_for_doctor(
         led_start = ledger.summary()
         cur_led_start = curator_ledger.summary() if curator_ledger is not None else None
 
+        existing_train_ids: set[str] = set()
+        if train_pred_path.exists():
+            for ln in train_pred_path.read_text(encoding="utf-8").splitlines():
+                if ln.strip():
+                    existing_train_ids.add(str(json.loads(ln)["case_id"]))
+
+        wb_replay_client: RSkillLLMClient | None = None
+        if not mock and endpoint != ENDPOINT_MAGPIE_WORKBUDDY and existing_train_ids and cache_path.exists():
+            wb_replay_client = RSkillLLMClient(
+                endpoint_id=ENDPOINT_MAGPIE_WORKBUDDY,
+                base_url=base_url,
+                model=model,
+                cache_path=cache_path,
+                max_live_calls=0,
+                ledger=ledger,
+            )
+
         for k in ckpt_set:
             if k <= step_prev:
                 continue
             chunk = train_stream[step_prev:k]
             agent.set_eval_mode(False)
-            # Progress slices of 50 cases for live progress monitoring while preserving strict sequentiality
-            slice_sz = 50
-            for pos in range(0, len(chunk), slice_sz):
-                sub = chunk[pos : pos + slice_sz]
-                _set_progress(doctor_id=doctor_id, method=method_name, step=step_prev + pos)
+            # Split chunk into already-persisted replay prefix vs fresh steps so replay hits
+            # offline legacy WorkBuddy cache (0 live WorkBuddy calls, 0 wasted Go calls)
+            replay_end = 0
+            while replay_end < len(chunk) and chunk[replay_end].case_id in existing_train_ids:
+                replay_end += 1
+            if replay_end > 0:
+                replay_sub = chunk[:replay_end]
+                _set_progress(doctor_id=doctor_id, method=f"{method_name}:replay", step=step_prev)
+                orig_llm = agent.llm
+                replay_wrap = (
+                    _OfflineLegacyReplayWrapper(wb_replay_client, orig_llm, ledger)
+                    if wb_replay_client is not None
+                    else None
+                )
+                if replay_wrap is not None:
+                    agent.llm = replay_wrap
+                try:
+                    engine.run(
+                        replay_sub,
+                        gold_store_train,
+                        agent,
+                        mem,
+                        train_pred_path,
+                        update=True,
+                        workers=1,
+                        resume=True,
+                    )
+                finally:
+                    agent.llm = orig_llm
+                hits = replay_wrap.replayed_hits if replay_wrap is not None else 0
+                print(
+                    f"    [{doctor_id}][{method_name}] Replayed {replay_end} persisted steps "
+                    f"({step_prev}->{step_prev + replay_end}) | offline_wb_cache_hits={hits} | "
+                    f"mem_entries={agent.memory_entry_count()}",
+                    flush=True,
+                )
+
+            fresh_chunk = chunk[replay_end:]
+            # Progress slices of 25 cases for live progress monitoring while preserving strict sequentiality
+            slice_sz = 25
+            for pos in range(0, len(fresh_chunk), slice_sz):
+                sub = fresh_chunk[pos : pos + slice_sz]
+                _set_progress(doctor_id=doctor_id, method=method_name, step=step_prev + replay_end + pos)
                 engine.run(
                     sub,
                     gold_store_train,
@@ -688,7 +781,7 @@ def _run_evolving_method_for_doctor(
                     workers=1,
                     resume=True,
                 )
-                cur_step = step_prev + pos + len(sub)
+                cur_step = step_prev + replay_end + pos + len(sub)
                 _set_progress(doctor_id=doctor_id, method=method_name, step=cur_step)
                 if cur_step < k:
                     el = round(cum_wall_prev + (time.monotonic() - t_train_start), 1)
@@ -732,6 +825,9 @@ def _run_evolving_method_for_doctor(
                 flush=True,
             )
 
+        if wb_replay_client is not None:
+            wb_replay_client.close()
+
     # Evaluate each frozen checkpoint on the fixed val_cases
     results_by_ckpt: dict[int, dict[str, Any]] = {}
     for k in ckpt_set:
@@ -744,18 +840,20 @@ def _run_evolving_method_for_doctor(
             eval_mem.add(c, golds[c.case_id], include_rationale=False)
         eval_mem.assert_disjoint_from(val_cases)
 
-        if hasattr(agent, "_ensure_embeddings"):
-            agent._ensure_embeddings()
-        if hasattr(agent, "_retriever"):
-            agent._retriever._ensure()
-        if hasattr(agent, "_success_ret"):
-            agent._success_ret._ensure()
-            agent._all_ret._ensure()
+        pred_file = out_dir / "preds" / doctor_id / f"{method_name}_step{k}_val.jsonl"
+        already_done = pred_file.exists() and len(_load_preds_map(pred_file)) >= len(val_cases)
+        if not already_done:
+            if hasattr(agent, "_ensure_embeddings"):
+                agent._ensure_embeddings()
+            if hasattr(agent, "_retriever"):
+                agent._retriever._ensure()
+            if hasattr(agent, "_success_ret"):
+                agent._success_ret._ensure()
+                agent._all_ret._ensure()
 
         ev_led_before = ledger.summary()
         t_ev0 = time.monotonic()
         _set_progress(doctor_id=doctor_id, method=f"{method_name}:eval", step=k)
-        pred_file = out_dir / "preds" / doctor_id / f"{method_name}_step{k}_val.jsonl"
         preds, _ = engine.run(
             val_cases,
             GoldStore(golds),
@@ -1299,6 +1397,7 @@ def _run_single_doctor(
                         workers=args.judge_workers,
                         endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
                         env_file=getattr(args, "env_file", None),
+                        grpo_rollout_workers=getattr(args, "grpo_rollout_workers", 4),
                     )
                     if m == "zero_shot_llm":
                         cached_zs_judge = j_res
@@ -2846,9 +2945,17 @@ def main() -> None:
         action="store_true",
         help="Run strictly in 9-stage budget priority order across all doctors (ACE eval -> GRPO -> ReasoningBank -> Judge -> fixed DC-Cu -> Stage 6 B1/B2 ablations -> Stage 7 low-budget LLM -> Stage 8 train d0 drafts -> Stage 9 DiffSkill 108635x100 smoke)",
     )
+    ap.add_argument(
+        "--max_stage",
+        type=int,
+        default=9,
+        choices=range(1, 10),
+        help="With --resume_priority, stop cleanly after completing this stage (1..9, default 9)",
+    )
     ap.add_argument("--doctor_workers", type=int, default=1, help="Number of doctors to run concurrently")
     ap.add_argument("--method_workers", type=int, default=8, help="Number of evolving methods in parallel per doctor")
     ap.add_argument("--eval_workers", type=int, default=4, help="Parallel eval workers per method")
+    ap.add_argument("--grpo_rollout_workers", type=int, default=4, help="Parallel rollout workers per GRPO step")
     ap.add_argument("--judge_workers", type=int, default=8, help="Parallel LLM Judge workers")
     ap.add_argument("--embedder", choices=("bge_m3_http", "qwen3", "tfidf_svd"), default="tfidf_svd")
     ap.add_argument("--embed_endpoint", default="http://127.0.0.1:18432/embed")
@@ -3045,6 +3152,7 @@ def _execute_p1_pipeline(
                         shared_opencode_client=None,
                         endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
                         env_file=getattr(args, "env_file", None),
+                        grpo_rollout_workers=getattr(args, "grpo_rollout_workers", 4),
                     )
 
             if dw > 1:
@@ -3079,12 +3187,22 @@ def _execute_p1_pipeline(
                 env_file=getattr(args, "env_file", None),
             )
         _pre_run_stage("Stage 0b (already-done evolving)", ["star_rationale", "expel", "hypogenic", "htt"])
+        max_stage = int(getattr(args, "max_stage", 9))
         # Stage 1: ACE remaining val evals
         _pre_run_stage("Stage 1 (ACE remaining val evals)", ["ace"])
+        if max_stage <= 1:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 1 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
         # Stage 2: Training-Free GRPO remaining train & val evals
         _pre_run_stage("Stage 2 (Training-Free GRPO)", ["training_free_grpo"])
+        if max_stage <= 2:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 2 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
         # Stage 3: ReasoningBank (BAAI/bge-m3) remaining train & val evals
         _pre_run_stage("Stage 3 (ReasoningBank)", ["reasoning_bank"])
+        if max_stage <= 3:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 3 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
 
         # Stage 4: LLMRationaleJudge for all 12 non-DC non-Oracle LLM methods BEFORE starting DC-Cu
         if not args.no_llm_judge:
@@ -3113,7 +3231,7 @@ def _execute_p1_pipeline(
                             if ln.strip()
                         }
                         if len(preds_map) == len(va_cases):
-                            _run_llm_judge_for_arm(
+                            j_res = _run_llm_judge_for_arm(
                                 doc_id,
                                 m,
                                 k,
@@ -3128,9 +3246,53 @@ def _execute_p1_pipeline(
                                 endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
                                 env_file=getattr(args, "env_file", None),
                             )
+                            print(
+                                f"  [Stage4][{doc_id}][{m}@s{k}] SynEquiv={j_res['syndrome_equiv_rate']['mean']*100:.1f}% "
+                                f"TrtEquiv={j_res['treatment_equiv_rate']['mean']*100:.1f}% "
+                                f"wall={j_res['wall_sec']:.1f}s",
+                                flush=True,
+                            )
+        if max_stage <= 4:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 4 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
 
         # Stage 5 (LAST of core 18 methods): Fixed Dynamic Cheatsheet (step 0 -> 500 + val evals + Judge)
         _pre_run_stage("Stage 5 (Fixed Dynamic Cheatsheet)", ["dynamic_cheatsheet"])
+        if not args.no_llm_judge and "dynamic_cheatsheet" in evolving_list:
+            _set_progress(stage="stage5_dc_judge")
+            for doc_id in target_doctors:
+                d_info = manifest["doctors"][doc_id]
+                va_cases = [val_by_id[cid] for cid in d_info["val_case_ids"]]
+                for k in checkpoints:
+                    pf = out_dir / "preds" / doc_id / f"dynamic_cheatsheet_step{k}_val.jsonl"
+                    if not pf.exists():
+                        continue
+                    preds_map = _load_preds_map(pf)
+                    if len(preds_map) == len(va_cases):
+                        j_res = _run_llm_judge_for_arm(
+                            doc_id,
+                            "dynamic_cheatsheet",
+                            k,
+                            va_cases,
+                            preds_map,
+                            gc_golds,
+                            out_dir=out_dir,
+                            mock=args.mock,
+                            base_url=args.base_url,
+                            model=args.model,
+                            workers=args.judge_workers,
+                            endpoint=getattr(args, "endpoint", ENDPOINT_MAGPIE_WORKBUDDY),
+                            env_file=getattr(args, "env_file", None),
+                        )
+                        print(
+                            f"  [Stage5-Judge][{doc_id}][dynamic_cheatsheet@s{k}] "
+                            f"SynEquiv={j_res['syndrome_equiv_rate']['mean']*100:.1f}% "
+                            f"TrtEquiv={j_res['treatment_equiv_rate']['mean']*100:.1f}%",
+                            flush=True,
+                        )
+        if max_stage <= 5:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 5 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
         print("\n>>> [Stage 5b] Aggregating complete 18-method results & final DC-Cu Judge (before Stage 6)", flush=True)
 
     pooled_f1_all: dict[int, dict[str, dict[str, float]]] = {k: {} for k in checkpoints}
@@ -3202,6 +3364,7 @@ def _execute_p1_pipeline(
     # Stage 7 (strictly after Stage 6): Low-budget LLM case-reading references (casebook_{10,25,50} + case_rag_k5_pool_{10,25,50}, no Judge)
     # Stage 8 (strictly after Stage 7): Zero-shot train[:max(checkpoints)] d0 draft pre-generation (NO DiffSkill run!)
     if args.resume_priority:
+        max_stage = int(getattr(args, "max_stage", 9))
         final_report["stage6_ablations"] = _run_stage6_ablations(
             target_doctors,
             max(checkpoints),
@@ -3215,6 +3378,9 @@ def _execute_p1_pipeline(
             shared_embedder=shared_embedder,
             args=args,
         )
+        if max_stage <= 6:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 6 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
         final_report["stage7_low_budget_llm"] = _run_stage7_low_budget_llm(
             target_doctors,
             max(checkpoints),
@@ -3227,6 +3393,9 @@ def _execute_p1_pipeline(
             norm=norm,
             args=args,
         )
+        if max_stage <= 7:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 7 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
         final_report["stage8_train_d0_drafts"] = _run_stage8_train_d0_drafts(
             target_doctors,
             max(checkpoints),
@@ -3237,6 +3406,9 @@ def _execute_p1_pipeline(
             norm=norm,
             args=args,
         )
+        if max_stage <= 8:
+            print(f"\n[P1 STAGE STOP] Completed up to Stage 8 in {time.monotonic() - t_global_start:.1f}s", flush=True)
+            return
         final_report["stage9_diffskill_smoke"] = _run_stage9_diffskill_smoke(
             target_doctors,
             max(checkpoints),
