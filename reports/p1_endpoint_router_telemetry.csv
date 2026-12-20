@@ -1,15 +1,15 @@
-﻿stage,run_started_utc,routing_mode,window_seconds,endpoint,attempts,successes,failures,cache_hits,peak_in_flight,configured_limit,avg_latency_seconds,total_service_seconds,total_stage_attempts,peak_total_in_flight
-Stage 6,2026-12-20T19:38:53.904155+00:00,concurrent,806.906,magpie_workbuddy,2674,2674,0,0,8,8,2.5807,4351.102,2700,8
-Stage 6,2026-12-20T19:38:53.904155+00:00,concurrent,806.906,opencode_go,26,26,0,0,4,4,18.1386,485.106,2700,8
-Stage 6,2026-12-20T20:13:32.930410+00:00,concurrent,16.375,magpie_workbuddy,0,0,0,0,0,,,,0,0
-Stage 6,2026-12-20T20:13:32.930410+00:00,concurrent,16.375,opencode_go,0,0,0,0,0,,,,0,0
-Stage 7,2026-12-20T19:52:20.831735+00:00,concurrent,683.531,magpie_workbuddy,1795,1795,0,0,6,8,1.4833,3314.107,1800,6
-Stage 7,2026-12-20T19:52:20.831735+00:00,concurrent,683.531,opencode_go,5,5,0,0,1,4,19.6015,101.25,1800,6
-Stage 7,2026-12-20T20:13:49.418770+00:00,concurrent,45.796,magpie_workbuddy,0,0,0,0,0,,,,0,0
-Stage 7,2026-12-20T20:13:49.418770+00:00,concurrent,45.796,opencode_go,0,0,0,0,0,,,,0,0
-Stage 8,2026-12-20T20:03:44.370412+00:00,concurrent,435.828,magpie_workbuddy,1499,1499,0,0,6,8,1.9947,2555.976,1500,6
-Stage 8,2026-12-20T20:03:44.370412+00:00,concurrent,435.828,opencode_go,1,1,0,0,1,4,19.4188,18.688,1500,6
-Stage 8,2026-12-20T20:14:35.238810+00:00,concurrent,0.14,magpie_workbuddy,0,0,0,0,0,,,,0,0
-Stage 8,2026-12-20T20:14:35.238810+00:00,concurrent,0.14,opencode_go,0,0,0,0,0,,,,0,0
-Stage 9,2026-12-20T20:14:35.395976+00:00,concurrent,134.812,magpie_workbuddy,212,212,0,0,8,8,1.0502,329.559,218,8
-Stage 9,2026-12-20T20:14:35.395976+00:00,concurrent,134.812,opencode_go,6,6,0,0,2,4,13.7044,115.344,218,8
+﻿stage,run_started_utc,routing_mode,window_seconds,endpoint,attempts,successes,failures,cache_hits,peak_in_flight,configured_limit,avg_latency_seconds,total_service_seconds,total_stage_attempts,peak_total_in_flight,successes_per_second,success_share,mean_service_seconds,cooldown_remaining_seconds,exhausted
+Stage 6,2026-12-20T19:38:53.904155+00:00,concurrent,806.906,magpie_workbuddy,2674,2674,0,0,8,8,2.5807,4351.102,2700,8,3.3138928202293703,0.9903703703703703,1.6271884816753925,0.0,False
+Stage 6,2026-12-20T19:38:53.904155+00:00,concurrent,806.906,opencode_go,26,26,0,0,4,4,18.1386,485.106,2700,8,0.032221844923696195,0.00962962962962963,18.657923076923076,0.0,False
+Stage 6,2026-12-20T20:13:32.930410+00:00,concurrent,16.375,magpie_workbuddy,0,0,0,0,0,,,,0,0,0.0,,,,
+Stage 6,2026-12-20T20:13:32.930410+00:00,concurrent,16.375,opencode_go,0,0,0,0,0,,,,0,0,0.0,,,,
+Stage 7,2026-12-20T19:52:20.831735+00:00,concurrent,683.531,magpie_workbuddy,1795,1795,0,0,6,8,1.4833,3314.107,1800,6,2.626069629614458,0.9972222222222222,1.8462991643454039,0.0,False
+Stage 7,2026-12-20T19:52:20.831735+00:00,concurrent,683.531,opencode_go,5,5,0,0,1,4,19.6015,101.25,1800,6,0.007314957185555594,0.002777777777777778,20.25,0.0,False
+Stage 7,2026-12-20T20:13:49.418770+00:00,concurrent,45.796,magpie_workbuddy,0,0,0,0,0,,,,0,0,0.0,,,,
+Stage 7,2026-12-20T20:13:49.418770+00:00,concurrent,45.796,opencode_go,0,0,0,0,0,,,,0,0,0.0,,,,
+Stage 8,2026-12-20T20:03:44.370412+00:00,concurrent,435.828,magpie_workbuddy,1499,1499,0,0,6,8,1.9947,2555.976,1500,6,3.439430233945502,0.9993333333333333,1.7051207471647767,0.0,False
+Stage 8,2026-12-20T20:03:44.370412+00:00,concurrent,435.828,opencode_go,1,1,0,0,1,4,19.4188,18.688,1500,6,0.002294483144726819,0.0006666666666666666,18.688,0.0,False
+Stage 8,2026-12-20T20:14:35.238810+00:00,concurrent,0.14,magpie_workbuddy,0,0,0,0,0,,,,0,0,0.0,,,,
+Stage 8,2026-12-20T20:14:35.238810+00:00,concurrent,0.14,opencode_go,0,0,0,0,0,,,,0,0,0.0,,,,
+Stage 9,2026-12-20T20:14:35.395976+00:00,concurrent,134.812,magpie_workbuddy,212,212,0,0,8,8,1.0502,329.559,218,8,1.5725603062041953,0.9724770642201835,1.5545235849056604,0.0,False
+Stage 9,2026-12-20T20:14:35.395976+00:00,concurrent,134.812,opencode_go,6,6,0,0,2,4,13.7044,115.344,218,8,0.04450642376049609,0.027522935779816515,19.224,0.0,False

@@ -2,15 +2,15 @@
 
 **范围：** P1 Stage 4–8 三医生完整运行，Stage 9 仅医生 `108635` 的前 100 例训练流与 100 例 val。底层模型保持冻结，结果仅来自已落盘 P1 train/val 产物。结果 JSON：[`runs/p1_full/results.json`](../runs/p1_full/results.json)；Stage 9 快照：[`runs/p1_full/stage9_diffskill_smoke.json`](../runs/p1_full/stage9_diffskill_smoke.json)。
 
-> **数据访问注记：** 研究方核实规范 GroupSplit seed=42 为 train 18,000 / val 2,000 / test 5,000，三者互斥；P1 三位医生的 1,500 训练和 300 val 记录分别完全属于规范 train/val，与冻结 test 交集为零。原官方 split 的 4 组跨组重复已弃用。按各医生 P1 ID 清单聚合前缀（本报告不输出具体 ID）：108635 train `gc_test_` 357/500 (71.4%)、val 21/100 (21.0%)；124126 为 347/500 (69.4%)、19/100 (19.0%)；182 为 374/500 (74.8%)、19/100 (19.0%)；合计 train 1,078/1,500 (71.9%)，val 59/300 (19.7%)。`gc_test_` 是原始 Parquet split 的来源标签，不是规范 split 标签；P1 清单按 `case_id` 字典序选取医生前 500/100 条，故前缀比例高不代表命中规范 test。证据见 [P0 报告](p0_rationale_induction_report.md) §1.1、L145、L340 与 [`src/rskill/data.py`](../src/rskill/data.py#L399) 的原始 ID 生成和 L518–599 的 GroupSplit/manifest 实现。
+> **数据访问注记：** 研究方核实规范 GroupSplit seed=42 为 train 18,000 / val 2,000 / test 5,000，三者互斥；P1 三位医生的 1,500 训练和 300 val 记录分别完全属于规范 train/val，与冻结 test 交集为零。原官方 split 的 4 组跨组重复已弃用。按各医生 P1 ID 清单聚合前缀（本报告不输出具体 ID）：108635 train `gc_test_` 357/500 (71.4%)、val 21/100 (21.0%)；124126 为 347/500 (69.4%)、19/100 (19.0%)；182 为 374/500 (74.8%)、19/100 (19.0%)；合计 train 1,078/1,500 (71.9%)，val 59/300 (19.7%)。`gc_test_` 是原始 Parquet split 的来源标签，不是规范 split 标签；[选样代码](../scripts/run_p1_t0_analysis.py#L691)按 `case_id` 字典序取每位医生训练集前 500 条，因此 `gc_test_` 来源占比较高。验证集按医生用 seed 42 打乱，抽取 100 条后再排序。证据见 [P0 报告](p0_rationale_induction_report.md) §1.1、L145、L340 与 [`src/rskill/data.py`](../src/rskill/data.py#L399) 的原始 ID 生成和 L518–599 的 GroupSplit/manifest 实现。
 
-> **边界问题披露：** 当前 runner 在 [`scripts/run_p1_experiment.py`](../scripts/run_p1_experiment.py#L3075) 先调用 `load_gancao_emr()`；该函数会逐份读取官方 `train/valid/test` Parquet（[`src/rskill/data.py`](../src/rskill/data.py#L369-L399)），之后才在内存中套用规范 split manifest（runner L3076–3078）。因此本轮 runner 启动时确实物化了规范 test 的原始记录；规范 test 没有进入 P1 训练索引、预测、评分或报告，P1 实际计算只用 train/val，但“绝不读取冻结 test 病例”的字面限制没有满足。报告生成脚本不加载 split manifest、源数据、预测 JSONL 或 test；本轮不再访问原始数据。
+> **边界问题披露：** 当前 runner 在 [`scripts/run_p1_experiment.py`](../scripts/run_p1_experiment.py#L3075) 先调用 `load_gancao_emr()`；该函数会逐份读取官方 `train/valid/test` Parquet（[`src/rskill/data.py`](../src/rskill/data.py#L369-L399)），之后才在内存中套用规范 split manifest（runner L3076–3078）。因此本轮 runner 启动时确实物化了规范 test 的原始记录，违反了冻结集不得读取的要求。可见的下游取样、训练、评测仅指定规范 train/val。全量标签映射仍在进程中，未经逐请求审计，具体限制见第 13 节。报告生成脚本不加载 split manifest、源数据、预测 JSONL 或 test；本轮不再访问原始数据。
 
 ## 1. 完成范围与 Stage 4 计数
 
 | 阶段 | 已完成范围 | 可核查计数 |
 |---|---|---:|
-| Stage 0–3 | 既有 53 个 SQLite 缓存和 18 方法结果 | 53 个缓存文件；沿用既有产物 |
+| Stage 0–3 | 沿用此前的参照和进化方法产物 | 交接时已有 53 个 SQLite 缓存 |
 | Stage 4 | 12 个非 DC、非 Oracle LLM 方法的 LLMRationaleJudge | 102/102 个独立 Judge 文件；每医生 34 个 |
 | Stage 5 | 修复版 dynamic_cheatsheet 从训练流 0–500，step 100/250/500 val + Judge | 3×500 train；9 个 checkpoint 评测/Judge |
 | Stage 6 | B1 三臂 + B2 两臂，三医生各 100 val + Judge | 15 个 arm×doctor 评测单元；9 个新 Judge 文件，基线重用 6 个 |
@@ -24,9 +24,11 @@
 
 ## 2. 统计口径
 
-P1 每医生每 checkpoint 为 100 个 val `text_key` 簇，三医生宏平均是三个医生均值的算术平均，不按病例数量重加权；因此主表 `n=300` 是覆盖数，CI 不通过平均单医生区间构造。Stage 6/7 使用三医生 val 案例的 pooled `text_key` 分组 cluster bootstrap。预存区间和配对差值均为 5,000 次、seed 42。P1 对照的 `p_holm` 保留 runner 已计算的 family：每个医生×checkpoint×baseline×metric 内对 17 个非自身方法做 Holm（证候语义分 family 对 Judge 可用方法）；runner 为进化方法另存 8 方法 family 的拓展指标。主表 N/A 表示无 Judge 或不适用，绝不补造。
+P1 每医生每检查点固定 100 例 val、100 个 `text_key` 簇。宏平均等权合并三位医生的指标，覆盖 300 例。对照为 `zero_shot_llm`、`case_rag_k5`、`zero_shot_profile`。宏平均差值共 1,989 格，其中 1,809 格有值，180 格因无 Judge 不适用。现有汇总没有宏平均配对重抽样分布，无法从分医生区间或 p 值还原宏平均区间及 p_holm。宏平均差值只作描述。Stage 6/7 在三医生内按医生与 `text_key` 的组合键成簇后合并，n=300。
 
-完整逐医生数值、配对检验、成本、端点归属和相关性见 [逐医生指标](p1_full_metrics_by_doctor.csv)、[宏平均指标](p1_full_macro_metrics.csv)、[配对差值与 p_holm](p1_full_macro_deltas.csv)、[逐医生配对检验](p1_full_paired_contrasts_by_doctor.csv)、[逐例 F1@15–证候语义分相关](p1_full_correlations.csv)。
+P1 [配对检验](../scripts/run_p1_experiment.py#L1485)按医生、检查点、对照、指标分别对同一批簇配对 bootstrap 5,000 次，seed 42。分医生表共 3,645 行，含重叠的两个 Holm 检验族。每个对照下，全部方法族对其余 17 种方法校正 P@5、F1@15、NC-F1@15（40%），对有 Judge 的其余 12 种方法校正证候语义分。8 种进化方法另成一族，覆盖这四项及 F1@5、NDCG@5、证候等价率、治法等价率、治法语义分。F1@10、MacroR@5、Cov@5、NC-F1@15 的 30%/50% 阈值无保存的配对检验。宏差值表的 `p_holm_by_doctor` 按 `contrast_family` 列出分医生结果，进化方法取 8 方法族，分医生表保留两族。
+
+完整逐医生数值、配对检验、成本、端点归属和相关性见 [逐医生指标](p1_full_metrics_by_doctor.csv)、[宏平均指标](p1_full_macro_metrics.csv)、[宏平均差值与分医生 p_holm](p1_full_macro_deltas.csv)、[逐医生配对检验](p1_full_paired_contrasts_by_doctor.csv)、[逐例 F1@15–证候语义分相关](p1_full_correlations.csv)。
 
 ## 3. P1 主结果：18 方法 × 3 checkpoint
 
@@ -89,22 +91,40 @@ P1 每医生每 checkpoint 为 100 个 val `text_key` 簇，三医生宏平均�
 | 500 | Training-free GRPO | 61.3% | 38.4% | 41.8% | 62.0% | 7.6% | 18.5% | 26.3% | 30.5% | 34.3% | 26.7% | 45.6% | 15.3% | 39.0% |
 | 500 | ReasoningBank | 59.9% | 37.8% | 42.5% | 61.0% | 7.7% | 18.6% | 27.9% | 31.8% | 36.2% | 23.7% | 42.4% | 18.3% | 38.4% |
 
-每项指标相对 `zero_shot_llm`、`case_rag_k5`、`zero_shot_profile` 的宏平均差值都在附表中；只对 runner 实际保存了配对 cluster bootstrap 的 metric/family 给出 `p_holm`，其他差值为描述性比较并标为未执行推断检验。`NonCore_F1@15` 逐例相关性对 Judge 证候语义分的 Pearson 与 Spearman 结果见相关性 CSV；方法无 Judge 时为 N/A。
+第 500 步，kNN k=10 的宏平均 F1@15（56.55%）和 NC-F1@15（40.90%）均居首。其 NC-F1@15 比 Case RAG k=5 高 4.29 个百分点，三位医生 108635、124126、182 对应的 17 方法族 p_holm 依次为 0.0216、0.1578、0.0336。
+
+逐例相关性使用处方 **F1@15** 与证候语义分（[计算代码](../scripts/run_p1_experiment.py#L1478)）。有 Judge 的 13 种方法提供 117 组分医生结果（每组 n=100）和 39 组合并结果（每组 n=300）。其余 5 种无 Judge。第 500 步合并样本中，ExpeL 的 Pearson r=0.066、Spearman ρ=0.053，Case RAG k=5 为 0.027、0.016，ACE 为 0.496、0.451。相关性表列出未经多重校正的双侧 p 值。跨医生合并相关可能受医生间差异影响。
 
 ## 4. 调用、token 与端点
 
 逐方法逐医生逐 checkpoint 的累计训练、主训练、curator、val 和 Judge 成本在 [成本附表](p1_full_costs_endpoints.csv)。其中累计训练各 checkpoint 不是独立新增量；应以 `live_calls`、`cache_hits` 和 `finish_reasons` 分列读取，token 列按 ledger 记录，缺值即不可追溯。`endpoints` 是缓存响应的端点来源标签，部分旧行保留 `legacy` 后缀；不能把它等同为 Stage 6–9 的实时 HTTP 请求分布。
 各 cost ledger 记录 arm/method 级 prompt/completion/reasoning/total tokens；没有可复核的逐端点 token 细分，故不能按端点响应数比例反推 token 消耗。
 
-Stage 6–9 的 scheduler telemetry 是实际 HTTP attempt 口径：Stage 6 `2,700` 次（WorkBuddy 2,674、Go 26，806.906 秒，峰值并发 8）；Stage 7 `1,800`（1,795/5，683.531 秒，峰值 6）；Stage 8 `1,500`（1,499/1，435.828 秒，峰值 6）；Stage 9 `218`（212/6，134.812 秒，峰值 8）。四阶段合计 6,218 次，其中 WorkBuddy 6,180 (99.39%)、OpenCode Go 38 (0.61%)；所有记录成功、失败 0。按阶段 wall time 折算 3.35、2.63、3.44、1.62 attempts/s，是包含等待与并行重叠的阶段平均值，不是单端基准吞吐。Stage 6–9 的端点各自配置上限为 8/4；实测峰值与服务时间总和大于 wall time 均支持实际并行重叠。详细窗口、峰值和平均延迟见 [scheduler telemetry](p1_endpoint_router_telemetry.csv)。
+以下只计首次有实网请求的阶段窗口，两端共用相同的阶段耗时分母。每格依次列成功次数、占本阶段成功数的比例、成功次数/秒和该端峰值在途数。耗时包括阶段内计算、等待和请求。Stage 4–5 运行时尚无这套路由计时，无法核算同口径分端吞吐。
 
-Stage 6–9 使用 `auto_dual` 并发路由，端点仅为校准过的 WorkBuddy (`http://127.0.0.1:3425/v1`) 与 OpenCode Go (`https://opencode.ai/zen/go/v1`)。改造目的在于让已校准的低并发 Go 端与 WorkBuddy 同时承接请求、以共享并发上限与缓存去重，避免多个 doctor/client 把每个客户端的并发上限倍增；路由不复制单次请求。Stage 0–5 在本次恢复窗口的 `pre_stage6_endpoint_router` 记录为 0 attempt/0 cache hit，意味着它们以已落盘结果恢复；Stage 6–8 再聚合窗口也是 0 attempt，而早先唯一实跑窗口已在上表单独报告。旧 `opencode_ledger` 为 0，不代表 Go 未用；Stage 6–9 的权威 Go 计数来自 scheduler。
+| 窗口 | 耗时（秒） | WorkBuddy | OpenCode Go | 合计峰值在途 |
+|---|---:|---:|---:|---:|
+| Stage 6 | 806.906 | 2,674 / 99.04% / 3.3139 / 8 | 26 / 0.96% / 0.0322 / 4 | 8 |
+| Stage 7 | 683.531 | 1,795 / 99.72% / 2.6261 / 6 | 5 / 0.28% / 0.0073 / 1 | 6 |
+| Stage 8 | 435.828 | 1,499 / 99.93% / 3.4394 / 6 | 1 / 0.07% / 0.0023 / 1 | 6 |
+| Stage 9 | 134.812 | 212 / 97.25% / 1.5726 / 8 | 6 / 2.75% / 0.0445 / 2 | 8 |
+| 合计 | 2,061.077 | 6,180 / 99.39% / 2.9984 / 8 | 38 / 0.61% / 0.0184 / 4 | 8 |
+
+四个窗口共尝试 6,218 次，传输成功 6,218 次，失败 0。两端各窗口均无额外重试，结束时剩余冷却为 0，未标记额度耗尽。遥测没有显示 429 或失败触发的端点冷却，也无法判断服务商内部是否限速。成功传输仍可能产生无效草稿。详见[路由遥测](p1_endpoint_router_telemetry.csv)。
+
+Stage 8 的 WorkBuddy 累计占用 2,555.976 秒，峰值 6，因此至少有 425.996 秒在途。Go 的一个请求占用 18.688 秒。两端占用时长下界之和超过同一窗口 435.828 秒约 **8.86 秒**，证实存在两端同时在途。这里按[调度器持有请求槽位的时间](../src/rskill/llm.py#L1196)计算，精确重叠时刻和其他阶段的双端重叠时长无法从峰值反推。
+
+Stage 6–9 的 `auto_dual` 由顺序回退改为并发调度，让各医生共享端点容量。使用已校准的 WorkBuddy（`http://127.0.0.1:3425/v1`）和 OpenCode Go（`https://opencode.ai/zen/go/v1`），全局上限分别为 8、4。[调度器](../src/rskill/llm.py#L1132)从可用端点中优先选择延迟指数移动平均 ×（在途数 + 1）最小者。合计服务时长除以完成数，WorkBuddy 平均 1.71 秒、Go 平均 18.96 秒。请求偏向响应较快的 WorkBuddy，符合该选择规则。遥测的 `avg_latency_seconds` 为窗口末的指数移动平均。
+
+并发路由和 5 个双端单测在独立提交 `5658ad64d11d067a35e7424b7fe94b7069148508` 中，提交时间为北京时间 03:37:20，Stage 6 首个计时窗口于 03:38:53 开始。[测试源码](../tests/test_rskill.py#L418)覆盖优先路由与切换、双端失败脱敏、共享并发上限、在途去重与缓存复用、缓存优先与额度隔离。最终三文件测试记录为 63 项通过，缺少带时间戳的启动前测试结果，不能据此确认 Stage 6 前的通过数。
+
+Stage 0–5 在并发版恢复时的 `pre_stage6_endpoint_router` 为零尝试，Stage 6–8 再汇总亦为零尝试。Stage 6 成本表中 ExpeL full 和 ReasoningBank items only 的 6 组 Judge 复用旧账本，合计 1,200 次不重复计费。Stage 6 新增 900 次验证和 1,800 次 Judge。旧 `opencode_ledger` 未反映并发路由，实网尝试按 scheduler 统计。
 
 ## 5. 修复版 Dynamic Cheatsheet 与截断控制
 
-归档 `dc_truncated_control` 对 250-step curator 缓存显示 98.0%–98.46% 的 `finish_reason=length`，各医生 step100 与 step250 快照相同，且只记录 4–5 次更新。修复版增加了记忆项落盘和可增长快照：step500 的 memory 约为 5–12 条、3,334–4,110 估计 token；三个 checkpoint 的走势和对应 val 效果见 [DC 对照表](p1_dynamic_cheatsheet_truncation.csv)。
+归档 `dc_truncated_control` 的整段 curator 缓存（共 763 次，其中 749 次截断，附表中同一医生的两行快照共用该医生的整段分母）显示 98.0%–98.46% 的 `finish_reason=length`，各医生 step100 与 step250 快照相同，且只记录 4–5 次更新。修复版增加了记忆项落盘和可增长快照：step500 的 memory 约为 5–12 条、3,334–4,110 估计 token；三个 checkpoint 的走势和对应 val 效果见 [DC 对照表](p1_dynamic_cheatsheet_truncation.csv)。
 
-**修复版没有消除 curator 截断。** step500 curator 累计截断率仍为 62.5%–69.3%（全训练调用数口径为 39.3%–44.3%）；因此旧版明显停滞被修复，但截断仍是运行问题。归档控制只保留训练 cost/meta 与 step100/250 快照，没有同口径 val/Judge 指标，无法给出控制组与修复组效果差值；本报告不从不同历史运行拼造因果对比。
+**修复版没有消除 curator 截断。** step500 curator 累计截断率仍为 62.5%–69.3%（全训练调用数口径为 39.3%–44.3%）；修复版第 100/250/500 步的宏平均 F1@15 为 44.70% / 44.77% / 44.38%，NC-F1@15 为 33.94% / 33.27% / 32.54%。快照已变化，截断仍频繁。归档控制只保留训练 cost/meta 与 step100/250 快照，没有同口径 val/Judge 指标，无法给出控制组与修复组效果差值；本报告不从不同历史运行拼造因果对比。
 
 ## 6. Stage 6：B1/B2 消融
 
@@ -131,22 +151,24 @@ Stage 6–9 使用 `auto_dual` 并发路由，端点仅为校准过的 WorkBuddy
 | reasoning_bank_items_plus_source_vs_reasoning_bank_items_only | f1@15 | 3.8% | [2.8%, 4.8%] | 0.0002 | 0.0002 | B2 pairwise f1@15 (1 planned contrast) |
 | reasoning_bank_items_plus_source_vs_reasoning_bank_items_only | noncore_f1@15 | 3.3% | [1.8%, 4.7%] | 0.0002 | 0.0002 | B2 pairwise noncore_f1@15 (1 planned contrast) |
 
-Stage 6 `n=300`，差值方向是 contrast 名称中的前项减后项。B1 三个 pairwise 对照按每个指标 3 个 planned contrasts 校正；B2 每个指标只有 1 个 planned contrast。原始医生级表见 [Stage 6 附表](p1_stage6_results.csv)。
+Stage 6 `n=300`，差值方向是 contrast 名称中的前项减后项。B1 三个 pairwise 对照按每个指标 3 个 planned contrasts 校正；B2 每个指标只有 1 个 planned contrast。分医生对比仅存原始 p 值，校正适用于三医生合并结果。详见 [Stage 6 附表](p1_stage6_results.csv)。
 
 ## 7. Stage 7：低预算病例参照与预算前沿
 
-| Arm | 注入记忆 token 均值 | P@5 | F1@15 | NC-F1@15 | Judge |
-|---|---:|---:|---:|---:|---|
-| casebook_10 | 3218 | 60.9% | 45.1% | 31.6% | 未执行 |
-| casebook_25 | 7826 | 63.0% | 46.8% | 34.7% | 未执行 |
-| casebook_50 | 15984 | 63.7% | 46.8% | 34.4% | 未执行 |
-| case_rag_k5_pool_10 | 3218 | 56.8% | 41.8% | 30.0% | 未执行 |
-| case_rag_k5_pool_25 | 7826 | 59.1% | 42.9% | 31.8% | 未执行 |
-| case_rag_k5_pool_50 | 15984 | 57.5% | 43.4% | 32.5% | 未执行 |
+| Arm | 整池估计 token 均值 | 每次完整 prompt token 均值 | P@5 | F1@15 | NC-F1@15 | Judge |
+|---|---:|---:|---:|---:|---:|---|
+| casebook_10 | 3218 | 4237.7 | 60.9% | 45.1% | 31.6% | 未执行 |
+| casebook_25 | 7826 | 9453.1 | 63.0% | 46.8% | 34.7% | 未执行 |
+| casebook_50 | 15984 | 18490.7 | 63.7% | 46.8% | 34.4% | 未执行 |
+| case_rag_k5_pool_10 | 3218 | 2148.3 | 56.8% | 41.8% | 30.0% | 未执行 |
+| case_rag_k5_pool_25 | 7826 | 2109.2 | 59.1% | 42.9% | 31.8% | 未执行 |
+| case_rag_k5_pool_50 | 15984 | 2153.4 | 57.5% | 43.4% | 32.5% | 未执行 |
 
 ![3 医生 P1 与 Stage 7 记忆预算前沿](figures/p2_memory_budget_frontier_full.png)
 
-三医生前沿图横轴为记忆文本估计 token（symlog）；P1 方法显示 step100/250/500，Stage 7 使用裁剪后实际注入 prompt 的 memory token 均值。结构化 kNN/频率点的序列化记忆文本为 0；oracle 使用金标准信息，标为不可比。RAG/Casebook 是每次查询检索病例上下文，不能与持久化技能记忆视为同一设置。纵轴均按医生 core-herb 40% 阈值算 NonCore F1@15；P1/Stage 7 每医生 100 val，宏/pooled `n=300`。Stage 7 在三医生汇总达到的 NC-F1 数值与所有方法见附图和 [Stage 7 表](p1_stage7_results.csv)。
+总图对每个方法、每个检查点的预算和 NC-F1@15 分别取三医生均值，每医生 100 例 val。左侧列出 10 个未单独计量记忆文本的参照，账面零值不能作为零检索成本，Oracle 使用答案标签。右侧横轴为估计 token（对数刻度），进化方法取第 100/250/500 步的快照大小，圆点随步数变大。纵轴为核心药阈值 40% 的 NC-F1@15。
+
+Stage 7 的 10/25/50 指每医生原型池病例数。[整池预算](../src/rskill/baselines.py#L109)按池内每条文本裁至 320 字符并加入药名后估算 token，三医生取均值。Casebook 展示全池，RAG 每次仅检索至多 5 条，因此整池预算相同而[完整提示用量](p1_stage7_results.csv)不同。原型池与持久技能快照的成本口径也有差异。
 
 | 医生 | 分医生预算前沿 |
 |---|---|
@@ -156,7 +178,7 @@ Stage 6 `n=300`，差值方向是 contrast 名称中的前项减后项。B1 三�
 
 ## 8. Stage 8：d0 草稿
 
-Stage 8 共 `1500` 条训练草稿，成功解析 `1499`，截断 `0`，实际调用 `1500`，温度 `0.0`、max_tokens `1024`。Stage 9 只加载 108635 的 100 条前缀，train/val d0 分别 `100/100`；Stage 8 其余两医生草稿保留，不扩展成 Stage 9。
+Stage 8 共 `1500` 条训练草稿，成功解析 `1499`，截断 `0`，实际调用 `1500`，温度 `0.0`、max_tokens `1024`。唯一无效草稿属于 124126（499/500 有效）。108635 和 182 各 500/500 有效，因此未影响冒烟。Stage 9 读取 108635 的草稿文件，训练仅使用前 100 条。训练和验证各命中 100/100 条 d0。
 
 ## 9. Stage 9：108635 单医生 DiffSkill 冒烟
 
@@ -174,6 +196,8 @@ Stage 8 共 `1500` 条训练草稿，成功解析 `1499`，截断 `0`，实际�
 Stage 9 的完整指标也保存在 [Stage 9 结果表](p1_stage9_results.csv)；样本外支持数、逐批提案/按原因拒收/接受数见 [批次诊断表](p1_stage9_batch_diagnostics.csv)。五批共 15 个提案、接受 1、转 pending 8；拒收原因计数：too-many-clauses 2、ungrounded 1、low-support 2、Wilson threshold 6；其余 hard reject 原因 0。类别计数是拒收/复核事件，不是互斥 proposal 行数：同一 pending 候选可跨批复核并再次记 reject。Pending 与 accepted 也属于状态转移，不按互斥类别相加。Active skill 的批次 OOS support 依次为 6、7、8；最终 `active=1, pending=3`。
 Stage 9 的 zero-shot/case-rag/expel Judge 指标复用 Stage 4 中 108635、step100、同一 100 例 val 的落盘结果；global frequency 与 kNN 无 Judge。`diffskill_programmatic` 是程序化处方应用，不调用 Judge；因此 Judge N/A 不代表分数为 0。
 
+同一 100 例 val 上，两种应用的技能触发率均为 8%。LLM 臂只对 8 例发起应用请求，其余 92 例沿用 d0。与零样本相比，LLM 臂 F1@15 高 0.23 个百分点（p_holm=0.4991），NC-F1@15 高 0.10 个百分点（p_holm=1）。程序化臂这两项均与零样本持平。与 Case RAG k=5 相比，两臂这两项均较低（各 p_holm=0.0004，每对照每指标校正两臂）。LLM 臂逐例 F1@15 与证候语义分的 Pearson r=0.095，Spearman ρ=0.070。
+
 DiffSkill LLM application 与 programmatic application 的 NC-F1@15 差 `0.1%`；本冒烟不据此做泛化结论。Judge 只用于 LLM 应用：证候等价 `21.0%`、语义分 `41.4%`，治法等价 `11.0%`、语义分 `31.7%`；每项 n=100，5000 次 bootstrap、seed42。
 
 **批次接受技能原文（全量，因仅有 1 条）：**
@@ -185,11 +209,11 @@ DiffSkill LLM application 与 programmatic application 的 NC-F1@15 差 `0.1%`�
 临床理法：证候:风热痰浊、气机郁滞 | 治法:疏风通窍、清热化痰、理气养血 | 该医师在鼻病发作期偏好辛夷配伍柴胡、黄芩、蝉蜕、石菖蒲等疏风清热通窍之品，少用苍耳子、白术、桂枝等温补固涩药。
 ```
 
-Stage 9 的实际 embedder 为 `tfidf_svd_offline`，不重算 Stage 4–8 之前落盘的 BGE-M3 embedding cache。SSH 可连且远端服务脚本与解释器可用，但启动检查显示远程 GPU 4 是 RTX 4090（不是请求描述的 A6000）且被其他进程占用；按约定回退，没有启动远端服务或本机 SSH 隧道，也没有停止/改动占用进程。因而本任务自身没有 GPU server/隧道需清理；GPU 4 仍由别的进程占用。本机复核无实验 runner/隧道残留。
+Stage 9 使用 `tfidf_svd_offline`，保留 Stage 4–8 已有的 BGE-M3 缓存。启动检查时 SSH、服务脚本和解释器可用，GPU 4 实际为 RTX 4090，已有其他进程占用。因此冒烟回退到本地嵌入，没有启动远端服务或本机隧道，也未干预原占用进程。嵌入差异可能影响近邻检索，结果仅代表本次配置。
 
 ## 10. 记忆快照摘录与问题
 
-每种通用进化方法各给出 step100/250/500 一条代表性快照，来源、选择规则与脱敏摘录见 [记忆快照原文附表](p1_memory_snapshot_excerpts.csv)。只替换原始来源 ID 和可能的直接数字标识；表中不含病例 ID、姓名或联系方式。
+8 种进化方法在医生 108635 的第 100/250/500 步各选一条非标题内容，合计 24 条。STaR 保留抽象推理，三个检查点所选文字相同。其余 7 种方法各有 3 条不同摘录。详见[记忆快照来源、选择规则和脱敏摘录](p1_memory_snapshot_excerpts.csv)。
 
 问题与建议：
 
@@ -217,24 +241,24 @@ Stage 9 的实际 embedder 为 `tfidf_svd_offline`，不重算 Stage 4–8 之�
 - [Dynamic Cheatsheet 截断/记忆走势](p1_dynamic_cheatsheet_truncation.csv)
 - [8 种方法的 24 条记忆快照摘录](p1_memory_snapshot_excerpts.csv)
 
-运行环境：本地 Windows 工作区，分支 `research/rationale-induction`。构建命令：`python scripts/build_p1_full_stage9_report.py`。
+Windows 工作区分支 `research/rationale-induction`。使用 `python scripts/build_p1_full_stage9_report.py --summaries-only` 从汇总重建，沿用归档对照表和记忆摘录。
 
 ## 13. 数据访问路径审计与边界
 
-本节区分物理读取、规范划分、下游样本选择和证据限制。启动时 runner 在 [`scripts/run_p1_experiment.py:3071–3078`](../scripts/run_p1_experiment.py#L3071) 调用 `HerbNormalizer.from_repo` 与 `load_gancao_emr`；后者逐份读取官方 train/valid/test Parquet，并把全部病例文本和处方标签组装成 `CaseInput`/`CaseGold`（[`src/rskill/data.py:369–410`](../src/rskill/data.py#L369)）。之后 `apply_saved_splits` 用已有 seed=42 清单按 ID 建立 train/val/test 对象（[`src/rskill/data.py:619–627`](../src/rskill/data.py#L619)）。所以冻结规范 test 的病例内容确实在 runner 启动时被物理读入并短暂物化；不能表述为“从未读取”。
+本节区分物理读取、规范划分、下游样本选择和证据限制。启动时 runner 在 [`scripts/run_p1_experiment.py:3071–3078`](../scripts/run_p1_experiment.py#L3071) 调用 `HerbNormalizer.from_repo` 与 `load_gancao_emr`；后者逐份读取官方 train/valid/test Parquet，并把全部病例文本和处方标签组装成 `CaseInput`/`CaseGold`（[`src/rskill/data.py:369–410`](../src/rskill/data.py#L369)）。之后 `apply_saved_splits` 用已有 seed=42 清单按 ID 建立 train/val/test 对象（[`src/rskill/data.py:619–627`](../src/rskill/data.py#L619)）。所以冻结规范 test 的病例内容确实在 runner 启动时被物理读入并物化；不能表述为“从未读取”。
 
 下游范围按静态调用点可见为：训练流由医生 manifest 的 train ID 截取前 500（Stage 9 前 100），评估流只由 val ID 取 100；Stage 6/7/8/9 的 `engine.run` 使用这些列表（例如 [`scripts/run_p1_experiment.py:1640–1641`](../scripts/run_p1_experiment.py#L1640)、[`2538–2542`](../scripts/run_p1_experiment.py#L2538)）。医生词表、核心药统计和全局活跃词表使用规范 train（`canon_train`），不是规范 test（例如 runner L1278–1284、L2544–2546）。`gc_golds` 则由全量 loader 返回并作为完整 `GoldStore` 映射传入；静态代码中未见将 test ID 列表传入训练、预测、Judge 或指标函数，但没有做逐请求运行时捕获，故此结论限于可见调用路径，不能扩成对所有间接路径的绝对保证。GroupSplit/manifest 依赖病例键与 split ID，规范拆分过程及 P1 train/val/test 互斥依据见本报告数据注记和 P0 报告。
 
-另有一个独立于病例 Parquet 的词表路径：`HerbNormalizer.from_repo` 读取 `kb/herb_aliases.json`，并在文件存在时读取 `data/raw/PTM/data/herbs_contains.txt` 建立 `known_canon`（[`src/rskill/data.py:141–164`](../src/rskill/data.py#L141)）。此前目标 pytest 的 `test_herb_normalizer_handles_sku_and_processing` 使用该 raw 词表，已通过 63 项；为消除后续测试的 raw 读取，现将此单测改为只用 checked-in aliases（`ptm_herbs_path=None`），并重新运行目标测试。该词表不是逐例病历或处方记录，但其词汇来源是否覆盖规范 test 才出现的药名未经原始数据访问审计，可能产生全局药名词汇可见性；历史 pytest 对此有一次词表读取，未读取 test Parquet 病例。
+另有一个独立于病例 Parquet 的词表路径：`HerbNormalizer.from_repo` 读取 `kb/herb_aliases.json`，并在文件存在时读取 `data/raw/PTM/data/herbs_contains.txt` 建立 `known_canon`（[`src/rskill/data.py:141–164`](../src/rskill/data.py#L141)）。此前目标 pytest 的 `test_herb_normalizer_handles_sku_and_processing` 使用该 raw 词表，已通过 63 项；为消除后续测试的 raw 读取，现将此单测改为只用 checked-in aliases（`ptm_herbs_path=None`），并重新运行目标测试。该词表不是逐例病历或处方记录，但其词汇来源是否覆盖规范 test 才出现的药名未经原始数据访问审计，可能产生全局药名词汇可见性；历史测试使用过该词表，未读取 test Parquet 病例。
 
-模型请求的输入列表在可见 runner 路径中是所选 train/val 流；训练记忆/案例检索由训练流构建，Stage 9 仅复用 Stage 8 的 train d0 和同一 val 的 d0。现有 BGE 缓存已知覆盖 B2 的 600 条训练记忆及 300 条 val 查询向量；其余缓存记录的来源键未在本次审计中读取或核实。端点 ledger/runner 结果与按 train/val 输入选择的一致性有既有遥测支持，但本次没有查看原始日志正文、逐例预测 JSONL、SQLite 请求正文或 embedding cache 内容，因此这些对象不能作为“所有缓存都绝无 test 派生内容”的独立证明。启动时物化的 test 没有出现在可见训练、预测、Judge 或报告参数中；实际影响是边界字面要求未满足，规范测试集没有被列为评估集，残余隐性路径未逐项动态验证。
+可见请求按选定 train/val 流构建，训练流提供记忆和案例检索。BGE 缓存覆盖 B2 的 600 条训练记忆和 300 条验证查询，其他条目来源未逐条核实。全量 gold 映射和分组信息均曾进入进程，[加载器](../src/rskill/data.py#L418)还对全库建立患者分组。未发现按规范 test 选样、拟合模型或评估的调用点。现有汇总无法证明请求正文、日志和历史缓存完全没有隐性影响。
 
-离线工具边界：报告生成器只导入标准库与 matplotlib，并读取既有 `results.json`、归档 DC 汇总、memory snapshot 文本和 Judge 文件名；代码注释与实现均未加载源数据、split manifest、prediction JSONL 或 test。目标 pytest 的模块导入路径本身不读取病例；原单测的 raw lexicon 访问已移除，本次最终 pytest 复跑只使用 checked-in aliases。报告重建只读代码、报告和聚合 JSON，没有重新运行实验、刷新数据、调用端点或打开原始/冻结病例。
+本次补全使用 `--summaries-only`，复用已有记忆摘录与 DC 对照表，仅从结果汇总生成统计和图表。第 14 节的类型计数来自上次专项离线核对，此次没有再打开逐例输出、原始病例或划分清单。
 
 后续运行建议：先离线导出并固定仅含规范 train/val 的 CaseInput/CaseGold 文件，再让 runner 只加载该隔离产物；将 test ID/标签从进程可见的 `GoldStore` 移除，把病历处理和评估配置设为 allowlist；药名规范词表改用与该评估数据独立、明确版本化的词表；在端点、日志、SQLite cache 和 embedding cache 的写入边界加 split 标签及运行时拒绝 test。当前结果未重算或改口径；本报告中的 GroupSplit 零交集说明的是规范划分关系，不否认 runner 曾物理读取其 test 内容。
 
-阶段切换与清理：协调者的交接说明实际旧 runner 使用 `--max_stage 8`，并设置了专属 SQLite 同名保护目录；没有使用 `--max_stage 5`。代码在 Stage 8 后 `max_stage <= 8` 时会正常 return（[`scripts/run_p1_experiment.py:3501–3503`](../scripts/run_p1_experiment.py#L3501)），现有 Stage 8 完成产物与此相符；但工作区中未找到该旧进程的持久化 exit code、固定退出事件或保护目录创建/删除记录。因此不能证明该旧进程确切是正常 return 还是人工停止，也不能证明它是否在第一笔新 HTTP 请求前停止或历史保护目录已按时清理。当前只核到匹配的 runner/embedder 进程 0、隧道进程 0、本地 18432 listener 0，且在工作区/Temp 未发现名称可匹配的保护目录；这只证明现在没有残留，不能证明历史退出原因或清理时序。Stage 0–5 续跑 router snapshot 为 0 attempts/0 cache hits，Stage 6–8 的后续重聚合为 0 attempts；这些请求计数也不替代进程退出记录。
+交接记录注明旧进程以 `--max_stage 8` 启动，曾设置 SQLite 同名保护目录。保护目录若阻止客户端打开 SQLite，会在该客户端请求前报错。缺少该进程的退出码、固定事件及目录删除时间记录，无法确认是否触发此错误、是否在首笔新请求前停止或何时清理。最终产物和恢复窗口的零尝试只说明后续运行状态。收尾检查时未发现匹配的 runner、嵌入服务、隧道、18432 监听或保护目录。
 
 ## 14. Stage 9 药名解析聚合审计
 
-Stage 9 `DiffSkillAgent` 的 d0 与 LLM application 使用共享 `parse_prescription_response`（[`src/rskill/methods/base.py:53–105`](../src/rskill/methods/base.py#L53)，调用点 [`src/rskill/methods/diffskill.py:1919`](../src/rskill/methods/diffskill.py#L1919)、[`2116–2125`](../src/rskill/methods/diffskill.py#L2116)）；`_extract_list` 将列表项转换成字符串后才交给 normalizer（[`src/rskill/baselines.py:310–315`](../src/rskill/baselines.py#L310)）。若某个 herbs 项是对象，当前代码会 `str(object)` 而不会读取嵌套的 `name`；programmatic 臂则对已缓存 d0 药名执行确定性操作，不解析 LLM herb 项（`diffskill.py:2031–2055`）。在明确属于本次 Stage 9 train/val 的已保存 JSONL 中，只读取 `raw_response` 与规范化 `herbs` 字段并只输出聚合计数：train d0 100/100 例，raw response 可解析 100，`herbs` 字段为 list 100，原始 list 元素 str/dict/other=`1779/0/0`，受影响例 0/100；val d0 100/100 例，raw 可解析 100，字段为 list 100，元素 `1769/0/0`，受影响例 0/100；DiffSkill LLM application 100/100 例，raw 可解析 100，字段为 list 100，元素 `1771/0/0`，受影响例 0/100。三组 normalized 预测元素均为字符串，分别 1777、1764、1766 个，形似对象残片均为 0；raw response 缺失或不可解析均为 0。以上给出 d0 两组各 100 的分母及应用臂 100 的分母，未读取或输出 prompt、标签、病例字段或 ID。该 Stage 9 实际输出未见先导实验所疑的对象项截断；解析器的一般对象输入边界仍存在，但不据此改动当前指标。v3 先导分支未用于本 Stage 9。
+Stage 9 `DiffSkillAgent` 的 d0 与 LLM application 使用共享 `parse_prescription_response`（[`src/rskill/methods/base.py:53–105`](../src/rskill/methods/base.py#L53)，调用点 [`src/rskill/methods/diffskill.py:1919`](../src/rskill/methods/diffskill.py#L1919)、[`2116–2125`](../src/rskill/methods/diffskill.py#L2116)）；`_extract_list` 将列表项转换成字符串后才交给 normalizer（[`src/rskill/baselines.py:310–315`](../src/rskill/baselines.py#L310)）。若某个 herbs 项是对象，当前代码会 `str(object)` 而不会读取嵌套的 `name`；programmatic 臂则对已缓存 d0 药名执行确定性操作，不解析 LLM herb 项（`diffskill.py:2031–2055`）。此前按清单匹配 Stage 9 使用的 train/val 输出，离线统计 `raw_response` 与规范化 `herbs` 字段，仅保留聚合计数：train d0 100/100 例，raw response 可解析 100，`herbs` 字段为 list 100，原始 list 元素 str/dict/other=`1779/0/0`，受影响例 0/100；val d0 100/100 例，raw 可解析 100，字段为 list 100，元素 `1769/0/0`，受影响例 0/100；DiffSkill LLM 臂最终输出 100/100 例（含 92 条沿用的 d0），raw 可解析 100，字段为 list 100，元素 `1771/0/0`，受影响例 0/100。三组 normalized 预测元素均为字符串，分别 1777、1764、1766 个，形似对象残片均为 0；raw response 缺失或不可解析均为 0。以上给出 d0 两组各 100 的分母及应用臂 100 的分母，未输出 prompt、标签、病例字段或 ID。该 Stage 9 实际输出未见先导实验所疑的对象项截断；解析器的一般对象输入边界仍存在，但不据此改动当前指标。v3 先导分支未用于本 Stage 9。
