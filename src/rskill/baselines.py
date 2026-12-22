@@ -308,10 +308,27 @@ def format_doctor_herb_profile(memory: MemoryState, top_n: int = 30) -> str:
 
 
 def _extract_list(val: Any) -> list[str]:
-    if isinstance(val, list):
-        return [str(x).strip() for x in val if str(x).strip()]
+    def item_text(item: Any) -> str:
+        if isinstance(item, str):
+            text = item.strip()
+            if text.startswith(("{", "[")) and ":" in text:
+                return ""
+            return text
+        if isinstance(item, Mapping):
+            for key in ("name", "herb", "item", "title"):
+                value = item.get(key)
+                if isinstance(value, str) and value.strip():
+                    return value.strip()
+        return ""
+
+    if isinstance(val, (list, tuple)):
+        return [text for item in val if (text := item_text(item))]
     if isinstance(val, str) and val.strip():
-        return [s.strip() for s in val.replace("、", ",").replace("，", ",").split(",") if s.strip()]
+        parts = [s.strip() for s in val.replace("\u3001", ",").replace("\uff0c", ",").split(",") if s.strip()]
+        return [part for part in parts if not (part.startswith(("{", "[")) and ":" in part)]
+    if isinstance(val, Mapping):
+        text = item_text(val)
+        return [text] if text else []
     return []
 
 

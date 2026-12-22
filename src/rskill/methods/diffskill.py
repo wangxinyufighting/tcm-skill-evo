@@ -704,6 +704,8 @@ class SkillStats:
     positive_gain_count: int = 0
     negative_or_zero_count: int = 0
     op_stats: list[OpStats] = field(default_factory=list)
+    pruned_ops_count: int = 0
+    pruned_op_stats: list[OpStats] = field(default_factory=list)
     net_noncore_f1_gain: float = 0.0
     utility_score: float = 0.0
     verified_at_step: int = 0
@@ -724,6 +726,8 @@ class SkillStats:
             "positive_gain_count": int(self.positive_gain_count),
             "negative_or_zero_count": int(self.negative_or_zero_count),
             "op_stats": [os.to_dict() for os in self.op_stats],
+            "pruned_ops_count": int(self.pruned_ops_count),
+            "pruned_op_stats": [os.to_dict() for os in self.pruned_op_stats],
             "net_noncore_f1_gain": float(self.net_noncore_f1_gain),
             "utility_score": float(self.utility_score),
             "verified_at_step": int(self.verified_at_step),
@@ -749,6 +753,8 @@ class SkillStats:
             "positive_gain_count": int(self.positive_gain_count),
             "negative_or_zero_count": int(self.negative_or_zero_count),
             "op_stats": [os.to_dict() for os in self.op_stats],
+            "pruned_ops_count": int(self.pruned_ops_count),
+            "pruned_op_stats": [os.to_dict() for os in self.pruned_op_stats],
             "net_noncore_f1_gain": float(self.net_noncore_f1_gain),
             "utility_score": float(self.utility_score),
             "verified_at_step": int(self.verified_at_step),
@@ -776,6 +782,11 @@ class SkillStats:
             positive_gain_count=int(d.get("positive_gain_count", oos.get("positive_gain_count", 0))),
             negative_or_zero_count=int(d.get("negative_or_zero_count", oos.get("negative_or_zero_count", 0))),
             op_stats=[OpStats.from_dict(x) for x in (d.get("op_stats") or oos.get("op_stats") or [])],
+            pruned_ops_count=int(d.get("pruned_ops_count", oos.get("pruned_ops_count", 0))),
+            pruned_op_stats=[
+                OpStats.from_dict(x)
+                for x in (d.get("pruned_op_stats") or oos.get("pruned_op_stats") or [])
+            ],
             net_noncore_f1_gain=float(d.get("net_noncore_f1_gain", oos.get("net_noncore_f1_gain", 0.0))),
             utility_score=float(d.get("utility_score", oos.get("utility_score", 0.0))),
             verified_at_step=int(d.get("verified_at_step", oos.get("verified_at_step", 0))),
@@ -913,6 +924,7 @@ class DiffSkillLibrary:
             "accepted_from_pending": 0,
             "deferred_to_pending": 0,
             "rejected_clause_too_long": 0,
+            "rejected_too_many_clauses": 0,
             "rejected_ungrounded": 0,
             "rejected_low_support": 0,
             "rejected_wilson_threshold": 0,
@@ -1532,6 +1544,7 @@ def verify_skill_candidate(
     synonym_table: TriggerSynonymTable | None = None,
     exclude_case_ids: set[str] | Sequence[str] | None = None,
     step: int = 0,
+    prune_ops: bool = True,
 ) -> tuple[bool, SkillStats, list[tuple[RevealedDraftRecord, float]]]:
     """Programmatically verify a candidate `DiffSkill` strictly OUT-OF-SAMPLE (0 LLM calls).
 
@@ -1542,7 +1555,7 @@ def verify_skill_candidate(
 
     A candidate is accepted iff ALL 3 OOS criteria hold:
       1. OOS `support >= config.min_support`
-      2. Every op passes its Wilson 95% LB (or point-estimate ablation) probability & lift gate
+      2. At least one op passes its Wilson 95% LB (or point-estimate ablation) probability & lift gate
       3. OOS mean `net_noncore_f1_gain` over covered cases is strictly `> 0`
 
     Returns `(accepted, stats, oos_covered_case_deltas)`.
@@ -1556,6 +1569,8 @@ def verify_skill_candidate(
     oos_records = [r for r in revealed_records if r.case_id not in excl] if excl else list(revealed_records)
     in_sample_records = [r for r in revealed_records if r.case_id in excl] if excl else []
 
+    previous_pruned_count = int(skill.stats.pruned_ops_count)
+    previous_pruned_stats = list(skill.stats.pruned_op_stats)
     (
         oos_supp,
         oos_prec,
@@ -1595,6 +1610,48 @@ def verify_skill_candidate(
     else:
         ins_supp, ins_prec, ins_pos, ins_negz, ins_ops, ins_gain, ins_util = (0, 0.0, 0, 0, [], 0.0, 0.0)
 
+    pruned_now: list[OpStats] = []
+    if prune_ops and oos_supp >= config.min_support and oos_ops:
+        passing_ops = [op for op, op_stat in zip(skill.ops, oos_ops) if op_stat.passed]
+        pruned_now = [op_stat for op_stat in oos_ops if not op_stat.passed]
+        if passing_ops and len(passing_ops) != len(skill.ops):
+            skill.ops = passing_ops
+            (
+                oos_supp,
+                oos_prec,
+                oos_pos,
+                oos_negz,
+                oos_ops,
+                oos_gain,
+                oos_util,
+                oos_deltas,
+            ) = _evaluate_skill_on_records(
+                skill,
+                oos_records,
+                config=config,
+                ignore_trigger=ignore_trigger,
+                trigger_matcher=trigger_matcher,
+                synonym_table=synonym_table,
+            )
+            if in_sample_records:
+                (
+                    ins_supp,
+                    ins_prec,
+                    ins_pos,
+                    ins_negz,
+                    ins_ops,
+                    ins_gain,
+                    ins_util,
+                    _,
+                ) = _evaluate_skill_on_records(
+                    skill,
+                    in_sample_records,
+                    config=config,
+                    ignore_trigger=ignore_trigger,
+                    trigger_matcher=trigger_matcher,
+                    synonym_table=synonym_table,
+                )
+
     if oos_supp < config.min_support:
         accepted = False
         reject_reason = "low_support"
@@ -1614,6 +1671,8 @@ def verify_skill_candidate(
         positive_gain_count=oos_pos,
         negative_or_zero_count=oos_negz,
         op_stats=oos_ops,
+        pruned_ops_count=previous_pruned_count + len(pruned_now),
+        pruned_op_stats=previous_pruned_stats + pruned_now,
         net_noncore_f1_gain=oos_gain,
         utility_score=oos_util,
         verified_at_step=step,
@@ -1663,11 +1722,11 @@ _DIFFSKILL_PROPOSE_SYSTEM = (
     "给定同一位主治医生的一批高残差已揭晓训练病例（每例含病历原文 x、零样本草稿 d0、医生真实处方 y、"
     "漏开药/多开假阳性药及同功效类别候选替换对），请提出 1~3 条结构化差分技能提案（CREATE 新技能或 REFINE 已有技能）。\n"
     "硬性约束：\n"
-    "1. trigger.clauses 中的每一条子句都必须是 **2~8 个汉字的原子化临床表现**（如“鼻塞”、“流清涕”、“舌红”、“苔黄腻”、“脉滑”、“夜寐不安”），"
-    "严禁写长句或复合描述（超过 10 个字符或少于 2 个字符将被系统直接拒收）；\n"
+    "1. all_of 通常只写 1~2 条、最多 3 条可跨多例复用的高频原子临床表现；any_of 写 2~4 条同类表现。每条 2~5 个汉字（如“鼻痒”“喷嚏”“哮喘”）；"
+    "严禁把单个患者的舌脉细节拼成 4~6 条子句，也不得写长句或复合描述；\n"
     "2. 每一条 trigger.clauses 子句都必须严格逐字摘自对应的来源病例原文 x，严禁凭空编造原文中不存在的词句，否则提案将被系统直接拒绝；\n"
-    "3. 每条 ops 仅允许使用允许的操作类型（ADD / SUPPRESS / REPLACE），药名使用规范纯中药名；\n"
-    "4. 严禁假设或虚构未提供的信息，仅从病历与草稿差异中归纳该医生相对教科书先验的稳定偏置。\n"
+    "3. 每条提案只保留 1~4 个核心差分操作；每条 operation 的 reason 与 rationale.explanation 各写一句。操作仅允许 ADD / SUPPRESS / REPLACE，药名使用规范纯中药名；\n"
+    "4. 严禁假设或虚构未提供的信息，仅从病历与草稿差异中归纳该医生相对教科书先验的稳定偏置；整段输出尽量控制在 1500 tokens 内。\n"
     "请严格仅输出一个合法的 JSON 对象：\n"
     '{"proposals": [\n'
     '  {"action": "CREATE", "target_skill_id": "", "source_case_id": "对应病例ID",\n'
@@ -1685,8 +1744,10 @@ _DIFFSKILL_CONTRASTIVE_REFINE_SYSTEM = (
     "现有某条差分技能触发了若干正例（应用该技能提升了非核心处方 F1）和若干反例（应用该技能无增益或降分）。\n"
     "请对比正例与反例的病历原文，提炼更精准的 trigger（逻辑 all_of 或 any_of），使其尽量覆盖正例而排除反例。\n"
     "硬性约束：\n"
-    "1. 新 trigger.clauses 中每条子句必须是 **2~8 个汉字的原子化临床表现**（如“鼻塞”、“咽痒”、“苔黄腻”、“脉滑”），严禁长句（超过 10 字或少于 2 字直接拒收）；\n"
+    "1. all_of 通常使用 1~2 条、最多 3 条跨多例可复用的高频原子临床表现；any_of 使用 2~4 条同类表现；每条 2~5 字（如“鼻痒”“喷嚏”“哮喘”）。"
+    "严禁拼接单例的 4~6 项舌脉细节或写复合长句；\n"
     "2. 每条子句必须逐字出现在所引用正例的病历原文 x 中！\n"
+    "3. 只返回一个可复用 trigger，reason 用一句话；输出尽量控制在 1500 tokens 内。\n"
     "请严格仅输出一个合法的 JSON 对象：\n"
     '{"source_case_id": "正例病例ID", "trigger": {"logic": "all_of", "clauses": ["咳嗽", "咽痒"]}, "reason": "简短说明"}'
 )
@@ -1773,6 +1834,7 @@ class DiffSkillAgent(EvolvingAgent):
         normalizer: HerbNormalizer | None = None,
         temperature: float = 0.0,
         max_herbs: int = 30,
+        propose_max_tokens: int = 4096,
     ) -> None:
         if apply_mode not in ("llm", "programmatic"):
             raise ValueError(f"Unsupported apply_mode: {apply_mode!r}; expected 'llm' or 'programmatic'")
@@ -1797,6 +1859,7 @@ class DiffSkillAgent(EvolvingAgent):
         self.split_min_neg = max(1, int(split_min_neg))
         self.split_precision_threshold = float(split_precision_threshold)
         self.max_prototype_chars = int(max_prototype_chars)
+        self.propose_max_tokens = max(1, int(propose_max_tokens))
         self.embedder: Embedder = embedder if embedder is not None else TfidfSVDEmbedder(n_components=64)
         self.trigger_matcher = trigger_matcher
         if synonym_table is not None:
@@ -1919,6 +1982,46 @@ class DiffSkillAgent(EvolvingAgent):
                 )
         return "\n\n".join(blocks), used_ids
 
+    def _chat_json_compact_retry(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        task: str,
+        sample_id: str,
+        temperature: float,
+        max_tokens: int,
+        compact_hint: str,
+    ) -> tuple[Any, int, int]:
+        """Retry one failed/truncated JSON call once with a distinct compact cache identity."""
+        first = self.llm.chat_json(
+            messages,
+            task=task,
+            sample_id=sample_id,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        first_truncated = str(getattr(first, "finish_reason", "")).strip().lower() == "length"
+        if bool(getattr(first, "ok", False)) and not first_truncated:
+            return first, 0, 0
+
+        retry_messages = [
+            *messages,
+            {"role": "user", "content": compact_hint},
+        ]
+        retried = self.llm.chat_json(
+            retry_messages,
+            task=task,
+            sample_id=f"{sample_id}:retry_compact",
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        retry_truncated = str(getattr(retried, "finish_reason", "")).strip().lower() == "length"
+        if retry_truncated:
+            retried.ok = False
+            if not getattr(retried, "error", ""):
+                retried.error = "truncated_after_compact_retry"
+        return retried, 1, int(first_truncated) + int(retry_truncated)
+
     def predict(self, case_input: CaseInput, memory: MemoryState) -> Prediction:
         d0 = self._get_or_generate_d0(case_input)
         d0_herbs = list(d0.herbs) if d0.ok else []
@@ -1993,7 +2096,7 @@ class DiffSkillAgent(EvolvingAgent):
             f"{proto_section}\n\n"
             "请结合当前患者病历与上述差分技能，输出修正后的四字段处方 JSON 及 `applied_ops` 列表。"
         )
-        res = self.llm.chat_json(
+        res, apply_retried, apply_truncated = self._chat_json_compact_retry(
             [
                 {"role": "system", "content": _DIFFSKILL_APPLY_SYSTEM},
                 {"role": "user", "content": user_msg},
@@ -2001,6 +2104,11 @@ class DiffSkillAgent(EvolvingAgent):
             task=f"{self.name}_apply",
             sample_id=f"{self.name}:apply:{case_input.case_id}:s{self.steps_seen}",
             temperature=self.temperature,
+            max_tokens=2048,
+            compact_hint=(
+                "精简重试：只输出完整合法 JSON；保留 syndrome、treatment、formula、至少15味 herbs 和 applied_ops。"
+                "缩短每个 note，不省略字段、不输出代码围栏或 JSON 以外文字。"
+            ),
         )
         raw_applied = res.data.get("applied_ops") if (res.ok and isinstance(res.data, dict)) else []
         applied_ops = raw_applied if isinstance(raw_applied, list) else []
@@ -2019,6 +2127,9 @@ class DiffSkillAgent(EvolvingAgent):
                 "prototype_case_ids": proto_ids,
                 "active_skill_count": len(self.library.active_skills()),
                 "secondary_llm_called": True,
+                "apply_retried": bool(apply_retried),
+                "apply_truncated": int(apply_truncated),
+                "apply_failed": not bool(res.ok),
             },
         )
 
@@ -2106,6 +2217,11 @@ class DiffSkillAgent(EvolvingAgent):
             if diag is not None:
                 diag["rejected_malformed"] += 1
 
+    def _record_clause_count_rejection(self, diag: dict[str, Any] | None = None) -> None:
+        self.library.audit_counters["rejected_too_many_clauses"] += 1
+        if diag is not None:
+            diag["rejected_too_many_clauses"] += 1
+
     def _record_verifier_rejection(self, reason: str, diag: dict[str, Any] | None = None) -> None:
         self.library.audit_counters["rejected_verifier"] += 1
         if reason == "low_support":
@@ -2142,6 +2258,7 @@ class DiffSkillAgent(EvolvingAgent):
         remaining: list[DiffSkill] = []
         max_wait = max(1, int(self.verifier_config.pending_max_wait_batches))
         for cand in self.library.pending_validation_pool:
+            prior_pruned = cand.stats.pruned_ops_count
             accepted, stats, case_deltas = verify_skill_candidate(
                 cand,
                 self.revealed_records,
@@ -2151,8 +2268,10 @@ class DiffSkillAgent(EvolvingAgent):
                 synonym_table=self.synonym_table,
                 exclude_case_ids=cand.source_batch_case_ids,
                 step=self.steps_seen,
+                prune_ops=not self.skip_verification,
             )
             cand.stats = stats
+            diag["pruned_ops_count"] += max(0, stats.pruned_ops_count - prior_pruned)
             cand.updated_step = self.steps_seen
             if len(cand.prototypes) < 3 and case_deltas:
                 for rec, _ in sorted(case_deltas, key=lambda x: (-x[1], x[0].case_id)):
@@ -2265,7 +2384,7 @@ class DiffSkillAgent(EvolvingAgent):
             "（trigger.clauses 每条须为 2~8 字原子化临床表现且逐字摘自来源病例原文 x，超过 10 字将被拒收）。"
         )
 
-        res = self.llm.chat_json(
+        res, proposal_retried, proposal_truncated = self._chat_json_compact_retry(
             [
                 {"role": "system", "content": _DIFFSKILL_PROPOSE_SYSTEM},
                 {"role": "user", "content": user_msg},
@@ -2273,12 +2392,24 @@ class DiffSkillAgent(EvolvingAgent):
             task=f"{self.name}_propose",
             sample_id=f"{self.name}:prop:s{self.steps_seen}",
             temperature=0.0,
-            max_tokens=1024,
+            max_tokens=self.propose_max_tokens,
+            compact_hint=(
+                "精简重试：只输出完整 JSON；最多1条提案、最多2条短 trigger clauses、最多2个核心 ops，"
+                "保留 source_case_id、action、rationale、ops 与每条操作理由，禁止代码围栏或额外文字。"
+            ),
         )
+        diag["proposal_retried"] += proposal_retried
+        diag["proposal_truncated"] += proposal_truncated
+        for key, value in (("proposal_retried", proposal_retried), ("proposal_truncated", proposal_truncated)):
+            self.library.audit_counters[key] = self.library.audit_counters.get(key, 0) + int(value)
         if not res.ok or not isinstance(res.data, dict):
+            diag["proposal_failed"] += 1
+            self.library.audit_counters["proposal_failed"] = self.library.audit_counters.get("proposal_failed", 0) + 1
             return
         raw_proposals = res.data.get("proposals")
         if not isinstance(raw_proposals, list):
+            diag["proposal_failed"] += 1
+            self.library.audit_counters["proposal_failed"] = self.library.audit_counters.get("proposal_failed", 0) + 1
             return
 
         batch_case_ids = [r.case_id for r in batch_records]
@@ -2286,6 +2417,8 @@ class DiffSkillAgent(EvolvingAgent):
         for prop in raw_proposals[:4]:
             if not isinstance(prop, Mapping):
                 continue
+            audit_entry: dict[str, Any] = {"proposal": copy.deepcopy(dict(prop)), "status": "rejected", "reason": ""}
+            diag["proposal_audit"].append(audit_entry)
             self.library.audit_counters["proposed"] += 1
             diag["proposals_total"] += 1
             action = str(prop.get("action", "CREATE")).strip().upper()
@@ -2295,12 +2428,20 @@ class DiffSkillAgent(EvolvingAgent):
             try:
                 trigger = SkillTrigger.from_dict(prop.get("trigger") or {})
             except ValueError:
+                audit_entry["reason"] = "malformed"
                 self.library.audit_counters["rejected_malformed"] += 1
                 diag["rejected_malformed"] += 1
                 continue
 
+            max_clauses = 3 if trigger.logic == "all_of" else 4
+            if len(trigger.clauses) > max_clauses:
+                audit_entry["reason"] = "too_many_clauses"
+                self._record_clause_count_rejection(diag)
+                continue
+
             ops = self._parse_ops_from_raw(prop.get("ops"))
             if not ops:
+                audit_entry["reason"] = "malformed"
                 self.library.audit_counters["rejected_malformed"] += 1
                 diag["rejected_malformed"] += 1
                 continue
@@ -2310,6 +2451,7 @@ class DiffSkillAgent(EvolvingAgent):
                 trigger, src_cid, batch_by_id, batch_records
             )
             if not grounded:
+                audit_entry["reason"] = ground_reason
                 self._record_grounding_rejection(ground_reason, diag)
                 continue
 
@@ -2359,6 +2501,7 @@ class DiffSkillAgent(EvolvingAgent):
             )
 
             # Strictly OUT-OF-SAMPLE verification (excludes cand.source_batch_case_ids)
+            prior_pruned = cand.stats.pruned_ops_count
             accepted, stats, case_deltas = verify_skill_candidate(
                 cand,
                 self.revealed_records,
@@ -2368,8 +2511,14 @@ class DiffSkillAgent(EvolvingAgent):
                 synonym_table=self.synonym_table,
                 exclude_case_ids=cand.source_batch_case_ids,
                 step=self.steps_seen,
+                prune_ops=not self.skip_verification,
             )
             cand.stats = stats
+            diag["pruned_ops_count"] += max(0, stats.pruned_ops_count - prior_pruned)
+            audit_entry["pruned_ops_count"] = max(0, stats.pruned_ops_count - prior_pruned)
+            audit_entry["verified_ops"] = [op.to_dict() for op in cand.ops]
+            audit_entry["oos_support"] = stats.support
+            audit_entry["net_noncore_f1_gain"] = stats.net_noncore_f1_gain
 
             # Enrich prototypes up to 3 using highest-gain OOS covered revealed cases
             if len(cand.prototypes) < 3 and case_deltas:
@@ -2380,6 +2529,8 @@ class DiffSkillAgent(EvolvingAgent):
                         break
 
             if self.skip_verification:
+                audit_entry["status"] = "accepted"
+                audit_entry["reason"] = "skip_verification"
                 cand.pending_target_skill_id = ""
                 if existing_skill is not None:
                     idx = next(i for i, s in enumerate(self.library.skills) if s.skill_id == existing_skill.skill_id)
@@ -2394,15 +2545,20 @@ class DiffSkillAgent(EvolvingAgent):
 
             # Cold-start or insufficient OOS support -> defer to pending_validation_pool!
             if stats.support < self.verifier_config.min_support:
+                audit_entry["status"] = "pending"
+                audit_entry["reason"] = "low_support"
                 self._enqueue_pending_candidate(cand, diag)
                 continue
 
             if not accepted:
+                audit_entry["reason"] = stats.reject_reason or "wilson_threshold"
                 self._record_verifier_rejection(stats.reject_reason or "wilson_threshold", diag)
                 continue
 
             if existing_skill is not None:
                 if cand.stats.utility_score > existing_skill.stats.utility_score + 1e-12:
+                    audit_entry["status"] = "accepted"
+                    audit_entry["reason"] = "accepted_refine"
                     cand.pending_target_skill_id = ""
                     idx = next(i for i, s in enumerate(self.library.skills) if s.skill_id == existing_skill.skill_id)
                     self.library.skills[idx] = cand
@@ -2411,8 +2567,11 @@ class DiffSkillAgent(EvolvingAgent):
                     diag["accepted_new"] += 1
                     diag["accepted_total"] += 1
                 else:
+                    audit_entry["reason"] = "nonpositive_gain"
                     self._record_verifier_rejection("nonpositive_gain", diag)
             else:
+                audit_entry["status"] = "accepted"
+                audit_entry["reason"] = "accepted_new"
                 cand.pending_target_skill_id = ""
                 self.library.add(cand)
                 self.library.audit_counters["accepted"] += 1
@@ -2424,10 +2583,13 @@ class DiffSkillAgent(EvolvingAgent):
     # Library Maintenance: Strictly Out-of-Sample Re-verify, Merge, Split, Prune
     # ------------------------------------------------------------------
 
-    def _reverify_all(self) -> dict[str, list[tuple[RevealedDraftRecord, float]]]:
+    def _reverify_all(
+        self, diag: dict[str, Any] | None = None
+    ) -> dict[str, list[tuple[RevealedDraftRecord, float]]]:
         """Re-verify every active skill strictly OUT-OF-SAMPLE (excluding `sk.source_batch_case_ids`)."""
         deltas_by_id: dict[str, list[tuple[RevealedDraftRecord, float]]] = {}
         for sk in self.library.skills:
+            prior_pruned = sk.stats.pruned_ops_count
             _, stats, cdeltas = verify_skill_candidate(
                 sk,
                 self.revealed_records,
@@ -2437,12 +2599,15 @@ class DiffSkillAgent(EvolvingAgent):
                 synonym_table=self.synonym_table,
                 exclude_case_ids=sk.source_batch_case_ids,
                 step=self.steps_seen,
+                prune_ops=not self.skip_verification,
             )
             sk.stats = stats
+            if diag is not None:
+                diag["pruned_ops_count"] += max(0, stats.pruned_ops_count - prior_pruned)
             deltas_by_id[sk.skill_id] = cdeltas
         return deltas_by_id
 
-    def _maintain_merge(self) -> int:
+    def _maintain_merge(self, diag: dict[str, Any] | None = None) -> int:
         """Merge active skills with identical canonical `ops` and embedding cosine >= threshold."""
         active = self.library.active_skills()
         if len(active) < 2:
@@ -2487,6 +2652,7 @@ class DiffSkillAgent(EvolvingAgent):
                         probe = copy.deepcopy(s1)
                         probe.trigger = merged_trig
                         probe.source_batch_case_ids = union_excl
+                        prior_pruned = probe.stats.pruned_ops_count
                         _, m_stats, _ = verify_skill_candidate(
                             probe,
                             self.revealed_records,
@@ -2496,15 +2662,21 @@ class DiffSkillAgent(EvolvingAgent):
                             synonym_table=self.synonym_table,
                             exclude_case_ids=union_excl,
                             step=self.steps_seen,
+                            prune_ops=not self.skip_verification,
                         )
                         if (
                             m_stats.support >= self.verifier_config.min_support
+                            and bool(m_stats.op_stats)
+                            and all(os.passed for os in m_stats.op_stats)
                             and m_stats.net_noncore_f1_gain > 1e-12
                             and m_stats.utility_score >= s1.stats.utility_score - 1e-12
                         ):
                             s1.trigger = merged_trig
                             s1.source_batch_case_ids = union_excl
+                            s1.ops = probe.ops
                             s1.stats = m_stats
+                            if diag is not None:
+                                diag["pruned_ops_count"] += max(0, m_stats.pruned_ops_count - prior_pruned)
                 s1.updated_step = self.steps_seen
                 merged_ids.add(s2.skill_id)
                 n_merged += 1
@@ -2512,10 +2684,14 @@ class DiffSkillAgent(EvolvingAgent):
         if merged_ids:
             self.library.skills = [s for s in self.library.skills if s.skill_id not in merged_ids]
             self.library.audit_counters["merged"] += n_merged
-            self._reverify_all()
+            self._reverify_all(diag)
         return n_merged
 
-    def _maintain_split_refine(self, deltas_by_id: Mapping[str, list[tuple[RevealedDraftRecord, float]]]) -> int:
+    def _maintain_split_refine(
+        self,
+        deltas_by_id: Mapping[str, list[tuple[RevealedDraftRecord, float]]],
+        diag: dict[str, Any] | None = None,
+    ) -> int:
         """Contrastive trigger refinement on strictly OOS positive vs negative/zero cases."""
         if self.ignore_trigger:
             return 0
@@ -2548,7 +2724,7 @@ class DiffSkillAgent(EvolvingAgent):
                 f"【反例（应用技能后无提升或下降）】\n{neg_blocks}\n\n"
                 "请对比正反例原文，提出细化后的新 trigger JSON（每条 clause 须为 2~8 字原子化临床表现且逐字来自正例病历原文）。"
             )
-            res = self.llm.chat_json(
+            res, refine_retried, refine_truncated = self._chat_json_compact_retry(
                 [
                     {"role": "system", "content": _DIFFSKILL_CONTRASTIVE_REFINE_SYSTEM},
                     {"role": "user", "content": user_msg},
@@ -2556,13 +2732,32 @@ class DiffSkillAgent(EvolvingAgent):
                 task=f"{self.name}_contrastive_refine",
                 sample_id=f"{self.name}:refine:{sk.skill_id}:s{self.steps_seen}",
                 temperature=0.0,
-                max_tokens=512,
+                max_tokens=1024,
+                compact_hint=(
+                    "精简重试：只输出完整 JSON；trigger 使用至多2条简短原文症状，保留 source_case_id 与 reason，"
+                    "禁止代码围栏或 JSON 之外的文字。"
+                ),
+            )
+            if diag is not None:
+                diag["refine_retried"] += refine_retried
+                diag["refine_truncated"] += refine_truncated
+            self.library.audit_counters["refine_retried"] = (
+                self.library.audit_counters.get("refine_retried", 0) + refine_retried
+            )
+            self.library.audit_counters["refine_truncated"] = (
+                self.library.audit_counters.get("refine_truncated", 0) + refine_truncated
             )
             if not res.ok or not isinstance(res.data, dict):
+                if diag is not None:
+                    diag["refine_failed"] += 1
                 continue
             try:
                 new_trig = SkillTrigger.from_dict(res.data.get("trigger") or {})
             except ValueError:
+                continue
+            max_clauses = 3 if new_trig.logic == "all_of" else 4
+            if len(new_trig.clauses) > max_clauses:
+                self._record_clause_count_rejection(diag)
                 continue
             src_cid = str(res.data.get("source_case_id", "") or "").strip()
             pos_by_id = {r.case_id: r for r in pos_cases}
@@ -2573,6 +2768,7 @@ class DiffSkillAgent(EvolvingAgent):
 
             probe = copy.deepcopy(sk)
             probe.trigger = new_trig
+            prior_pruned = probe.stats.pruned_ops_count
             ok, new_stats, new_deltas = verify_skill_candidate(
                 probe,
                 self.revealed_records,
@@ -2582,11 +2778,15 @@ class DiffSkillAgent(EvolvingAgent):
                 synonym_table=self.synonym_table,
                 exclude_case_ids=probe.source_batch_case_ids,
                 step=self.steps_seen,
+                prune_ops=not self.skip_verification,
             )
+            if diag is not None:
+                diag["pruned_ops_count"] += max(0, new_stats.pruned_ops_count - prior_pruned)
             if (self.skip_verification or ok) and (
                 new_stats.net_noncore_f1_gain > sk.stats.net_noncore_f1_gain + 1e-12
             ):
                 sk.trigger = new_trig
+                sk.ops = probe.ops
                 sk.stats = new_stats
                 sk.updated_step = self.steps_seen
                 sk.prototypes = [r.case_id for r, _ in sorted(new_deltas, key=lambda x: (-x[1], x[0].case_id))][:3]
@@ -2595,28 +2795,37 @@ class DiffSkillAgent(EvolvingAgent):
         return refined_count
 
     def _maintain_prune(self) -> int:
-        """Retire active skills whose strictly OOS `net_noncore_f1_gain <= 0`."""
+        """Retire skills without positive strictly OOS gain or any surviving verified operations."""
         if self.skip_verification:
             return 0
         retired_n = 0
         for sk in list(self.library.skills):
-            if sk.stats.net_noncore_f1_gain <= 1e-12:
+            if (
+                sk.stats.net_noncore_f1_gain <= 1e-12
+                or sk.stats.reject_reason == "wilson_threshold"
+                or not sk.ops
+            ):
+                reason = (
+                    "no_oos_passing_ops"
+                    if sk.stats.reject_reason == "wilson_threshold"
+                    else f"non_positive_oos_gain({sk.stats.net_noncore_f1_gain:+.4f})"
+                )
                 self.library.retire(
                     sk,
-                    reason=f"non_positive_oos_gain({sk.stats.net_noncore_f1_gain:+.4f})_at_step_{self.steps_seen}",
+                    reason=f"{reason}_at_step_{self.steps_seen}",
                 )
                 retired_n += 1
         return retired_n
 
-    def run_maintenance(self) -> dict[str, int]:
+    def run_maintenance(self, diag: dict[str, Any] | None = None) -> dict[str, int]:
         """Run full library maintenance strictly on OOS statistics: re-verify -> merge -> split -> prune."""
-        deltas_by_id = self._reverify_all()
-        n_merged = self._maintain_merge()
+        deltas_by_id = self._reverify_all(diag)
+        n_merged = self._maintain_merge(diag)
         if n_merged > 0:
-            deltas_by_id = self._reverify_all()
-        n_refined = self._maintain_split_refine(deltas_by_id)
+            deltas_by_id = self._reverify_all(diag)
+        n_refined = self._maintain_split_refine(deltas_by_id, diag)
         if n_refined > 0:
-            self._reverify_all()
+            self._reverify_all(diag)
         n_retired = self._maintain_prune()
         return {"merged": n_merged, "split_refined": n_refined, "retired": n_retired}
 
@@ -2652,7 +2861,14 @@ class DiffSkillAgent(EvolvingAgent):
                 "step": int(self.steps_seen),
                 "proposals_total": 0,
                 "proposals_deferred_to_pending": 0,
+                "proposal_truncated": 0,
+                "proposal_retried": 0,
+                "proposal_failed": 0,
+                "refine_truncated": 0,
+                "refine_retried": 0,
+                "refine_failed": 0,
                 "rejected_clause_too_long": 0,
+                "rejected_too_many_clauses": 0,
                 "rejected_ungrounded": 0,
                 "rejected_low_support": 0,
                 "rejected_wilson_threshold": 0,
@@ -2661,6 +2877,8 @@ class DiffSkillAgent(EvolvingAgent):
                 "accepted_new": 0,
                 "accepted_from_pending": 0,
                 "accepted_total": 0,
+                "pruned_ops_count": 0,
+                "proposal_audit": [],
                 "pending_pool_size": 0,
                 "active_skill_count": 0,
                 "oos_support_distribution": _compute_support_distribution([]),
@@ -2670,7 +2888,7 @@ class DiffSkillAgent(EvolvingAgent):
             # 2. Propose new / refined candidates from current batch (verified strictly OOS)
             self._propose_from_batch(batch_recs, batch_idx, diag)
             # 3. Run OOS maintenance (re-verify, merge, contrastive split/refine, prune)
-            self.run_maintenance()
+            self.run_maintenance(diag)
             # 4. Finalize per-batch diagnostic telemetry
             active_list = self.library.active_skills()
             diag["pending_pool_size"] = len(self.library.pending_validation_pool)
@@ -2697,6 +2915,7 @@ class DiffSkillAgent(EvolvingAgent):
             "skip_verification": self.skip_verification,
             "ignore_trigger": self.ignore_trigger,
             "batch_size": self.batch_size,
+            "propose_max_tokens": self.propose_max_tokens,
             "batch_count": int(self.batch_count),
             "verifier_config": self.verifier_config.to_dict(),
             "library": self.library.to_dict(),

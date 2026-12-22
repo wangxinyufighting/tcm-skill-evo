@@ -44,3 +44,14 @@ phase*.sh
 !reports/figures/p2_memory_budget_frontier.pdf
 !reports/figures/p2_memory_budget_per_doctor.png
 !reports/figures/p2_memory_budget_per_doctor.pdf
+!tests/test_diffskill_v3.py
+!reports/p3_diffskill_pilot_v3_report.md
+!tests/test_archskill.py
+!tests/test_archskill_llm.py
+!tests/test_route2_teachability.py
+!tests/test_scaling_s1.py
+!tests/test_scaling_s1_5.py
+!tests/test_scaling_s2.py
+!reports/p4_route2_teachability_report.md
+!reports/s1_6_zero_api_report_zh.md
+!reports/s2_scaling_final_report_zh.md

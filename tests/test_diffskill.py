@@ -31,7 +31,7 @@ if str(ROOT / "src") not in sys.path:
 
 from rskill.data import HerbNormalizer, text_key
 from rskill.engine import OnlineEngine
-from rskill.llm import MockRSkillLLM
+from rskill.llm import LLMResponse, MockRSkillLLM
 from rskill.methods import (
     DEFAULT_SYNONYM_TABLE_PATH,
     DIFFSKILL_METHODS,
@@ -245,6 +245,20 @@ class _FixedEmbedder(Embedder):
             nrm = float(np.linalg.norm(arr))
             vecs.append(arr / (nrm if nrm > 1e-12 else 1.0))
         return np.stack(vecs, axis=0)
+
+
+class _ReplySequenceLLM:
+    """Tiny scripted JSON client used to audit retry protocol parameters offline."""
+
+    def __init__(self, replies: list[LLMResponse]):
+        self.replies = list(replies)
+        self.calls: list[dict[str, Any]] = []
+
+    def chat_json(self, messages, **kwargs):
+        self.calls.append({"messages": messages, **kwargs})
+        if not self.replies:
+            raise AssertionError("unexpected extra JSON request")
+        return self.replies.pop(0)
 
 
 # ---------------------------------------------------------------------------
@@ -471,7 +485,7 @@ def test_cold_start_pending_validation_pool_promotion_and_expiry(tmp_path: Path)
                             "source_case_id": "b1_01",
                             "trigger": {"logic": "all_of", "clauses": ["干咳少痰"]},
                             "rationale": {"syndrome": ["肺阴虚"], "treatment": ["润肺"], "explanation": "百部代杏仁"},
-                            "ops": [{"op": "REPLACE", "from_herb": "杏仁", "to_herb": "百部"}],
+                            "ops": [{"op": "REPLACE", "from_herb": "杏仁", "to_herb": "百部"}, {"op": "ADD", "to_herb": "石菖蒲"}],
                         },
                         {
                             "action": "CREATE",
@@ -515,6 +529,8 @@ def test_cold_start_pending_validation_pool_promotion_and_expiry(tmp_path: Path)
     assert ag.memory_entry_count() == 1
     assert ag.library.active_skills()[0].trigger.clauses == ["干咳少痰"]
     assert ag.library.active_skills()[0].stats.support == 5
+    assert [op.op for op in ag.library.active_skills()[0].ops] == ["REPLACE"]
+    assert ag.library.active_skills()[0].stats.pruned_ops_count == 1
     assert len(ag.pending_validation_pool) == 1
     assert ag.pending_validation_pool[0].trigger.clauses == ["稀见奇症"]
     assert ag.batch_diagnostics[1]["accepted_from_pending"] == 1
@@ -922,7 +938,10 @@ def test_diffskill_token_budget_slicing_and_maintenance():
     # --- (A) MERGE: identical ops & high cosine sim -> merges & deduplicates cleanly ---
     recs = _make_handcalc_records()
     emb = _FixedEmbedder({"干咳少痰": [1.0, 0.0], "咽痒": [0.99, 0.14]})
-    ag_m = DiffSkillAgent(MockRSkillLLM(), embedder=emb, merge_sim_threshold=0.80)
+    ag_m = DiffSkillAgent(
+        MockRSkillLLM(), embedder=emb, merge_sim_threshold=0.80,
+        verifier_config=VerifierConfig(use_wilson_lower_bound=False),
+    )
     ag_m.revealed_records = recs
     ag_m.steps_seen = 10
 
@@ -1010,7 +1029,7 @@ def test_diffskill_token_budget_slicing_and_maintenance():
     p_res = ag_p.run_maintenance()
     assert p_res["retired"] == 1 and ag_p.memory_entry_count() == 0
     assert ag_p.library.retired_skills[0].skill_id == "DS099"
-    assert "non_positive_oos_gain" in ag_p.library.retired_skills[0].retire_reason
+    assert any(reason in ag_p.library.retired_skills[0].retire_reason for reason in ("non_positive_oos_gain", "no_oos_passing_ops"))
 
 
 def test_diffskill_all_variants_and_5_ablations(tmp_path: Path):
@@ -1174,6 +1193,8 @@ def test_stage8_and_stage9_priority_order_zero_leakage_and_smoke(tmp_path: Path)
         mock=True,
         base_url="http://127.0.0.1:3425/v1",
         model="workbuddy-ai/deepseek-v4.1-flash",
+            endpoint="opencode_go",
+            env_file=None,
         max_tokens=1024,
         eval_workers=1,
         judge_workers=1,
@@ -1243,3 +1264,154 @@ def test_stage8_and_stage9_priority_order_zero_leakage_and_smoke(tmp_path: Path)
         assert f"vs_{ref_name}" in res9["contrasts"]
         assert "p_holm" in res9["contrasts"][f"vs_{ref_name}"]["f1@15"]["diffskill"]
     assert (out1 / "stage9_diffskill_smoke.json").exists()
+
+
+def test_compact_retry_token_limits_for_proposal_refine_apply_and_failure_bound():
+    from rskill.schema import Prediction
+
+    truncated = lambda: LLMResponse(ok=True, data={}, finish_reason="length")
+    success_empty = lambda: LLMResponse(ok=True, data={"proposals": []}, finish_reason="stop")
+
+    tr_cases, _, golds = _make_two_batch_stream(batch_size=20)
+    records = [
+        RevealedDraftRecord(c.case_id, c.text, c.text_key, ("甘草", "茯苓", "杏仁"), golds[c.case_id].herbs)
+        for c in tr_cases
+    ]
+    propose_llm = _ReplySequenceLLM([truncated(), success_empty()])
+    propose_agent = DiffSkillAgent(propose_llm)
+    propose_agent.revealed_records = records
+    propose_diag = {"proposal_retried": 0, "proposal_truncated": 0, "proposal_failed": 0, "proposal_audit": []}
+    propose_agent._propose_from_batch(records[:20], 1, propose_diag)
+    assert [c["max_tokens"] for c in propose_llm.calls] == [4096, 4096]
+    assert propose_llm.calls[1]["sample_id"].endswith(":retry_compact")
+    assert "精简重试" in propose_llm.calls[1]["messages"][-1]["content"]
+    assert propose_diag["proposal_retried"] == 1 and propose_diag["proposal_truncated"] == 1
+    assert propose_diag["proposal_failed"] == 0
+
+    p = RevealedDraftRecord("p1", "患者咳嗽鼻痒。", text_key("p1"), ("杏仁", "甘草"), ("百部", "甘草"))
+    n = RevealedDraftRecord("n1", "患者咳嗽无痰。", text_key("n1"), ("杏仁", "甘草"), ("杏仁", "甘草"))
+    refine_llm = _ReplySequenceLLM(
+        [
+            truncated(),
+            LLMResponse(
+                ok=True,
+                data={"source_case_id": "p1", "trigger": {"logic": "all_of", "clauses": ["鼻痒"]}, "reason": "细化"},
+                finish_reason="stop",
+            ),
+        ]
+    )
+    refine_agent = DiffSkillAgent(refine_llm, split_min_pos=1, split_min_neg=1, split_precision_threshold=1.1)
+    refine_agent.revealed_records = [p, n]
+    refine_agent.library.add(
+        DiffSkill("DS001", SkillTrigger("all_of", ["咳嗽"]), SkillRationale(),
+                  ops=[SkillOp("ADD", to_herb="百部")])
+    )
+    refine_diag = {"refine_retried": 0, "refine_truncated": 0, "refine_failed": 0, "pruned_ops_count": 0,
+                   "rejected_too_many_clauses": 0}
+    refine_agent._maintain_split_refine({"DS001": [(p, 0.1), (n, 0.0)]}, refine_diag)
+    assert [c["max_tokens"] for c in refine_llm.calls] == [1024, 1024]
+    assert refine_llm.calls[1]["sample_id"].endswith(":retry_compact")
+    assert "精简重试" in refine_llm.calls[1]["messages"][-1]["content"]
+    assert refine_diag["refine_retried"] == 1 and refine_diag["refine_truncated"] == 1
+
+    val_id = "retry_val"
+    d0_herbs = ["杏仁", "甘草", "茯苓", "白术", "陈皮", "桔梗", "半夏", "麦冬", "五味子", "紫苏子",
+                "款冬花", "前胡", "瓜蒌", "枳壳", "生姜"]
+    apply_llm = _ReplySequenceLLM(
+        [
+            truncated(),
+            LLMResponse(
+                ok=True,
+                data={"syndrome": ["肺气虚"], "treatment": ["止咳"], "formula": ["方"], "herbs": d0_herbs,
+                      "applied_ops": [{"op": "REPLACE", "adopted": True}]},
+                finish_reason="stop",
+            ),
+        ]
+    )
+    d0 = Prediction(case_id=val_id, herbs=d0_herbs, syndrome=["肺气虚"], treatment=["止咳"], formula=["方"], ok=True)
+    apply_agent = DiffSkillAgent(apply_llm, d0_cache={val_id: d0})
+    apply_agent.library.add(
+        DiffSkill("DS001", SkillTrigger("all_of", ["咳嗽"]), SkillRationale(),
+                  ops=[SkillOp("ADD", to_herb="百部")])
+    )
+    apply_agent.predict(CaseInput(val_id, "患者咳嗽。", text_key("患者咳嗽。"), "val", "doc", "pg"), MemoryState())
+    assert [c["max_tokens"] for c in apply_llm.calls] == [2048, 2048]
+    assert apply_llm.calls[1]["sample_id"].endswith(":retry_compact")
+    assert "精简重试" in apply_llm.calls[1]["messages"][-1]["content"]
+
+    failed_llm = _ReplySequenceLLM([LLMResponse(ok=False, error="first"), LLMResponse(ok=False, error="second")])
+    failed_agent = DiffSkillAgent(failed_llm)
+    result, retried, truncated_count = failed_agent._chat_json_compact_retry(
+        [{"role": "user", "content": "schema"}], task="audit", sample_id="sample", temperature=0,
+        max_tokens=99, compact_hint="compact",
+    )
+    assert len(failed_llm.calls) == 2 and not result.ok
+    assert retried == 1 and truncated_count == 0
+    assert failed_llm.calls[1]["sample_id"] == "sample:retry_compact"
+
+
+def test_hard_clause_count_rejection_and_per_operation_oos_pruning(tmp_path: Path):
+    tr_cases, _, golds = _make_two_batch_stream(batch_size=20)
+    records = [
+        RevealedDraftRecord(c.case_id, c.text, c.text_key, ("杏仁", "甘草", "茯苓"), golds[c.case_id].herbs)
+        for c in tr_cases
+    ]
+    overlongs = [
+        {"action": "CREATE", "source_case_id": "b1_01", "trigger": {"logic": "all_of", "clauses": ["咳嗽", "咳痰", "鼻痒", "喷嚏"]},
+         "ops": [{"op": "ADD", "to_herb": "百部"}]},
+        {"action": "CREATE", "source_case_id": "b1_01", "trigger": {"logic": "any_of", "clauses": ["咳嗽", "咳痰", "鼻痒", "喷嚏", "哮喘"]},
+         "ops": [{"op": "ADD", "to_herb": "百部"}]},
+    ]
+    llm = _ReplySequenceLLM([LLMResponse(ok=True, data={"proposals": overlongs})])
+    agent = DiffSkillAgent(llm)
+    agent.revealed_records = records
+    diag = {"proposal_retried": 0, "proposal_truncated": 0, "proposal_failed": 0, "proposal_audit": [],
+            "proposals_total": 0, "rejected_too_many_clauses": 0}
+    agent._propose_from_batch(records[:20], 1, diag)
+    assert diag["proposals_total"] == 2
+    assert diag["rejected_too_many_clauses"] == 2
+    assert [entry["reason"] for entry in diag["proposal_audit"]] == ["too_many_clauses", "too_many_clauses"]
+    assert agent.memory_entry_count() == 0
+
+    oos_records: list[RevealedDraftRecord] = []
+    for i in range(20):
+        trigger_case = i < 5
+        text = f"患者干咳{i}。" if trigger_case else f"患者胃胀{i}。"
+        d0 = ("杏仁", "甘草", "茯苓")
+        gold = ("百部", "甘草", "茯苓") if trigger_case else ("杏仁", "甘草", "茯苓")
+        oos_records.append(RevealedDraftRecord(f"op{i}", text, text_key(text), d0, gold))
+    skill = DiffSkill(
+        "DS001", SkillTrigger("all_of", ["干咳"]), SkillRationale(),
+        ops=[SkillOp("REPLACE", from_herb="杏仁", to_herb="百部"), SkillOp("ADD", to_herb="石菖蒲")],
+        source_batch_case_ids=["op0"],
+    )
+    accepted, stats, deltas = verify_skill_candidate(skill, oos_records, config=VerifierConfig())
+    skill.stats = stats
+    assert accepted
+    assert [op.op for op in skill.ops] == ["REPLACE"]
+    assert len(stats.op_stats) == 1 and stats.op_stats[0].passed
+    assert stats.pruned_ops_count == 1 and len(stats.pruned_op_stats) == 1
+    assert stats.net_noncore_f1_gain > 0
+    assert all(record.case_id != "op0" for record, _ in deltas)
+
+    single = DiffSkill("DS002", SkillTrigger("all_of", ["干咳"]), SkillRationale(),
+                       ops=[SkillOp("REPLACE", from_herb="杏仁", to_herb="百部")],
+                       source_batch_case_ids=["op0"])
+    accepted_single, single_stats, single_deltas = verify_skill_candidate(single, oos_records, config=VerifierConfig())
+    assert accepted_single and [r.case_id for r, _ in deltas] == [r.case_id for r, _ in single_deltas]
+    assert stats.net_noncore_f1_gain == pytest.approx(single_stats.net_noncore_f1_gain)
+
+    val = CaseInput("op_val", "患者干咳。", text_key("患者干咳。"), "val", "doc", "pg")
+    d0_cache = {"op_val": Prediction(case_id="op_val", herbs=["杏仁", "甘草", "茯苓"], ok=True)}
+    exec_agent = build_diffskill_agent("diffskill_programmatic", MockRSkillLLM(), d0_cache=d0_cache)
+    exec_agent.library.add(skill)
+    snap_path = tmp_path / "trimmed-snapshot.json"
+    exec_agent.save_snapshot(snap_path, step=20)
+    restored = build_diffskill_agent("diffskill_programmatic", MockRSkillLLM(), d0_cache=d0_cache)
+    restored.load_snapshot_file(snap_path)
+    restored_skill = restored.library.active_skills()[0]
+    assert [op.op for op in restored_skill.ops] == ["REPLACE"]
+    assert restored_skill.stats.pruned_ops_count == 1
+    pred = restored.predict(val, MemoryState())
+    assert "百部" in pred.herbs and "杏仁" not in pred.herbs and "石菖蒲" not in pred.herbs
+    assert [op["op"] for op in pred.meta["applied_ops"]] == ["REPLACE"]
