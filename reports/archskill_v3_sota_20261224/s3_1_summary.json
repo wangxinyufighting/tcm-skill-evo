@@ -1,0 +1,1415 @@
+{
+  "arm": "G1_B_norm_D",
+  "elapsed_seconds": 4164.72,
+  "judge": {
+    "tier1": {
+      "syndrome": {
+        "equiv": {
+          "ols": {
+            "hi": 5.889,
+            "lo": -5.162,
+            "mean": 0.225,
+            "p": 0.919333,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 5.667,
+            "lo": -5.333,
+            "mean": 0.0,
+            "p": 1.0,
+            "p_holm": 1.0
+          },
+          "v2": 33.333333333333336,
+          "v3": 33.333333333333336
+        },
+        "n": 300,
+        "score": {
+          "ols": {
+            "hi": 3.954,
+            "lo": -1.44,
+            "mean": 1.233,
+            "p": 0.334,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 3.893,
+            "lo": -1.2,
+            "mean": 1.363,
+            "p": 0.3104,
+            "p_holm": 0.9312
+          },
+          "v2": 53.70333333333333,
+          "v3": 55.06666666666667
+        },
+        "shortcuts": 0
+      },
+      "treatment": {
+        "equiv": {
+          "ols": {
+            "hi": 1.779,
+            "lo": -4.658,
+            "mean": -1.443,
+            "p": 0.363333,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 2.0,
+            "lo": -4.667,
+            "mean": -1.333,
+            "p": 0.4704,
+            "p_holm": 0.9408
+          },
+          "v2": 16.0,
+          "v3": 14.666666666666666
+        },
+        "n": 300,
+        "score": {
+          "ols": {
+            "hi": 0.255,
+            "lo": -3.303,
+            "mean": -1.506,
+            "p": 0.094667,
+            "p_holm": 0.378668
+          },
+          "raw": {
+            "hi": 0.543,
+            "lo": -2.957,
+            "mean": -1.217,
+            "p": 0.1664,
+            "p_holm": 0.6656
+          },
+          "v2": 43.02333333333333,
+          "v3": 41.806666666666665
+        },
+        "shortcuts": 0
+      }
+    },
+    "tier2": {
+      "syndrome": {
+        "equiv": {
+          "ols": {
+            "hi": 3.262,
+            "lo": -4.613,
+            "mean": -0.711,
+            "p": 0.708,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 3.0,
+            "lo": -5.4,
+            "mean": -1.2,
+            "p": 0.6096,
+            "p_holm": 1.0
+          },
+          "v2": 25.8,
+          "v3": 24.6
+        },
+        "n": 500,
+        "score": {
+          "ols": {
+            "hi": 1.952,
+            "lo": -2.306,
+            "mean": -0.207,
+            "p": 0.870667,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 1.334,
+            "lo": -2.918,
+            "mean": -0.748,
+            "p": 0.5032,
+            "p_holm": 1.0
+          },
+          "v2": 51.912,
+          "v3": 51.164
+        },
+        "shortcuts": 0
+      },
+      "treatment": {
+        "equiv": {
+          "ols": {
+            "hi": 3.176,
+            "lo": -1.759,
+            "mean": 0.732,
+            "p": 0.559333,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 3.0,
+            "lo": -1.8,
+            "mean": 0.6,
+            "p": 0.6816,
+            "p_holm": 1.0
+          },
+          "v2": 10.0,
+          "v3": 10.6
+        },
+        "n": 500,
+        "score": {
+          "ols": {
+            "hi": 2.391,
+            "lo": -0.82,
+            "mean": 0.799,
+            "p": 0.326,
+            "p_holm": 1.0
+          },
+          "raw": {
+            "hi": 2.402,
+            "lo": -0.794,
+            "mean": 0.784,
+            "p": 0.3324,
+            "p_holm": 1.0
+          },
+          "v2": 39.234,
+          "v3": 40.018
+        },
+        "shortcuts": 0
+      }
+    }
+  },
+  "judge_usage": {
+    "by_stage": {
+      "s31_tier1_syndrome": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "s31_tier1_treatment": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "s31_tier2_syndrome": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      },
+      "s31_tier2_treatment": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      }
+    },
+    "ledger": {
+      "by_endpoint": {
+        "opencode_go": {
+          "cache_hits": 0,
+          "calls": 1600,
+          "completion_tokens": 89221,
+          "elapsed_seconds": 35466.683,
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 1600
+          },
+          "http_attempts": 1617,
+          "live_calls": 1600,
+          "prompt_tokens": 375139,
+          "reasoning_tokens": 0,
+          "retries": 17,
+          "total_tokens": 464360,
+          "truncated_calls": 0
+        }
+      },
+      "by_method": {
+        "s31_tier1_syndrome": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 16641,
+          "elapsed_seconds": 7706.182999999379,
+          "endpoints": {
+            "opencode_go": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 308,
+          "live_calls": 300,
+          "prompt_tokens": 67737,
+          "reasoning_tokens": 0,
+          "retries": 8,
+          "total_tokens": 84378,
+          "truncated_calls": 0
+        },
+        "s31_tier1_treatment": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 16711,
+          "elapsed_seconds": 7541.854000000516,
+          "endpoints": {
+            "opencode_go": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 303,
+          "live_calls": 300,
+          "prompt_tokens": 71569,
+          "reasoning_tokens": 0,
+          "retries": 3,
+          "total_tokens": 88280,
+          "truncated_calls": 0
+        },
+        "s31_tier2_syndrome": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 27902,
+          "elapsed_seconds": 10020.292999999714,
+          "endpoints": {
+            "opencode_go": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 501,
+          "live_calls": 500,
+          "prompt_tokens": 114803,
+          "reasoning_tokens": 0,
+          "retries": 1,
+          "total_tokens": 142705,
+          "truncated_calls": 0
+        },
+        "s31_tier2_treatment": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 27967,
+          "elapsed_seconds": 10198.353000000236,
+          "endpoints": {
+            "opencode_go": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 505,
+          "live_calls": 500,
+          "prompt_tokens": 121030,
+          "reasoning_tokens": 0,
+          "retries": 5,
+          "total_tokens": 148997,
+          "truncated_calls": 0
+        }
+      },
+      "totals": {
+        "cache_hits": 0,
+        "calls": 1600,
+        "completion_tokens": 89221,
+        "elapsed_seconds": 35466.683,
+        "endpoints": {
+          "opencode_go": 1600
+        },
+        "errors": 0,
+        "finish_reasons": {
+          "stop": 1600
+        },
+        "http_attempts": 1617,
+        "live_calls": 1600,
+        "prompt_tokens": 375139,
+        "reasoning_tokens": 0,
+        "retries": 17,
+        "total_tokens": 464360,
+        "truncated_calls": 0,
+        "truncation_rate": 0.0
+      }
+    },
+    "model": "gpt-5.6-luna",
+    "seconds": 1011.03,
+    "slots": 3,
+    "traffic": {
+      "endpoint_id": "opencode_go",
+      "limit": 36,
+      "max_limit": 36,
+      "peak": 36,
+      "status_counts": {
+        "0": 17,
+        "200": 1600
+      },
+      "step_downs": 0
+    },
+    "workers": 36
+  },
+  "protocol_sha256": "3ebc45e2b7f5d92ed7ded1fd752d52783be412957cf08e6fe7cc20cabf899681",
+  "tiers": {
+    "tier1": {
+      "by_doctor": {
+        "108635": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 1.159,
+              "lo": -1.428,
+              "mean": -0.105,
+              "p": 0.8924,
+              "p_holm": 0.8924
+            },
+            "delta": -0.10482007780423547,
+            "v2": 58.072738429301786,
+            "v3": 57.96791835149756
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 5.504,
+              "lo": -0.654,
+              "mean": 2.441,
+              "p": 0.1204,
+              "p_holm": 0.3612
+            },
+            "delta": 2.4407247472112688,
+            "v2": 35.320926243106214,
+            "v3": 37.761650990317484
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 4.8,
+              "lo": -1.6,
+              "mean": 1.6,
+              "p": 0.3604,
+              "p_holm": 0.7208
+            },
+            "delta": 1.6,
+            "v2": 73.4,
+            "v3": 75.0
+          }
+        },
+        "124126": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 1.042,
+              "lo": -1.611,
+              "mean": -0.297,
+              "p": 0.652,
+              "p_holm": 1.0
+            },
+            "delta": -0.29700822413885963,
+            "v2": 67.09651611293387,
+            "v3": 66.799507888795
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 2.975,
+              "lo": -0.795,
+              "mean": 1.086,
+              "p": 0.268,
+              "p_holm": 0.804
+            },
+            "delta": 1.0858706468657908,
+            "v2": 54.876296025047814,
+            "v3": 55.9621666719136
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 3.0,
+              "lo": -4.2,
+              "mean": -0.6,
+              "p": 0.7768,
+              "p_holm": 1.0
+            },
+            "delta": -0.6,
+            "v2": 83.8,
+            "v3": 83.2
+          }
+        },
+        "182": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 0.348,
+              "lo": -2.62,
+              "mean": -1.083,
+              "p": 0.144,
+              "p_holm": 0.288
+            },
+            "delta": -1.0828023708668872,
+            "v2": 40.61859375576839,
+            "v3": 39.53579138490151
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 0.175,
+              "lo": -2.913,
+              "mean": -1.302,
+              "p": 0.0884,
+              "p_holm": 0.2652
+            },
+            "delta": -1.302277616837421,
+            "v2": 38.992914100707296,
+            "v3": 37.69063648386987
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 1.6,
+              "lo": -5.6,
+              "mean": -2.0,
+              "p": 0.3128,
+              "p_holm": 0.3128
+            },
+            "delta": -2.0,
+            "v2": 58.2,
+            "v3": 56.2
+          }
+        }
+      },
+      "flows": {
+        "108635": {
+          "accepted_active": 1,
+          "alert_count": 7,
+          "alerts": [
+            {
+              "active": 32,
+              "cap": 4,
+              "eligible": 3,
+              "prefix": 500,
+              "selected": [
+                18,
+                17,
+                3
+              ]
+            },
+            {
+              "active": 40,
+              "cap": 4,
+              "eligible": 9,
+              "prefix": 1000,
+              "selected": [
+                36,
+                5,
+                33,
+                10
+              ]
+            }
+          ],
+          "blocks": 28,
+          "cache": {
+            "cache_hits": 0,
+            "cache_misses": 199,
+            "cached_uid_entries": 17,
+            "evicted_inactive_uid_entries": 13,
+            "invalidations": 169,
+            "k_le_1_bypasses": 933,
+            "kmeans_calls": 199,
+            "reuse_condition": "same UID, full ordered member IDs, current card position/seed, sub-cluster params, rounds, and SHA256 of exact normalized CSR input"
+          },
+          "cards": 59,
+          "cards_ok": 59,
+          "gates": {
+            "accepted": 5,
+            "pending": 0,
+            "rejected": 2
+          },
+          "induced": 95,
+          "n": 1798,
+          "n0": 100,
+          "oos": {
+            "f1@15": 59.698797953389025,
+            "n_oos": 1698,
+            "nc_f1@15": 37.386227461064706,
+            "p@5": 85.08833922261418
+          },
+          "oos_identical_to_lock": true,
+          "pairs": 56,
+          "predictions": {
+            "count": 100,
+            "ids_sha256": "1b66ac6c6e7352e6bad1345cc75a1a042d4dbd0e738ff8b5bede29c2bc22071e",
+            "sha256": "78911f89f3e3adde357371170e108e2fee06907740e808f1a9e6b4b2927fde74"
+          },
+          "proposals": 7,
+          "seconds": 350.12,
+          "stream": "108635",
+          "total_eligible_events": 12,
+          "train_seconds": 273.11
+        },
+        "124126": {
+          "accepted_active": 1,
+          "alert_count": 8,
+          "alerts": [
+            {
+              "active": 33,
+              "cap": 4,
+              "eligible": 6,
+              "prefix": 500,
+              "selected": [
+                16,
+                18,
+                17,
+                22
+              ]
+            },
+            {
+              "active": 40,
+              "cap": 4,
+              "eligible": 8,
+              "prefix": 1000,
+              "selected": [
+                41,
+                26,
+                20,
+                36
+              ]
+            }
+          ],
+          "blocks": 28,
+          "cache": {
+            "cache_hits": 0,
+            "cache_misses": 198,
+            "cached_uid_entries": 15,
+            "evicted_inactive_uid_entries": 9,
+            "invalidations": 174,
+            "k_le_1_bypasses": 885,
+            "kmeans_calls": 198,
+            "reuse_condition": "same UID, full ordered member IDs, current card position/seed, sub-cluster params, rounds, and SHA256 of exact normalized CSR input"
+          },
+          "cards": 51,
+          "cards_ok": 51,
+          "gates": {
+            "accepted": 1,
+            "pending": 0,
+            "rejected": 7
+          },
+          "induced": 79,
+          "n": 1798,
+          "n0": 100,
+          "oos": {
+            "f1@15": 69.39600106737984,
+            "n_oos": 1698,
+            "nc_f1@15": 53.09176778044472,
+            "p@5": 89.98822143698423
+          },
+          "oos_identical_to_lock": true,
+          "pairs": 64,
+          "predictions": {
+            "count": 100,
+            "ids_sha256": "d8ae4f40a0edc437f53b7c8f5d3202edeb8a63374cc9b01df47b69d43c3679e1",
+            "sha256": "4352cdc9faf8d4bd9501dbd0631ed7fe2c7a5d7742bbac996e07459e50439148"
+          },
+          "proposals": 8,
+          "seconds": 374.44,
+          "stream": "124126",
+          "total_eligible_events": 14,
+          "train_seconds": 295.78
+        },
+        "182": {
+          "accepted_active": 1,
+          "alert_count": 7,
+          "alerts": [
+            {
+              "active": 33,
+              "cap": 4,
+              "eligible": 3,
+              "prefix": 500,
+              "selected": [
+                24,
+                0,
+                8
+              ]
+            },
+            {
+              "active": 45,
+              "cap": 4,
+              "eligible": 5,
+              "prefix": 1000,
+              "selected": [
+                6,
+                37,
+                33,
+                40
+              ]
+            }
+          ],
+          "blocks": 28,
+          "cache": {
+            "cache_hits": 0,
+            "cache_misses": 209,
+            "cached_uid_entries": 18,
+            "evicted_inactive_uid_entries": 17,
+            "invalidations": 174,
+            "k_le_1_bypasses": 1047,
+            "kmeans_calls": 209,
+            "reuse_condition": "same UID, full ordered member IDs, current card position/seed, sub-cluster params, rounds, and SHA256 of exact normalized CSR input"
+          },
+          "cards": 67,
+          "cards_ok": 67,
+          "gates": {
+            "accepted": 2,
+            "pending": 1,
+            "rejected": 4
+          },
+          "induced": 110,
+          "n": 1800,
+          "n0": 100,
+          "oos": {
+            "f1@15": 38.83778771394069,
+            "n_oos": 1700,
+            "nc_f1@15": 36.46077122849147,
+            "p@5": 55.988235294117686
+          },
+          "oos_identical_to_lock": true,
+          "pairs": 51,
+          "predictions": {
+            "count": 100,
+            "ids_sha256": "de5e93d3e12318e55735dc4874f0671153c30dfe45e5d8a36434aa4c843967af",
+            "sha256": "71c25f8490ccb2a65f064a32576e78cc497c1a0a62c467fb214564306ff0b547"
+          },
+          "proposals": 7,
+          "seconds": 384.75,
+          "stream": "182",
+          "total_eligible_events": 8,
+          "train_seconds": 309.44
+        }
+      },
+      "n": 300,
+      "paired": {
+        "f1@15": {
+          "bootstrap": {
+            "hi": 0.285,
+            "lo": -1.277,
+            "mean": -0.495,
+            "p": 0.2184,
+            "p_holm": 0.6552
+          },
+          "delta": -0.49487689093666065,
+          "v2": 55.262616099334686,
+          "v3": 54.76773920839803
+        },
+        "nc_f1@15": {
+          "bootstrap": {
+            "hi": 2.058,
+            "lo": -0.57,
+            "mean": 0.741,
+            "p": 0.2648,
+            "p_holm": 0.6552
+          },
+          "delta": 0.7414392590798796,
+          "v2": 43.06337878962044,
+          "v3": 43.80481804870032
+        },
+        "p@5": {
+          "bootstrap": {
+            "hi": 1.667,
+            "lo": -2.4,
+            "mean": -0.333,
+            "p": 0.782,
+            "p_holm": 0.782
+          },
+          "delta": -0.3333333333333333,
+          "v2": 71.8,
+          "v3": 71.46666666666667
+        }
+      },
+      "sealed": {
+        "count": 300,
+        "ids_sha256": "e0333a235ac7fa80c2f47e0fd39a8dd24de7a419e50114a5aa0068dc91cd5535",
+        "sealed_utc": "2026-12-23T03:31:25.975681+00:00",
+        "sha256": "31e21dbcce7ec23f6bbea14f96b036ab8b917dcac8bcbb30147dfed0b0c47b61"
+      },
+      "strict_nc_win": true,
+      "v2_sha256": {
+        "108635": "e470ecb6878030c19a01097c30ca4bbdbcb46813beef02d3b9df397b9f265884",
+        "124126": "735398a48b6f295f1a1bd176aa82354577b3f337974e2a1e7e66e130cb1cc350",
+        "182": "83cbec00e7af9cea38d5e99080e09f8a19da22b5e6ff420d673af3af03b22900"
+      }
+    },
+    "tier2": {
+      "by_doctor": {
+        "100065": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 6.579,
+              "lo": -1.77,
+              "mean": 2.319,
+              "p": 0.2672,
+              "p_holm": 0.5616
+            },
+            "delta": 2.3185152336577897,
+            "v2": 26.49001835776837,
+            "v3": 28.808533591426162
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 5.542,
+              "lo": -3.294,
+              "mean": 1.004,
+              "p": 0.6376,
+              "p_holm": 0.6376
+            },
+            "delta": 1.0041473960521685,
+            "v2": 26.179954380118826,
+            "v3": 27.184101776170998
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 12.0,
+              "lo": -2.0,
+              "mean": 4.8,
+              "p": 0.1872,
+              "p_holm": 0.5616
+            },
+            "delta": 4.8,
+            "v2": 34.0,
+            "v3": 38.8
+          }
+        },
+        "108589": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 5.068,
+              "lo": -0.974,
+              "mean": 2.102,
+              "p": 0.1688,
+              "p_holm": 0.1952
+            },
+            "delta": 2.102115851341629,
+            "v2": 31.671294900283545,
+            "v3": 33.77341075162517
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 6.459,
+              "lo": 0.124,
+              "mean": 3.364,
+              "p": 0.042,
+              "p_holm": 0.126
+            },
+            "delta": 3.363918852697429,
+            "v2": 27.64009399299011,
+            "v3": 31.00401284568753
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 12.4,
+              "lo": -0.8,
+              "mean": 5.6,
+              "p": 0.0976,
+              "p_holm": 0.1952
+            },
+            "delta": 5.6,
+            "v2": 39.2,
+            "v3": 44.8
+          }
+        },
+        "108635": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 0.347,
+              "lo": -4.305,
+              "mean": -1.96,
+              "p": 0.104,
+              "p_holm": 0.312
+            },
+            "delta": -1.9598251476739101,
+            "v2": 56.10924985009745,
+            "v3": 54.149424702423545
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 1.454,
+              "lo": -3.445,
+              "mean": -1.004,
+              "p": 0.4108,
+              "p_holm": 0.8216
+            },
+            "delta": -1.0038781298724149,
+            "v2": 53.85139836668969,
+            "v3": 52.84752023681728
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 6.8,
+              "lo": -4.4,
+              "mean": 1.2,
+              "p": 0.742,
+              "p_holm": 0.8216
+            },
+            "delta": 1.2,
+            "v2": 76.8,
+            "v3": 78.0
+          }
+        },
+        "110228": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 2.315,
+              "lo": -3.529,
+              "mean": -0.568,
+              "p": 0.6976,
+              "p_holm": 0.8032
+            },
+            "delta": -0.5680607769320298,
+            "v2": 45.83930954289814,
+            "v3": 45.271248765966114
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 1.627,
+              "lo": -4.354,
+              "mean": -1.254,
+              "p": 0.4016,
+              "p_holm": 0.8032
+            },
+            "delta": -1.2539398505946613,
+            "v2": 44.496531022139415,
+            "v3": 43.242591171544746
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 3.2,
+              "lo": -15.2,
+              "mean": -6.0,
+              "p": 0.2156,
+              "p_holm": 0.6468
+            },
+            "delta": -6.0,
+            "v2": 63.2,
+            "v3": 57.2
+          }
+        },
+        "110951": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 6.611,
+              "lo": -0.02,
+              "mean": 3.606,
+              "p": 0.0512,
+              "p_holm": 0.1024
+            },
+            "delta": 3.605698005698006,
+            "v2": 46.39864426760978,
+            "v3": 50.004342273307785
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 8.425,
+              "lo": 0.826,
+              "mean": 4.882,
+              "p": 0.0236,
+              "p_holm": 0.0708
+            },
+            "delta": 4.881859589685676,
+            "v2": 38.47288537549407,
+            "v3": 43.354744965179734
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 3.2,
+              "lo": -9.6,
+              "mean": -3.2,
+              "p": 0.3508,
+              "p_holm": 0.3508
+            },
+            "delta": -3.2,
+            "v2": 62.0,
+            "v3": 58.8
+          }
+        },
+        "117718": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 5.952,
+              "lo": -0.242,
+              "mean": 2.84,
+              "p": 0.0744,
+              "p_holm": 0.1488
+            },
+            "delta": 2.8400091790025046,
+            "v2": 34.41608214524036,
+            "v3": 37.25609132424287
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 6.711,
+              "lo": 0.101,
+              "mean": 3.325,
+              "p": 0.0424,
+              "p_holm": 0.1272
+            },
+            "delta": 3.3252368065846465,
+            "v2": 34.2548956989424,
+            "v3": 37.58013250552705
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 8.8,
+              "lo": -4.4,
+              "mean": 2.4,
+              "p": 0.528,
+              "p_holm": 0.528
+            },
+            "delta": 2.4,
+            "v2": 50.4,
+            "v3": 52.8
+          }
+        },
+        "124126": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 6.902,
+              "lo": 0.15,
+              "mean": 3.589,
+              "p": 0.0408,
+              "p_holm": 0.1224
+            },
+            "delta": 3.588658365560806,
+            "v2": 62.45981551382815,
+            "v3": 66.04847387938895
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 6.738,
+              "lo": -0.397,
+              "mean": 3.219,
+              "p": 0.076,
+              "p_holm": 0.152
+            },
+            "delta": 3.218570320010807,
+            "v2": 60.37179065802802,
+            "v3": 63.590360978038824
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 9.2,
+              "lo": -2.0,
+              "mean": 3.6,
+              "p": 0.2424,
+              "p_holm": 0.2424
+            },
+            "delta": 3.6,
+            "v2": 79.6,
+            "v3": 83.2
+          }
+        },
+        "124665": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 4.851,
+              "lo": -1.123,
+              "mean": 1.837,
+              "p": 0.238,
+              "p_holm": 0.476
+            },
+            "delta": 1.836795752515833,
+            "v2": 52.13272024788907,
+            "v3": 53.969516000404894
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 4.822,
+              "lo": -2.322,
+              "mean": 1.263,
+              "p": 0.4944,
+              "p_holm": 0.4944
+            },
+            "delta": 1.2626125513871096,
+            "v2": 46.63138777264714,
+            "v3": 47.89400032403426
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 11.2,
+              "lo": 0.0,
+              "mean": 5.6,
+              "p": 0.0676,
+              "p_holm": 0.2028
+            },
+            "delta": 5.6,
+            "v2": 60.4,
+            "v3": 66.0
+          }
+        },
+        "1571": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 2.255,
+              "lo": -4.155,
+              "mean": -0.963,
+              "p": 0.5436,
+              "p_holm": 1.0
+            },
+            "delta": -0.9630644398635408,
+            "v2": 49.13532001870083,
+            "v3": 48.172255578837294
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 1.955,
+              "lo": -5.22,
+              "mean": -1.686,
+              "p": 0.3436,
+              "p_holm": 1.0
+            },
+            "delta": -1.6862391680200266,
+            "v2": 43.79518998224073,
+            "v3": 42.1089508142207
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 4.4,
+              "lo": -10.8,
+              "mean": -3.2,
+              "p": 0.4416,
+              "p_holm": 1.0
+            },
+            "delta": -3.2,
+            "v2": 60.4,
+            "v3": 57.2
+          }
+        },
+        "182": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 6.045,
+              "lo": 0.228,
+              "mean": 3.127,
+              "p": 0.0336,
+              "p_holm": 0.1008
+            },
+            "delta": 3.126731235435351,
+            "v2": 34.53857533312483,
+            "v3": 37.66530656856018
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 6.418,
+              "lo": 0.123,
+              "mean": 3.281,
+              "p": 0.0408,
+              "p_holm": 0.1008
+            },
+            "delta": 3.2812338074462146,
+            "v2": 31.37773709832447,
+            "v3": 34.65897090577068
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 4.4,
+              "lo": -10.0,
+              "mean": -2.8,
+              "p": 0.4872,
+              "p_holm": 0.4872
+            },
+            "delta": -2.8,
+            "v2": 50.0,
+            "v3": 47.2
+          }
+        }
+      },
+      "flows": {
+        "Gancao": {
+          "accepted_active": 1,
+          "alert_count": 16,
+          "alerts": [
+            {
+              "active": 70,
+              "cap": 7,
+              "eligible": 6,
+              "prefix": 2000,
+              "selected": [
+                42,
+                45,
+                33,
+                68,
+                64,
+                41
+              ]
+            },
+            {
+              "active": 180,
+              "cap": 10,
+              "eligible": 13,
+              "prefix": 6000,
+              "selected": [
+                159,
+                132,
+                164,
+                130,
+                266,
+                252,
+                239,
+                90,
+                278,
+                149
+              ]
+            }
+          ],
+          "blocks": 275,
+          "cache": {
+            "cache_hits": 0,
+            "cache_misses": 28380,
+            "cached_uid_entries": 197,
+            "evicted_inactive_uid_entries": 281,
+            "invalidations": 27902,
+            "k_le_1_bypasses": 41923,
+            "kmeans_calls": 28380,
+            "reuse_condition": "same UID, full ordered member IDs, current card position/seed, sub-cluster params, rounds, and SHA256 of exact normalized CSR input"
+          },
+          "cards": 451,
+          "cards_ok": 451,
+          "gates": {
+            "accepted": 5,
+            "pending": 1,
+            "rejected": 10
+          },
+          "induced": 666,
+          "n": 18000,
+          "n0": 500,
+          "oos": {
+            "f1@15": 45.65861640288737,
+            "n_oos": 17500,
+            "nc_f1@15": 41.72969470131827,
+            "p@5": 63.24685714285727
+          },
+          "oos_identical_to_lock": true,
+          "pairs": 121,
+          "predictions": {
+            "count": 500,
+            "ids_sha256": "2634eb5b62c5ab1c64379878effb3001f483850ed390d98035d7f3b3382ce7b6",
+            "sha256": "aeacc5259d919bb21e400bdcfb107e1d7f38d4a88f8891bd93a346fcbd6214ce"
+          },
+          "proposals": 16,
+          "seconds": 2764.61,
+          "stream": "Gancao",
+          "total_eligible_events": 19,
+          "train_seconds": 1516.84
+        }
+      },
+      "n": 500,
+      "paired": {
+        "f1@15": {
+          "bootstrap": {
+            "hi": 2.59,
+            "lo": 0.617,
+            "mean": 1.593,
+            "p": 0.002,
+            "p_holm": 0.006
+          },
+          "delta": 1.592757325874244,
+          "v2": 43.91910301774406,
+          "v3": 45.511860343618295
+        },
+        "nc_f1@15": {
+          "bootstrap": {
+            "hi": 2.743,
+            "lo": 0.577,
+            "mean": 1.639,
+            "p": 0.0044,
+            "p_holm": 0.0088
+          },
+          "delta": 1.6393522175376947,
+          "v2": 40.70718643476149,
+          "v3": 42.346538652299174
+        },
+        "p@5": {
+          "bootstrap": {
+            "hi": 2.96,
+            "lo": -1.44,
+            "mean": 0.8,
+            "p": 0.4964,
+            "p_holm": 0.4964
+          },
+          "delta": 0.8,
+          "v2": 57.6,
+          "v3": 58.4
+        }
+      },
+      "sealed": {
+        "count": 500,
+        "ids_sha256": "2634eb5b62c5ab1c64379878effb3001f483850ed390d98035d7f3b3382ce7b6",
+        "sealed_utc": "2026-12-23T04:17:31.274798+00:00",
+        "sha256": "aeacc5259d919bb21e400bdcfb107e1d7f38d4a88f8891bd93a346fcbd6214ce"
+      },
+      "strict_nc_win": true,
+      "v2_sha256": {
+        "Gancao": "01f6dd27883c6a30afe88b3ce42c774e0bd5d8540e5896800a0a6f56ea776b46"
+      }
+    }
+  },
+  "workbuddy": {
+    "by_stage": {
+      "induce": {
+        "invalid": 8,
+        "live": 958,
+        "ok": 950,
+        "retry": 8
+      },
+      "paired_gate": {
+        "deduplicated": 18,
+        "invalid": 1,
+        "live": 567,
+        "ok": 566,
+        "retry": 1
+      },
+      "reflect": {
+        "invalid": 1,
+        "live": 39,
+        "ok": 38,
+        "retry": 1
+      },
+      "tier1_reader": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "tier2_reader": {
+        "invalid": 1,
+        "live": 501,
+        "ok": 500,
+        "retry": 1
+      }
+    },
+    "ledger": {
+      "by_endpoint": {
+        "magpie_workbuddy": {
+          "cache_hits": 0,
+          "calls": 2365,
+          "completion_tokens": 1795660,
+          "elapsed_seconds": 16283.246,
+          "errors": 5,
+          "finish_reasons": {
+            "stop": 2365
+          },
+          "http_attempts": 2365,
+          "live_calls": 2365,
+          "prompt_tokens": 8773262,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 10568922,
+          "truncated_calls": 0
+        }
+      },
+      "by_method": {
+        "induce": {
+          "cache_hits": 0,
+          "calls": 958,
+          "completion_tokens": 1216711,
+          "elapsed_seconds": 9377.061000000103,
+          "endpoints": {
+            "magpie_workbuddy": 958
+          },
+          "errors": 3,
+          "finish_reasons": {
+            "stop": 958
+          },
+          "http_attempts": 958,
+          "live_calls": 958,
+          "prompt_tokens": 5007850,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 6224561,
+          "truncated_calls": 0
+        },
+        "paired_gate": {
+          "cache_hits": 0,
+          "calls": 567,
+          "completion_tokens": 209747,
+          "elapsed_seconds": 2837.545000000042,
+          "endpoints": {
+            "magpie_workbuddy": 567
+          },
+          "errors": 1,
+          "finish_reasons": {
+            "stop": 567
+          },
+          "http_attempts": 567,
+          "live_calls": 567,
+          "prompt_tokens": 1476741,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 1686488,
+          "truncated_calls": 0
+        },
+        "reflect": {
+          "cache_hits": 0,
+          "calls": 39,
+          "completion_tokens": 75907,
+          "elapsed_seconds": 440.5000000001164,
+          "endpoints": {
+            "magpie_workbuddy": 39
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 39
+          },
+          "http_attempts": 39,
+          "live_calls": 39,
+          "prompt_tokens": 262099,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 338006,
+          "truncated_calls": 0
+        },
+        "tier1_reader": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 109740,
+          "elapsed_seconds": 1564.844000000623,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 761255,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 870995,
+          "truncated_calls": 0
+        },
+        "tier2_reader": {
+          "cache_hits": 0,
+          "calls": 501,
+          "completion_tokens": 183555,
+          "elapsed_seconds": 2063.2960000003222,
+          "endpoints": {
+            "magpie_workbuddy": 501
+          },
+          "errors": 1,
+          "finish_reasons": {
+            "stop": 501
+          },
+          "http_attempts": 501,
+          "live_calls": 501,
+          "prompt_tokens": 1265317,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 1448872,
+          "truncated_calls": 0
+        }
+      },
+      "totals": {
+        "cache_hits": 0,
+        "calls": 2365,
+        "completion_tokens": 1795660,
+        "elapsed_seconds": 16283.246,
+        "endpoints": {
+          "magpie_workbuddy": 2365
+        },
+        "errors": 5,
+        "finish_reasons": {
+          "stop": 2365
+        },
+        "http_attempts": 2365,
+        "live_calls": 2365,
+        "prompt_tokens": 8773262,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "total_tokens": 10568922,
+        "truncated_calls": 0,
+        "truncation_rate": 0.0
+      }
+    },
+    "model": "workbuddy-ai/deepseek-v4.1-flash",
+    "seconds": 3151.25,
+    "traffic": {
+      "endpoint_id": "magpie_workbuddy",
+      "limit": 32,
+      "max_limit": 32,
+      "peak": 32,
+      "status_counts": {
+        "200": 2365
+      },
+      "step_downs": 0
+    },
+    "workers": 32
+  }
+}

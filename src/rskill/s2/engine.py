@@ -437,11 +437,17 @@ def make_opencode_judge_client(
         raise RuntimeError("OPENCODE_GO_API_KEYS not found")
     session = "ses_" + os.urandom(16).hex()
     key_pool = APIKeyPool(keys)
+    max_rung = max(int(workers), 12 * len(keys), 24)
+    base_ladder = [4, 6, 8, 12, 16, 20, 24]
+    step = 24
+    while step < max_rung:
+        step = min(max_rung, step + max(4, 2 * len(keys)))
+        base_ladder.append(step)
     ctrl = traffic or AdaptiveTrafficController(
         endpoint_id=ENDPOINT_OPENCODE_GO,
         initial_limit=workers,
         min_limit=4,
-        step_ladder=(4, 6, 8, 12, 16, 20, 24),
+        step_ladder=tuple(sorted(set(base_ladder))),
         n_keys=len(keys),
         cooldown_429=20.0,
         cooldown_drop=10.0,

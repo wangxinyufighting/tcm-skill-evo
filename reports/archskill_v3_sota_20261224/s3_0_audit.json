@@ -1,0 +1,29 @@
+{
+  "elapsed_seconds": 1990.47,
+  "isolation": {
+    "counts": {
+      "gancao_train": 18000,
+      "gancao_val": 2000,
+      "ptm_unique_train": 19135,
+      "ptm_unique_val": 693
+    },
+    "gancao_train_val_sha256": "427272f0f4c8db175f76506e1e97170f57a00fe9ba5e9b43bf3875e9683fd6f4",
+    "gancao_work_frozen_overlap": 0,
+    "p1_order_sha256": "8037d7ea79489194494db894694ec32371cb7d0fd015e96a91afae94927b4127",
+    "ptm_unique_train_val_sha256": "1c93d539d4c5e1d623d05ae9f837230b0270efa1e74cc30e9eb18bbec0de6a00",
+    "train_val_overlap": 0,
+    "validation_rationale_gold_opened_or_hashed": false
+  },
+  "network": {
+    "api_calls": 0,
+    "blocked_network_attempts": 0,
+    "denied_events": {},
+    "network_calls": 0
+  },
+  "protected_write_guard": [
+    "/runs/scaling_s1_zero_api/",
+    "/runs/scaling_s2/",
+    "/runs/route2_teachability/",
+    "/runs/scaling_s1_6_zero_api/"
+  ]
+}

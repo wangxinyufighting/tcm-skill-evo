@@ -1,0 +1,168 @@
+{
+  "seconds": {
+    "origin": {
+      "generation_start_utc": "2026-12-23T03:25:01.093964+00:00",
+      "pid": 69724,
+      "process_start_utc": "2026-12-23T03:24:55.3459964Z",
+      "source": "Windows Get-Process -Id 69724 StartTime.ToUniversalTime; process creation of sole formal S3.1 run",
+      "tier1_gate_utc": "2026-12-23T03:31:26.380558+00:00",
+      "tier1_seal_utc": "2026-12-23T03:31:25.977241+00:00",
+      "tier1_usage_utc": "2026-12-23T03:31:26.391589+00:00"
+    },
+    "tier1": {
+      "cumulative": 391.03,
+      "score": 0.4,
+      "stage": 391.03,
+      "through_seal": 390.63
+    },
+    "tier1_judge": {
+      "cumulative": 3586.02,
+      "stage": 429.03
+    },
+    "tier2": {
+      "cumulative": 3156.99,
+      "score": 1.06,
+      "stage": 2765.96,
+      "through_seal": 2764.9
+    },
+    "tier2_judge": {
+      "cumulative": 4168.29,
+      "stage": 582.27
+    },
+    "total": 4168.38
+  },
+  "stages": {
+    "s31_tier1_syndrome": {
+      "cache_hits": 0,
+      "completion_tokens": 16641,
+      "invalid_results": 0,
+      "prompt_tokens": 67737,
+      "responses": 300,
+      "schema_or_outer_retries": 0,
+      "successful_results": 300,
+      "total_tokens": 84378,
+      "transport_retries": 8
+    },
+    "s31_tier1_treatment": {
+      "cache_hits": 0,
+      "completion_tokens": 16711,
+      "invalid_results": 0,
+      "prompt_tokens": 71569,
+      "responses": 300,
+      "schema_or_outer_retries": 0,
+      "successful_results": 300,
+      "total_tokens": 88280,
+      "transport_retries": 3
+    },
+    "s31_tier2_syndrome": {
+      "cache_hits": 0,
+      "completion_tokens": 27902,
+      "invalid_results": 0,
+      "prompt_tokens": 114803,
+      "responses": 500,
+      "schema_or_outer_retries": 0,
+      "successful_results": 500,
+      "total_tokens": 142705,
+      "transport_retries": 1
+    },
+    "s31_tier2_treatment": {
+      "cache_hits": 0,
+      "completion_tokens": 27967,
+      "invalid_results": 0,
+      "prompt_tokens": 121030,
+      "responses": 500,
+      "schema_or_outer_retries": 0,
+      "successful_results": 500,
+      "total_tokens": 148997,
+      "transport_retries": 5
+    },
+    "tier1/induce": {
+      "cache_hits": 0,
+      "completion_tokens": 371111,
+      "invalid_results": 2,
+      "prompt_tokens": 1500340,
+      "responses": 286,
+      "schema_or_outer_retries": 2,
+      "successful_results": 284,
+      "total_tokens": 1871451,
+      "transport_retries": 0
+    },
+    "tier1/paired_gate": {
+      "cache_hits": 0,
+      "completion_tokens": 123530,
+      "invalid_results": 0,
+      "prompt_tokens": 863509,
+      "responses": 329,
+      "schema_or_outer_retries": 0,
+      "successful_results": 329,
+      "total_tokens": 987039,
+      "transport_retries": 0
+    },
+    "tier1/reflect": {
+      "cache_hits": 0,
+      "completion_tokens": 44310,
+      "invalid_results": 0,
+      "prompt_tokens": 145905,
+      "responses": 22,
+      "schema_or_outer_retries": 0,
+      "successful_results": 22,
+      "total_tokens": 190215,
+      "transport_retries": 0
+    },
+    "tier1/tier1_reader": {
+      "cache_hits": 0,
+      "completion_tokens": 109740,
+      "invalid_results": 0,
+      "prompt_tokens": 761255,
+      "responses": 300,
+      "schema_or_outer_retries": 0,
+      "successful_results": 300,
+      "total_tokens": 870995,
+      "transport_retries": 0
+    },
+    "tier2/induce": {
+      "cache_hits": 0,
+      "completion_tokens": 845600,
+      "invalid_results": 6,
+      "prompt_tokens": 3507510,
+      "responses": 672,
+      "schema_or_outer_retries": 6,
+      "successful_results": 666,
+      "total_tokens": 4353110,
+      "transport_retries": 0
+    },
+    "tier2/paired_gate": {
+      "cache_hits": 0,
+      "completion_tokens": 86217,
+      "invalid_results": 1,
+      "prompt_tokens": 613232,
+      "responses": 238,
+      "schema_or_outer_retries": 1,
+      "successful_results": 237,
+      "total_tokens": 699449,
+      "transport_retries": 0
+    },
+    "tier2/reflect": {
+      "cache_hits": 0,
+      "completion_tokens": 31597,
+      "invalid_results": 1,
+      "prompt_tokens": 116194,
+      "responses": 17,
+      "schema_or_outer_retries": 1,
+      "successful_results": 16,
+      "total_tokens": 147791,
+      "transport_retries": 0
+    },
+    "tier2/tier2_reader": {
+      "cache_hits": 0,
+      "completion_tokens": 183555,
+      "invalid_results": 1,
+      "prompt_tokens": 1265317,
+      "responses": 501,
+      "schema_or_outer_retries": 1,
+      "successful_results": 500,
+      "total_tokens": 1448872,
+      "transport_retries": 0
+    }
+  }
+}

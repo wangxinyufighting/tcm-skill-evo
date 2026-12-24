@@ -1,0 +1,580 @@
+{
+  "all_logical_requests_resolved": true,
+  "all_training_gate_pairs": {
+    "tier1": {
+      "challenger": [
+        43.32377422030375,
+        58.038825564956774,
+        77.19298245614036
+      ],
+      "champion": [
+        43.68511335659587,
+        57.82626793225893,
+        76.25730994152046
+      ],
+      "delta_pp": [
+        -0.36133913629208525,
+        0.21255763269784836,
+        0.935672514619883
+      ],
+      "distinct": 158,
+      "nc_wtl": [
+        34,
+        100,
+        37
+      ],
+      "pairs": 171
+    },
+    "tier2": {
+      "challenger": [
+        43.65973963879077,
+        47.13681271751633,
+        64.13223140495867
+      ],
+      "champion": [
+        43.982864478812196,
+        47.53600842241804,
+        62.14876033057851
+      ],
+      "delta_pp": [
+        -0.32312484002141484,
+        -0.39919570490173667,
+        1.9834710743801653
+      ],
+      "distinct": 116,
+      "nc_wtl": [
+        38,
+        48,
+        35
+      ],
+      "pairs": 121
+    }
+  },
+  "coverage": {
+    "tier1": {
+      "cases": 13,
+      "hit": {
+        "delta_pp": [
+          10.243763854131746,
+          -0.9186891539832712,
+          -1.538461538461538
+        ],
+        "n": 13
+      },
+      "miss": {
+        "delta_pp": [
+          0.31102037498345375,
+          -0.4756798197882076,
+          -0.27874564459930307
+        ],
+        "n": 287
+      },
+      "n": 300,
+      "percent": 4.333333333333333,
+      "role_hits": [
+        13,
+        0
+      ]
+    },
+    "tier2": {
+      "cases": 11,
+      "hit": {
+        "delta_pp": [
+          -1.5364514363402015,
+          -1.868919922007728,
+          3.6363636363636362
+        ],
+        "n": 11
+      },
+      "miss": {
+        "delta_pp": [
+          1.7107915635349487,
+          1.6706273662151472,
+          0.7361963190184047
+        ],
+        "n": 489
+      },
+      "n": 500,
+      "percent": 2.2,
+      "role_hits": [
+        9,
+        2
+      ]
+    }
+  },
+  "flow_audit": {
+    "108635": {
+      "all_receipts_valid": true,
+      "blocks": 28,
+      "distinct_gate_cases": 54,
+      "edited_validation_cases": 3,
+      "first_post_trigger_hits_verified": true,
+      "gate_decisions": [
+        {
+          "active": true,
+          "decision_n": 620,
+          "gain_pp": 3.19677033492823,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 500,
+          "uid": 18
+        },
+        {
+          "active": false,
+          "decision_n": 524,
+          "gain_pp": 1.7844655344655347,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 500,
+          "uid": 17
+        },
+        {
+          "active": false,
+          "decision_n": 606,
+          "gain_pp": 0.44823232323232265,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 500,
+          "uid": 3
+        },
+        {
+          "active": true,
+          "decision_n": 1486,
+          "gain_pp": -0.15085437008811528,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 36
+        },
+        {
+          "active": false,
+          "decision_n": 1063,
+          "gain_pp": 5.620055039559683,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 1000,
+          "uid": 5
+        },
+        {
+          "active": true,
+          "decision_n": 1043,
+          "gain_pp": -5.722680097680097,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 33
+        },
+        {
+          "active": false,
+          "decision_n": 1028,
+          "gain_pp": 2.4519018133569217,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 1000,
+          "uid": 10
+        }
+      ],
+      "only_accepted_revisions_deployed": true,
+      "real_pairs": 56,
+      "role_hits": [
+        3,
+        0
+      ],
+      "sealed_train": 1698,
+      "sealed_validation": 100
+    },
+    "124126": {
+      "all_receipts_valid": true,
+      "blocks": 28,
+      "distinct_gate_cases": 58,
+      "edited_validation_cases": 8,
+      "first_post_trigger_hits_verified": true,
+      "gate_decisions": [
+        {
+          "active": true,
+          "decision_n": 824,
+          "gain_pp": -1.7156862745098047,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 500,
+          "uid": 16
+        },
+        {
+          "active": false,
+          "decision_n": 626,
+          "gain_pp": -4.566993464052288,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 500,
+          "uid": 18
+        },
+        {
+          "active": true,
+          "decision_n": 881,
+          "gain_pp": -0.7206301323948388,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 500,
+          "uid": 17
+        },
+        {
+          "active": false,
+          "decision_n": 635,
+          "gain_pp": 0.0,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 500,
+          "uid": 22
+        },
+        {
+          "active": true,
+          "decision_n": 1048,
+          "gain_pp": 0.6385281385281404,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 1000,
+          "uid": 41
+        },
+        {
+          "active": true,
+          "decision_n": 1045,
+          "gain_pp": -1.1948529411764706,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 26
+        },
+        {
+          "active": true,
+          "decision_n": 1265,
+          "gain_pp": -1.066889632107023,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 20
+        },
+        {
+          "active": false,
+          "decision_n": 1105,
+          "gain_pp": -2.303900809335593,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 36
+        }
+      ],
+      "only_accepted_revisions_deployed": true,
+      "real_pairs": 64,
+      "role_hits": [
+        8,
+        0
+      ],
+      "sealed_train": 1698,
+      "sealed_validation": 100
+    },
+    "182": {
+      "all_receipts_valid": true,
+      "blocks": 28,
+      "distinct_gate_cases": 46,
+      "edited_validation_cases": 2,
+      "first_post_trigger_hits_verified": true,
+      "gate_decisions": [
+        {
+          "active": true,
+          "decision_n": null,
+          "gain_pp": 1.4784946236559127,
+          "n": 3,
+          "status": "pending",
+          "trigger_n": 500,
+          "uid": 24
+        },
+        {
+          "active": false,
+          "decision_n": 523,
+          "gain_pp": -1.2695623342175069,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 500,
+          "uid": 0
+        },
+        {
+          "active": true,
+          "decision_n": 541,
+          "gain_pp": -0.9615384615384609,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 500,
+          "uid": 8
+        },
+        {
+          "active": false,
+          "decision_n": 1055,
+          "gain_pp": 0.4593066370040789,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 1000,
+          "uid": 6
+        },
+        {
+          "active": true,
+          "decision_n": 1379,
+          "gain_pp": 0.9417329981846121,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 1000,
+          "uid": 37
+        },
+        {
+          "active": false,
+          "decision_n": 1121,
+          "gain_pp": -3.933562092801525,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 33
+        },
+        {
+          "active": true,
+          "decision_n": 1170,
+          "gain_pp": -0.21190173147208682,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 1000,
+          "uid": 40
+        }
+      ],
+      "only_accepted_revisions_deployed": true,
+      "real_pairs": 51,
+      "role_hits": [
+        2,
+        0
+      ],
+      "sealed_train": 1700,
+      "sealed_validation": 100
+    },
+    "Gancao": {
+      "all_receipts_valid": true,
+      "blocks": 275,
+      "distinct_gate_cases": 116,
+      "edited_validation_cases": 11,
+      "first_post_trigger_hits_verified": true,
+      "gate_decisions": [
+        {
+          "active": false,
+          "decision_n": 2192,
+          "gain_pp": -2.2083803877282127,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 2000,
+          "uid": 42
+        },
+        {
+          "active": false,
+          "decision_n": 2130,
+          "gain_pp": 0.7115649801489257,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 2000,
+          "uid": 45
+        },
+        {
+          "active": true,
+          "decision_n": 2066,
+          "gain_pp": 5.596032402484014,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 2000,
+          "uid": 33
+        },
+        {
+          "active": false,
+          "decision_n": 2282,
+          "gain_pp": 2.348594136111668,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 2000,
+          "uid": 68
+        },
+        {
+          "active": false,
+          "decision_n": 2086,
+          "gain_pp": -2.3715415019762847,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 2000,
+          "uid": 64
+        },
+        {
+          "active": false,
+          "decision_n": 2853,
+          "gain_pp": 1.1365609028652512,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 2000,
+          "uid": 41
+        },
+        {
+          "active": false,
+          "decision_n": 7447,
+          "gain_pp": 0.8658845943328695,
+          "n": 8,
+          "status": "accepted",
+          "trigger_n": 6000,
+          "uid": 159
+        },
+        {
+          "active": false,
+          "decision_n": 6100,
+          "gain_pp": -1.9236909323116225,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 132
+        },
+        {
+          "active": false,
+          "decision_n": 6173,
+          "gain_pp": -0.4978989201122327,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 164
+        },
+        {
+          "active": false,
+          "decision_n": null,
+          "gain_pp": 0.0,
+          "n": 1,
+          "status": "pending",
+          "trigger_n": 6000,
+          "uid": 130
+        },
+        {
+          "active": true,
+          "decision_n": 6190,
+          "gain_pp": -0.16695375468194945,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 266
+        },
+        {
+          "active": false,
+          "decision_n": 7148,
+          "gain_pp": -0.9970737591867025,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 252
+        },
+        {
+          "active": false,
+          "decision_n": 6565,
+          "gain_pp": -6.121562616127833,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 239
+        },
+        {
+          "active": true,
+          "decision_n": 6536,
+          "gain_pp": -0.4026961173790988,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 90
+        },
+        {
+          "active": false,
+          "decision_n": 6276,
+          "gain_pp": -0.3810970692575258,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 278
+        },
+        {
+          "active": true,
+          "decision_n": 6521,
+          "gain_pp": -0.47500516250516334,
+          "n": 8,
+          "status": "rejected",
+          "trigger_n": 6000,
+          "uid": 149
+        }
+      ],
+      "only_accepted_revisions_deployed": true,
+      "real_pairs": 121,
+      "role_hits": [
+        9,
+        2
+      ],
+      "sealed_train": 17500,
+      "sealed_validation": 500
+    }
+  },
+  "flow_predictions_identical_to_tier": true,
+  "overlap_between_tiers": 77,
+  "promoted_overlap": 1,
+  "protocol_sha256": "3ebc45e2b7f5d92ed7ded1fd752d52783be412957cf08e6fe7cc20cabf899681",
+  "rationale_judge_run": true,
+  "rationale_ols_controls": {
+    "tier1": {
+      "v2": {
+        "syndrome": {
+          "chars": 22.68,
+          "items": 1.79
+        },
+        "treatment": {
+          "chars": 26.166666666666668,
+          "items": 2.776666666666667
+        }
+      },
+      "v3": {
+        "syndrome": {
+          "chars": 21.883333333333333,
+          "items": 1.8166666666666667
+        },
+        "treatment": {
+          "chars": 25.433333333333334,
+          "items": 2.68
+        }
+      }
+    },
+    "tier2": {
+      "v2": {
+        "syndrome": {
+          "chars": 22.384,
+          "items": 1.79
+        },
+        "treatment": {
+          "chars": 26.56,
+          "items": 2.722
+        }
+      },
+      "v3": {
+        "syndrome": {
+          "chars": 22.922,
+          "items": 1.91
+        },
+        "treatment": {
+          "chars": 26.408,
+          "items": 2.796
+        }
+      }
+    }
+  },
+  "scope": "isolated train/val inputs and sealed S2 predictions, rationale scoring only after both tiers",
+  "training_lock_sha256": "e0bf381bc79e444d69e26486563fad646ed3de749417b6f6518ffefc8c5b38ea",
+  "verified_judge_rows": {
+    "tier1": {
+      "syndrome": 300,
+      "treatment": 300
+    },
+    "tier2": {
+      "syndrome": 500,
+      "treatment": 500
+    }
+  }
+}
