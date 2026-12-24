@@ -1,0 +1,166 @@
+{
+  "elapsed_sec": 243.4,
+  "flows": {
+    "tier2_ptm/PTM": {
+      "dominant_rate": 0.026,
+      "elapsed_sec": 240.74,
+      "flow": "PTM",
+      "n_cards": 441,
+      "n_train": 15000,
+      "n_val": 500,
+      "preloaded_cards_reused": 0,
+      "routing_timing_ms": {
+        "mean_ms": 0.0781,
+        "p50_ms": 0.0736,
+        "p95_ms": 0.1019,
+        "samples": 64
+      },
+      "sealed": {
+        "v4_full": {
+          "count": 500,
+          "ids_sha256": "3623ca320e99f4ea21e8f965d12e740c40d8bda25ea93a26317f7a2d99068115",
+          "sealed_utc": "2026-12-24T09:27:07.312169+00:00",
+          "sha256": "0838dbe2cdacbc292b467e45d4c60193b600d9263135a7282be98dc9916def5e"
+        }
+      },
+      "tier": "tier2_ptm",
+      "w0_median": 0.5617
+    }
+  },
+  "judge": {},
+  "protocol": {
+    "judge": "gpt-5.6-luna",
+    "policy": {
+      "pool_batch": 24,
+      "pool_cohesion": 0.31,
+      "pool_min": 5,
+      "refine_drift": 0.35,
+      "refine_growth": 1.35,
+      "refine_wait": 8,
+      "seed": 42,
+      "split_child_y_cos": 0.85,
+      "split_every": 12,
+      "split_gain": 0.025,
+      "split_min_card": 24,
+      "split_min_child": 8,
+      "sublinear_ratio": 0.75,
+      "tau_floor": 0.18,
+      "tau_quantile": 0.2
+    },
+    "protocol": "ArchSkill-v4-RSME",
+    "v4_cfg": {
+      "cg_max_iter": 35,
+      "cg_tol": 0.001,
+      "deadband_eps": 0.01,
+      "dominant_ratio": 0.72,
+      "dual_threshold": 2500,
+      "lam": 1.0,
+      "osp_alpha": 0.8,
+      "replay_block": 64,
+      "svd_rank": 256,
+      "use_osp": true
+    },
+    "work": "workbuddy-ai/deepseek-v4.1-flash"
+  },
+  "tiers": {
+    "tier2_ptm": {
+      "means": {
+        "case_rag_5": {
+          "f1@15": 27.6205,
+          "nc_f1@15": 26.7829,
+          "p@5": 31.04
+        },
+        "v2": {
+          "f1@15": 25.703,
+          "nc_f1@15": 24.9517,
+          "p@5": 30.28
+        },
+        "v4_full": {
+          "f1@15": 27.7317,
+          "nc_f1@15": 26.7013,
+          "p@5": 32.96
+        }
+      },
+      "n": 500,
+      "paired": {
+        "v4_full_vs_case_rag_5": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 1.394,
+              "lo": -1.148,
+              "mean": 0.111,
+              "p": 0.85,
+              "p_holm": 1.0
+            },
+            "case_rag_5": 27.6205,
+            "delta": 0.1113,
+            "v4_full": 27.7317
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 1.26,
+              "lo": -1.397,
+              "mean": -0.082,
+              "p": 0.9052,
+              "p_holm": 1.0
+            },
+            "case_rag_5": 26.7829,
+            "delta": -0.0816,
+            "v4_full": 26.7013
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 3.88,
+              "lo": -0.16,
+              "mean": 1.92,
+              "p": 0.0708,
+              "p_holm": 0.2124
+            },
+            "case_rag_5": 31.04,
+            "delta": 1.92,
+            "v4_full": 32.96
+          }
+        },
+        "v4_full_vs_v2": {
+          "f1@15": {
+            "bootstrap": {
+              "hi": 3.025,
+              "lo": 1.033,
+              "mean": 2.029,
+              "p": 0.0002,
+              "p_holm": 0.0006
+            },
+            "delta": 2.0287,
+            "v2": 25.703,
+            "v4_full": 27.7317
+          },
+          "nc_f1@15": {
+            "bootstrap": {
+              "hi": 2.843,
+              "lo": 0.691,
+              "mean": 1.75,
+              "p": 0.0008,
+              "p_holm": 0.0016
+            },
+            "delta": 1.7497,
+            "v2": 24.9517,
+            "v4_full": 26.7013
+          },
+          "p@5": {
+            "bootstrap": {
+              "hi": 4.68,
+              "lo": 0.599,
+              "mean": 2.68,
+              "p": 0.0136,
+              "p_holm": 0.0136
+            },
+            "delta": 2.68,
+            "v2": 30.28,
+            "v4_full": 32.96
+          }
+        }
+      },
+      "tier": "tier2_ptm"
+    }
+  }
+}

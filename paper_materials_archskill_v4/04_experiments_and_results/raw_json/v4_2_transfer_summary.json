@@ -1,0 +1,308 @@
+{
+  "workbuddy-ai/glm-5.4": {
+    "n": 300,
+    "paired": {
+      "f1@15": {
+        "bootstrap": {
+          "hi": 23.664,
+          "lo": 19.828,
+          "mean": 21.754,
+          "p": 0.0002,
+          "p_holm": 0.0006
+        },
+        "delta": 21.75,
+        "v4_full": 56.09,
+        "zero_shot": 34.34
+      },
+      "nc_f1@15": {
+        "bootstrap": {
+          "hi": 22.566,
+          "lo": 17.914,
+          "mean": 20.26,
+          "p": 0.0002,
+          "p_holm": 0.0006
+        },
+        "delta": 20.26,
+        "v4_full": 43.42,
+        "zero_shot": 23.16
+      },
+      "p@5": {
+        "bootstrap": {
+          "hi": 31.667,
+          "lo": 24.133,
+          "mean": 27.867,
+          "p": 0.0002,
+          "p_holm": 0.0006
+        },
+        "delta": 27.87,
+        "v4_full": 75.67,
+        "zero_shot": 47.8
+      }
+    },
+    "usage": {
+      "by_stage": {
+        "tr_workbuddy-ai_glm-5.4_v4_full": {
+          "invalid": 1,
+          "live": 301,
+          "ok": 300,
+          "retry": 1
+        },
+        "tr_workbuddy-ai_glm-5.4_zero_shot": {
+          "invalid": 2,
+          "live": 302,
+          "ok": 300,
+          "retry": 2
+        }
+      },
+      "ledger": {
+        "by_endpoint": {
+          "magpie_workbuddy": {
+            "cache_hits": 0,
+            "calls": 603,
+            "completion_tokens": 194145,
+            "elapsed_seconds": 5127.484,
+            "errors": 3,
+            "finish_reasons": {
+              "stop": 603
+            },
+            "http_attempts": 603,
+            "live_calls": 603,
+            "prompt_tokens": 1001942,
+            "reasoning_tokens": 18671,
+            "retries": 0,
+            "total_tokens": 1196087,
+            "truncated_calls": 0
+          }
+        },
+        "by_method": {
+          "tr_workbuddy-ai_glm-5.4_v4_full": {
+            "cache_hits": 0,
+            "calls": 301,
+            "completion_tokens": 113581,
+            "elapsed_seconds": 2763.750999999931,
+            "endpoints": {
+              "magpie_workbuddy": 301
+            },
+            "errors": 1,
+            "finish_reasons": {
+              "stop": 301
+            },
+            "http_attempts": 301,
+            "live_calls": 301,
+            "prompt_tokens": 864972,
+            "reasoning_tokens": 14914,
+            "retries": 0,
+            "total_tokens": 978553,
+            "truncated_calls": 0
+          },
+          "tr_workbuddy-ai_glm-5.4_zero_shot": {
+            "cache_hits": 0,
+            "calls": 302,
+            "completion_tokens": 80564,
+            "elapsed_seconds": 2363.7330000002403,
+            "endpoints": {
+              "magpie_workbuddy": 302
+            },
+            "errors": 2,
+            "finish_reasons": {
+              "stop": 302
+            },
+            "http_attempts": 302,
+            "live_calls": 302,
+            "prompt_tokens": 136970,
+            "reasoning_tokens": 3757,
+            "retries": 0,
+            "total_tokens": 217534,
+            "truncated_calls": 0
+          }
+        },
+        "totals": {
+          "cache_hits": 0,
+          "calls": 603,
+          "completion_tokens": 194145,
+          "elapsed_seconds": 5127.484,
+          "endpoints": {
+            "magpie_workbuddy": 603
+          },
+          "errors": 3,
+          "finish_reasons": {
+            "stop": 603
+          },
+          "http_attempts": 603,
+          "live_calls": 603,
+          "prompt_tokens": 1001942,
+          "reasoning_tokens": 18671,
+          "retries": 0,
+          "total_tokens": 1196087,
+          "truncated_calls": 0,
+          "truncation_rate": 0.0
+        }
+      },
+      "model": "workbuddy-ai/glm-5.4",
+      "seconds": 174.58,
+      "traffic": {
+        "endpoint_id": "magpie_workbuddy",
+        "limit": 32,
+        "max_limit": 32,
+        "peak": 32,
+        "status_counts": {
+          "200": 603
+        },
+        "step_downs": 0
+      },
+      "workers": 32
+    }
+  },
+  "workbuddy-ai/kimi-k3.2-flash": {
+    "n": 300,
+    "paired": {
+      "f1@15": {
+        "bootstrap": {
+          "hi": 24.277,
+          "lo": 20.745,
+          "mean": 22.511,
+          "p": 0.0002,
+          "p_holm": 0.0006
+        },
+        "delta": 22.51,
+        "v4_full": 57.13,
+        "zero_shot": 34.62
+      },
+      "nc_f1@15": {
+        "bootstrap": {
+          "hi": 23.147,
+          "lo": 18.75,
+          "mean": 20.949,
+          "p": 0.0002,
+          "p_holm": 0.0006
+        },
+        "delta": 20.95,
+        "v4_full": 43.92,
+        "zero_shot": 22.97
+      },
+      "p@5": {
+        "bootstrap": {
+          "hi": 34.533,
+          "lo": 27.6,
+          "mean": 31.133,
+          "p": 0.0002,
+          "p_holm": 0.0006
+        },
+        "delta": 31.13,
+        "v4_full": 76.53,
+        "zero_shot": 45.4
+      }
+    },
+    "usage": {
+      "by_stage": {
+        "tr_workbuddy-ai_kimi-k3.2-flash_v4_full": {
+          "live": 300,
+          "ok": 300,
+          "retry": 0
+        },
+        "tr_workbuddy-ai_kimi-k3.2-flash_zero_shot": {
+          "live": 300,
+          "ok": 300,
+          "retry": 0
+        }
+      },
+      "ledger": {
+        "by_endpoint": {
+          "magpie_workbuddy": {
+            "cache_hits": 0,
+            "calls": 600,
+            "completion_tokens": 191744,
+            "elapsed_seconds": 3114.238,
+            "errors": 0,
+            "finish_reasons": {
+              "stop": 600
+            },
+            "http_attempts": 600,
+            "live_calls": 600,
+            "prompt_tokens": 959453,
+            "reasoning_tokens": 58240,
+            "retries": 0,
+            "total_tokens": 1151197,
+            "truncated_calls": 0
+          }
+        },
+        "by_method": {
+          "tr_workbuddy-ai_kimi-k3.2-flash_v4_full": {
+            "cache_hits": 0,
+            "calls": 300,
+            "completion_tokens": 103354,
+            "elapsed_seconds": 1701.4059999983292,
+            "endpoints": {
+              "magpie_workbuddy": 300
+            },
+            "errors": 0,
+            "finish_reasons": {
+              "stop": 300
+            },
+            "http_attempts": 300,
+            "live_calls": 300,
+            "prompt_tokens": 807282,
+            "reasoning_tokens": 29856,
+            "retries": 0,
+            "total_tokens": 910636,
+            "truncated_calls": 0
+          },
+          "tr_workbuddy-ai_kimi-k3.2-flash_zero_shot": {
+            "cache_hits": 0,
+            "calls": 300,
+            "completion_tokens": 88390,
+            "elapsed_seconds": 1412.8319999985397,
+            "endpoints": {
+              "magpie_workbuddy": 300
+            },
+            "errors": 0,
+            "finish_reasons": {
+              "stop": 300
+            },
+            "http_attempts": 300,
+            "live_calls": 300,
+            "prompt_tokens": 152171,
+            "reasoning_tokens": 28384,
+            "retries": 0,
+            "total_tokens": 240561,
+            "truncated_calls": 0
+          }
+        },
+        "totals": {
+          "cache_hits": 0,
+          "calls": 600,
+          "completion_tokens": 191744,
+          "elapsed_seconds": 3114.238,
+          "endpoints": {
+            "magpie_workbuddy": 600
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 600
+          },
+          "http_attempts": 600,
+          "live_calls": 600,
+          "prompt_tokens": 959453,
+          "reasoning_tokens": 58240,
+          "retries": 0,
+          "total_tokens": 1151197,
+          "truncated_calls": 0,
+          "truncation_rate": 0.0
+        }
+      },
+      "model": "workbuddy-ai/kimi-k3.2-flash",
+      "seconds": 158.91,
+      "traffic": {
+        "endpoint_id": "magpie_workbuddy",
+        "limit": 32,
+        "max_limit": 32,
+        "peak": 32,
+        "status_counts": {
+          "200": 600
+        },
+        "step_downs": 0
+      },
+      "workers": 32
+    }
+  }
+}
