@@ -56,6 +56,7 @@ phase*.sh
 !tests/test_s3_1_controls.py
 !tests/test_archskill_v4.py
 !tests/test_general_rsme.py
+!tests/test_v4_diagnostics.py
 !reports/p4_route2_teachability_report.md
 !reports/s1_6_zero_api_report_zh.md
 !reports/s2_scaling_final_report_zh.md

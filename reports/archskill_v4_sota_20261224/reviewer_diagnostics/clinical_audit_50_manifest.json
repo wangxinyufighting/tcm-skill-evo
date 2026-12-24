@@ -1,0 +1,36 @@
+{
+  "a_is_v4_count": 27,
+  "b_is_v4_count": 23,
+  "files": {
+    "blind_packet_md": "C:\\Users\\yyzy\\orca\\workspaces\\tcm-skill-evo\\rationale-induction\\runs\\scaling_v4\\v4_5_reviewer_diagnostics\\clinical_audit_50\\clinical_audit_50_blind_packet.md",
+    "blind_worksheet_csv": "C:\\Users\\yyzy\\orca\\workspaces\\tcm-skill-evo\\rationale-induction\\runs\\scaling_v4\\v4_5_reviewer_diagnostics\\clinical_audit_50\\clinical_audit_50_blind_worksheet.csv",
+    "sealed_key_json": "C:\\Users\\yyzy\\orca\\workspaces\\tcm-skill-evo\\rationale-induction\\runs\\scaling_v4\\v4_5_reviewer_diagnostics\\clinical_audit_50\\clinical_audit_50_sealed_key.json"
+  },
+  "n_cases": 50,
+  "population_stratum_counts_1k": {
+    "A_both_high_agree": 90,
+    "B_judge_favors_v4": 169,
+    "C_judge_favors_rag": 43,
+    "D_borderline_or_split": 525,
+    "E_both_low_agree": 173
+  },
+  "sampled_doctor_counts": {
+    "100065": 5,
+    "108589": 5,
+    "108635": 5,
+    "110228": 5,
+    "110951": 5,
+    "117718": 5,
+    "124126": 5,
+    "124665": 5,
+    "1571": 5,
+    "182": 5
+  },
+  "sampled_stratum_counts": {
+    "A_both_high_agree": 10,
+    "B_judge_favors_v4": 15,
+    "C_judge_favors_rag": 10,
+    "D_borderline_or_split": 10,
+    "E_both_low_agree": 5
+  }
+}

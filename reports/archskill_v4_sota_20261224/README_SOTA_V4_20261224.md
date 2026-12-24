@@ -89,5 +89,25 @@ Evaluated on three completely independent English benchmarks from high-stakes no
 
 ### Offline Verification Command
 ```bash
-python -B -m pytest -q -p no:cacheprovider tests/test_general_rsme.py tests/test_archskill_v4.py tests/test_archskill_v3.py tests/test_s3_1_controls.py
+python -B -m pytest -q -p no:cacheprovider tests/test_v4_diagnostics.py tests/test_general_rsme.py tests/test_archskill_v4.py tests/test_archskill_v3.py tests/test_s3_1_controls.py
 ```
+
+---
+
+## 6. High-ROI Reviewer Diagnostic Suite (`v4_5_reviewer_diagnostics`)
+
+1. **Direct Supervised TF-IDF Ridge vs. RSME Offline Routing (`1.1`)**:
+   - Beats `Direct Ridge (X→Z)` on TCM `F1@15` & `P@5` across all 3 evaluations (`Gancao val +3.04pp P@5`, `Gancao test +2.76pp P@5`, `PTM +2.05pp P@5`, $p_{\text{holm}}=0.0006$); matches `Direct Ridge (X→Z/Y)` on `FiNER-139` (`64.90 vs 65.40%`, `p_holm=0.254`); beats `Direct Ridge (X→Y)` on long-tail `Tail-F1` in `EUR-LEX` (`+1.08pp`) and `DDXPlus` (`+4.62pp`, $p_{\text{holm}}=0.0006$).
+2. **Direct Shared-Prior Collapse Geometry & Decoupled $\alpha$ Sweep (`1.2`)**:
+   - Centering collapses raw inter-card cosine floors (`+0.112–0.204` $\to$ `-0.001–+0.006`) across all 4 multi-label benchmarks (`||z_bar||/||delta_c|| = 0.37–0.56`), while single-label `FiNER-139` acts as a natural negative control (`0.12`, `0.001 → 0.000`).
+   - Decoupled sweep (`alpha=0 naive` vs `alpha=0 NNLS` vs `alpha=0.8/1.0 NNLS`; `test 5K` strictly locked at $\alpha=0.8$) shows an inverted-U peak at locked $\alpha=0.8$ for `Orphan Tail Rescue by c2` (`Gancao 16.7%→22.1%→21.5%`, `EUR-LEX 26.4%→34.1%→33.3%`, `DDXPlus 25.5%→34.5%→33.8%`), cutting 50/50 weight collapse (`96.2%→33.0%`) and pair Jaccard redundancy (`0.470→0.280`).
+3. **Multi-Seed Continuous Scaling Without Intermediate Flush (`1.3`)**:
+   - Pure continuous streaming (`manual_flushes=0`, 3 symmetric seeds `42, 43, 44`): **15/15 trajectories strictly monotone**, 100% member conservation, tight cross-seed std (`0.08–0.57pp`): `Gancao 44.87±0.22%`, `PTM 27.20±0.08%`, `FiNER 64.70±0.28%`, `EUR-LEX 58.97±0.57%`, `DDXPlus 67.31±0.16%`.
+4. **Lifecycle Cost, Byte Ledger & 4-Stage End-to-End Latency (`1.4`)**:
+   - Separates object compression (`33.8–85.7×`, 0 raw cases) from exact serialized bytes: portable Markdown cards are `0.24–1.40 MB` (`0.08–0.37 MB` gz); full RSME f16+gz is smaller than `Case-RAG` on `DDXPlus` (`0.45 vs 6.37 MB`) and `EUR-LEX` (`44.95 vs 117.27 MB` raw) and `2.65×` smaller than `Direct Ridge` on `Gancao` (`93.3 vs 246.7 MB` f32).
+   - 4-stage latency on `Gancao-EMR`: TF-IDF `0.367 ms` + Router `0.217 ms` + Prompt `0.382 ms` = **`0.996 ms` p50 CPU (`0.026%`)** vs strictly uncached live Stage-4 LLM **`3,829.8 ms` p50** (`mean 5,041.9 ms`, `n=20`, `0` cache hits).
+5. **7-Arm Same-451-Card Frozen-LLM Factorial Ablation + Cross-Family OLS Judge (`2`)**:
+   - On `Gancao-EMR val n=500` (identical 451 PolicyV2 cards across `A0/A2–A6`): `A6 Full RSME` achieves **#1 `P@5 = 64.64%`** (`+2.80pp` vs `A0 Uncentered 451`, $p=0.0036$; `+4.04pp` vs `A2 Top-1`, $p=0.0006$; `+3.04pp` vs `A3 Top-2 α=0`, $p=0.0012$; `+4.20pp` vs `A4 OSP 50/50`, $p=0.0006$; `+2.56pp` vs `A5 OSP NNLS flat`, $p=0.0012$; `+1.48pp` vs `A1 Direct Ridge 247 MB`), revealing clear synergy between OSP, NNLS calibration, and Grounded Tiered Synthesis (+Ledger).
+6. **Stratified 50-Case Reference-Guided Double-Blind Clinical Audit Packet (`3`)**:
+   - 50 cases stratified across 10 doctors (5/doc) & 5 judge-agreement strata (`10/15/10/10/5`), randomized A/B blinding (`27/23`), zero leakage verified by unit test, paired with Horvitz-Thompson IPW + multi-physician IAA scoring script (`scripts/score_v4_clinical_audit.py`).
+- **Artifacts**: `reviewer_diagnostics/{cpu_diagnostics,multiseed_noflush,report_factorial_ablation}.md`, `paper_artifacts/fig5_reviewer_diagnostics.{pdf,png}`, `paper_artifacts/tables_v4_reviewer_diagnostics.tex`.
