@@ -17,6 +17,7 @@ Compares 7 frozen-LLM arms under strict pre-reveal atomic `seal()` barriers:
 from __future__ import annotations
 
 import argparse
+import ast
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -190,6 +191,101 @@ def load_benchmark(name: str, *, max_train: int, n_zero_eval: int, seed: int = S
             "n0": 500,
         }
 
+    if name == "ddxplus":
+        ddx_dir = DATA_DIR / "ddxplus"
+        evs = json.loads((ddx_dir / "release_evidences.json").read_text(encoding="utf-8"))
+        conds = json.loads((ddx_dir / "release_conditions.json").read_text(encoding="utf-8"))
+        valid_vocab = sorted(str(k) for k in conds.keys())
+
+        def _render_patient(row) -> str:
+            age = int(row["AGE"])
+            sex = "Female" if str(row["SEX"]).strip().upper() == "F" else "Male"
+            init_e = str(row["INITIAL_EVIDENCE"]).strip()
+            ev_list = ast.literal_eval(str(row["EVIDENCES"]))
+            grouped: dict[str, list[str]] = {}
+            for tok in ev_list:
+                if "_@_" in tok:
+                    code, val = tok.split("_@_", 1)
+                    grouped.setdefault(code, []).append(val)
+                else:
+                    grouped.setdefault(tok, [])
+            chief = evs.get(init_e, {}).get("question_en", init_e)
+            syms, ants = [], []
+            for code, vals in grouped.items():
+                meta = evs.get(code)
+                if not meta:
+                    continue
+                q = str(meta.get("question_en", code)).rstrip("?").strip()
+                if vals:
+                    vm = meta.get("value_meaning", {})
+                    v_str = ", ".join(
+                        vm.get(v, {}).get("en", v) if isinstance(vm.get(v), dict) else str(v)
+                        for v in vals
+                    )
+                    entry = f"{q}: {v_str}"
+                else:
+                    entry = f"{q}: Yes"
+                if meta.get("is_antecedent"):
+                    ants.append(entry)
+                else:
+                    syms.append(entry)
+            lines = [f"Patient: {age}-year-old {sex}.", f"Chief complaint: {chief}"]
+            if syms:
+                lines.append("Symptoms: " + "; ".join(syms) + ".")
+            if ants:
+                lines.append("Medical history / antecedents: " + "; ".join(ants) + ".")
+            return "\n".join(lines)
+
+        def _extract_ddx(row) -> tuple[str, ...]:
+            ddx = ast.literal_eval(str(row["DIFFERENTIAL_DIAGNOSIS"]))
+            labs = [str(item[0]).strip() for item in ddx if item and str(item[0]).strip()]
+            prim = str(row["PATHOLOGY"]).strip()
+            if prim and prim not in labs:
+                labs.insert(0, prim)
+            return tuple(dict.fromkeys(labs))
+
+        df_tr = pd.read_csv(ddx_dir / "ddxplus_train_head.csv")
+        df_te = pd.read_csv(ddx_dir / "ddxplus_test_head.csv")
+
+        te_idx = rng.permutation(len(df_te))[:n_zero_eval]
+        test_cases = []
+        test_hashes = set()
+        for i in te_idx:
+            row = df_te.iloc[int(i)]
+            txt = _render_patient(row)
+            labs = _extract_ddx(row)
+            if not labs:
+                continue
+            test_hashes.add(_text_hash(txt))
+            test_cases.append(GeneralCase(cid=f"ddx_te_{int(i)}", text=txt, labels=labs, split="test"))
+
+        tr_idx = rng.permutation(len(df_tr))
+        train_cases = []
+        for i in tr_idx:
+            row = df_tr.iloc[int(i)]
+            txt = _render_patient(row)
+            if _text_hash(txt) in test_hashes:
+                continue
+            labs = _extract_ddx(row)
+            if not labs:
+                continue
+            train_cases.append(GeneralCase(cid=f"ddx_tr_{int(i)}", text=txt, labels=labs, split="train"))
+            if len(train_cases) >= max_train:
+                break
+
+        return {
+            "name": "ddxplus",
+            "domain_name": "Western Clinical Differential Diagnosis (DDXPlus)",
+            "task_type": "multi_label",
+            "target_k": 8,
+            "valid_vocab": valid_vocab,
+            "train": train_cases,
+            "test": test_cases,
+            "checkpoints": [500, 2000, 6000, len(train_cases)],
+            "policy": PolicyV2(),
+            "n0": 500,
+        }
+
     raise ValueError(f"Unknown benchmark: {name}")
 
 
@@ -279,7 +375,7 @@ def run_benchmark(
     stream = GeneralIncrementalV2(n0=spec["n0"], k=30, policy=spec["policy"])
     q_texts_zero = [c.text for c in test_cases]
     golds_zero = [c.labels for c in test_cases]
-    eval_k_zero = 5 if task_type == "multi_label" else 2
+    eval_k_zero = target_k if task_type == "multi_label" else 2
 
     scaling_path = out_dir / "zero_api_scaling.json"
     cached_scaling: list[dict[str, Any]] | None = None
@@ -583,7 +679,11 @@ def run_benchmark(
             recs = []
             for cid, _ in items:
                 r = raw[cid]
-                labs = canonicalize_predicted_labels(r.get("parsed", {}).get("labels", []), valid_vocab)
+                labs = canonicalize_predicted_labels(
+                    r.get("parsed", {}).get("labels", []),
+                    valid_vocab,
+                    max_labels=max(12, target_k + 8),
+                )
                 recs.append({
                     "cid": cid,
                     "ok": bool(r.get("ok")),

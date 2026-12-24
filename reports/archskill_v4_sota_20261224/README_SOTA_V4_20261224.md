@@ -35,9 +35,9 @@
 
 ---
 
-## 2. Cross-Domain, Cross-Lingual Generalization (Zero Domain Hacks, Same $\lambda=1.0, \alpha=0.8$)
+## 2. Cross-Domain, Cross-Lingual Generalization (3 External Benchmarks, Zero Domain Hacks, Same $\lambda=1.0, \alpha=0.8$)
 
-Evaluated on two completely independent English benchmarks from high-stakes non-medical domains against 6 published baselines (`DeepSeek-V4.1-Flash`, $n=300$ held-out official test each, strict pre-reveal `seal()`):
+Evaluated on three completely independent English benchmarks from high-stakes non-TCM domains against 6 published baselines (`DeepSeek-V4.1-Flash`, $n=300$ held-out official test each, strict pre-reveal `seal()`):
 
 1. **`FiNER-139` (`stalaei/finer_FinLoRA`, US-GAAP Financial XBRL, 139 tags — primary domain benchmark of `ACE`, ICLR 2026)**:
    - Zero-API Monotonic Scaling ($N=500 \to 2\text{K} \to 6\text{K} \to 12\text{K}$, 140 cards = **85.7× compression**): `22.10% → 49.30% → 59.60% → 64.90% Acc@1` (`Recall@2 = 80.50%`), beating `v2` (`55.90%`, `+9.00pp`), `Case-RAG-5` (`44.40%`, `+20.50pp`), and `kNN-10` (`46.10%`, `+18.80pp`).
@@ -45,6 +45,11 @@ Evaluated on two completely independent English benchmarks from high-stakes non-
 2. **`LexGLUE: EUR-LEX` (ACL 2022, EU Statutory Law, 100 EuroVoc multi-label concepts)**:
    - Zero-API Monotonic Scaling ($N=500 \to 2\text{K} \to 6\text{K} \to 12\text{K}$, 355 cards = **33.8× compression**): `44.74% → 48.96% → 56.73% → 60.77% Micro-F1` (`Tail-F1 = 60.50%`), beating `v4 Top-2` (`59.25%`, `+1.52pp` OSP), `v2` (`56.69%`, `+4.08pp`), `Case-RAG-5` (`58.25%`, `+2.52pp`), and `kNN-10` (`58.02%`, `+2.75pp`).
    - **Real Frozen-LLM 7-Arm (`Micro-F1 / Sample-F1 / Tail-F1`)**: **`ArchSkill v4` (`62.57% / 62.22% / 60.61%`, 0 raw statutes)** crushes all case-free methods — `Zero-Shot` (`37.81%`, `+24.64pp, p=.0012`), `ReasoningBank` (`45.34%`, `+16.63pp, p=.0012`), `Faithful ACE` (`47.35%`, `+14.73pp, p=.0012`), `ArchSkill v2` (`57.97%`, `+5.17pp, p=.0012`) — significantly beats full-12K `Case-RAG-5` (`60.91% / 60.02% / 58.37%`, `+2.20pp Sample-F1, p=.0460`), and statistically matches full-12K `ExpeL` (`63.72% / 63.49%`, `p_holm=0.1530`) with 0 raw statutes stored and 23% shorter prompts.
+3. **`DDXPlus` (NeurIPS 2022 Datasets & Benchmarks, English Western Clinical Differential Diagnosis, 49 Pathologies, Multi-Label DDX Set)**:
+   - Zero-API Monotonic Scaling ($N=500 \to 2\text{K} \to 6\text{K} \to 12\text{K}$, 173 cards = **69.4× compression**): `61.95% → 64.86% → 66.71% → 67.07% Micro-F1` (`Tail-F1: 51.18% → 60.76%`), beating `v2` on 4/4 checkpoints (`+3.22pp` at 12K) and `OSP > Top-2` on 4/4 checkpoints.
+   - **Real Frozen-LLM 7-Arm (`DDF1/Sample-F1 / Tail-F1 / P@5`)**: **`ArchSkill v4` #1 OVERALL (`68.13% / 67.66% / 72.73%`, 0 raw patients)** — beats `Zero-Shot` (`41.32%`, `+26.81pp, p=.0012`), `Faithful ACE` (`42.82%`, `+25.31pp, p=.0012`), `ReasoningBank` (`43.63%`, `+24.50pp, p=.0012`), `ArchSkill v2` (`64.25%`, `+3.88pp, p=.0012`), `Case-RAG-5` (`65.23%`, `+2.90pp, p=.0368`), AND full-12K `ExpeL` (`66.76% / 64.40% / 69.33%`, `+1.37pp DDF1 / +3.26pp Tail-F1 / +3.40pp P@5`).
+
+- **2024–2026 Literature Novelty & Collision Audit**: `reports/archskill_v4_sota_20261224/novelty_collision_audit_2026.md`.
 
 ---
 
