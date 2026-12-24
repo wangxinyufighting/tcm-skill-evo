@@ -1,0 +1,745 @@
+{
+  "calibration_vs_gpt56": {
+    "n_common_v2": 800,
+    "syndrome": {
+      "kappa": 0.61,
+      "pearson_r": 0.8036,
+      "spearman_rho": 0.8055
+    },
+    "treatment": {
+      "kappa": 0.6863,
+      "pearson_r": 0.8445,
+      "spearman_rho": 0.8429
+    }
+  },
+  "judge_model": "workbuddy-ai/kimi-k3.2-flash",
+  "tiers": {
+    "tier1": {
+      "means": {
+        "case_rag_5": {
+          "syndrome": {
+            "avg_chars": 16.2,
+            "equiv": 23.33,
+            "score": 46.2
+          },
+          "treatment": {
+            "avg_chars": 18.7,
+            "equiv": 11.67,
+            "score": 37.84
+          }
+        },
+        "v2": {
+          "syndrome": {
+            "avg_chars": 22.7,
+            "equiv": 33.0,
+            "score": 52.0
+          },
+          "treatment": {
+            "avg_chars": 26.2,
+            "equiv": 20.0,
+            "score": 45.41
+          }
+        },
+        "v4_full": {
+          "syndrome": {
+            "avg_chars": 23.3,
+            "equiv": 35.67,
+            "score": 55.48
+          },
+          "treatment": {
+            "avg_chars": 28.2,
+            "equiv": 19.67,
+            "score": 45.93
+          }
+        }
+      },
+      "n": 300,
+      "paired": {
+        "v4_full_vs_case_rag_5": {
+          "syndrome": {
+            "equiv": {
+              "ols": {
+                "hi": 19.345,
+                "lo": -5.192,
+                "mean": 6.718,
+                "p": 0.268667,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 18.667,
+                "lo": 6.333,
+                "mean": 12.333,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 11.818,
+                "lo": -4.472,
+                "mean": 3.509,
+                "p": 0.394667,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 12.743,
+                "lo": 5.843,
+                "mean": 9.277,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            }
+          },
+          "treatment": {
+            "equiv": {
+              "ols": {
+                "hi": 8.586,
+                "lo": -9.038,
+                "mean": -0.445,
+                "p": 0.920667,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 12.333,
+                "lo": 3.333,
+                "mean": 8.0,
+                "p": 0.0016,
+                "p_holm": 0.0016
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 4.975,
+                "lo": -7.064,
+                "mean": -1.23,
+                "p": 0.691333,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 11.024,
+                "lo": 5.16,
+                "mean": 8.09,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            }
+          }
+        },
+        "v4_full_vs_v2": {
+          "syndrome": {
+            "equiv": {
+              "ols": {
+                "hi": 8.553,
+                "lo": -4.437,
+                "mean": 1.725,
+                "p": 0.565333,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 9.333,
+                "lo": -3.667,
+                "mean": 2.667,
+                "p": 0.4412,
+                "p_holm": 1.0
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 6.068,
+                "lo": -0.403,
+                "mean": 2.752,
+                "p": 0.087333,
+                "p_holm": 0.349332
+              },
+              "raw": {
+                "hi": 6.707,
+                "lo": 0.19,
+                "mean": 3.477,
+                "p": 0.0388,
+                "p_holm": 0.1552
+              }
+            }
+          },
+          "treatment": {
+            "equiv": {
+              "ols": {
+                "hi": 2.636,
+                "lo": -5.249,
+                "mean": -1.351,
+                "p": 0.511333,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 3.333,
+                "lo": -4.0,
+                "mean": -0.333,
+                "p": 0.91,
+                "p_holm": 1.0
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 2.266,
+                "lo": -2.608,
+                "mean": -0.249,
+                "p": 0.850667,
+                "p_holm": 1.0
+              },
+              "raw": {
+                "hi": 2.833,
+                "lo": -1.74,
+                "mean": 0.52,
+                "p": 0.6696,
+                "p_holm": 1.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "tier2_gancao": {
+      "means": {
+        "case_rag_5": {
+          "syndrome": {
+            "avg_chars": 17.5,
+            "equiv": 17.0,
+            "score": 42.42
+          },
+          "treatment": {
+            "avg_chars": 19.2,
+            "equiv": 8.2,
+            "score": 34.81
+          }
+        },
+        "v2": {
+          "syndrome": {
+            "avg_chars": 22.4,
+            "equiv": 25.4,
+            "score": 50.14
+          },
+          "treatment": {
+            "avg_chars": 26.6,
+            "equiv": 14.4,
+            "score": 41.68
+          }
+        },
+        "v4_full": {
+          "syndrome": {
+            "avg_chars": 23.3,
+            "equiv": 28.2,
+            "score": 51.35
+          },
+          "treatment": {
+            "avg_chars": 29.2,
+            "equiv": 13.6,
+            "score": 42.32
+          }
+        }
+      },
+      "n": 500,
+      "paired": {
+        "v4_full_vs_case_rag_5": {
+          "syndrome": {
+            "equiv": {
+              "ols": {
+                "hi": 14.951,
+                "lo": -1.412,
+                "mean": 6.571,
+                "p": 0.107333,
+                "p_holm": 0.214666
+              },
+              "raw": {
+                "hi": 15.4,
+                "lo": 7.0,
+                "mean": 11.2,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 11.297,
+                "lo": 0.634,
+                "mean": 5.813,
+                "p": 0.030667,
+                "p_holm": 0.122668
+              },
+              "raw": {
+                "hi": 11.898,
+                "lo": 6.09,
+                "mean": 8.922,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            }
+          },
+          "treatment": {
+            "equiv": {
+              "ols": {
+                "hi": 11.191,
+                "lo": -1.239,
+                "mean": 4.964,
+                "p": 0.126,
+                "p_holm": 0.214666
+              },
+              "raw": {
+                "hi": 8.205,
+                "lo": 2.6,
+                "mean": 5.4,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 9.101,
+                "lo": 0.074,
+                "mean": 4.52,
+                "p": 0.046,
+                "p_holm": 0.138
+              },
+              "raw": {
+                "hi": 9.534,
+                "lo": 5.434,
+                "mean": 7.508,
+                "p": 0.0002,
+                "p_holm": 0.0008
+              }
+            }
+          }
+        },
+        "v4_full_vs_v2": {
+          "syndrome": {
+            "equiv": {
+              "ols": {
+                "hi": 7.504,
+                "lo": -1.655,
+                "mean": 2.952,
+                "p": 0.207333,
+                "p_holm": 0.829332
+              },
+              "raw": {
+                "hi": 7.405,
+                "lo": -1.8,
+                "mean": 2.8,
+                "p": 0.2424,
+                "p_holm": 0.9696
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 4.043,
+                "lo": -1.372,
+                "mean": 1.39,
+                "p": 0.298,
+                "p_holm": 0.894
+              },
+              "raw": {
+                "hi": 3.972,
+                "lo": -1.436,
+                "mean": 1.21,
+                "p": 0.3648,
+                "p_holm": 1.0
+              }
+            }
+          },
+          "treatment": {
+            "equiv": {
+              "ols": {
+                "hi": 2.175,
+                "lo": -4.299,
+                "mean": -1.112,
+                "p": 0.492667,
+                "p_holm": 0.985334
+              },
+              "raw": {
+                "hi": 2.4,
+                "lo": -3.8,
+                "mean": -0.8,
+                "p": 0.6776,
+                "p_holm": 1.0
+              }
+            },
+            "score": {
+              "ols": {
+                "hi": 2.725,
+                "lo": -1.704,
+                "mean": 0.515,
+                "p": 0.678667,
+                "p_holm": 0.985334
+              },
+              "raw": {
+                "hi": 2.86,
+                "lo": -1.566,
+                "mean": 0.636,
+                "p": 0.574,
+                "p_holm": 1.0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "usage": {
+    "by_stage": {
+      "j_tier1_case_rag_5_syndrome": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "j_tier1_case_rag_5_treatment": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "j_tier1_v2_syndrome": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "j_tier1_v2_treatment": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "j_tier1_v4_full_syndrome": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "j_tier1_v4_full_treatment": {
+        "live": 300,
+        "ok": 300,
+        "retry": 0
+      },
+      "j_tier2_gancao_case_rag_5_syndrome": {
+        "live": 499,
+        "ok": 499,
+        "retry": 0
+      },
+      "j_tier2_gancao_case_rag_5_treatment": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      },
+      "j_tier2_gancao_v2_syndrome": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      },
+      "j_tier2_gancao_v2_treatment": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      },
+      "j_tier2_gancao_v4_full_syndrome": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      },
+      "j_tier2_gancao_v4_full_treatment": {
+        "live": 500,
+        "ok": 500,
+        "retry": 0
+      }
+    },
+    "ledger": {
+      "by_endpoint": {
+        "magpie_workbuddy": {
+          "cache_hits": 0,
+          "calls": 4799,
+          "completion_tokens": 456149,
+          "elapsed_seconds": 15031.19,
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 4799
+          },
+          "http_attempts": 4799,
+          "live_calls": 4799,
+          "prompt_tokens": 1305100,
+          "reasoning_tokens": 189213,
+          "retries": 0,
+          "total_tokens": 1761249,
+          "truncated_calls": 0
+        }
+      },
+      "by_method": {
+        "j_tier1_case_rag_5_syndrome": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 27251,
+          "elapsed_seconds": 897.7969999986235,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 79878,
+          "reasoning_tokens": 10572,
+          "retries": 0,
+          "total_tokens": 107129,
+          "truncated_calls": 0
+        },
+        "j_tier1_case_rag_5_treatment": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 27658,
+          "elapsed_seconds": 1065.7820000005886,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 81198,
+          "reasoning_tokens": 11361,
+          "retries": 0,
+          "total_tokens": 108856,
+          "truncated_calls": 0
+        },
+        "j_tier1_v2_syndrome": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 28305,
+          "elapsed_seconds": 936.055000001099,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 80688,
+          "reasoning_tokens": 11364,
+          "retries": 0,
+          "total_tokens": 108993,
+          "truncated_calls": 0
+        },
+        "j_tier1_v2_treatment": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 28225,
+          "elapsed_seconds": 902.6639999977779,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 82240,
+          "reasoning_tokens": 11729,
+          "retries": 0,
+          "total_tokens": 110465,
+          "truncated_calls": 0
+        },
+        "j_tier1_v4_full_syndrome": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 29060,
+          "elapsed_seconds": 1096.9910000001546,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 80831,
+          "reasoning_tokens": 12107,
+          "retries": 0,
+          "total_tokens": 109891,
+          "truncated_calls": 0
+        },
+        "j_tier1_v4_full_treatment": {
+          "cache_hits": 0,
+          "calls": 300,
+          "completion_tokens": 28388,
+          "elapsed_seconds": 1053.7029999988154,
+          "endpoints": {
+            "magpie_workbuddy": 300
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 300
+          },
+          "http_attempts": 300,
+          "live_calls": 300,
+          "prompt_tokens": 82637,
+          "reasoning_tokens": 11892,
+          "retries": 0,
+          "total_tokens": 111025,
+          "truncated_calls": 0
+        },
+        "j_tier2_gancao_case_rag_5_syndrome": {
+          "cache_hits": 0,
+          "calls": 499,
+          "completion_tokens": 46171,
+          "elapsed_seconds": 1409.760000000475,
+          "endpoints": {
+            "magpie_workbuddy": 499
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 499
+          },
+          "http_attempts": 499,
+          "live_calls": 499,
+          "prompt_tokens": 134381,
+          "reasoning_tokens": 18330,
+          "retries": 0,
+          "total_tokens": 180552,
+          "truncated_calls": 0
+        },
+        "j_tier2_gancao_case_rag_5_treatment": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 48093,
+          "elapsed_seconds": 1472.9489999997895,
+          "endpoints": {
+            "magpie_workbuddy": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 500,
+          "live_calls": 500,
+          "prompt_tokens": 136244,
+          "reasoning_tokens": 20619,
+          "retries": 0,
+          "total_tokens": 184337,
+          "truncated_calls": 0
+        },
+        "j_tier2_gancao_v2_syndrome": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 48566,
+          "elapsed_seconds": 1625.405000001192,
+          "endpoints": {
+            "magpie_workbuddy": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 500,
+          "live_calls": 500,
+          "prompt_tokens": 135006,
+          "reasoning_tokens": 20318,
+          "retries": 0,
+          "total_tokens": 183572,
+          "truncated_calls": 0
+        },
+        "j_tier2_gancao_v2_treatment": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 48460,
+          "elapsed_seconds": 1537.9410000003409,
+          "endpoints": {
+            "magpie_workbuddy": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 500,
+          "live_calls": 500,
+          "prompt_tokens": 137746,
+          "reasoning_tokens": 20787,
+          "retries": 0,
+          "total_tokens": 186206,
+          "truncated_calls": 0
+        },
+        "j_tier2_gancao_v4_full_syndrome": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 47435,
+          "elapsed_seconds": 1421.3929999957327,
+          "endpoints": {
+            "magpie_workbuddy": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 500,
+          "live_calls": 500,
+          "prompt_tokens": 135420,
+          "reasoning_tokens": 19224,
+          "retries": 0,
+          "total_tokens": 182855,
+          "truncated_calls": 0
+        },
+        "j_tier2_gancao_v4_full_treatment": {
+          "cache_hits": 0,
+          "calls": 500,
+          "completion_tokens": 48537,
+          "elapsed_seconds": 1610.7500000018626,
+          "endpoints": {
+            "magpie_workbuddy": 500
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 500
+          },
+          "http_attempts": 500,
+          "live_calls": 500,
+          "prompt_tokens": 138831,
+          "reasoning_tokens": 20910,
+          "retries": 0,
+          "total_tokens": 187368,
+          "truncated_calls": 0
+        }
+      },
+      "totals": {
+        "cache_hits": 0,
+        "calls": 4799,
+        "completion_tokens": 456149,
+        "elapsed_seconds": 15031.19,
+        "endpoints": {
+          "magpie_workbuddy": 4799
+        },
+        "errors": 0,
+        "finish_reasons": {
+          "stop": 4799
+        },
+        "http_attempts": 4799,
+        "live_calls": 4799,
+        "prompt_tokens": 1305100,
+        "reasoning_tokens": 189213,
+        "retries": 0,
+        "total_tokens": 1761249,
+        "truncated_calls": 0,
+        "truncation_rate": 0.0
+      }
+    },
+    "model": "workbuddy-ai/kimi-k3.2-flash",
+    "seconds": 602.41,
+    "traffic": {
+      "endpoint_id": "magpie_workbuddy",
+      "limit": 32,
+      "max_limit": 32,
+      "peak": 32,
+      "status_counts": {
+        "200": 4799
+      },
+      "step_downs": 0
+    },
+    "workers": 32
+  }
+}

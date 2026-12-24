@@ -344,7 +344,7 @@ class AdaptiveTrafficController:
                 if api_key:
                     headers["Authorization"] = f"Bearer {api_key}"
                 req = urllib.request.Request(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
-                if is_local:
+                if is_local or (self.endpoint_id == ENDPOINT_OPENCODE_GO and os.environ.get("RSKILL_DIRECT_OPENCODE") == "1"):
                     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
                     with opener.open(req, timeout=timeout) as resp:
                         data = json.loads(resp.read().decode("utf-8"))

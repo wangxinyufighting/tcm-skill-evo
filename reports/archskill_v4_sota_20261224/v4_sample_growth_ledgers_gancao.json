@@ -1,0 +1,2326 @@
+[
+  {
+    "conflict_pairs": [],
+    "created_at": 1745,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "浮缓",
+        "weight": -0.276053
+      },
+      {
+        "cue": "细数",
+        "weight": -0.211854
+      },
+      {
+        "cue": "便偏",
+        "weight": -0.193698
+      },
+      {
+        "cue": "纹淡",
+        "weight": -0.187574
+      },
+      {
+        "cue": "寸脉",
+        "weight": -0.177234
+      },
+      {
+        "cue": "而润",
+        "weight": -0.16806
+      },
+      {
+        "cue": "稍弱",
+        "weight": -0.158185
+      },
+      {
+        "cue": "多汗",
+        "weight": -0.154188
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "浮紧",
+        "weight": 0.33943
+      },
+      {
+        "cue": "喉肿",
+        "weight": 0.332799
+      },
+      {
+        "cue": "侧扁",
+        "weight": 0.286455
+      },
+      {
+        "cue": "浮弦",
+        "weight": 0.281828
+      },
+      {
+        "cue": "而腻",
+        "weight": 0.281214
+      },
+      {
+        "cue": "便成",
+        "weight": 0.2708
+      },
+      {
+        "cue": "性咳",
+        "weight": 0.266216
+      },
+      {
+        "cue": "部瘙",
+        "weight": 0.255735
+      }
+    ],
+    "eb_secondary_delta_pp": 2.56,
+    "eb_shapley_pp": 12.54,
+    "failure_symptom_cues": [
+      {
+        "cue": "间睡",
+        "lift": 40.0,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "不易",
+        "lift": 8.0,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.087
+      },
+      {
+        "cue": "行1",
+        "lift": 8.0,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.087
+      },
+      {
+        "cue": "1次",
+        "lift": 5.71,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.13
+      },
+      {
+        "cue": "便清",
+        "lift": 5.71,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.13
+      },
+      {
+        "cue": "指纹",
+        "lift": 5.71,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.13
+      },
+      {
+        "cue": "清长",
+        "lift": 5.71,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.13
+      },
+      {
+        "cue": "风关",
+        "lift": 5.71,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.13
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 16.15,
+    "negative_contribution": 2,
+    "neutral_contribution": 0,
+    "oos_fp_herbs": [],
+    "oos_missed_herbs": [
+      {
+        "herb": "荆芥",
+        "miss_rate": 0.56,
+        "oos_fn": 14
+      },
+      {
+        "herb": "薏苡仁",
+        "miss_rate": 0.48,
+        "oos_fn": 12
+      },
+      {
+        "herb": "枳壳",
+        "miss_rate": 0.44,
+        "oos_fn": 11
+      },
+      {
+        "herb": "广藿香",
+        "miss_rate": 0.36,
+        "oos_fn": 9
+      },
+      {
+        "herb": "连翘",
+        "miss_rate": 0.36,
+        "oos_fn": 9
+      },
+      {
+        "herb": "燀苦杏仁",
+        "miss_rate": 0.32,
+        "oos_fn": 8
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 60,
+    "positive_contribution": 23,
+    "primary_count": 13,
+    "proposed_revision": [
+      "明确排除或鉴别含「间睡、不易、行1、1次」的病例，避免跨证误用",
+      "核查样本外高频漏选药物「荆芥、薏苡仁、枳壳」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用25次，正向23次，EB Shapley +12.54pp）",
+      "反事实负贡献病例显著富集特征：间睡、不易、行1、1次，提示当前适用范围偏宽"
+    ],
+    "secondary_count": 12,
+    "skill_id": "U0090",
+    "status": "active",
+    "synergy_pairs": [
+      {
+        "count": 4,
+        "eb_delta_pp": 2.17,
+        "neg_count": 1,
+        "other_skill_id": "U0089",
+        "pos_count": 2,
+        "role": "as_secondary_with"
+      },
+      {
+        "count": 2,
+        "eb_delta_pp": 0.87,
+        "neg_count": 0,
+        "other_skill_id": "U0089",
+        "pos_count": 1,
+        "role": "as_primary_with"
+      }
+    ],
+    "uid": 90,
+    "usage_count": 25,
+    "validation_status": "stable",
+    "version": 3
+  },
+  {
+    "conflict_pairs": [
+      {
+        "count": 3,
+        "eb_delta_pp": -0.96,
+        "neg_count": 1,
+        "other_skill_id": "U0050",
+        "pos_count": 0,
+        "role": "as_secondary_with"
+      }
+    ],
+    "created_at": 10881,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "动量",
+        "weight": -0.152211
+      },
+      {
+        "cue": "素月",
+        "weight": -0.151935
+      },
+      {
+        "cue": "19",
+        "weight": -0.150336
+      },
+      {
+        "cue": "患者",
+        "weight": -0.141767
+      },
+      {
+        "cue": "耐力",
+        "weight": -0.135289
+      },
+      {
+        "cue": "高发",
+        "weight": -0.132788
+      },
+      {
+        "cue": "嗳气",
+        "weight": -0.130836
+      },
+      {
+        "cue": "运动",
+        "weight": -0.122506
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "龄1",
+        "weight": 0.392875
+      },
+      {
+        "cue": "细数",
+        "weight": 0.371403
+      },
+      {
+        "cue": "儿女",
+        "weight": 0.32603
+      },
+      {
+        "cue": "阴毛",
+        "weight": 0.290727
+      },
+      {
+        "cue": "发育",
+        "weight": 0.288001
+      },
+      {
+        "cue": "患儿",
+        "weight": 0.278564
+      },
+      {
+        "cue": "匀称",
+        "weight": 0.265138
+      },
+      {
+        "cue": "骨龄",
+        "weight": 0.258932
+      }
+    ],
+    "eb_secondary_delta_pp": -0.37,
+    "eb_shapley_pp": 22.11,
+    "failure_symptom_cues": [],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 25.39,
+    "negative_contribution": 1,
+    "neutral_contribution": 0,
+    "oos_fp_herbs": [],
+    "oos_missed_herbs": [
+      {
+        "herb": "大枣",
+        "miss_rate": 0.36,
+        "oos_fn": 9
+      },
+      {
+        "herb": "皂角刺",
+        "miss_rate": 0.32,
+        "oos_fn": 8
+      },
+      {
+        "herb": "夏枯草",
+        "miss_rate": 0.28,
+        "oos_fn": 7
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 132,
+    "positive_contribution": 24,
+    "primary_count": 14,
+    "proposed_revision": [
+      "建立与 U0050 的冲突回避或主次互斥规则",
+      "核查样本外高频漏选药物「大枣、皂角刺、夏枯草」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用25次，正向24次，EB Shapley +22.11pp）",
+      "与技能 U0050 组合时平均损失 -0.96pp（共3次，负向1次）"
+    ],
+    "secondary_count": 11,
+    "skill_id": "U0570",
+    "status": "active",
+    "synergy_pairs": [
+      {
+        "count": 2,
+        "eb_delta_pp": 0.82,
+        "neg_count": 0,
+        "other_skill_id": "U0687",
+        "pos_count": 2,
+        "role": "as_primary_with"
+      }
+    ],
+    "uid": 570,
+    "usage_count": 25,
+    "validation_status": "stable",
+    "version": 1
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 729,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "耐力",
+        "weight": -0.164296
+      },
+      {
+        "cue": "前家",
+        "weight": -0.164047
+      },
+      {
+        "cue": "动量",
+        "weight": -0.160808
+      },
+      {
+        "cue": "胀减",
+        "weight": -0.148821
+      },
+      {
+        "cue": "低于",
+        "weight": -0.142666
+      },
+      {
+        "cue": "素月",
+        "weight": -0.135785
+      },
+      {
+        "cue": "患者",
+        "weight": -0.134798
+      },
+      {
+        "cue": "经1",
+        "weight": -0.125617
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "岁整",
+        "weight": 0.497131
+      },
+      {
+        "cue": "细数",
+        "weight": 0.418071
+      },
+      {
+        "cue": "度隆",
+        "weight": 0.372246
+      },
+      {
+        "cue": "骨龄",
+        "weight": 0.352981
+      },
+      {
+        "cue": "龄9",
+        "weight": 0.330018
+      },
+      {
+        "cue": "发育",
+        "weight": 0.297939
+      },
+      {
+        "cue": "阴毛",
+        "weight": 0.289304
+      },
+      {
+        "cue": "月2",
+        "weight": 0.287083
+      }
+    ],
+    "eb_secondary_delta_pp": -2.5,
+    "eb_shapley_pp": 18.79,
+    "failure_symptom_cues": [
+      {
+        "cue": "不乐",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "体略",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "偶然",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "动后",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "后易",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "微齿",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "有轻",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "淡红",
+        "lift": 31.67,
+        "neg_count": 2,
+        "neg_rate": 1.0,
+        "pos_rate": 0.0
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 25.07,
+    "negative_contribution": 2,
+    "neutral_contribution": 0,
+    "oos_fp_herbs": [],
+    "oos_missed_herbs": [
+      {
+        "herb": "牡蛎",
+        "miss_rate": 0.75,
+        "oos_fn": 15
+      },
+      {
+        "herb": "龙骨",
+        "miss_rate": 0.6,
+        "oos_fn": 12
+      },
+      {
+        "herb": "栀子",
+        "miss_rate": 0.55,
+        "oos_fn": 11
+      },
+      {
+        "herb": "大枣",
+        "miss_rate": 0.45,
+        "oos_fn": 9
+      },
+      {
+        "herb": "鸡血藤",
+        "miss_rate": 0.35,
+        "oos_fn": 7
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 8,
+    "positive_contribution": 18,
+    "primary_count": 14,
+    "proposed_revision": [
+      "明确排除或鉴别含「不乐、体略、偶然、动后」的病例，避免跨证误用",
+      "核查样本外高频漏选药物「牡蛎、龙骨、栀子」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用20次，正向18次，EB Shapley +18.79pp）",
+      "反事实负贡献病例显著富集特征：不乐、体略、偶然、动后，提示当前适用范围偏宽"
+    ],
+    "secondary_count": 6,
+    "skill_id": "U0033",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 33,
+    "usage_count": 20,
+    "validation_status": "stable",
+    "version": 2
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 1745,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "浮缓",
+        "weight": -0.292689
+      },
+      {
+        "cue": "细数",
+        "weight": -0.194185
+      },
+      {
+        "cue": "纹淡",
+        "weight": -0.173754
+      },
+      {
+        "cue": "便偏",
+        "weight": -0.161523
+      },
+      {
+        "cue": "稍弱",
+        "weight": -0.158483
+      },
+      {
+        "cue": "寸脉",
+        "weight": -0.15813
+      },
+      {
+        "cue": "自测",
+        "weight": -0.154871
+      },
+      {
+        "cue": "而润",
+        "weight": -0.142346
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "浮紧",
+        "weight": 0.468603
+      },
+      {
+        "cue": "达3",
+        "weight": 0.38849
+      },
+      {
+        "cue": "浮弦",
+        "weight": 0.299924
+      },
+      {
+        "cue": "喉肿",
+        "weight": 0.292144
+      },
+      {
+        "cue": "而腻",
+        "weight": 0.267548
+      },
+      {
+        "cue": "热势",
+        "weight": 0.255596
+      },
+      {
+        "cue": "今晨",
+        "weight": 0.252748
+      },
+      {
+        "cue": "高达",
+        "weight": 0.247326
+      }
+    ],
+    "eb_secondary_delta_pp": 0.81,
+    "eb_shapley_pp": 12.04,
+    "failure_symptom_cues": [
+      {
+        "cue": "始觉",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "干欲",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "张口",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "欲饮",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "色黄",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "见明",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "质黏",
+        "lift": 15.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "便调",
+        "lift": 5.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.091
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 18.0,
+    "negative_contribution": 3,
+    "neutral_contribution": 1,
+    "oos_fp_herbs": [
+      {
+        "herb": "广藿香",
+        "oos_fp": 11,
+        "oos_precision": 0.267,
+        "oos_tp": 4
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "辛夷",
+        "miss_rate": 0.733,
+        "oos_fn": 11
+      },
+      {
+        "herb": "桔梗",
+        "miss_rate": 0.467,
+        "oos_fn": 7
+      },
+      {
+        "herb": "蝉蜕",
+        "miss_rate": 0.467,
+        "oos_fn": 7
+      },
+      {
+        "herb": "枳壳",
+        "miss_rate": 0.4,
+        "oos_fn": 6
+      },
+      {
+        "herb": "竹茹",
+        "miss_rate": 0.4,
+        "oos_fn": 6
+      },
+      {
+        "herb": "前胡",
+        "miss_rate": 0.333,
+        "oos_fn": 5
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 60,
+    "positive_contribution": 11,
+    "primary_count": 10,
+    "proposed_revision": [
+      "明确排除或鉴别含「始觉、干欲、张口、欲饮」的病例，避免跨证误用",
+      "将「广藿香」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「辛夷、桔梗、蝉蜕」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用15次，正向11次，EB Shapley +12.04pp）",
+      "反事实负贡献病例显著富集特征：始觉、干欲、张口、欲饮，提示当前适用范围偏宽",
+      "样本外路由时高频误推药物：广藿香（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 5,
+    "skill_id": "U0089",
+    "status": "active",
+    "synergy_pairs": [
+      {
+        "count": 4,
+        "eb_delta_pp": 2.17,
+        "neg_count": 1,
+        "other_skill_id": "U0090",
+        "pos_count": 2,
+        "role": "as_primary_with"
+      },
+      {
+        "count": 2,
+        "eb_delta_pp": 1.79,
+        "neg_count": 0,
+        "other_skill_id": "U0837",
+        "pos_count": 1,
+        "role": "as_primary_with"
+      },
+      {
+        "count": 2,
+        "eb_delta_pp": 0.87,
+        "neg_count": 0,
+        "other_skill_id": "U0090",
+        "pos_count": 1,
+        "role": "as_secondary_with"
+      }
+    ],
+    "uid": 89,
+    "usage_count": 15,
+    "validation_status": "stable",
+    "version": 2
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 3615,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "92",
+        "weight": -0.166344
+      },
+      {
+        "cue": "月加",
+        "weight": -0.138609
+      },
+      {
+        "cue": "现心",
+        "weight": -0.123733
+      },
+      {
+        "cue": "患儿",
+        "weight": -0.123687
+      },
+      {
+        "cue": "年余",
+        "weight": -0.123246
+      },
+      {
+        "cue": "右关",
+        "weight": -0.120755
+      },
+      {
+        "cue": "女性",
+        "weight": -0.117605
+      },
+      {
+        "cue": "兼见",
+        "weight": -0.116991
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "燥但",
+        "weight": 0.355855
+      },
+      {
+        "cue": "红少",
+        "weight": 0.265272
+      },
+      {
+        "cue": "腰胀",
+        "weight": 0.259913
+      },
+      {
+        "cue": "少津",
+        "weight": 0.25027
+      },
+      {
+        "cue": "木1",
+        "weight": 0.234487
+      },
+      {
+        "cue": "有潮",
+        "weight": 0.209545
+      },
+      {
+        "cue": "鸣如",
+        "weight": 0.202224
+      },
+      {
+        "cue": "晕胀",
+        "weight": 0.198047
+      }
+    ],
+    "eb_secondary_delta_pp": -3.17,
+    "eb_shapley_pp": -1.49,
+    "failure_symptom_cues": [
+      {
+        "cue": "来常",
+        "lift": 5.23,
+        "neg_count": 8,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "午后",
+        "lift": 4.62,
+        "neg_count": 7,
+        "neg_rate": 0.583,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "查体",
+        "lift": 4.0,
+        "neg_count": 6,
+        "neg_rate": 0.5,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "气短",
+        "lift": 4.0,
+        "neg_count": 6,
+        "neg_rate": 0.5,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "畏寒",
+        "lift": 4.0,
+        "neg_count": 6,
+        "neg_rate": 0.5,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "细而",
+        "lift": 4.0,
+        "neg_count": 6,
+        "neg_rate": 0.5,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "行1",
+        "lift": 4.0,
+        "neg_count": 6,
+        "neg_rate": 0.5,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "Hg",
+        "lift": 3.38,
+        "neg_count": 5,
+        "neg_rate": 0.417,
+        "pos_rate": 0.0
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 3.93,
+    "negative_contribution": 12,
+    "neutral_contribution": 0,
+    "oos_fp_herbs": [
+      {
+        "herb": "蒸南五味子",
+        "oos_fp": 14,
+        "oos_precision": 0.067,
+        "oos_tp": 1
+      },
+      {
+        "herb": "天冬",
+        "oos_fp": 13,
+        "oos_precision": 0.133,
+        "oos_tp": 2
+      },
+      {
+        "herb": "巴戟天",
+        "oos_fp": 13,
+        "oos_precision": 0.133,
+        "oos_tp": 2
+      },
+      {
+        "herb": "槲寄生",
+        "oos_fp": 13,
+        "oos_precision": 0.133,
+        "oos_tp": 2
+      },
+      {
+        "herb": "肉桂",
+        "oos_fp": 13,
+        "oos_precision": 0.133,
+        "oos_tp": 2
+      },
+      {
+        "herb": "黄连",
+        "oos_fp": 13,
+        "oos_precision": 0.133,
+        "oos_tp": 2
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "黄芪",
+        "miss_rate": 0.4,
+        "oos_fn": 6
+      },
+      {
+        "herb": "山药",
+        "miss_rate": 0.333,
+        "oos_fn": 5
+      },
+      {
+        "herb": "桂枝",
+        "miss_rate": 0.333,
+        "oos_fn": 5
+      },
+      {
+        "herb": "泽泻",
+        "miss_rate": 0.333,
+        "oos_fn": 5
+      },
+      {
+        "herb": "甘草",
+        "miss_rate": 0.333,
+        "oos_fn": 5
+      },
+      {
+        "herb": "生地黄",
+        "miss_rate": 0.333,
+        "oos_fn": 5
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 101,
+    "positive_contribution": 3,
+    "primary_count": 8,
+    "proposed_revision": [
+      "收紧适用症边界并在路由中降低先验权重，必要时按负例症状拆分",
+      "明确排除或鉴别含「来常、午后、查体、气短」的病例，避免跨证误用",
+      "将「蒸南五味子、天冬、巴戟天、槲寄生」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「黄芪、山药、桂枝」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能存在显著误触发或负贡献风险（调用15次，负向12次，EB Shapley -1.49pp）",
+      "反事实负贡献病例显著富集特征：来常、午后、查体、气短，提示当前适用范围偏宽",
+      "样本外路由时高频误推药物：蒸南五味子、天冬、巴戟天、槲寄生（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 7,
+    "skill_id": "U0213",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 213,
+    "usage_count": 15,
+    "validation_status": "stable",
+    "version": 1
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 2760,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "嗳气",
+        "weight": -0.173275
+      },
+      {
+        "cue": "脘腹",
+        "weight": -0.15749
+      },
+      {
+        "cue": "成形",
+        "weight": -0.151318
+      },
+      {
+        "cue": "查体",
+        "weight": -0.147111
+      },
+      {
+        "cue": "根部",
+        "weight": -0.146507
+      },
+      {
+        "cue": "象左",
+        "weight": -0.142495
+      },
+      {
+        "cue": "干结",
+        "weight": -0.133688
+      },
+      {
+        "cue": "咳喘",
+        "weight": -0.132865
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "末次",
+        "weight": 0.337731
+      },
+      {
+        "cue": "细数",
+        "weight": 0.314515
+      },
+      {
+        "cue": "乳头",
+        "weight": 0.301082
+      },
+      {
+        "cue": "气紧",
+        "weight": 0.298441
+      },
+      {
+        "cue": "次月",
+        "weight": 0.270994
+      },
+      {
+        "cue": "菌状",
+        "weight": 0.256741
+      },
+      {
+        "cue": "状乳",
+        "weight": 0.25248
+      },
+      {
+        "cue": "LM",
+        "weight": 0.251731
+      }
+    ],
+    "eb_secondary_delta_pp": -1.25,
+    "eb_shapley_pp": 7.17,
+    "failure_symptom_cues": [],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 7.96,
+    "negative_contribution": 1,
+    "neutral_contribution": 1,
+    "oos_fp_herbs": [
+      {
+        "herb": "胆南星",
+        "oos_fp": 11,
+        "oos_precision": 0.083,
+        "oos_tp": 1
+      },
+      {
+        "herb": "太子参",
+        "oos_fp": 9,
+        "oos_precision": 0.25,
+        "oos_tp": 3
+      },
+      {
+        "herb": "栀子",
+        "oos_fp": 9,
+        "oos_precision": 0.25,
+        "oos_tp": 3
+      },
+      {
+        "herb": "黄精",
+        "oos_fp": 9,
+        "oos_precision": 0.25,
+        "oos_tp": 3
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "人参",
+        "miss_rate": 0.417,
+        "oos_fn": 5
+      },
+      {
+        "herb": "益母草",
+        "miss_rate": 0.417,
+        "oos_fn": 5
+      },
+      {
+        "herb": "淫羊藿",
+        "miss_rate": 0.333,
+        "oos_fn": 4
+      },
+      {
+        "herb": "玄参",
+        "miss_rate": 0.333,
+        "oos_fn": 4
+      },
+      {
+        "herb": "麦冬",
+        "miss_rate": 0.333,
+        "oos_fn": 4
+      },
+      {
+        "herb": "墨旱莲",
+        "miss_rate": 0.25,
+        "oos_fn": 3
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 104,
+    "positive_contribution": 10,
+    "primary_count": 10,
+    "proposed_revision": [
+      "将「胆南星、太子参、栀子、黄精」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「人参、益母草、淫羊藿」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用12次，正向10次，EB Shapley +7.17pp）",
+      "样本外路由时高频误推药物：胆南星、太子参、栀子、黄精（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 2,
+    "skill_id": "U0149",
+    "status": "active",
+    "synergy_pairs": [
+      {
+        "count": 3,
+        "eb_delta_pp": 0.67,
+        "neg_count": 2,
+        "other_skill_id": "U0121",
+        "pos_count": 1,
+        "role": "as_primary_with"
+      }
+    ],
+    "uid": 149,
+    "usage_count": 12,
+    "validation_status": "stable",
+    "version": 2
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 7765,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "少津",
+        "weight": -0.193749
+      },
+      {
+        "cue": "脉细",
+        "weight": -0.165692
+      },
+      {
+        "cue": "气紧",
+        "weight": -0.150583
+      },
+      {
+        "cue": "泻加",
+        "weight": -0.137346
+      },
+      {
+        "cue": "象细",
+        "weight": -0.129323
+      },
+      {
+        "cue": "质暗",
+        "weight": -0.129042
+      },
+      {
+        "cue": "左尺",
+        "weight": -0.12718
+      },
+      {
+        "cue": "次月",
+        "weight": -0.122028
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "两寸",
+        "weight": 0.323728
+      },
+      {
+        "cue": "旺而",
+        "weight": 0.310447
+      },
+      {
+        "cue": "象寸",
+        "weight": 0.256669
+      },
+      {
+        "cue": "痞闷",
+        "weight": 0.250827
+      },
+      {
+        "cue": "偏旺",
+        "weight": 0.229152
+      },
+      {
+        "cue": "浮旺",
+        "weight": 0.228793
+      },
+      {
+        "cue": "关沉",
+        "weight": 0.217619
+      },
+      {
+        "cue": "食纳",
+        "weight": 0.2162
+      }
+    ],
+    "eb_secondary_delta_pp": -0.87,
+    "eb_shapley_pp": 1.35,
+    "failure_symptom_cues": [
+      {
+        "cue": "偏稀",
+        "lift": 10.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "坠胀",
+        "lift": 10.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "心烦",
+        "lift": 10.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "有心",
+        "lift": 10.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "烦易",
+        "lift": 10.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "略数",
+        "lift": 10.0,
+        "neg_count": 2,
+        "neg_rate": 0.667,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "干不",
+        "lift": 4.67,
+        "neg_count": 3,
+        "neg_rate": 1.0,
+        "pos_rate": 0.143
+      },
+      {
+        "cue": "每于",
+        "lift": 4.67,
+        "neg_count": 3,
+        "neg_rate": 1.0,
+        "pos_rate": 0.143
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 6.88,
+    "negative_contribution": 3,
+    "neutral_contribution": 2,
+    "oos_fp_herbs": [
+      {
+        "herb": "大枣",
+        "oos_fp": 11,
+        "oos_precision": 0.083,
+        "oos_tp": 1
+      },
+      {
+        "herb": "肉桂",
+        "oos_fp": 11,
+        "oos_precision": 0.083,
+        "oos_tp": 1
+      },
+      {
+        "herb": "枳壳",
+        "oos_fp": 10,
+        "oos_precision": 0.167,
+        "oos_tp": 2
+      },
+      {
+        "herb": "黄连",
+        "oos_fp": 10,
+        "oos_precision": 0.167,
+        "oos_tp": 2
+      },
+      {
+        "herb": "白芍",
+        "oos_fp": 9,
+        "oos_precision": 0.25,
+        "oos_tp": 3
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "紫苏叶",
+        "miss_rate": 0.25,
+        "oos_fn": 3
+      },
+      {
+        "herb": "陈皮",
+        "miss_rate": 0.25,
+        "oos_fn": 3
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 356,
+    "positive_contribution": 7,
+    "primary_count": 3,
+    "proposed_revision": [
+      "明确排除或鉴别含「偏稀、坠胀、心烦、有心」的病例，避免跨证误用",
+      "将「大枣、肉桂、枳壳、黄连」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「紫苏叶、陈皮」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "反事实负贡献病例显著富集特征：偏稀、坠胀、心烦、有心，提示当前适用范围偏宽",
+      "样本外路由时高频误推药物：大枣、肉桂、枳壳、黄连（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 9,
+    "skill_id": "U0408",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 408,
+    "usage_count": 12,
+    "validation_status": "stable",
+    "version": 1
+  },
+  {
+    "conflict_pairs": [
+      {
+        "count": 3,
+        "eb_delta_pp": -0.96,
+        "neg_count": 1,
+        "other_skill_id": "U0570",
+        "pos_count": 0,
+        "role": "as_primary_with"
+      }
+    ],
+    "created_at": 1065,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "嗳气",
+        "weight": -0.125019
+      },
+      {
+        "cue": "运动",
+        "weight": -0.110615
+      },
+      {
+        "cue": "患者",
+        "weight": -0.109368
+      },
+      {
+        "cue": "落后",
+        "weight": -0.107349
+      },
+      {
+        "cue": "龄8",
+        "weight": -0.106302
+      },
+      {
+        "cue": "末次",
+        "weight": -0.103341
+      },
+      {
+        "cue": "嗳腐",
+        "weight": -0.103289
+      },
+      {
+        "cue": "宫内",
+        "weight": -0.102694
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "龄1",
+        "weight": 0.373529
+      },
+      {
+        "cue": "起体",
+        "weight": 0.337935
+      },
+      {
+        "cue": "P9",
+        "weight": 0.322809
+      },
+      {
+        "cue": "长径",
+        "weight": 0.316391
+      },
+      {
+        "cue": "超重",
+        "weight": 0.311076
+      },
+      {
+        "cue": "细数",
+        "weight": 0.279819
+      },
+      {
+        "cue": "儿女",
+        "weight": 0.275791
+      },
+      {
+        "cue": "宫长",
+        "weight": 0.256124
+      }
+    ],
+    "eb_secondary_delta_pp": 0.0,
+    "eb_shapley_pp": 15.61,
+    "failure_symptom_cues": [],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 27.65,
+    "negative_contribution": 0,
+    "neutral_contribution": 0,
+    "oos_fp_herbs": [
+      {
+        "herb": "绞股蓝",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "山茱萸",
+        "miss_rate": 0.455,
+        "oos_fn": 5
+      },
+      {
+        "herb": "牡蛎",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "龙骨",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "六神曲",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      },
+      {
+        "herb": "栀子",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      },
+      {
+        "herb": "薏苡仁",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 17,
+    "positive_contribution": 11,
+    "primary_count": 4,
+    "proposed_revision": [
+      "建立与 U0570 的冲突回避或主次互斥规则",
+      "将「绞股蓝」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「山茱萸、牡蛎、龙骨」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用11次，正向11次，EB Shapley +15.61pp）",
+      "与技能 U0570 组合时平均损失 -0.96pp（共3次，负向1次）",
+      "样本外路由时高频误推药物：绞股蓝（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 7,
+    "skill_id": "U0050",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 50,
+    "usage_count": 11,
+    "validation_status": "stable",
+    "version": 2
+  },
+  {
+    "conflict_pairs": [
+      {
+        "count": 2,
+        "eb_delta_pp": -1.36,
+        "neg_count": 1,
+        "other_skill_id": "U0328",
+        "pos_count": 0,
+        "role": "as_secondary_with"
+      }
+    ],
+    "created_at": 9132,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "浮数",
+        "weight": -0.17119
+      },
+      {
+        "cue": "脉细",
+        "weight": -0.157526
+      },
+      {
+        "cue": "细数",
+        "weight": -0.123575
+      },
+      {
+        "cue": "少津",
+        "weight": -0.119518
+      },
+      {
+        "cue": "痰黏",
+        "weight": -0.118388
+      },
+      {
+        "cue": "敏体",
+        "weight": -0.118237
+      },
+      {
+        "cue": "象濡",
+        "weight": -0.116759
+      },
+      {
+        "cue": "新感",
+        "weight": -0.115961
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "两寸",
+        "weight": 0.426275
+      },
+      {
+        "cue": "象两",
+        "weight": 0.318245
+      },
+      {
+        "cue": "寸沉",
+        "weight": 0.2469
+      },
+      {
+        "cue": "而咽",
+        "weight": 0.224081
+      },
+      {
+        "cue": "冷风",
+        "weight": 0.219728
+      },
+      {
+        "cue": "发咽",
+        "weight": 0.207755
+      },
+      {
+        "cue": "食纳",
+        "weight": 0.20049
+      },
+      {
+        "cue": "质深",
+        "weight": 0.189521
+      }
+    ],
+    "eb_secondary_delta_pp": -1.41,
+    "eb_shapley_pp": 1.19,
+    "failure_symptom_cues": [
+      {
+        "cue": "不畅",
+        "lift": 9.0,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "沉取",
+        "lift": 9.0,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "胸胁",
+        "lift": 9.0,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "脉沉",
+        "lift": 9.0,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "动则",
+        "lift": 7.0,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "劳累",
+        "lift": 7.0,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "半年",
+        "lift": 7.0,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "年前",
+        "lift": 7.0,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 5.12,
+    "negative_contribution": 5,
+    "neutral_contribution": 1,
+    "oos_fp_herbs": [
+      {
+        "herb": "皂角刺",
+        "oos_fp": 10,
+        "oos_precision": 0.091,
+        "oos_tp": 1
+      },
+      {
+        "herb": "桔梗",
+        "oos_fp": 9,
+        "oos_precision": 0.182,
+        "oos_tp": 2
+      },
+      {
+        "herb": "党参",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      },
+      {
+        "herb": "厚朴",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      },
+      {
+        "herb": "白术",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      },
+      {
+        "herb": "黄芩",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "大枣",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "生姜",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "前胡",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      },
+      {
+        "herb": "川芎",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      },
+      {
+        "herb": "当归",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 327,
+    "positive_contribution": 5,
+    "primary_count": 2,
+    "proposed_revision": [
+      "收紧适用症边界并在路由中降低先验权重，必要时按负例症状拆分",
+      "明确排除或鉴别含「不畅、沉取、胸胁、脉沉」的病例，避免跨证误用",
+      "建立与 U0328 的冲突回避或主次互斥规则",
+      "将「皂角刺、桔梗、党参、厚朴」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「大枣、生姜、前胡」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能存在显著误触发或负贡献风险（调用11次，负向5次，EB Shapley +1.19pp）",
+      "反事实负贡献病例显著富集特征：不畅、沉取、胸胁、脉沉，提示当前适用范围偏宽",
+      "与技能 U0328 组合时平均损失 -1.36pp（共2次，负向1次）",
+      "样本外路由时高频误推药物：皂角刺、桔梗、党参、厚朴（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 9,
+    "skill_id": "U0471",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 471,
+    "usage_count": 11,
+    "validation_status": "stable",
+    "version": 1
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 10813,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "劳乏",
+        "weight": -0.168538
+      },
+      {
+        "cue": "左脉",
+        "weight": -0.147753
+      },
+      {
+        "cue": "颜面",
+        "weight": -0.147046
+      },
+      {
+        "cue": "象左",
+        "weight": -0.134859
+      },
+      {
+        "cue": "患儿",
+        "weight": -0.133184
+      },
+      {
+        "cue": "关部",
+        "weight": -0.125887
+      },
+      {
+        "cue": "右关",
+        "weight": -0.1185
+      },
+      {
+        "cue": "脘腹",
+        "weight": -0.116836
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "尺部",
+        "weight": 0.285897
+      },
+      {
+        "cue": "软冷",
+        "weight": 0.239904
+      },
+      {
+        "cue": "夜尿",
+        "weight": 0.224612
+      },
+      {
+        "cue": "左尺",
+        "weight": 0.192967
+      },
+      {
+        "cue": "尺弱",
+        "weight": 0.192792
+      },
+      {
+        "cue": "末次",
+        "weight": 0.18807
+      },
+      {
+        "cue": "性欲",
+        "weight": 0.184792
+      },
+      {
+        "cue": "于右",
+        "weight": 0.180767
+      }
+    ],
+    "eb_secondary_delta_pp": 0.51,
+    "eb_shapley_pp": 2.59,
+    "failure_symptom_cues": [
+      {
+        "cue": "常感",
+        "lift": 10.5,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "时有",
+        "lift": 10.5,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "汗出",
+        "lift": 4.28,
+        "neg_count": 5,
+        "neg_rate": 1.0,
+        "pos_rate": 0.167
+      },
+      {
+        "cue": "2岁",
+        "lift": 5.83,
+        "neg_count": 2,
+        "neg_rate": 0.4,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "仍需",
+        "lift": 5.83,
+        "neg_count": 2,
+        "neg_rate": 0.4,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "低微",
+        "lift": 5.83,
+        "neg_count": 2,
+        "neg_rate": 0.4,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "体中",
+        "lift": 5.83,
+        "neg_count": 2,
+        "neg_rate": 0.4,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "关尤",
+        "lift": 5.83,
+        "neg_count": 2,
+        "neg_rate": 0.4,
+        "pos_rate": 0.0
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 3.44,
+    "negative_contribution": 5,
+    "neutral_contribution": 0,
+    "oos_fp_herbs": [
+      {
+        "herb": "泽泻",
+        "oos_fp": 9,
+        "oos_precision": 0.182,
+        "oos_tp": 2
+      },
+      {
+        "herb": "枸杞子",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      },
+      {
+        "herb": "菟丝子",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "丹参",
+        "miss_rate": 0.545,
+        "oos_fn": 6
+      },
+      {
+        "herb": "川芎",
+        "miss_rate": 0.545,
+        "oos_fn": 6
+      },
+      {
+        "herb": "大枣",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "女贞子",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "桂枝",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "白芍",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 179,
+    "positive_contribution": 6,
+    "primary_count": 5,
+    "proposed_revision": [
+      "收紧适用症边界并在路由中降低先验权重，必要时按负例症状拆分",
+      "明确排除或鉴别含「常感、时有、汗出、2岁」的病例，避免跨证误用",
+      "将「泽泻、枸杞子、菟丝子」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「丹参、川芎、大枣」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能存在显著误触发或负贡献风险（调用11次，负向5次，EB Shapley +2.59pp）",
+      "反事实负贡献病例显著富集特征：常感、时有、汗出、2岁，提示当前适用范围偏宽",
+      "样本外路由时高频误推药物：泽泻、枸杞子、菟丝子（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 6,
+    "skill_id": "U0565",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 565,
+    "usage_count": 11,
+    "validation_status": "stable",
+    "version": 1
+  },
+  {
+    "conflict_pairs": [
+      {
+        "count": 2,
+        "eb_delta_pp": -2.85,
+        "neg_count": 2,
+        "other_skill_id": "U0184",
+        "pos_count": 0,
+        "role": "as_secondary_with"
+      }
+    ],
+    "created_at": 12632,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "脉细",
+        "weight": -0.190836
+      },
+      {
+        "cue": "患儿",
+        "weight": -0.164126
+      },
+      {
+        "cue": "右关",
+        "weight": -0.146081
+      },
+      {
+        "cue": "象细",
+        "weight": -0.145364
+      },
+      {
+        "cue": "咽喉",
+        "weight": -0.133263
+      },
+      {
+        "cue": "无口",
+        "weight": -0.126132
+      },
+      {
+        "cue": "而腻",
+        "weight": -0.123063
+      },
+      {
+        "cue": "咳嗽",
+        "weight": -0.118088
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "白滑",
+        "weight": 0.351176
+      },
+      {
+        "cue": "沉紧",
+        "weight": 0.240674
+      },
+      {
+        "cue": "两寸",
+        "weight": 0.23605
+      },
+      {
+        "cue": "沉微",
+        "weight": 0.220842
+      },
+      {
+        "cue": "得温",
+        "weight": 0.21243
+      },
+      {
+        "cue": "而迟",
+        "weight": 0.21078
+      },
+      {
+        "cue": "遇冷",
+        "weight": 0.199067
+      },
+      {
+        "cue": "而紧",
+        "weight": 0.190769
+      }
+    ],
+    "eb_secondary_delta_pp": 0.1,
+    "eb_shapley_pp": 2.02,
+    "failure_symptom_cues": [
+      {
+        "cue": "不欲",
+        "lift": 7.5,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "不适",
+        "lift": 7.5,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "左关",
+        "lift": 7.5,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "干不",
+        "lift": 7.5,
+        "neg_count": 4,
+        "neg_rate": 0.8,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "冷痛",
+        "lift": 5.83,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "心悸",
+        "lift": 5.83,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "欲饮",
+        "lift": 5.83,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      },
+      {
+        "cue": "脉迂",
+        "lift": 5.83,
+        "neg_count": 3,
+        "neg_rate": 0.6,
+        "pos_rate": 0.0
+      }
+    ],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 4.25,
+    "negative_contribution": 5,
+    "neutral_contribution": 2,
+    "oos_fp_herbs": [
+      {
+        "herb": "大枣",
+        "oos_fp": 10,
+        "oos_precision": 0.091,
+        "oos_tp": 1
+      },
+      {
+        "herb": "淫羊藿",
+        "oos_fp": 10,
+        "oos_precision": 0.091,
+        "oos_tp": 1
+      },
+      {
+        "herb": "当归",
+        "oos_fp": 9,
+        "oos_precision": 0.182,
+        "oos_tp": 2
+      },
+      {
+        "herb": "生姜",
+        "oos_fp": 9,
+        "oos_precision": 0.182,
+        "oos_tp": 2
+      },
+      {
+        "herb": "麻黄",
+        "oos_fp": 9,
+        "oos_precision": 0.182,
+        "oos_tp": 2
+      },
+      {
+        "herb": "干姜",
+        "oos_fp": 8,
+        "oos_precision": 0.273,
+        "oos_tp": 3
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "山药",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "熟地黄",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "防风",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "黄芩",
+        "miss_rate": 0.364,
+        "oos_fn": 4
+      },
+      {
+        "herb": "丹参",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      },
+      {
+        "herb": "川芎",
+        "miss_rate": 0.273,
+        "oos_fn": 3
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 511,
+    "positive_contribution": 4,
+    "primary_count": 4,
+    "proposed_revision": [
+      "收紧适用症边界并在路由中降低先验权重，必要时按负例症状拆分",
+      "明确排除或鉴别含「不欲、不适、左关、干不」的病例，避免跨证误用",
+      "建立与 U0184 的冲突回避或主次互斥规则",
+      "将「大枣、淫羊藿、当归、生姜」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「山药、熟地黄、防风」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能存在显著误触发或负贡献风险（调用11次，负向5次，EB Shapley +2.02pp）",
+      "反事实负贡献病例显著富集特征：不欲、不适、左关、干不，提示当前适用范围偏宽",
+      "与技能 U0184 组合时平均损失 -2.85pp（共2次，负向2次）",
+      "样本外路由时高频误推药物：大枣、淫羊藿、当归、生姜（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 7,
+    "skill_id": "U0646",
+    "status": "active",
+    "synergy_pairs": [],
+    "uid": 646,
+    "usage_count": 11,
+    "validation_status": "stable",
+    "version": 1
+  },
+  {
+    "conflict_pairs": [],
+    "created_at": 2248,
+    "dual_manifold_exclusion_cues": [
+      {
+        "cue": "成形",
+        "weight": -0.174929
+      },
+      {
+        "cue": "脘腹",
+        "weight": -0.15959
+      },
+      {
+        "cue": "经为",
+        "weight": -0.152303
+      },
+      {
+        "cue": "但经",
+        "weight": -0.145955
+      },
+      {
+        "cue": "颜面",
+        "weight": -0.131063
+      },
+      {
+        "cue": "10",
+        "weight": -0.128848
+      },
+      {
+        "cue": "厚腻",
+        "weight": -0.124903
+      },
+      {
+        "cue": "深红",
+        "weight": -0.124114
+      }
+    ],
+    "dual_manifold_inclusion_cues": [
+      {
+        "cue": "毛囊",
+        "weight": 0.372283
+      },
+      {
+        "cue": "气紧",
+        "weight": 0.328144
+      },
+      {
+        "cue": "末次",
+        "weight": 0.322378
+      },
+      {
+        "cue": "软冷",
+        "weight": 0.276449
+      },
+      {
+        "cue": "菌状",
+        "weight": 0.273526
+      },
+      {
+        "cue": "块较",
+        "weight": 0.272717
+      },
+      {
+        "cue": "乳头",
+        "weight": 0.27082
+      },
+      {
+        "cue": "状乳",
+        "weight": 0.261085
+      }
+    ],
+    "eb_secondary_delta_pp": 0.41,
+    "eb_shapley_pp": 12.82,
+    "failure_symptom_cues": [],
+    "gate_history": [],
+    "mean_shapley_f1_pp": 15.65,
+    "negative_contribution": 1,
+    "neutral_contribution": 1,
+    "oos_fp_herbs": [
+      {
+        "herb": "阿胶",
+        "oos_fp": 10,
+        "oos_precision": 0.0,
+        "oos_tp": 0
+      },
+      {
+        "herb": "锁阳",
+        "oos_fp": 8,
+        "oos_precision": 0.2,
+        "oos_tp": 2
+      }
+    ],
+    "oos_missed_herbs": [
+      {
+        "herb": "土茯苓",
+        "miss_rate": 0.3,
+        "oos_fn": 3
+      },
+      {
+        "herb": "桑寄生",
+        "miss_rate": 0.3,
+        "oos_fn": 3
+      },
+      {
+        "herb": "益母草",
+        "miss_rate": 0.3,
+        "oos_fn": 3
+      },
+      {
+        "herb": "赤芍",
+        "miss_rate": 0.3,
+        "oos_fn": 3
+      }
+    ],
+    "origin": "split",
+    "parent_uid": 53,
+    "positive_contribution": 8,
+    "primary_count": 7,
+    "proposed_revision": [
+      "将「阿胶、锁阳」从默认骨干降级为条件加减药",
+      "核查样本外高频漏选药物「土茯苓、桑寄生、益母草」对应的兼证加药线索"
+    ],
+    "reflection": [
+      "该技能长期表现稳健（调用10次，正向8次，EB Shapley +12.82pp）",
+      "样本外路由时高频误推药物：阿胶、锁阳（样本外精确率 < 30%）"
+    ],
+    "secondary_count": 3,
+    "skill_id": "U0121",
+    "status": "active",
+    "synergy_pairs": [
+      {
+        "count": 3,
+        "eb_delta_pp": 0.67,
+        "neg_count": 2,
+        "other_skill_id": "U0149",
+        "pos_count": 1,
+        "role": "as_secondary_with"
+      }
+    ],
+    "uid": 121,
+    "usage_count": 10,
+    "validation_status": "stable",
+    "version": 2
+  }
+]
