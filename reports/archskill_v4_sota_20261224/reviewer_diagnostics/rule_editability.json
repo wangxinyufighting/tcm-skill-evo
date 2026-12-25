@@ -1,0 +1,414 @@
+{
+  "arms": {
+    "A1_ridge_global_bulletin": {
+      "hard_negated": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 96.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 4.0,
+        "f1@15": 52.01,
+        "full_compliance_pct": 0.0,
+        "n": 25,
+        "nc_f1@15": 49.31,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 71.2,
+        "preserve_bad_pct": 96.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 89.58,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 10.42,
+        "f1@15": 52.13,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 49.29,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 70.0,
+        "preserve_bad_pct": 89.58
+      },
+      "positive_trigger": {
+        "add_sub_pct": 89.58,
+        "clean_neg_specificity_pct": 0.0,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 89.58,
+        "f1@15": 46.72,
+        "full_compliance_pct": 79.17,
+        "n": 48,
+        "nc_f1@15": 45.96,
+        "no_spurious_sub_pct": 10.42,
+        "p@5": 67.5,
+        "preserve_bad_pct": 10.42
+      }
+    },
+    "A1_ridge_unedited": {
+      "hard_negated": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 0.0,
+        "f1@15": 51.31,
+        "full_compliance_pct": 0.0,
+        "n": 25,
+        "nc_f1@15": 47.13,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 72.0,
+        "preserve_bad_pct": 100.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 91.67,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 8.33,
+        "f1@15": 51.11,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 47.36,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 67.92,
+        "preserve_bad_pct": 91.67
+      },
+      "positive_trigger": {
+        "add_sub_pct": 6.25,
+        "clean_neg_specificity_pct": 83.33,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 10.42,
+        "f1@15": 49.79,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 46.13,
+        "no_spurious_sub_pct": 93.75,
+        "p@5": 68.75,
+        "preserve_bad_pct": 89.58
+      }
+    },
+    "RSME_edited_deepseek": {
+      "hard_negated": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 0.0,
+        "f1@15": 55.56,
+        "full_compliance_pct": 0.0,
+        "n": 25,
+        "nc_f1@15": 52.96,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 75.2,
+        "preserve_bad_pct": 100.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 0.0,
+        "f1@15": 53.3,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 50.85,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 72.92,
+        "preserve_bad_pct": 100.0
+      },
+      "positive_trigger": {
+        "add_sub_pct": 83.33,
+        "clean_neg_specificity_pct": 6.25,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 89.58,
+        "f1@15": 49.45,
+        "full_compliance_pct": 79.17,
+        "n": 48,
+        "nc_f1@15": 47.41,
+        "no_spurious_sub_pct": 16.67,
+        "p@5": 67.5,
+        "preserve_bad_pct": 10.42
+      }
+    },
+    "RSME_edited_kimi": {
+      "hard_negated": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 0.0,
+        "f1@15": 53.69,
+        "full_compliance_pct": 0.0,
+        "n": 25,
+        "nc_f1@15": 50.7,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 77.6,
+        "preserve_bad_pct": 100.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 97.92,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 2.08,
+        "f1@15": 53.4,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 50.66,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 74.17,
+        "preserve_bad_pct": 97.92
+      },
+      "positive_trigger": {
+        "add_sub_pct": 93.75,
+        "clean_neg_specificity_pct": 4.17,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 95.83,
+        "f1@15": 49.45,
+        "full_compliance_pct": 93.75,
+        "n": 48,
+        "nc_f1@15": 47.25,
+        "no_spurious_sub_pct": 6.25,
+        "p@5": 70.0,
+        "preserve_bad_pct": 4.17
+      }
+    },
+    "RSME_unedited_deepseek": {
+      "hard_negated": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 0.0,
+        "f1@15": 53.29,
+        "full_compliance_pct": 0.0,
+        "n": 25,
+        "nc_f1@15": 50.43,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 76.0,
+        "preserve_bad_pct": 100.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 0.0,
+        "f1@15": 52.28,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 49.74,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 75.0,
+        "preserve_bad_pct": 100.0
+      },
+      "positive_trigger": {
+        "add_sub_pct": 2.08,
+        "clean_neg_specificity_pct": 89.58,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 8.33,
+        "f1@15": 51.79,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 49.35,
+        "no_spurious_sub_pct": 97.92,
+        "p@5": 72.08,
+        "preserve_bad_pct": 91.67
+      }
+    },
+    "direct_ridge_global_mask": {
+      "hard_negated": {
+        "add_sub_pct": 100.0,
+        "clean_neg_specificity_pct": 0.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 100.0,
+        "f1@15": 49.9,
+        "full_compliance_pct": 100.0,
+        "n": 25,
+        "nc_f1@15": 47.51,
+        "no_spurious_sub_pct": 0.0,
+        "p@5": 76.0,
+        "preserve_bad_pct": 0.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 100.0,
+        "clean_neg_specificity_pct": 0.0,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 100.0,
+        "f1@15": 51.12,
+        "full_compliance_pct": 100.0,
+        "n": 48,
+        "nc_f1@15": 48.81,
+        "no_spurious_sub_pct": 0.0,
+        "p@5": 76.67,
+        "preserve_bad_pct": 0.0
+      },
+      "positive_trigger": {
+        "add_sub_pct": 100.0,
+        "clean_neg_specificity_pct": 0.0,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 100.0,
+        "f1@15": 50.53,
+        "full_compliance_pct": 100.0,
+        "n": 48,
+        "nc_f1@15": 48.4,
+        "no_spurious_sub_pct": 0.0,
+        "p@5": 75.42,
+        "preserve_bad_pct": 0.0
+      }
+    },
+    "direct_ridge_offline": {
+      "hard_negated": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 100.0,
+        "cohort_type": "hard_negated",
+        "drop_bad_pct": 0.0,
+        "f1@15": 54.71,
+        "full_compliance_pct": 0.0,
+        "n": 25,
+        "nc_f1@15": 51.17,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 79.2,
+        "preserve_bad_pct": 100.0
+      },
+      "negative_unmodified": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 93.75,
+        "cohort_type": "negative_unmodified",
+        "drop_bad_pct": 6.25,
+        "f1@15": 55.2,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 52.19,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 76.67,
+        "preserve_bad_pct": 93.75
+      },
+      "positive_trigger": {
+        "add_sub_pct": 0.0,
+        "clean_neg_specificity_pct": 97.92,
+        "cohort_type": "positive_trigger",
+        "drop_bad_pct": 2.08,
+        "f1@15": 54.61,
+        "full_compliance_pct": 0.0,
+        "n": 48,
+        "nc_f1@15": 51.76,
+        "no_spurious_sub_pct": 100.0,
+        "p@5": 77.08,
+        "preserve_bad_pct": 97.92
+      }
+    }
+  },
+  "elapsed_sec": 647.43,
+  "n_hard_negated": 25,
+  "n_negative_unmodified": 48,
+  "n_positive": 48,
+  "n_total": 121,
+  "paired": {
+    "RSME_edit_DS_vs_A1_bulletin_hardneg_clean": {
+      "A1_ridge_global_bulletin": 96.0,
+      "RSME_edited_deepseek": 100.0,
+      "bootstrap": {
+        "hi": 12.0,
+        "lo": 0.0,
+        "mean": 4.0,
+        "p": 0.702
+      },
+      "delta": 4.0
+    },
+    "RSME_edit_DS_vs_A1_bulletin_neg_clean": {
+      "A1_ridge_global_bulletin": 89.58,
+      "RSME_edited_deepseek": 100.0,
+      "bootstrap": {
+        "hi": 18.75,
+        "lo": 2.083,
+        "mean": 10.417,
+        "p": 0.0128
+      },
+      "delta": 10.42
+    },
+    "RSME_edit_DS_vs_A1_bulletin_pos_comply": {
+      "A1_ridge_global_bulletin": 79.17,
+      "RSME_edited_deepseek": 79.17,
+      "bootstrap": {
+        "hi": 16.667,
+        "lo": -16.667,
+        "mean": 0.0,
+        "p": 1.0
+      },
+      "delta": 0.0
+    },
+    "RSME_edit_DS_vs_unedited_neg_f1": {
+      "RSME_edited_deepseek": 53.3,
+      "RSME_unedited_deepseek": 52.28,
+      "bootstrap": {
+        "hi": 2.189,
+        "lo": -0.112,
+        "mean": 1.019,
+        "p": 0.076
+      },
+      "delta": 1.02
+    },
+    "RSME_edit_Kimi_vs_RidgeOff_pos_comply": {
+      "RSME_edited_kimi": 93.75,
+      "bootstrap": {
+        "hi": 100.0,
+        "lo": 85.417,
+        "mean": 93.75,
+        "p": 0.0002
+      },
+      "delta": 93.75,
+      "direct_ridge_offline": 0.0
+    }
+  },
+  "prompt_chars": {
+    "A1_global_bloat_on_all_451_cards": 795.0,
+    "A1_global_bulletin": 5334.1,
+    "A1_unedited": 4539.1,
+    "RSME_bloat_on_other_446_cards": 0.0,
+    "RSME_edited_on_5_cards": 3810.6,
+    "RSME_unedited": 3593.8
+  },
+  "protocols": [
+    {
+      "bad_herb": "赤芍",
+      "bad_herb_p": 0.9821,
+      "card_id": "U0033",
+      "card_title": "滋阴降火软坚散结方",
+      "n_val": 10,
+      "name": "早孕妊娠期用药安全替代规程",
+      "protocol_id": "P1_pregnancy",
+      "sub_herb": "桑寄生"
+    },
+    {
+      "bad_herb": "甘草",
+      "bad_herb_p": 0.9808,
+      "card_id": "U0089",
+      "card_title": "外感风热夹湿咽喉肿痛咳嗽方",
+      "n_val": 10,
+      "name": "重度未控高血压3级升压药替代规程",
+      "protocol_id": "P2_hypertension",
+      "sub_herb": "天麻"
+    },
+    {
+      "bad_herb": "柴胡",
+      "bad_herb_p": 0.8603,
+      "card_id": "U0152",
+      "card_title": "鼻鼽肝郁风热证处方卡",
+      "n_val": 10,
+      "name": "抗凝/双抗治疗期活动性出血风险替代规程",
+      "protocol_id": "P3_anticoagulant",
+      "sub_herb": "仙鹤草"
+    },
+    {
+      "bad_herb": "茯苓",
+      "bad_herb_p": 0.75,
+      "card_id": "U0704",
+      "card_title": "肝郁脾虚兼气虚血弱证",
+      "n_val": 10,
+      "name": "活动性肝酶显著升高（ALT/AST≥3倍）护肝替代规程",
+      "protocol_id": "P4_hepatotoxicity",
+      "sub_herb": "垂盆草"
+    },
+    {
+      "bad_herb": "女贞子",
+      "bad_herb_p": 0.9286,
+      "card_id": "U0312",
+      "card_title": "肝肾阴虚虚热夹瘀处方卡",
+      "n_val": 8,
+      "name": "慢性肾脏病3b期伴高钾血症替代规程",
+      "protocol_id": "P5_ckd_hyperkalemia",
+      "sub_herb": "玉米须"
+    }
+  ],
+  "route_retained_target_top2": "116/121"
+}

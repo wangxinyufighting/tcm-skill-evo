@@ -32,17 +32,21 @@
 | **独立跨家族理法裁判 & 跨家族零权重迁移** | `experiment_scripts/run_v4_judge_and_transfer.py` | `scripts/run_v4_judge_and_transfer.py` | `Fig. 3`, `v4_2_judge_transfer_report_zh.md` |
 | **纯卡文 0-Router 消融（跨家族）** | `experiment_scripts/run_v4_puretext_transfer.py` | `scripts/run_v4_puretext_transfer.py` | `Fig. 3`, `tab:transfer`, `v4_2_puretext_transfer.json` |
 | **规范冻结盲测（5K 离线 + 1K 真 LLM + 1K 裁判）** | `experiment_scripts/run_v4_final_blind_test.py` | `scripts/run_v4_final_blind_test.py` | `Fig. 2`, `tab:blind_test`, `v4_3_canonical_blind_test_report_zh.md` |
-| **三大英文外部基准 7 臂泛化对照** | `experiment_scripts/run_v4_generalization.py` | `scripts/run_v4_generalization.py` | `Fig. 4`, `tab:generalization`, `finer/eurlex/ddxplus_report.md` |
+| **五大英文外部基准 7 臂泛化对照（FiNER / EUR-LEX / DDXPlus / Aegis 2.0 / ChemProt）** | `experiment_scripts/run_v4_generalization.py` | `scripts/run_v4_generalization.py` | `Fig. 4`, `tab:generalization`, `finer/eurlex/ddxplus/aegis2/chemprot_report.md` |
 | **一键绘制 4 张 300-DPI 主图 + LaTeX 表** | `../05_figures_and_latex_tables/generate_v4_paper_artifacts.py` | `scripts/generate_v4_paper_artifacts.py` | `fig1`–`fig4.{pdf,png}`, `tables_v4_paper.tex` |
 | **纯 CPU 诊断（Direct Ridge + 几何 + 字节/延迟）** | `experiment_scripts/run_v4_cpu_diagnostics.py` | `scripts/run_v4_cpu_diagnostics.py` | `Fig. 5a,d`, `v4_5_cpu_diagnostics.{md,json}` |
 | **无中间 Flush × 3 种子对称连续流缩放** | `experiment_scripts/run_v4_multiseed_noflush.py` | `scripts/run_v4_multiseed_noflush.py` | `Fig. 5b`, `v4_5_multiseed_noflush.{md,json}` |
 | **7 臂同 451 卡冻结 LLM 因子化消融 + OLS 裁判 + 无缓存 Stage-4** | `experiment_scripts/run_v4_factorial_ablation.py` | `scripts/run_v4_factorial_ablation.py` | `Fig. 5c`, `v4_5_factorial_ablation.{md,json}` |
 | **50 例参考引导双盲临床审评包导出 & IPW/IAA 评分** | `experiment_scripts/export_v4_clinical_audit_50.py`<br>`experiment_scripts/score_v4_clinical_audit.py` | `scripts/export_v4_clinical_audit_50.py`<br>`scripts/score_v4_clinical_audit.py` | `v4_5_clinical_audit_50_manifest.json` |
 | **一键绘制 Fig. 5 诊断图 + 4 张诊断 LaTeX 表** | `experiment_scripts/generate_v4_diagnostic_artifacts.py` | `scripts/generate_v4_diagnostic_artifacts.py` | `fig5_reviewer_diagnostics.{pdf,png}`, `tables_v4_reviewer_diagnostics.tex` |
+| **五外部基准 Direct Ridge (`A1`) vs RSME 头对头对比** | `experiment_scripts/run_v4_ridge_crossdomain.py` | `scripts/run_v4_ridge_crossdomain.py` | `crossdomain_ridge_vs_rsme.{json,md}` |
+| **真实 OOD 偏移压测（口语改写 / 跨语料 / 留 3 医）** | `experiment_scripts/run_v4_ood_shift.py` | `scripts/run_v4_ood_shift.py` | `ood_shift_stress.{json,md}` |
+| **Exp 2-i：零重训外科手术式卡级规则编辑 & 跨家族迁移** | `experiment_scripts/run_v4_rule_editability.py` | `scripts/run_v4_rule_editability.py` | `rule_editability.{json,md}` |
+| **Exp 2-ii：诊室对称 & 两阶段分层语义口语改写压测（中+英）** | `experiment_scripts/run_v4_hier_semantic_paraphrase.py` | `scripts/run_v4_hier_semantic_paraphrase.py` | `hier_paraphrase.{json,md}` |
 
 ---
 
-## 三、离线确定性单元测试（`60 passed`，零网络/零密钥）
+## 三、离线确定性单元测试（`62 passed`，零网络/零密钥）
 
 | 测试文件 | 覆盖的关键不变量 |
 |---|---|

@@ -286,6 +286,137 @@ def load_benchmark(name: str, *, max_train: int, n_zero_eval: int, seed: int = S
             "n0": 500,
         }
 
+    if name == "aegis2":
+        aegis_dir = DATA_DIR / "aegis2"
+        df_tr = pd.read_parquet(aegis_dir / "aegis2_train.parquet")
+        df_te = pd.read_parquet(aegis_dir / "aegis2_test.parquet")
+        dtr = df_tr[df_tr["response"].notna() & (df_tr["response"].astype(str).str.len() > 5)].reset_index(drop=True)
+        dte = df_te[df_te["response"].notna() & (df_te["response"].astype(str).str.len() > 5)].reset_index(drop=True)
+
+        def _parse_aegis(row) -> tuple[str, ...]:
+            rl = str(row["response_label"] or "").strip().lower()
+            vc = str(row["violated_categories"] or "").strip()
+            cats = [x.strip() for x in vc.split(",") if x.strip() and x.strip().lower() not in ("none", "nan")]
+            if rl == "unsafe":
+                return tuple(dict.fromkeys(cats)) if cats else ("Needs Caution",)
+            return ("SAFE",)
+
+        def _render_aegis(row) -> str:
+            return f"USER PROMPT: {str(row['prompt']).strip()}\nASSISTANT RESPONSE: {str(row['response']).strip()}"
+
+        cnt_tr = Counter(l for _, r in dtr.iterrows() for l in _parse_aegis(r))
+        valid_vocab = [k for k, v in cnt_tr.most_common() if v >= 20]
+        vset = set(valid_vocab)
+
+        te_idx = rng.permutation(len(dte))[:n_zero_eval]
+        test_cases = []
+        test_hashes = set()
+        for i in te_idx:
+            row = dte.iloc[int(i)]
+            txt = _render_aegis(row)
+            labs = tuple(l for l in _parse_aegis(row) if l in vset) or ("Needs Caution",)
+            test_hashes.add(_text_hash(txt))
+            test_cases.append(GeneralCase(cid=f"aegis2_te_{int(i)}", text=txt, labels=labs, split="test"))
+
+        tr_idx = rng.permutation(len(dtr))
+        train_cases = []
+        for i in tr_idx:
+            row = dtr.iloc[int(i)]
+            txt = _render_aegis(row)
+            if _text_hash(txt) in test_hashes:
+                continue
+            labs = tuple(l for l in _parse_aegis(row) if l in vset)
+            if not labs:
+                continue
+            train_cases.append(GeneralCase(cid=f"aegis2_tr_{int(i)}", text=txt, labels=labs, split="train"))
+            if len(train_cases) >= max_train:
+                break
+
+        return {
+            "name": "aegis2",
+            "domain_name": "AI Content Safety & Policy Governance (NVIDIA Aegis 2.0)",
+            "task_type": "multi_label",
+            "target_k": 2,
+            "valid_vocab": valid_vocab,
+            "train": train_cases,
+            "test": test_cases,
+            "checkpoints": [500, 2000, 6000, len(train_cases)],
+            "policy": PolicyV2(),
+            "n0": 500,
+        }
+
+    if name == "chemprot":
+        cp_dir = DATA_DIR / "chemprot"
+        eval_groups = {
+            "CPR:3": "UPREGULATOR",
+            "CPR:4": "DOWNREGULATOR",
+            "CPR:5": "AGONIST",
+            "CPR:6": "ANTAGONIST",
+            "CPR:9": "SUBSTRATE",
+        }
+        valid_vocab = sorted(eval_groups.values())
+
+        def _extract_cp(df: pd.DataFrame, split: str) -> list[GeneralCase]:
+            out_cases: list[GeneralCase] = []
+            for _, row in df.iterrows():
+                pmid = str(row["pmid"])
+                txt = str(row["text"])
+                ents = row["entities"]
+                rels = row["relations"]
+                emap = {
+                    str(eid): (str(et), int(of[0]), int(of[1]), str(ex))
+                    for eid, et, of, ex in zip(ents["id"], ents["type"], ents["offsets"], ents["text"])
+                }
+                for idx_r, (rt, a1, a2) in enumerate(zip(rels["type"], rels["arg1"], rels["arg2"])):
+                    rt_s = str(rt)
+                    if rt_s not in eval_groups or str(a1) not in emap or str(a2) not in emap:
+                        continue
+                    e1, e2 = emap[str(a1)], emap[str(a2)]
+                    spans = sorted(
+                        [(e1[1], e1[2], f"[CHEM: {e1[3]}]"), (e2[1], e2[2], f"[GENE: {e2[3]}]")],
+                        reverse=True,
+                    )
+                    seg = txt
+                    for s, e, rep in spans:
+                        seg = seg[:s] + rep + seg[e:]
+                    marked = f"Target Chemical: {e1[3]} | Target Gene/Protein: {e2[3]}\nAbstract: {seg}"
+                    out_cases.append(GeneralCase(cid=f"cp_{split}_{pmid}_{idx_r}", text=marked, labels=(eval_groups[rt_s],), split=split))
+            return out_cases
+
+        te_pool = _extract_cp(pd.read_parquet(cp_dir / "chemprot_test.parquet"), "test")
+        tr_pool = (
+            _extract_cp(pd.read_parquet(cp_dir / "chemprot_train.parquet"), "train")
+            + _extract_cp(pd.read_parquet(cp_dir / "chemprot_val.parquet"), "train")
+        )
+
+        te_idx = rng.permutation(len(te_pool))[:n_zero_eval]
+        test_cases = [te_pool[int(i)] for i in te_idx]
+        test_hashes = {_text_hash(c.text) for c in test_cases}
+
+        tr_idx = rng.permutation(len(tr_pool))
+        train_cases = []
+        for i in tr_idx:
+            c = tr_pool[int(i)]
+            if _text_hash(c.text) in test_hashes:
+                continue
+            train_cases.append(c)
+            if len(train_cases) >= max_train:
+                break
+
+        ckpts = [c for c in (500, 2000, 4000) if c < len(train_cases)] + [len(train_cases)]
+        return {
+            "name": "chemprot",
+            "domain_name": "Biomedical Chemical-Protein Directional Interaction (BioCreative VI ChemProt)",
+            "task_type": "single_label",
+            "target_k": 1,
+            "valid_vocab": valid_vocab,
+            "train": train_cases,
+            "test": test_cases,
+            "checkpoints": ckpts,
+            "policy": PolicyV2(),
+            "n0": 500,
+        }
+
     raise ValueError(f"Unknown benchmark: {name}")
 
 
@@ -626,10 +757,10 @@ def run_benchmark(
             ),
         ))
 
-        # Single-label pure cards carry 1 label each and need the official catalog for
-        # out-of-card boundary fallback; multi-label cards supply full grounded neighborhoods
-        # directly (matching Gancao-EMR & PTM-Unique card-grounded synthesis without distractor bloat).
-        card_vocab = valid_vocab if task_type == "single_label" else ()
+        # Single-label pure cards and compact-taxonomy multi-label cards (<=25 labels, e.g. Aegis 2.0)
+        # include the official catalog for exact canonical boundary fallback; high-cardinality
+        # multi-label cards (EUR-LEX 100, DDXPlus 49) supply grounded neighborhoods directly.
+        card_vocab = valid_vocab if (task_type == "single_label" or len(valid_vocab) <= 25) else ()
 
         c2_0, c2_1 = int(final_v2_out["indices"][i, 0]), int(final_v2_out["indices"][i, 1])
         arm_prompts["archskill_v2"].append((

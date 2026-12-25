@@ -1169,9 +1169,10 @@ def build_general_v4_reader_prompt(
             'Output ONLY a single valid JSON object: {"labels": ["ExactTop1Label", "OptionalRunnerUp"], "reasoning": "1-sentence justification"}.'
         )
     else:
+        min_k = 1 if target_k <= 2 else 3
         task_inst = (
             f"You are an expert {domain_name} analyst. Assign the exact set of applicable canonical labels "
-            f"(ranked from highest to lowest confidence, typically 3 to {target_k + 2} labels; place highest-confidence core labels first).\n"
+            f"(ranked from highest to lowest confidence, typically {min_k} to {target_k + 2} labels; place highest-confidence core labels first).\n"
             "Instructions:\n"
             "1. Verify each card's Trigger Cues, Differential Boundaries, and Pitfalls against the input text.\n"
             "2. Anchor confirmed High-Confidence Core labels (>=70%) into the top slots, then add supported Adjunct/Conditional labels matching the text; "

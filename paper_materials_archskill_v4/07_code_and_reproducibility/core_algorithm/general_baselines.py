@@ -42,9 +42,10 @@ def _task_instruction(domain_name: str, task_type: str, target_k: int) -> str:
             "Select ONLY from the Valid Label Catalog provided below.\n"
             'Output ONLY a single valid JSON object: {"labels": ["ExactTop1Label", "OptionalRunnerUp"], "reasoning": "1-sentence justification"}.'
         )
+    min_k = 1 if target_k <= 2 else 3
     return (
         f"You are an expert {domain_name} analyst. Assign all applicable exact canonical labels "
-        f"(ranked from highest to lowest confidence, typically 3 to {target_k + 2} labels) for the input text below.\n"
+        f"(ranked from highest to lowest confidence, typically {min_k} to {target_k + 2} labels) for the input text below.\n"
         "Select ONLY from the Valid Label Catalog provided below.\n"
         'Output ONLY a single valid JSON object: {"labels": ["label_1", "label_2", ...], "reasoning": "1-sentence justification"}.'
     )

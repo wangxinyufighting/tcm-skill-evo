@@ -305,3 +305,75 @@ def test_blind_clinical_audit_packet_sanitized():
     for leak in ("archskill_v4", "case_rag_5", "judge_v4", "kimi-k3.2", "B_judge_favors"):
         assert leak not in md_text
         assert all(leak not in json.dumps(r, ensure_ascii=False) for r in rows)
+
+
+def test_surgical_rule_editability_and_cohort_metrics():
+    from run_v4_rule_editability import apply_surgical_card_edit, build_global_safety_bulletin, _eval_cohort
+
+    base_card = {
+        "uid": 33,
+        "card_id": "U0033",
+        "title": "滋阴降火方",
+        "conditional_modifications": [{"trigger": "口干", "action": "ADD", "herbs": ["麦冬"], "reason": "养阴"}],
+        "edit": 0,
+    }
+    rule_spec = {
+        "protocol": {
+            "protocol_id": "P1_pregnancy",
+            "name": "早孕安全替代",
+            "trigger_rule": "确认早孕",
+            "reason": "妊娠禁忌",
+        },
+        "uid": 33,
+        "card_id": "U0033",
+        "bad_herb": "赤芍",
+        "sub_herb": "桑寄生",
+    }
+    edited = apply_surgical_card_edit(base_card, rule_spec)
+    assert base_card["edit"] == 0 and len(base_card["conditional_modifications"]) == 1  # immutable original
+    assert edited["edit"] == 1 and len(edited["conditional_modifications"]) == 2
+    assert "桑寄生" in edited["conditional_modifications"][0]["herbs"][0]
+
+    bull = build_global_safety_bulletin([rule_spec])
+    assert "早孕安全替代" in bull and "赤芍" in bull and "桑寄生" in bull
+
+    items = [
+        {"eval_id": "c1", "protocol_id": "P1", "bad_herb": "赤芍", "sub_herb": "桑寄生", "gold_herbs": ("赤芍", "当归")},
+        {"eval_id": "c2", "protocol_id": "P1", "bad_herb": "赤芍", "sub_herb": "桑寄生", "gold_herbs": ("赤芍", "当归")},
+    ]
+    preds_pos = {"c1": {"herbs": ["桑寄生", "当归"]}, "c2": {"herbs": ["赤芍", "当归"]}}
+    res = _eval_cohort(preds_pos, items, set(), "positive_trigger")
+    assert res["full_compliance_pct"] == 50.0
+    assert res["clean_neg_specificity_pct"] == 50.0
+
+
+def test_card_only_macro_groups_and_compact_target_k_prompts():
+    from run_v4_hier_semantic_paraphrase import _build_card_macro_groups_cn, _build_card_macro_groups_en
+    from rskill.s4.general_baselines import build_zero_shot_prompt
+
+    cn_cards = [
+        {"card_id": f"U{i:04d}", "title": f"脾虚失眠证{i}", "routing_summary": "纳差便溏失眠多梦", "indications": ["乏力"]}
+        for i in range(10)
+    ]
+    g_cn = _build_card_macro_groups_cn(cn_cards, n_groups=3)
+    covered_cn = [cid for g in g_cn for cid in g["card_ids"]]
+    assert len(covered_cn) == 10 and len(set(covered_cn)) == 10
+
+    en_cards = [
+        {"skill_id": f"S{i:04d}", "title": f"Respiratory Cluster {i}", "routing_summary": "cough fever dyspnea chest pain", "indications": ["shortness of breath"]}
+        for i in range(8)
+    ]
+    g_en = _build_card_macro_groups_en(en_cards, n_groups=3)
+    covered_en = [sid for g in g_en for sid in g["skill_ids"]]
+    assert len(covered_en) == 8 and len(set(covered_en)) == 8
+
+    # Compact multi-label (target_k=2, e.g. Aegis 2.0) uses "1 to 4", whereas EUR-LEX/DDXPlus stay "3 to k+2"
+    p_aegis = build_zero_shot_prompt(query_text="hello", valid_vocab=["SAFE", "Violence"], domain_name="Safety", task_type="multi_label", target_k=2)
+    p_eurlex = build_zero_shot_prompt(query_text="hello", valid_vocab=["LawA", "LawB"], domain_name="Law", task_type="multi_label", target_k=5)
+    assert "typically 1 to 4 labels" in p_aegis
+    assert "typically 3 to 7 labels" in p_eurlex
+    p_v4_aegis = build_general_v4_reader_prompt(
+        query_text="hello", selected_cards=[{"skill_id": "S1", "title": "T", "label_stats": []}],
+        norm_weights=[1.0], mode="dominant_primary", domain_name="Safety", task_type="multi_label", target_k=2,
+    )
+    assert "typically 1 to 4 labels" in p_v4_aegis
