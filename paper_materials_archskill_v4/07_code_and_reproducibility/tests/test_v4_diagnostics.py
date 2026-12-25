@@ -532,3 +532,36 @@ def test_v4_8_tier2_concise_card_and_depl_prompts():
         retrieval_mode="supervised centroids",
     )
     assert "agricultural policy" in p_rd and "CAP rules" in p_rd
+
+
+def test_v4_9_p0_kmeans_auroc_macro_and_cluster_bootstrap():
+    from run_v4_v49_p0_cpu import binary_auroc, build_equal_capacity_kmeans_cards, task_stratified_macro_bootstrap
+    from run_v4_v49_p1_fullcard_external import card_cluster_bootstrap_and_signflip
+
+    # Equal-capacity batch k-means cards conserve all samples
+    z = unit(sparse.csr_matrix(np.vstack([np.eye(4, dtype=np.float32)] * 5)))
+    labs = [[f"L{i % 4}"] for i in range(20)]
+    cards = build_equal_capacity_kmeans_cards(z, labs, k=4, seed=42)
+    assert len(cards) == 4 and sum(len(c.ids) for c in cards) == 20 and all(len(c.y) >= 1 for c in cards)
+
+    # Exact rank-based AUROC
+    assert binary_auroc(np.array([0.1, 0.2, 0.8, 0.9]), np.array([False, False, True, True])) == 1.0
+    assert binary_auroc(np.array([0.5, 0.5, 0.5, 0.5]), np.array([False, True, False, True])) == 0.5
+
+    # Task-stratified macro bootstrap 95% CI
+    per_task = {
+        "t1": {"archskill_v4": np.array([80.0, 82.0, 78.0, 80.0]), "ctrl": np.array([70.0, 72.0, 68.0, 70.0])},
+        "t2": {"archskill_v4": np.array([60.0, 62.0, 58.0, 60.0]), "ctrl": np.array([50.0, 52.0, 48.0, 50.0])},
+    }
+    mb = task_stratified_macro_bootstrap(per_task, arms=("ctrl", "archskill_v4"), n_boot=500, seed=42)
+    assert abs(mb["arm_macro_avg_ci95"]["archskill_v4"]["macro_avg"] - 70.0) < 1e-6
+    assert abs(mb["paired_vs_ref"]["archskill_v4_minus_ctrl"]["delta_pp"] - 10.0) < 1e-6
+
+    # Card-level cluster bootstrap & exact 2^M sign-flip test
+    items = [{"card_id": f"C{i // 2}"} for i in range(12)]
+    flags = {"a": [True] * 12, "b": [False] * 12}
+    cb = card_cluster_bootstrap_and_signflip(items, flags, [("a", "b")], n_boot=500, seed=42)
+    assert cb["arm_cluster_ci95"]["a"]["pct"] == 100.0
+    assert cb["paired_cluster_stats"]["a_vs_b"]["delta_pp"] == 100.0
+    # 6 cards, all +100% -> exact two-sided sign-flip p = 2 / 2^6 = 1/32 = 0.03125
+    assert abs(cb["paired_cluster_stats"]["a_vs_b"]["card_level_exact_signflip_p"] - 0.03125) < 1e-6

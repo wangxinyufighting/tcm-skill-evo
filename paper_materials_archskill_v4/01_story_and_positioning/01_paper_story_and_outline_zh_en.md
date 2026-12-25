@@ -71,10 +71,11 @@
   - P3: 我们的核心几何洞察与 RSME 三阶段总览。
   - P4: 核心实证亮点（5 基准、4 领域、跨家族 0 权重迁移）+ 4 点贡献列表。
 - **Section 2: Related Work (0.75 page)**
-  - 三大脉络精准区隔（详见 `02_novelty_audit_and_related_work_2026.md`）：
+  - 四大脉络精准区隔（详见 `02_novelty_audit_and_related_work_2026.md`）：
     1. *Verbal Playbooks & Episodic Memory for Frozen LLMs* (`ExpeL`, `AWM`, `Dynamic Cheatsheet`, `ReasoningBank`, `A-MEM`, `ACE`, `Training-Free GRPO`, `Evo-Memory`, `DG-Mem`)；
-    2. *RL-Trained / White-Box Skill Routers* (`SkillRL`, `MemSkill`, `Skill-Pro`, `ERSkill`, `CompactSkills`, `The Router Within`)；
-    3. *Static Tool/Workflow Composition* (`SkillWeaver`, `SkillComposer`, `SkillFusion`)。
+    2. *Editable Label-Description / Prototype Memories & Online Clustering*（如 DEPL 风格单标签可编辑描述/类中心原型检索、在线球形聚类 vs 离线 batch k-means，突出 RSME 多标签组合技能卡与跨检查点卡片 ID 稳定可编辑性）；
+    3. *Diversity-Aware Routing & Submodular / DPP Selection*（明确界定本文实验 Q3 中的 `MMR` / `DSR-DPP` / `DSR-DeQueryCos` 为相同居中原型与一阶段分数上的 $k=2$ 选择器适配，并揭示 `OSP` 与查询自适应 MMR 的精确代数联系）；
+    4. *RL-Trained / White-Box Skill Routers & Static Tool Composition* (`SkillRL`, `MemSkill`, `Skill-Pro`, `ERSkill`, `CompactSkills`, `The Router Within`, `SkillWeaver`, `SkillComposer`, `SkillFusion`)。
 - **Section 3: Residual Skill-Manifold Evolution (RSME) (2.25 pages)**
   - Sec 3.1: Problem Formulation & Shared-Prior Collapse Analysis
   - Sec 3.2: Stage 1 — Online Lossless Skill Discovery (`LOO-OSL`) & $O(\Delta C)$ Contrastive Card Induction
@@ -128,5 +129,5 @@
      2. **OSP 残差选副卡、NNLS 权重校准与分层主卡锚定是强耦合协同机制**：当 OSP 选出 76% 不同于 Top-2 的高度正交副卡后，若强给 `50/50` 等权（`A4`），冻结 LLM 会混淆主副地位并稀释主方骨干（`60.44 P@5`）；一旦补齐 **NNLS+模式（`A5`, `+1.64pp P@5`、治法全场最高 `43.84/17.0%`）** 与 **分层主卡锚定（`A6`, 再涨 `+2.56pp P@5, p=.0012`）**，最终拿下全场第一 **`64.64% P@5`**（显著胜 `A0 +2.80pp`, `A2 单卡 +4.04pp`, `A3 +3.04pp`, `A4 +4.20pp`，全 $p_{\text{holm}} \le 0.0036$）。
 8. **Q8：论文说“40× 压缩”，那路由矩阵 $P^*$ 序列化字节数是不是反而比短原病历大？**
    - **必须严格区分口径**：论文严格区分 **“记忆对象压缩（`33.8×–85.7×`，推理 0 原始病例留存，消除原病历 PHI 暴露）”** 与 **“序列化磁盘字节（MB）”**。纯 Markdown 技能书仅 `0.24–1.40 MB`（gzip `0.08–0.37 MB`）；含 $P^*$ 全套部署包（`f16+gz`）在 `DDXPlus`（`0.45 vs 6.37 MB`，小 **14.2×**）和 `EUR-LEX`（`44.95 vs 117.27 MB` raw）远小于 `Case-RAG`；在短文本高维 bigram 域（`Gancao` `32.0 vs 28.8 MB` gz）诚实报告 $P^*$ 体积，并指出其仍比全维 `Direct Ridge`（`246.7 MB` f32）小 **2.65×**。
-9. **Q9：医疗/法律高风险领域的伦理边界与执业医师盲审协议**
-   - 论文明确声明：本系统是**面向领域专家的可审计决策辅助与知识沉淀原型**，所有病例均已脱敏且推理期零原例留存；临床/法律输出须由执业医师或律师审核，不构成直接自动诊疗或法律执业建议。此外，已基于 `Gancao-EMR` 1,000 例盲测构建 50 例（10 医 × 5 例，5 层裁判一致/分歧分层）**参考引导双盲临床审评包**及 Horvitz-Thompson 分层逆概率加权（IPW）+ 双医师 IAA 自动评分管线，供执业中医师复核未见理法的临床正确性与忠实度。
+9. **Q9：医疗/法律高风险领域的伦理边界、第三方 API 日志与执业医师盲审协议**
+   - 论文明确声明：本系统是**面向领域专家的可审计决策辅助与知识沉淀原型**，实验全部基于公开脱敏科研数据集；推理期零原例消除历史训练集驻留风险，但在真实临床/律所部署中不可将实时患者 PHI 发送给第三方托管 API，而应依托 RSME 的**跨家族零权重可教性**将紧凑 Markdown 技能书部署至**本地/院内私有化冻结模型**实现零外部日志留存；所有输出须由执业医师或律师审核，不构成直接自动诊疗或法律执业建议。此外，已基于 `Gancao-EMR` 1,000 例盲测构建 50 例（10 医 × 5 例，5 层裁判一致/分歧分层）**参考引导双盲临床审评包**及 Horvitz-Thompson 分层逆概率加权（IPW）+ 双医师 IAA 自动评分管线，供执业中医师复核未见理法的临床正确性与忠实度。

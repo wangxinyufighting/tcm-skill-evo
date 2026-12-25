@@ -50,10 +50,13 @@
 | **v4.8 第二梯队 Q4（15 张随机卡扩容编辑安全性 + 精确 McNemar）** | `experiment_scripts/run_v4_tier2_q4_edit_scale.py` | `scripts/run_v4_tier2_q4_edit_scale.py` | `rebuttal_v4_8/q4_edit_scale.{json,md}` |
 | **v4.8 第二梯队 Q5（Zero-Router 跨家族 `Stats-Only` / `Concise-Rule` 消融）** | `experiment_scripts/run_v4_tier2_q5_zerorouter_ablation.py` | `scripts/run_v4_tier2_q5_zerorouter_ablation.py` | `rebuttal_v4_8/q5_zerorouter_ablation.{json,md}` |
 | **v4.8 可选加分项（`EUR-LEX` 监督式 Case-Free DEPL 风格基线）** | `experiment_scripts/run_v4_tier2_eurlex_depl.py` | `scripts/run_v4_tier2_eurlex_depl.py` | `rebuttal_v4_8/eurlex_depl_rebuttal.{json,md}` |
+| **v4.9 P0 纯 CPU 抛光（等容量 Batch k-Means + Table 5 + NNLS $\rho_1$ 门控 + 4/5 任务宏均 CI）** | `experiment_scripts/run_v4_v49_p0_cpu.py` | `scripts/run_v4_v49_p0_cpu.py` | `rebuttal_v4_9/p0_cpu_polish.{json,md}` |
+| **v4.9 P1 规则位置因果分离（`RSME Full Card + External Local Bulletin` + 15 卡聚类 CI / $2^{15}$ 符号检验）** | `experiment_scripts/run_v4_v49_p1_fullcard_external.py` | `scripts/run_v4_v49_p1_fullcard_external.py` | `rebuttal_v4_9/p1_fullcard_external.{json,md}` |
+| **v4.9 P2 锁定 1K `Concise-Rule` 事后冗长税诊断 + Kimi 裁判** | `experiment_scripts/run_v4_v49_p2_concise_1k.py` | `scripts/run_v4_v49_p2_concise_1k.py` | `rebuttal_v4_9/p2_concise_1k.{json,md}` |
 
 ---
 
-## 三、离线确定性单元测试（`66 passed`，零网络/零密钥）
+## 三、离线确定性单元测试（`67 passed`，零网络/零密钥）
 
 | 测试文件 | 覆盖的关键不变量 |
 |---|---|

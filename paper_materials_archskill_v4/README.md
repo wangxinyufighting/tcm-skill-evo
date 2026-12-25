@@ -2,8 +2,8 @@
 
 > **目标会议**：NeurIPS / ICLR / ICML  
 > **方法全称**：**ArchSkill v4 — Residual Skill-Manifold Evolution (RSME)**  
-> **对应冻结代码基线**：分支 `research/archskill-v4-sota-20261224` · 里程碑标签 `sota-archskill-v4-final-rebuttal-20261225`  
-> **合规状态**：66/66 离线单元测试通过 · 旧协议锁文件（`configs/default.yaml`, `src/tcmskill/mock.py`）0 字节变更 · 全实验预揭晓原子 `seal()` + SHA-256 防泄露 · 零密钥/零患者隐私信息泄露。
+> **对应冻结代码基线**：分支 `research/archskill-v4-sota-20261224` · 里程碑标签 `sota-archskill-v4-v49-polish-20261225`  
+> **合规状态**：67/67 离线单元测试通过 · 旧协议锁文件（`configs/default.yaml`, `src/tcmskill/mock.py`）0 字节变更 · 全实验预揭晓原子 `seal()` + SHA-256 防泄露 · 零密钥/零患者隐私信息泄露。
 
 ---
 
@@ -89,8 +89,8 @@ paper_materials_archskill_v4/
 - **Direct Ridge 能力边界、零重训外科手术式改卡、口语偏移与审稿补强包（v4.6 + v4.7）**：
   - 5/5 外部基准全胜离线 `Direct Ridge`；`DDXPlus` 胜 `A1: Direct Ridge → LLM` **`+8.87pp DDF1 / +10.33pp Tail-F1 (p=0.0006)`**；`EUR-LEX` 胜零训练标签描述检索 **`+26.99pp Sample-F1 (p=0.0006)`**；
   - 1 行卡级外科手术式安全编辑达到 **`79.2%` (DeepSeek) / `93.8%` (零重训跨家族 `Kimi`) 正触发全合规**，未改阴性保真 **`100.0%`（显著胜局部单规则 `A1_local +8.33pp, p=0.0332`）**，副卡（$c_2$）命中阴性队列误替换率 **`0.0%`**，其余 446 卡 `0.0 字符` 零膨胀；
-  - 完整 $2\times2\times2$ 网格 + 固定同卡 `MMR` 验证近 50/50 塌缩从 `90.8–96.6%` 降至 `11.9–32.7%` 且全 3 基准 `Orphan Tail Rescue` 在 $\alpha=0.8$ 达峰；NNLS 零解/副卡主导率均 **`0.00%`**；含 TF-IDF Vectorizer + 检索索引的完整部署包在 3/3 基准上均比 `Case-RAG` 更小（raw：`53.0 vs 55.6`, `1.2 vs 30.8`, `45.0 vs 116.6 MB`）；非平稳 `Disease-Blocked`（8/8）与 `Doctor-Blocked`（10/10）全验证集严格单调（并诚实报告 Doc-1 跨诊室竞争 `-5.92pp`）；
-  - 锁定 `Gancao-EMR` 1,000 例盲测事后无原例对照：同 2 张 RSME 卡纯频率（`S_stats_only_cards`：`43.24 NC / 46.76 F1 / 64.30 P@5`）全面超越 247 MB 全词表 `A1_direct_ridge_llm`（`43.04 / 46.57 / 64.14`），并诚实切开同分布上 Markdown 散文不额外加分（控长度理法 OLS 持平、但把 Schema 重试从 `7.2%` 压至 `0.1%`）与跨领域/可编辑/零路由跨家族迁移的不可替代价值。
+  - 完整 $2\times2\times2$ 网格 + 固定同卡 `MMR` 验证近 50/50 塌缩从 `90.8–96.6%` 降至 `11.9–32.7%` 且全 3 基准 `Orphan Tail Rescue` 在 $\alpha=0.8$ 达峰；NNLS 零解/截断率 **`0.00%`**；含 TF-IDF Vectorizer + 检索索引的完整部署包在 3/3 基准上均比 `Case-RAG` 更小（raw：`53.0 vs 55.6`, `1.2 vs 30.8`, `45.0 vs 116.6 MB`）；非平稳 `Disease-Blocked`（8/8）与 `Doctor-Blocked`（10/10）全验证集严格单调（并诚实报告 Doc-1 跨诊室竞争 `-5.92pp`）；
+  - 锁定 `Gancao-EMR` 1,000 例盲测事后无原例对照：同 2 张 RSME 卡纯频率（`S_stats_only_cards`：`43.24 NC / 46.76 F1 / 64.30 P@5`）与 247 MB 全词表 `A1_direct_ridge_llm`（`43.04 / 46.57 / 64.14`）**统计持平**（`Δ=+0.19/+0.19/+0.16pp, p≥0.57`），Prompt 短 57%、整包小 4.7×，并诚实切开同分布冗长税（`verbosity tax`）与跨领域/可编辑/零路由跨家族迁移的不可替代价值。
 - **跨家族零权重可教性**：DeepSeek 归纳的纯文本 Markdown 技能卡原封不动迁移给异构冻结模型 `Kimi-K3.2-Flash` 和 `GLM-5.4`：
   - **就算彻底拿掉数值抽卡器（Pure-Text Card-Only）**，仍暴涨 **`+12.50–12.52pp NC-F1` / `+15.53–15.76pp F1` / `+18.20–21.87pp P@5`** ($p=0.0006$)；
   - 搭配 `CDM-SP + OSP` 完整版再多涨 `+6.2–9.7pp`，总增益高达 **`+20.3–21.0pp NC-F1` / `+21.8–22.5pp F1` / `+27.9–31.1pp P@5`**。
