@@ -377,3 +377,65 @@ def test_card_only_macro_groups_and_compact_target_k_prompts():
         norm_weights=[1.0], mode="dominant_primary", domain_name="Safety", task_type="multi_label", target_k=2,
     )
     assert "typically 1 to 4 labels" in p_v4_aegis
+
+
+def test_v4_7_cpu_rebuttal_cg_and_mmr_grid():
+    from run_v4_cpu_rebuttal_suite import _evaluate_pair_strategy, _solve_cg_with_telemetry
+
+    rng = np.random.default_rng(13)
+    x_dense = rng.normal(size=(30, 12)).astype(np.float32)
+    x_sp = sparse.csr_matrix(x_dense)
+    y_mat = rng.normal(size=(30, 4)).astype(np.float32)
+    w, tel = _solve_cg_with_telemetry(x_sp, y_mat, lam=1.0)
+    assert w.shape == (12, 4) and tel["converged_pct"] == 100.0
+
+    # Synthetic 4-card pair-selection test covering top2 / pursuit / mmr + nnls telemetry
+    card_m = np.eye(4, dtype=np.float32)
+    card_probs = np.eye(4, dtype=np.float32)
+    z_hat = np.array([[0.9, 0.4, 0.1, 0.0], [0.1, 0.85, 0.35, 0.0]], dtype=np.float32)
+    vocab = ["H0", "H1", "H2", "H3"]
+    golds = [("H0", "H1"), ("H1", "H2")]
+    for sel in ("top2", "pursuit", "mmr"):
+        for comp in ("score_ratio", "nnls"):
+            res = _evaluate_pair_strategy(
+                z_hat, card_m, card_m, card_m, card_probs, vocab, golds,
+                selection=sel, composition=comp, alpha=0.8, mmr_gamma=0.7, top_k=2, task_type="tcm",
+            )
+            assert "metrics" in res and "selected_pair_cos_raw" in res and "orphan_tail_rescue_pct" in res
+            if comp == "nnls":
+                assert set(res["nnls_telemetry"].keys()) >= {"zero_or_clamped_pct", "single_card_u2_eq_0_pct", "secondary_dominant_u2_gt_u1_pct"}
+
+
+def test_v4_7_local_bulletin_and_stats_only_prompt():
+    from run_v4_blind_test_1k_rebuttal import build_stats_only_card_prompt
+    from run_v4_rebuttal_edit_and_eurlex import build_local_single_rule_bulletin
+
+    rule_spec = {
+        "protocol": {"name": "早孕安全替代", "trigger_rule": "确认早孕"},
+        "bad_herb": "赤芍",
+        "sub_herb": "桑寄生",
+    }
+    lb = build_local_single_rule_bulletin(rule_spec)
+    assert "早孕安全替代" in lb and "赤芍" in lb and "桑寄生" in lb and "仅1条" in lb
+
+    rich_card = {
+        "card_id": "U0001",
+        "title": "脾虚湿盛证卡",
+        "routing_summary": "纳差便溏舌淡苔白腻",
+        "indications": ["纳差", "便溏"],
+        "differential_boundaries": ["与肝郁气滞鉴别"],
+        "abduced_syndrome": ["脾虚湿盛"],
+        "abduced_treatment": ["健脾祛湿"],
+        "formula_rationale": "参苓白术散加减",
+        "core_backbone_stats": [{"herb": "白术", "p": 0.90}, {"herb": "茯苓", "p": 0.82}],
+        "frequent_adjuncts_stats": [{"herb": "陈皮", "p": 0.55}],
+        "conditional_modifications": [{"trigger": "口干", "action": "ADD", "herbs": ["麦冬"], "reason": "养阴"}],
+        "textbook_traps": [{"herb": "附子", "reason": "热象忌用"}],
+    }
+    p_stats = build_stats_only_card_prompt("患者纳差便溏", [rich_card, rich_card], [0.78, 0.22], "dominant_primary")
+    assert "白术" in p_stats and "0.9" in p_stats and "dominant_primary" in p_stats
+    for leak_marker in (
+        "脾虚湿盛", "健脾祛湿", "参苓白术散", "纳差便溏舌淡苔白腻", "与肝郁气滞鉴别",
+        "辨识要点", "方义配伍", "鉴别边界", "高置信核心骨干", "技能成长档案", "避药及理由", "随症加减",
+    ):
+        assert leak_marker not in p_stats

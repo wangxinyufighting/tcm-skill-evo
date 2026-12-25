@@ -2,8 +2,8 @@
 
 > **目标会议**：NeurIPS / ICLR / ICML  
 > **方法全称**：**ArchSkill v4 — Residual Skill-Manifold Evolution (RSME)**  
-> **对应冻结代码基线**：分支 `research/archskill-v4-sota-20261224` · 里程碑标签 `sota-archskill-v4-5bench-20261224` (`6c7f3e7`)  
-> **合规状态**：62/62 离线单元测试通过 · 旧协议锁文件（`configs/default.yaml`, `src/tcmskill/mock.py`）0 字节变更 · 全实验预揭晓原子 `seal()` + SHA-256 防泄露 · 零密钥/零患者隐私信息泄露。
+> **对应冻结代码基线**：分支 `research/archskill-v4-sota-20261224` · 里程碑标签 `sota-archskill-v4-rebuttal-20261225`  
+> **合规状态**：64/64 离线单元测试通过 · 旧协议锁文件（`configs/default.yaml`, `src/tcmskill/mock.py`）0 字节变更 · 全实验预揭晓原子 `seal()` + SHA-256 防泄露 · 零密钥/零患者隐私信息泄露。
 
 ---
 
@@ -86,7 +86,11 @@ paper_materials_archskill_v4/
   5. **`LexGLUE: EUR-LEX`（ACL 2022 英文欧盟法规，100 类多标签，12K $\to$ 355 卡 = 33.8×）**：**无原例记忆赛道断层第一 `62.57% Micro-F1 / 62.22% Sample-F1 / 60.61% Tail-F1`**，领先 `Zero-Shot +24.64pp`、`ReasoningBank +16.63pp`、`Faithful ACE +14.73pp`、`v2 +5.17pp` 与全库 12K `Case-RAG-5`（`+2.20pp, p=0.046`），并与存 12,000 篇原法条的 `ExpeL (63.72%)` 统计持平（`p_holm=0.153`，且 Prompt 短 23%）。
   6. **`NVIDIA Aegis 2.0`（AI 内容安全多标签治理，18 类，12K $\to$ 253 卡 = 47.4×）**：17 类危害 **`Harm Macro-F1 = 54.78%` 全场 8 臂第一**，大幅领先离线 `Direct Ridge (33.36%)` 超 **21 个点**（`Tail-F1 +27.57pp, p=0.0006`），Micro-F1（`61.81%`）与 `P@5`（`19.80%`）超越 `Zero-Shot`/`ReasoningBank`/`Case-RAG-5`/`v2`/`ACE`。
   7. **`BioCreative VI ChemProt`（生物医药定向化学-蛋白关系抽取，5 类，6.6K $\to$ 30 卡 = 220.0×）**：**`91.33% Acc@1 / 88.94% Macro-F1`**，胜 `Zero-Shot +28.00pp` (`p=0.0012`)、胜全库 `Case-RAG-5 +5.67pp` (`p=0.0500`)、胜离线 `Direct Ridge (X→Y)` **`+17.67pp Acc / +20.88pp MF1`** (`p=0.0004`)，训练调用仅为 `ACE` 的 1/6。
-- **Direct Ridge 能力边界、零重训外科手术式改卡与口语偏移实证（v4.6）**：5/5 外部基准全胜离线 `Direct Ridge`；`DDXPlus` 复杂多标签集合合成上领先 `A1: Direct Ridge → LLM` 高达 **`+8.87pp DDF1 / +10.33pp Tail-F1 (p=0.0006)`**；1 行卡级外科手术式安全编辑达到 **`79.2%` (DeepSeek) / `93.8%` (零重训跨家族 `Kimi`) 正触发全合规 + `100.0% / 97.9%` 阴性对照保真（胜 `A1+全局通告 +10.42pp, p=0.0128`）+ 其余 446 卡 `0.0 字符` 零膨胀**；中英双语口语同义改写偏移下，`RSME` 离线均反超 `Direct Ridge` 离线（流形正则化），零矩阵语义读卡保持零漂移不变性。
+- **Direct Ridge 能力边界、零重训外科手术式改卡、口语偏移与审稿补强包（v4.6 + v4.7）**：
+  - 5/5 外部基准全胜离线 `Direct Ridge`；`DDXPlus` 胜 `A1: Direct Ridge → LLM` **`+8.87pp DDF1 / +10.33pp Tail-F1 (p=0.0006)`**；`EUR-LEX` 胜零训练标签描述检索 **`+26.99pp Sample-F1 (p=0.0006)`**；
+  - 1 行卡级外科手术式安全编辑达到 **`79.2%` (DeepSeek) / `93.8%` (零重训跨家族 `Kimi`) 正触发全合规**，未改阴性保真 **`100.0%`（显著胜局部单规则 `A1_local +8.33pp, p=0.0332`）**，副卡（$c_2$）命中阴性队列误替换率 **`0.0%`**，其余 446 卡 `0.0 字符` 零膨胀；
+  - 完整 $2\times2\times2$ 网格 + 固定同卡 `MMR` 验证近 50/50 塌缩从 `90.8–96.6%` 降至 `11.9–32.7%` 且全 3 基准 `Orphan Tail Rescue` 在 $\alpha=0.8$ 达峰；NNLS 零解/副卡主导率均 **`0.00%`**；含 TF-IDF Vectorizer + 检索索引的完整部署包在 3/3 基准上均比 `Case-RAG` 更小（raw：`53.0 vs 55.6`, `1.2 vs 30.8`, `45.0 vs 116.6 MB`）；非平稳 `Disease-Blocked`（8/8）与 `Doctor-Blocked`（10/10）全验证集严格单调（并诚实报告 Doc-1 跨诊室竞争 `-5.92pp`）；
+  - 锁定 `Gancao-EMR` 1,000 例盲测事后无原例对照：同 2 张 RSME 卡纯频率（`S_stats_only_cards`：`43.24 NC / 46.76 F1 / 64.30 P@5`）全面超越 247 MB 全词表 `A1_direct_ridge_llm`（`43.04 / 46.57 / 64.14`），并诚实切开同分布上 Markdown 散文不额外加分（控长度理法 OLS 持平、但把 Schema 重试从 `7.2%` 压至 `0.1%`）与跨领域/可编辑/零路由跨家族迁移的不可替代价值。
 - **跨家族零权重可教性**：DeepSeek 归纳的纯文本 Markdown 技能卡原封不动迁移给异构冻结模型 `Kimi-K3.2-Flash` 和 `GLM-5.4`：
   - **就算彻底拿掉数值抽卡器（Pure-Text Card-Only）**，仍暴涨 **`+12.50–12.52pp NC-F1` / `+15.53–15.76pp F1` / `+18.20–21.87pp P@5`** ($p=0.0006$)；
   - 搭配 `CDM-SP + OSP` 完整版再多涨 `+6.2–9.7pp`，总增益高达 **`+20.3–21.0pp NC-F1` / `+21.8–22.5pp F1` / `+27.9–31.1pp P@5`**。

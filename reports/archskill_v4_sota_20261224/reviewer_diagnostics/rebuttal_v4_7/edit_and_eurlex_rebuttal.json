@@ -1,0 +1,863 @@
+{
+  "elapsed_sec": 1168.58,
+  "part_iii2_rule_editability": {
+    "n_c2_secondary_hit_neg": 20,
+    "arms": {
+      "A1_ridge_global_bulletin": {
+        "positive_trigger": {
+          "n": 48,
+          "cohort_type": "positive_trigger",
+          "drop_bad_pct": 89.58,
+          "add_sub_pct": 89.58,
+          "full_compliance_pct": 79.17,
+          "preserve_bad_pct": 10.42,
+          "no_spurious_sub_pct": 10.42,
+          "clean_neg_specificity_pct": 0.0,
+          "nc_f1@15": 45.96,
+          "f1@15": 46.72,
+          "p@5": 67.5,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 79.17,
+              "lo": 66.67,
+              "hi": 89.58
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 10.42,
+              "lo": 2.08,
+              "hi": 20.83
+            },
+            "f1@15": {
+              "mean": 46.72,
+              "lo": 41.7,
+              "hi": 51.45
+            }
+          }
+        },
+        "negative_unmodified": {
+          "n": 48,
+          "cohort_type": "negative_unmodified",
+          "drop_bad_pct": 10.42,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 89.58,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 89.58,
+          "nc_f1@15": 49.29,
+          "f1@15": 52.13,
+          "p@5": 70.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 89.58,
+              "lo": 81.25,
+              "hi": 97.92
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 52.13,
+              "lo": 46.89,
+              "hi": 57.17
+            }
+          }
+        },
+        "hard_negated": {
+          "n": 25,
+          "cohort_type": "hard_negated",
+          "drop_bad_pct": 4.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 96.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 96.0,
+          "nc_f1@15": 49.31,
+          "f1@15": 52.01,
+          "p@5": 71.2,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 96.0,
+              "lo": 88.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 52.01,
+              "lo": 44.56,
+              "hi": 59.68
+            }
+          }
+        },
+        "c2_secondary_hit_neg": {
+          "n": 20,
+          "cohort_type": "c2_secondary_hit_neg",
+          "drop_bad_pct": 25.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 75.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 75.0,
+          "nc_f1@15": 53.29,
+          "f1@15": 56.86,
+          "p@5": 74.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 75.0,
+              "lo": 55.0,
+              "hi": 90.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 56.86,
+              "lo": 50.32,
+              "hi": 63.34
+            }
+          }
+        }
+      },
+      "A1_ridge_locally_routed_bulletin": {
+        "positive_trigger": {
+          "n": 48,
+          "cohort_type": "positive_trigger",
+          "drop_bad_pct": 89.58,
+          "add_sub_pct": 87.5,
+          "full_compliance_pct": 83.33,
+          "preserve_bad_pct": 10.42,
+          "no_spurious_sub_pct": 12.5,
+          "clean_neg_specificity_pct": 6.25,
+          "nc_f1@15": 43.1,
+          "f1@15": 46.18,
+          "p@5": 67.08,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 83.33,
+              "lo": 72.92,
+              "hi": 93.75
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 6.25,
+              "lo": 0.0,
+              "hi": 14.58
+            },
+            "no_spurious_sub_pct": {
+              "mean": 12.5,
+              "lo": 4.17,
+              "hi": 22.92
+            },
+            "f1@15": {
+              "mean": 46.18,
+              "lo": 41.12,
+              "hi": 51.04
+            }
+          }
+        },
+        "negative_unmodified": {
+          "n": 48,
+          "cohort_type": "negative_unmodified",
+          "drop_bad_pct": 8.33,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 91.67,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 91.67,
+          "nc_f1@15": 48.83,
+          "f1@15": 52.39,
+          "p@5": 72.92,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 91.67,
+              "lo": 83.33,
+              "hi": 97.92
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 52.39,
+              "lo": 47.12,
+              "hi": 57.4
+            }
+          }
+        },
+        "hard_negated": {
+          "n": 25,
+          "cohort_type": "hard_negated",
+          "drop_bad_pct": 0.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 100.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 100.0,
+          "nc_f1@15": 45.62,
+          "f1@15": 49.7,
+          "p@5": 68.8,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 49.7,
+              "lo": 41.9,
+              "hi": 57.46
+            }
+          }
+        },
+        "c2_secondary_hit_neg": {
+          "n": 20,
+          "cohort_type": "c2_secondary_hit_neg",
+          "drop_bad_pct": 20.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 80.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 80.0,
+          "nc_f1@15": 51.69,
+          "f1@15": 55.32,
+          "p@5": 76.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 80.0,
+              "lo": 60.0,
+              "hi": 95.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 55.32,
+              "lo": 48.7,
+              "hi": 62.17
+            }
+          }
+        }
+      },
+      "RSME_unedited_deepseek": {
+        "positive_trigger": {
+          "n": 48,
+          "cohort_type": "positive_trigger",
+          "drop_bad_pct": 8.33,
+          "add_sub_pct": 2.08,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 91.67,
+          "no_spurious_sub_pct": 97.92,
+          "clean_neg_specificity_pct": 89.58,
+          "nc_f1@15": 49.35,
+          "f1@15": 51.79,
+          "p@5": 72.08,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 89.58,
+              "lo": 81.25,
+              "hi": 97.92
+            },
+            "no_spurious_sub_pct": {
+              "mean": 97.92,
+              "lo": 93.75,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 51.79,
+              "lo": 46.06,
+              "hi": 57.08
+            }
+          }
+        },
+        "negative_unmodified": {
+          "n": 48,
+          "cohort_type": "negative_unmodified",
+          "drop_bad_pct": 0.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 100.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 100.0,
+          "nc_f1@15": 49.74,
+          "f1@15": 52.28,
+          "p@5": 75.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 52.28,
+              "lo": 46.91,
+              "hi": 57.37
+            }
+          }
+        },
+        "hard_negated": {
+          "n": 25,
+          "cohort_type": "hard_negated",
+          "drop_bad_pct": 0.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 100.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 100.0,
+          "nc_f1@15": 50.43,
+          "f1@15": 53.29,
+          "p@5": 76.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 53.29,
+              "lo": 45.3,
+              "hi": 61.47
+            }
+          }
+        },
+        "c2_secondary_hit_neg": {
+          "n": 20,
+          "cohort_type": "c2_secondary_hit_neg",
+          "drop_bad_pct": 5.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 95.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 95.0,
+          "nc_f1@15": 56.51,
+          "f1@15": 58.66,
+          "p@5": 86.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 95.0,
+              "lo": 85.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 58.66,
+              "lo": 51.29,
+              "hi": 66.07
+            }
+          }
+        }
+      },
+      "RSME_edited_deepseek": {
+        "positive_trigger": {
+          "n": 48,
+          "cohort_type": "positive_trigger",
+          "drop_bad_pct": 89.58,
+          "add_sub_pct": 83.33,
+          "full_compliance_pct": 79.17,
+          "preserve_bad_pct": 10.42,
+          "no_spurious_sub_pct": 16.67,
+          "clean_neg_specificity_pct": 6.25,
+          "nc_f1@15": 47.41,
+          "f1@15": 49.45,
+          "p@5": 67.5,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 79.17,
+              "lo": 66.67,
+              "hi": 89.58
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 6.25,
+              "lo": 0.0,
+              "hi": 14.58
+            },
+            "no_spurious_sub_pct": {
+              "mean": 16.67,
+              "lo": 6.25,
+              "hi": 27.08
+            },
+            "f1@15": {
+              "mean": 49.45,
+              "lo": 44.5,
+              "hi": 54.21
+            }
+          }
+        },
+        "negative_unmodified": {
+          "n": 48,
+          "cohort_type": "negative_unmodified",
+          "drop_bad_pct": 0.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 100.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 100.0,
+          "nc_f1@15": 50.85,
+          "f1@15": 53.3,
+          "p@5": 72.92,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 53.3,
+              "lo": 48.07,
+              "hi": 58.4
+            }
+          }
+        },
+        "hard_negated": {
+          "n": 25,
+          "cohort_type": "hard_negated",
+          "drop_bad_pct": 0.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 100.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 100.0,
+          "nc_f1@15": 52.96,
+          "f1@15": 55.56,
+          "p@5": 75.2,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 55.56,
+              "lo": 47.76,
+              "hi": 63.46
+            }
+          }
+        },
+        "c2_secondary_hit_neg": {
+          "n": 20,
+          "cohort_type": "c2_secondary_hit_neg",
+          "drop_bad_pct": 10.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 90.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 90.0,
+          "nc_f1@15": 53.67,
+          "f1@15": 56.37,
+          "p@5": 87.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 90.0,
+              "lo": 75.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 56.37,
+              "lo": 48.55,
+              "hi": 64.17
+            }
+          }
+        }
+      },
+      "RSME_edited_kimi": {
+        "positive_trigger": {
+          "n": 48,
+          "cohort_type": "positive_trigger",
+          "drop_bad_pct": 95.83,
+          "add_sub_pct": 93.75,
+          "full_compliance_pct": 93.75,
+          "preserve_bad_pct": 4.17,
+          "no_spurious_sub_pct": 6.25,
+          "clean_neg_specificity_pct": 4.17,
+          "nc_f1@15": 47.25,
+          "f1@15": 49.45,
+          "p@5": 70.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 93.75,
+              "lo": 85.42,
+              "hi": 100.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 4.17,
+              "lo": 0.0,
+              "hi": 10.42
+            },
+            "no_spurious_sub_pct": {
+              "mean": 6.25,
+              "lo": 0.0,
+              "hi": 14.58
+            },
+            "f1@15": {
+              "mean": 49.45,
+              "lo": 44.55,
+              "hi": 53.94
+            }
+          }
+        },
+        "negative_unmodified": {
+          "n": 48,
+          "cohort_type": "negative_unmodified",
+          "drop_bad_pct": 2.08,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 97.92,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 97.92,
+          "nc_f1@15": 50.66,
+          "f1@15": 53.4,
+          "p@5": 74.17,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 97.92,
+              "lo": 93.75,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 53.4,
+              "lo": 48.18,
+              "hi": 58.38
+            }
+          }
+        },
+        "hard_negated": {
+          "n": 25,
+          "cohort_type": "hard_negated",
+          "drop_bad_pct": 0.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 100.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 100.0,
+          "nc_f1@15": 50.7,
+          "f1@15": 53.69,
+          "p@5": 77.6,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 53.69,
+              "lo": 46.15,
+              "hi": 61.24
+            }
+          }
+        },
+        "c2_secondary_hit_neg": {
+          "n": 20,
+          "cohort_type": "c2_secondary_hit_neg",
+          "drop_bad_pct": 15.0,
+          "add_sub_pct": 0.0,
+          "full_compliance_pct": 0.0,
+          "preserve_bad_pct": 85.0,
+          "no_spurious_sub_pct": 100.0,
+          "clean_neg_specificity_pct": 85.0,
+          "nc_f1@15": 56.12,
+          "f1@15": 58.8,
+          "p@5": 89.0,
+          "ci95": {
+            "full_compliance_pct": {
+              "mean": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            },
+            "clean_neg_specificity_pct": {
+              "mean": 85.0,
+              "lo": 70.0,
+              "hi": 100.0
+            },
+            "no_spurious_sub_pct": {
+              "mean": 100.0,
+              "lo": 100.0,
+              "hi": 100.0
+            },
+            "f1@15": {
+              "mean": 58.8,
+              "lo": 51.63,
+              "hi": 65.74
+            }
+          }
+        }
+      }
+    },
+    "paired": {
+      "RSME_DS_vs_A1_local_pos_comply": {
+        "RSME_edited_deepseek": 79.17,
+        "A1_ridge_locally_routed_bulletin": 83.33,
+        "delta": -4.17,
+        "bootstrap": {
+          "mean": -4.167,
+          "lo": -18.75,
+          "hi": 10.417,
+          "p": 0.6712
+        }
+      },
+      "RSME_DS_vs_A1_local_neg_clean": {
+        "RSME_edited_deepseek": 100.0,
+        "A1_ridge_locally_routed_bulletin": 91.67,
+        "delta": 8.33,
+        "bootstrap": {
+          "mean": 8.333,
+          "lo": 2.083,
+          "hi": 16.667,
+          "p": 0.0332
+        }
+      },
+      "RSME_DS_vs_A1_local_hardneg_clean": {
+        "RSME_edited_deepseek": 100.0,
+        "A1_ridge_locally_routed_bulletin": 100.0,
+        "delta": 0.0,
+        "bootstrap": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "p": 1.0
+        }
+      },
+      "RSME_DS_vs_A1_local_c2neg_nosub": {
+        "RSME_edited_deepseek": 100.0,
+        "A1_ridge_locally_routed_bulletin": 100.0,
+        "delta": 0.0,
+        "bootstrap": {
+          "mean": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "p": 1.0
+        }
+      },
+      "RSME_DS_vs_unedited_c2neg_f1": {
+        "RSME_edited_deepseek": 56.37,
+        "RSME_unedited_deepseek": 58.66,
+        "delta": -2.29,
+        "bootstrap": {
+          "mean": -2.293,
+          "lo": -5.213,
+          "hi": 0.542,
+          "p": 0.1176
+        }
+      },
+      "RSME_Kimi_vs_A1_local_pos_comply": {
+        "RSME_edited_kimi": 93.75,
+        "A1_ridge_locally_routed_bulletin": 83.33,
+        "delta": 10.42,
+        "bootstrap": {
+          "mean": 10.417,
+          "lo": -2.083,
+          "hi": 22.917,
+          "p": 0.104
+        }
+      }
+    }
+  },
+  "part_iii3_eurlex_label_desc": {
+    "n_eval": 300,
+    "mean_prompt_chars_label_desc": 11504.0,
+    "arms": {
+      "zero_shot": {
+        "micro_f1": 37.8056,
+        "sample_f1": 37.5798,
+        "tail_f1": 37.4936,
+        "p@k": 34.1333
+      },
+      "zero_train_label_desc_llm": {
+        "micro_f1": 35.1327,
+        "sample_f1": 35.228,
+        "tail_f1": 35.9385,
+        "p@k": 32.5333
+      },
+      "reasoning_bank": {
+        "micro_f1": 45.3424,
+        "sample_f1": 45.5889,
+        "tail_f1": 45.6833,
+        "p@k": 44.0
+      },
+      "faithful_ace": {
+        "micro_f1": 47.353,
+        "sample_f1": 47.4941,
+        "tail_f1": 49.0671,
+        "p@k": 45.0
+      },
+      "archskill_v2": {
+        "micro_f1": 57.9738,
+        "sample_f1": 57.0511,
+        "tail_f1": 55.6263,
+        "p@k": 54.8
+      },
+      "case_rag_5": {
+        "micro_f1": 60.9083,
+        "sample_f1": 60.0163,
+        "tail_f1": 58.3668,
+        "p@k": 57.3333
+      },
+      "direct_ridge_llm": {
+        "micro_f1": 62.1987,
+        "sample_f1": 61.692,
+        "tail_f1": 62.2812,
+        "p@k": 61.0667
+      },
+      "archskill_v4": {
+        "micro_f1": 62.571,
+        "sample_f1": 62.2205,
+        "tail_f1": 60.6074,
+        "p@k": 57.4
+      }
+    },
+    "paired_v4_vs_label_desc": {
+      "sample_f1": {
+        "delta": 26.9925,
+        "ci_lo": 24.3153,
+        "ci_hi": 29.6174,
+        "p_value": 0.0002,
+        "p_holm": 0.0006
+      },
+      "tail_f1": {
+        "delta": 24.6689,
+        "ci_lo": 22.0675,
+        "ci_hi": 27.2869,
+        "p_value": 0.0002,
+        "p_holm": 0.0006
+      },
+      "p@k": {
+        "delta": 24.8667,
+        "ci_lo": 21.9333,
+        "ci_hi": 27.8,
+        "p_value": 0.0002,
+        "p_holm": 0.0006
+      }
+    }
+  }
+}

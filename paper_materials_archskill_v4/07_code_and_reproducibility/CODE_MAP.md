@@ -43,10 +43,13 @@
 | **真实 OOD 偏移压测（口语改写 / 跨语料 / 留 3 医）** | `experiment_scripts/run_v4_ood_shift.py` | `scripts/run_v4_ood_shift.py` | `ood_shift_stress.{json,md}` |
 | **Exp 2-i：零重训外科手术式卡级规则编辑 & 跨家族迁移** | `experiment_scripts/run_v4_rule_editability.py` | `scripts/run_v4_rule_editability.py` | `rule_editability.{json,md}` |
 | **Exp 2-ii：诊室对称 & 两阶段分层语义口语改写压测（中+英）** | `experiment_scripts/run_v4_hier_semantic_paraphrase.py` | `scripts/run_v4_hier_semantic_paraphrase.py` | `hier_paraphrase.{json,md}` |
+| **v4.7 Batch 1 纯 CPU 审稿补强（$2\times2\times2$ 网格 + MMR + 工程统计 + 非平稳流）** | `experiment_scripts/run_v4_cpu_rebuttal_suite.py` | `scripts/run_v4_cpu_rebuttal_suite.py` | `rebuttal_v4_7/cpu_rebuttal_suite.{json,md}` |
+| **v4.7 Batch 2a 定向 LLM 补强（局部 A1 + `c2` 负例 & EUR-LEX 零训练标签描述）** | `experiment_scripts/run_v4_rebuttal_edit_and_eurlex.py` | `scripts/run_v4_rebuttal_edit_and_eurlex.py` | `rebuttal_v4_7/edit_and_eurlex_rebuttal.{json,md}` |
+| **v4.7 Batch 2b 锁定盲测 1K 事后无原例基线（`A1` & `S_stats_only` + Kimi 裁判）** | `experiment_scripts/run_v4_blind_test_1k_rebuttal.py` | `scripts/run_v4_blind_test_1k_rebuttal.py` | `rebuttal_v4_7/blind_test_1k_rebuttal.{json,md}` |
 
 ---
 
-## 三、离线确定性单元测试（`62 passed`，零网络/零密钥）
+## 三、离线确定性单元测试（`64 passed`，零网络/零密钥）
 
 | 测试文件 | 覆盖的关键不变量 |
 |---|---|
