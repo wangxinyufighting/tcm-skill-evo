@@ -1,0 +1,598 @@
+{
+  "ablations": [
+    {
+      "delta_vs_full_p5": null,
+      "summary": {
+        "cat_f1": 0.547,
+        "f1@1": 0.3096,
+        "f1@5": 0.2702,
+        "head_p@5": 0.2402,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2964,
+        "p@10": 0.2924,
+        "p@5": 0.3612,
+        "r@10": 0.3814,
+        "r@5": 0.2412,
+        "safety": 1.0,
+        "tail_p@5": 0.121
+      },
+      "variant": "H-LFFY Full (Dual-Consult)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.0023953293413173675,
+          0.0077083236289260445
+        ],
+        "mean_difference": 0.002599999999999999,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.32196780321967805,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5495,
+        "f1@1": 0.3101,
+        "f1@5": 0.2687,
+        "head_p@5": 0.2354,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2964,
+        "p@10": 0.293,
+        "p@5": 0.3586,
+        "r@10": 0.3826,
+        "r@5": 0.2404,
+        "safety": 1.0,
+        "tail_p@5": 0.1232
+      },
+      "variant": "w/o Orthogonal Card Consultation (1-Call Mode)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          0.0016161208451824006,
+          0.019721115537848603
+        ],
+        "mean_difference": 0.0106,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.0201979802019798,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5438,
+        "f1@1": 0.2966,
+        "f1@5": 0.2631,
+        "head_p@5": 0.2394,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2862,
+        "p@10": 0.2805,
+        "p@5": 0.3506,
+        "r@10": 0.3642,
+        "r@5": 0.2357,
+        "safety": 1.0,
+        "tail_p@5": 0.1112
+      },
+      "variant": "w/o LFFY Hierarchy (Flat JiaJian + SelfCal + Flat Episodic)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.006870364081229401,
+          0.00789533796419983
+        ],
+        "mean_difference": 0.0003999999999999995,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.9246075392460754,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5477,
+        "f1@1": 0.3045,
+        "f1@5": 0.271,
+        "head_p@5": 0.2406,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2951,
+        "p@10": 0.2874,
+        "p@5": 0.3608,
+        "r@10": 0.3764,
+        "r@5": 0.243,
+        "safety": 1.0,
+        "tail_p@5": 0.1202
+      },
+      "variant": "w/o Multi-Scale FormulaSyndromeCards (Stage-3 Fang)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.0031746031746031755,
+          0.009504960098337671
+        ],
+        "mean_difference": 0.0031999999999999984,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.3411658834116588,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5458,
+        "f1@1": 0.3037,
+        "f1@5": 0.268,
+        "head_p@5": 0.2386,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2957,
+        "p@10": 0.2879,
+        "p@5": 0.358,
+        "r@10": 0.3721,
+        "r@5": 0.2395,
+        "safety": 1.0,
+        "tail_p@5": 0.1194
+      },
+      "variant": "w/o Pathogenesis & Principle Layer (Stage-1/2 Li-Fa)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.0014127858512252346,
+          0.010822193216761138
+        ],
+        "mean_difference": 0.0046,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.1464853514648535,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5486,
+        "f1@1": 0.3063,
+        "f1@5": 0.2665,
+        "head_p@5": 0.2412,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2953,
+        "p@10": 0.2899,
+        "p@5": 0.3566,
+        "r@10": 0.3767,
+        "r@5": 0.2383,
+        "safety": 1.0,
+        "tail_p@5": 0.1154
+      },
+      "variant": "w/o Residual Jia-Jian (Pure Li->Fa->Fang + SelfCal ONLY)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.0017751917381729834,
+          0.013359951460857509
+        ],
+        "mean_difference": 0.005799999999999999,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.13788621137886212,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5487,
+        "f1@1": 0.3031,
+        "f1@5": 0.2667,
+        "head_p@5": 0.2274,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2925,
+        "p@10": 0.287,
+        "p@5": 0.3554,
+        "r@10": 0.3739,
+        "r@5": 0.2395,
+        "safety": 1.0,
+        "tail_p@5": 0.128
+      },
+      "variant": "w/o Autonomous Clinical Sign Lexicon (Stage-0 Signs)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          0.005112932044919714,
+          0.02152345913481855
+        ],
+        "mean_difference": 0.0134,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.0010998900109989002,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5403,
+        "f1@1": 0.2922,
+        "f1@5": 0.2598,
+        "head_p@5": 0.2364,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2779,
+        "p@10": 0.2766,
+        "p@5": 0.3478,
+        "r@10": 0.3597,
+        "r@5": 0.2324,
+        "safety": 1.0,
+        "tail_p@5": 0.1114
+      },
+      "variant": "w/o Monarch-Minister & Register Self-Calibration"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.0064258642610643575,
+          0.009855422741801298
+        ],
+        "mean_difference": 0.0015999999999999992,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.7141285871412859,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5422,
+        "f1@1": 0.3027,
+        "f1@5": 0.2685,
+        "head_p@5": 0.2386,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2954,
+        "p@10": 0.2871,
+        "p@5": 0.3596,
+        "r@10": 0.3712,
+        "r@5": 0.2399,
+        "safety": 1.0,
+        "tail_p@5": 0.121
+      },
+      "variant": "w/o Differential LFFY Precedent Memory (Neocortex ONLY)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          0.005040100679651043,
+          0.02410623084780388
+        ],
+        "mean_difference": 0.014400000000000001,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.0031996800319968005,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5431,
+        "f1@1": 0.2937,
+        "f1@5": 0.2591,
+        "head_p@5": 0.2434,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2788,
+        "p@10": 0.2781,
+        "p@5": 0.3468,
+        "r@10": 0.3608,
+        "r@5": 0.2321,
+        "safety": 1.0,
+        "tail_p@5": 0.1034
+      },
+      "variant": "w/o Neocortical LFFY & JiaJian (SelfCal + Episodic ONLY)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          0.0592078855393169,
+          0.090687299530197
+        ],
+        "mean_difference": 0.075,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 9.999000099990002e-05,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5372,
+        "f1@1": 0.2639,
+        "f1@5": 0.213,
+        "head_p@5": 0.1338,
+        "invalid": 0.0,
+        "len_pred": 11.656,
+        "n": 1000,
+        "ndcg@5": 0.2478,
+        "p@10": 0.238,
+        "p@5": 0.2862,
+        "r@10": 0.3104,
+        "r@5": 0.1916,
+        "safety": 0.979,
+        "tail_p@5": 0.1524
+      },
+      "variant": "w/o System-1 (System-2 d1 Raw Only)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          0.023540757549310527,
+          0.045870003271559726
+        ],
+        "mean_difference": 0.0346,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 9.999000099990002e-05,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.524,
+        "f1@1": 0.2746,
+        "f1@5": 0.2435,
+        "head_p@5": 0.228,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.257,
+        "p@10": 0.2599,
+        "p@5": 0.3266,
+        "r@10": 0.3393,
+        "r@5": 0.2174,
+        "safety": 1.0,
+        "tail_p@5": 0.0986
+      },
+      "variant": "w/o System-2 Deliberation (System-1 Text LFFY Only)"
+    },
+    {
+      "delta_vs_full_p5": {
+        "ci95": [
+          -0.0067527308838133075,
+          0.0008205338809034905
+        ],
+        "mean_difference": -0.003,
+        "n": 794,
+        "n_cases": 1000,
+        "p_value": 0.12998700129987,
+        "samples": 10000,
+        "seed": 42
+      },
+      "summary": {
+        "cat_f1": 0.5498,
+        "f1@1": 0.3103,
+        "f1@5": 0.2726,
+        "head_p@5": 0.241,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2974,
+        "p@10": 0.2935,
+        "p@5": 0.3642,
+        "r@10": 0.3811,
+        "r@5": 0.2433,
+        "safety": 1.0,
+        "tail_p@5": 0.1232
+      },
+      "variant": "Handcrafted 36-Node Ontology Rules Li-Fa (vs Default Zero-Rule Autonomous)"
+    }
+  ],
+  "learning_curve": [
+    {
+      "n_cases": 0,
+      "n_formula_cards": 0,
+      "n_learned_signs": 0,
+      "snapshot": "N=0 (System-2 Raw)",
+      "summary": {
+        "cat_f1": 0.5372,
+        "f1@1": 0.2639,
+        "f1@5": 0.213,
+        "head_p@5": 0.1338,
+        "invalid": 0.0,
+        "len_pred": 11.656,
+        "n": 1000,
+        "ndcg@5": 0.2478,
+        "p@10": 0.238,
+        "p@5": 0.2862,
+        "r@10": 0.3104,
+        "r@5": 0.1916,
+        "safety": 0.979,
+        "tail_p@5": 0.1524
+      }
+    },
+    {
+      "n_cases": 50,
+      "n_formula_cards": 0,
+      "n_learned_signs": 92,
+      "snapshot": "memory_000050.json",
+      "summary": {
+        "cat_f1": 0.5089,
+        "f1@1": 0.2394,
+        "f1@5": 0.2199,
+        "head_p@5": 0.2244,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2349,
+        "p@10": 0.2284,
+        "p@5": 0.2986,
+        "r@10": 0.2909,
+        "r@5": 0.1949,
+        "safety": 1.0,
+        "tail_p@5": 0.0742
+      }
+    },
+    {
+      "n_cases": 100,
+      "n_formula_cards": 5,
+      "n_learned_signs": 153,
+      "snapshot": "memory_000100.json",
+      "summary": {
+        "cat_f1": 0.5268,
+        "f1@1": 0.2634,
+        "f1@5": 0.2343,
+        "head_p@5": 0.236,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2454,
+        "p@10": 0.2509,
+        "p@5": 0.3194,
+        "r@10": 0.3201,
+        "r@5": 0.2052,
+        "safety": 1.0,
+        "tail_p@5": 0.0834
+      }
+    },
+    {
+      "n_cases": 150,
+      "n_formula_cards": 13,
+      "n_learned_signs": 224,
+      "snapshot": "memory_000150.json",
+      "summary": {
+        "cat_f1": 0.5326,
+        "f1@1": 0.2737,
+        "f1@5": 0.2401,
+        "head_p@5": 0.2306,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2519,
+        "p@10": 0.2602,
+        "p@5": 0.324,
+        "r@10": 0.333,
+        "r@5": 0.2134,
+        "safety": 1.0,
+        "tail_p@5": 0.0934
+      }
+    },
+    {
+      "n_cases": 250,
+      "n_formula_cards": 23,
+      "n_learned_signs": 370,
+      "snapshot": "memory_000250.json",
+      "summary": {
+        "cat_f1": 0.5303,
+        "f1@1": 0.279,
+        "f1@5": 0.2496,
+        "head_p@5": 0.2316,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2645,
+        "p@10": 0.2647,
+        "p@5": 0.335,
+        "r@10": 0.342,
+        "r@5": 0.2219,
+        "safety": 1.0,
+        "tail_p@5": 0.1034
+      }
+    },
+    {
+      "n_cases": 500,
+      "n_formula_cards": 68,
+      "n_learned_signs": 711,
+      "snapshot": "memory_000500.json",
+      "summary": {
+        "cat_f1": 0.5342,
+        "f1@1": 0.2839,
+        "f1@5": 0.2519,
+        "head_p@5": 0.2366,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2712,
+        "p@10": 0.2696,
+        "p@5": 0.3384,
+        "r@10": 0.3467,
+        "r@5": 0.2236,
+        "safety": 1.0,
+        "tail_p@5": 0.1018
+      }
+    },
+    {
+      "n_cases": 1000,
+      "n_formula_cards": 96,
+      "n_learned_signs": 1528,
+      "snapshot": "memory_001000.json",
+      "summary": {
+        "cat_f1": 0.5367,
+        "f1@1": 0.2908,
+        "f1@5": 0.2636,
+        "head_p@5": 0.2426,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.287,
+        "p@10": 0.2757,
+        "p@5": 0.3528,
+        "r@10": 0.3565,
+        "r@5": 0.2344,
+        "safety": 1.0,
+        "tail_p@5": 0.1102
+      }
+    },
+    {
+      "n_cases": 2000,
+      "n_formula_cards": 155,
+      "n_learned_signs": 3090,
+      "snapshot": "memory_002000.json",
+      "summary": {
+        "cat_f1": 0.5446,
+        "f1@1": 0.303,
+        "f1@5": 0.2694,
+        "head_p@5": 0.2408,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2918,
+        "p@10": 0.2867,
+        "p@5": 0.3584,
+        "r@10": 0.3734,
+        "r@5": 0.2423,
+        "safety": 1.0,
+        "tail_p@5": 0.1176
+      }
+    },
+    {
+      "n_cases": 3000,
+      "n_formula_cards": 181,
+      "n_learned_signs": 3800,
+      "snapshot": "memory_003000.json",
+      "summary": {
+        "cat_f1": 0.5495,
+        "f1@1": 0.3101,
+        "f1@5": 0.2687,
+        "head_p@5": 0.2354,
+        "invalid": 0.0,
+        "len_pred": 10.0,
+        "n": 1000,
+        "ndcg@5": 0.2964,
+        "p@10": 0.293,
+        "p@5": 0.3586,
+        "r@10": 0.3826,
+        "r@5": 0.2404,
+        "safety": 1.0,
+        "tail_p@5": 0.1232
+      }
+    }
+  ],
+  "n_formula_cards": 181,
+  "n_learned_signs": 3800
+}
