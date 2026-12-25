@@ -1,6 +1,6 @@
 # 核心算法代码、实验脚本与单元测试阅读地图（CODE_MAP）
 
-> **说明**：本目录（`07_code_and_reproducibility/`）保存了 `sota-archskill-v4-5bench-20261224` (`6c7f3e7`) 冻结时刻的完整核心算法与实验脚本快照，方便你在写论文时集中翻阅源码与公式对应关系。**实际执行复现命令时，请从仓库根目录调用对应主路径脚本（`src/`、`scripts/`、`tests/`）**。
+> **说明**：本目录（`07_code_and_reproducibility/`）保存了 `research/archskill-v4-sota-20261224` 最新完整核心算法与实验脚本快照，方便你在写论文时集中翻阅源码与公式对应关系。**实际执行复现命令时，请从仓库根目录调用对应主路径脚本（`src/`、`scripts/`、`tests/`）**。
 
 ---
 
@@ -34,10 +34,15 @@
 | **规范冻结盲测（5K 离线 + 1K 真 LLM + 1K 裁判）** | `experiment_scripts/run_v4_final_blind_test.py` | `scripts/run_v4_final_blind_test.py` | `Fig. 2`, `tab:blind_test`, `v4_3_canonical_blind_test_report_zh.md` |
 | **三大英文外部基准 7 臂泛化对照** | `experiment_scripts/run_v4_generalization.py` | `scripts/run_v4_generalization.py` | `Fig. 4`, `tab:generalization`, `finer/eurlex/ddxplus_report.md` |
 | **一键绘制 4 张 300-DPI 主图 + LaTeX 表** | `../05_figures_and_latex_tables/generate_v4_paper_artifacts.py` | `scripts/generate_v4_paper_artifacts.py` | `fig1`–`fig4.{pdf,png}`, `tables_v4_paper.tex` |
+| **纯 CPU 诊断（Direct Ridge + 几何 + 字节/延迟）** | `experiment_scripts/run_v4_cpu_diagnostics.py` | `scripts/run_v4_cpu_diagnostics.py` | `Fig. 5a,d`, `v4_5_cpu_diagnostics.{md,json}` |
+| **无中间 Flush × 3 种子对称连续流缩放** | `experiment_scripts/run_v4_multiseed_noflush.py` | `scripts/run_v4_multiseed_noflush.py` | `Fig. 5b`, `v4_5_multiseed_noflush.{md,json}` |
+| **7 臂同 451 卡冻结 LLM 因子化消融 + OLS 裁判 + 无缓存 Stage-4** | `experiment_scripts/run_v4_factorial_ablation.py` | `scripts/run_v4_factorial_ablation.py` | `Fig. 5c`, `v4_5_factorial_ablation.{md,json}` |
+| **50 例参考引导双盲临床审评包导出 & IPW/IAA 评分** | `experiment_scripts/export_v4_clinical_audit_50.py`<br>`experiment_scripts/score_v4_clinical_audit.py` | `scripts/export_v4_clinical_audit_50.py`<br>`scripts/score_v4_clinical_audit.py` | `v4_5_clinical_audit_50_manifest.json` |
+| **一键绘制 Fig. 5 诊断图 + 4 张诊断 LaTeX 表** | `experiment_scripts/generate_v4_diagnostic_artifacts.py` | `scripts/generate_v4_diagnostic_artifacts.py` | `fig5_reviewer_diagnostics.{pdf,png}`, `tables_v4_reviewer_diagnostics.tex` |
 
 ---
 
-## 三、离线确定性单元测试（`52 passed`，零网络/零密钥）
+## 三、离线确定性单元测试（`60 passed`，零网络/零密钥）
 
 | 测试文件 | 覆盖的关键不变量 |
 |---|---|
@@ -45,3 +50,4 @@
 | `tests/test_general_rsme.py` | 跨领域通用 `LOO-OSL` 成员守恒、`CDM-SP+OSP` 单/多标签评测、确定性标签规范化、忠实 `ACE/ExpeL/ReasoningBank` 离线冒烟 |
 | `tests/test_archskill_v3.py` | 精确 2-Player Shapley 效率公理与对称性、成长档案前序因果无泄露、EB 收缩统计 |
 | `tests/test_s3_1_controls.py` | 同期交错配对重测控制与防泄露审计 |
+| `tests/test_v4_diagnostics.py` | 分块 Direct Ridge 闭式精确性、Shared-Prior Collapse 合成几何与盲测禁扫频红线、无 Flush 成员守恒、7 臂 Prompt 严格解耦、真实字节压缩、盲审表零泄露、Horvitz-Thompson IPW 无偏恢复 |

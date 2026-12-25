@@ -201,12 +201,13 @@ Output: Structured prediction y_hat and human-readable rationale
 
 ---
 
-## 七、时空复杂度与工程实测效率
+## 七、时空复杂度与工程实测效率（含完整字节账本与 4 阶段实测延迟）
 
-| 维度 | 理论复杂度 | 实测数据（`Gancao-EMR`, $N=18\text{K} \to C=451$） | 对比参考 |
+| 维度 | 理论复杂度 | 实测数据（`Gancao-EMR`, $N=18\text{K} \to C=451$；及 5 基准范围） | 对比参考 |
 |---|---|---|---|
-| **推理驻留内存** | $O(Dr + Cr)$，**0 原始病例** | 451 卡（**40.0×** 压缩；`FiNER` **85.7×**；`DDXPlus` **69.4×**） | `Case-RAG` / `ExpeL`: $O(N)$ 全量原例 |
-| **单条路由延迟** | $O(\mathrm{nnz}(q)\cdot r + Cr)$ | **`0.10–0.12 ms` p50**（`DDXPlus` `0.044 ms`，`FiNER` `0.090 ms`） | 较 `v3 (G1_B_norm_D)` 快 **1,130×** |
-| **训练 LLM 调用** | $O(\Delta C)$（每张卡 1 次） | `FiNER`: **140 次**（消化 12K 样本）；`DDXPlus`: **173 次** | `ACE`: 210–250 次仅消化 160 样本（少 75×） |
+| **记忆对象压缩与隐私** | $O(C)$ 技能卡，**0 原始病例驻留** | 451 卡（**39.9×** 对象压缩；5 基准 **33.8×–85.7×**），部署期 0 原例 | `Case-RAG` / `ExpeL`: $O(N)$ 全量原例 |
+| **序列化部署字节（MB）** | $O(Dr + Cr + \sum |S_c|)$ | 纯 Markdown 技能书仅 **`1.40 MB`**（gz `0.37 MB`；5 基准 `0.24–1.40 MB`）；全套部署包（含 $P^*$）：`Gancao` `99.1 MB` f32 / **`32.0 MB` f16+gz**；`DDXPlus` **`0.45 MB`** gz；`EUR-LEX` `44.95 MB` f16+MD | `Direct Ridge` $P$: `246.7 MB` f32（大 **2.65×**）；`Case-RAG` 原始/gz：`Gancao` `56.5/28.8 MB`，`EUR-LEX` `117.3/39.7 MB`，`DDXPlus` `31.0/6.4 MB` |
+| **4 阶段端到端延迟** | CPU: $O(\text{nnz}(q)\cdot r + Cr)$；LLM: $O(1)$ | `Gancao` p50：TF-IDF `0.367 ms` + Router `0.217 ms` + Prompt `0.382 ms` = **CPU 总计 `0.996 ms`（占 `0.026%`）**；5 基准 CPU 总计 `0.28–1.12 ms`；**Stage-4 严格无缓存实时 LLM 延迟 `3,829.8 ms` p50**（`mean 5,041.9 ms`, `n=20`, `0` 缓存命中） | Router 内核较 `v3` 快 **1,130×**；非 LLM 开销可忽略不计 |
+| **训练 LLM 调用** | 懒加载部署 $O(C)$ / 实时全周期 $O(C_{\text{life}} + R)$ | `Gancao`: 部署 `451` / 全周期 `1,113` / 成长档案审计 **`0`**；`FiNER`: **`140 / 146 / 0`**；`DDXPlus`: **`173 / 319 / 0`** | `ACE`: 210–250 次仅消化 160 样本（少 75×） |
 | **推理 LLM 调用** | $O(1)$（固定单次调用） | 每例 1 次冻结 LLM 调用 | 多轮反思/重排方法需 2–4 次 |
-| **离线编译时间** | Block-CG $\le 35$ 步（CPU） | $N=1.8\text{K}$: `0.4–0.7 s`；$N=12\text{K}\text{–}18\text{K}$: `8.5–68 s` | 纯 CPU，0 GPU，0 API 费用 |
+| **离线编译时间** | Block-CG $\le 35$ 步（单线程 CPU） | `DDXPlus`: `1.8 s`；`FiNER`: `13.4 s`；`PTM`: `17.8 s`；`EUR-LEX`: `38.5 s`；`Gancao`: `134.1 s`（18K, $D=95.5\text{K}$） | 纯 CPU，0 GPU，0 API 费用 |

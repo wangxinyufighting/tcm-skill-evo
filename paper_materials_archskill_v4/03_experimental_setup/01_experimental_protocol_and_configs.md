@@ -14,7 +14,7 @@
 | **`DDXPlus`** (NeurIPS 2022) | 西医临床鉴别诊断（英文，结构化病史与主诉渲染为自然语言） | 多标签鉴别诊断集合（**49 病种**，每例均 9.54 / 中位 8 项） | 12,000 | 官方 `test` 抽样 1,000 | 官方 `test` 300 | 173 卡（**69.4×**） | 官方 `train/test` 划分 + 文本 SHA-256 严格去重 |
 | **`LexGLUE: EUR-LEX`** (ACL 2022) | 欧盟立法公报（英文长文法律条文） | 多标签主题分类（**100 个 EuroVoc 概念**，每例均 4.91 项） | 12,000 | 官方 `test` 抽样 1,000 | 官方 `test` 300 | 355 卡（**33.8×**） | 官方 `train/test` 划分 + 文本 SHA-256 严格去重 |
 
-> **注 1（卡片数细微口径说明，避免论文笔误）**：在 `v4_0_zero_api` 曲线实验中，每个中间检查点（`500, 2000, 6000, 18000`）都额外触发了一次 `flush_pool()`，最终形成 `Gancao 513 卡 (35.1×)` / `PTM 491 卡 (30.5×)`；而在单次连续流式实验（`v4_1_llm` 与规范冻结盲测 `v4_3`）中仅在流末 flush 一次，最终形成 `Gancao 451 卡 (40.0×)` / `PTM 441 卡 (34.0×)`。同一实验内所有对比臂（`v2`、`v4_top2`、`v4_osp`、`v4_full`）均严格共享完全相同的卡片集合。
+> **注 1（卡片数细微口径与无 Flush 连续流验证）**：在早期 `v4_0_zero_api` 曲线中，每个检查点额外触发了一次 `flush_pool()`，而单次流式实验（`v4_1_llm`、`v4_3`）采用统一 `seed=42` 交错流形成 `Gancao 451 卡` / `PTM 441 卡`。为彻底排除中间 flush 或单一种子影响，我们在 `v4_5` 诊断套件中执行了**零人工 `flush_pool()` × 3 种子对称打乱（`seed=42,43,44`）纯连续流验证**，全部 **15/15 条轨迹严格单调且 100% 成员守恒**（`Gancao 459.0±8.5 卡`, `PTM 467.7±17.2 卡`, `FiNER 139.7±0.5 卡`, `EUR-LEX 378.7±10.7 卡`, `DDXPlus 191.7±4.9 卡`）。同一实验内所有对比臂均严格共享完全相同的卡片集合。
 >
 > **注 2（Tier-1 三医生流）**：来自 `Gancao-EMR` 的 3 位代表性医生 `108635`（`N=1798, val=200/100, C=59`）、`124126`（`N=1798, val=200/100, C=51`）、`182`（`N=1800, val=200/100, C=67`），用于细粒度单医缩放曲线、因果消融与跨家族零权重可教性验证（共 `n=300`）。
 
@@ -86,9 +86,11 @@
 
 ## 五、防泄露与严格统计检验协议（Reproducibility & Rigor）
 
-1. **Pre-Reveal Atomic `seal()` 防泄露屏障**：
-   - 全部真 LLM 实验（`v4_1`, `v4_2`, `v4_3`, `v4_4`）在读取测试集金标之前，必须将全部预测通过临时文件 + `fsync` + `os.replace` 原子写入磁盘，重读并校验 SHA-256 摘要完成 `seal()` 后，才允许进入打分阶段。
-   - `Gancao-EMR test`（5,000 例）在全研究周期内严格冻结，直到 `sota-archskill-v4-20261224` (`18b892c`) 锁定所有代码与超参后，才执行**一次性（One-Shot）开盲评测**，0 次测试集调参。
+1. **Pre-Reveal Atomic `seal()` 防泄露屏障与盲测禁扫频红线**：
+   - 全部真 LLM 实验（`v4_1`, `v4_2`, `v4_3`, `v4_4`, `v4_5` 7 臂消融）在读取测试/验证集金标之前，必须将全部预测通过临时文件 + `fsync` + `os.replace` 原子写入磁盘，重读并校验 SHA-256 摘要完成 `seal()` 后，才允许进入打分阶段。
+   - `Gancao-EMR test`（5,000 例）在全研究周期内严格冻结；即使在 `v4_5` 诊断套件中，`Gancao-EMR (test 5K)` 也通过 `allow_alpha_sweep=False` 严格禁止任何 $\alpha$ 超参扫描（仅运行锁定 $\alpha=0.8$ 的只读基线对比与静态几何统计），一切 $\alpha$ 扫频严格限制在验证集/非锁定盲测集上。
+   - Stage-4 LLM 端到端延迟测量采用**独立临时缓存 + `allow_legacy_cache_fallback=False` + 断言 `res.cached is False`**，确保 0 缓存命中污染。
+   - 50 例中医临床审计采用**参考引导双盲协议（Reference-Guided Double-Blind Audit）**：10 医各 5 例均衡抽样 + 5 层裁判分歧分层 + 病例内 A/B 随机脱敏盲化，并配备 **Horvitz-Thompson 分层逆概率加权（IPW）总体无偏估计**与双医师重叠 IAA 自动评分脚本。
 2. **配对统计显著性检验**：
    - **病例级**：同一批测试样本上执行 **5,000 次配对 Bootstrap 重抽样（`seed=42`）**，报告均值差 $\Delta$、95% 置信区间 `[CI_lo, CI_hi]` 与双侧检验 $p$ 值，并在同族多指标/多臂比较内应用 **Holm-Bonferroni 校正（$p_{\text{holm}}$）**。
    - **医生级稳健性（`Gancao-EMR` 10 医生）**：将每位医生作为一个独立聚簇，对 10 位医生的均值差枚举全部 $2^{10}=1,024$ 种符号翻转，计算**精确双侧符号翻转检验（Exact Sign-Flip Permutation Test）** $p$ 值。
@@ -99,8 +101,8 @@
 ## 六、一键复现命令清单（在仓库根目录执行）
 
 ```bash
-# 1. 运行全部 52 项离线单元测试（零网络、零 API Key）
-python -B -m pytest -q -p no:cacheprovider tests/test_general_rsme.py tests/test_archskill_v4.py tests/test_archskill_v3.py tests/test_s3_1_controls.py
+# 1. 运行全部 60 项离线单元测试（零网络、零 API Key）
+python -B -m pytest -q -p no:cacheprovider tests/test_v4_diagnostics.py tests/test_general_rsme.py tests/test_archskill_v4.py tests/test_archskill_v3.py tests/test_s3_1_controls.py
 
 # 2. 五流 Zero-API 单调缩放与消融（含延迟基准与成长档案导出）
 python -B scripts/run_scaling_v4_zero_api.py
@@ -118,6 +120,13 @@ python -B scripts/run_v4_final_blind_test.py
 # 6. 三大英文跨领域泛化 7 臂对照（FiNER-139 / EUR-LEX / DDXPlus）
 python -B scripts/run_v4_generalization.py --benchmarks finer,eurlex,ddxplus
 
-# 7. 重新生成全部 4 张 300-DPI 论文主图（PDF/PNG）与 LaTeX 三线表
+# 7. 审稿人高 ROI 诊断套件（Direct Ridge / 几何诊断 / 字节账本 / 3 种子无 Flush / 7 臂同卡 LLM 消融 / 50 例盲审导出）
+python -B scripts/run_v4_cpu_diagnostics.py
+python -B scripts/run_v4_multiseed_noflush.py
+python -B scripts/run_v4_factorial_ablation.py --workers 32
+python -B scripts/export_v4_clinical_audit_50.py
+
+# 8. 重新生成全部 5 张 300-DPI 论文主图（PDF/PNG）与 LaTeX 三线表
 python -B scripts/generate_v4_paper_artifacts.py
+python -B scripts/generate_v4_diagnostic_artifacts.py
 ```
