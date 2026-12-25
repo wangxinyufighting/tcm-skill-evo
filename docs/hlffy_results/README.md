@@ -33,3 +33,14 @@ Full NeurIPS / ICLR synthesis dossier: [`../hlffy_research_report.md`](../hlffy_
 ## 4. Real Hospital Physician Ground-Truth `理—法—方` Clinical Alignment
 
 - `Gancao-EMR` (`n=1,000`): [`lffy_alignment_report.md`](qwen7b_gancao_lffy_alignment/lffy_alignment_report.md) / [`lffy_alignment_report.json`](qwen7b_gancao_lffy_alignment/lffy_alignment_report.json)
+
+## 5. v6 Pure-LLM External Memory (`E4`) & Cross-Domain External Benchmarks (`Zero System-1 Ranker`)
+
+Comprehensive paper-ready synthesis dossier: [`../v6_cross_domain_paper_summary.md`](../v6_cross_domain_paper_summary.md) and audit log [`../hlffy_v6_audit_protocol.md`](../hlffy_v6_audit_protocol.md).
+
+| Benchmark | Domain / Task | Protocol / Split | Report (Markdown) | Raw Metrics (JSON) | Evolved Pure-JSON Skills |
+|---|---|---|---|---|---|
+| **`DDXPlus` (NeurIPS'22)** | Western Clinical Multi-Label Differential (49 diseases, 223 findings) | Official `test` (`n=300`, `48` cards vs `4k` patients = `83.3×` comp) | [`ddxplus_report.md`](v6_bench_ddxplus_test300/ddxplus_report.md) | [`ddxplus_report.json`](v6_bench_ddxplus_test300/ddxplus_report.json) | [`ddx_skill_cards.json`](v6_bench_ddxplus_test300/ddx_skill_cards.json) |
+| **`PTM-FULL` (`E4 v5`)** | Classical TCM Multi-Label Prescribing (500+ herbs) | Pure-LLM Zero System-1 (`val[0:300]`, `162` cards + Stage-4 `±` residuals = `18.5×` comp) | [`e4_full_report.md`](v6_e4_v5_ptm_val300/e4_full_report.md) | [`e4_full_report.json`](v6_e4_v5_ptm_val300/e4_full_report.json) | [`skills_zero_mem_readable.json`](v6_e4_v5_ptm_val300/skills_zero_mem_readable.json), [`skills_zero_mem_distilled_v4.json`](v6_e4_v5_ptm_val300/skills_zero_mem_distilled_v4.json) |
+| **`MTCMB` (`TCM-PR` + `TCM-FRD/Diag`)** | Real 1,300-Char Hospital EMRs (`n=100` online) & Textbook Cross-Register (`n=200`) | Strictly Causal Online Stream & Zero-Shot PTM Transfer | [`mtcmb_report.md`](v6_bench_mtcmb_v1/mtcmb_report.md) | [`mtcmb_report.json`](v6_bench_mtcmb_v1/mtcmb_report.json) | Uses PTM `162` JSON cards |
+| **`RareBench`** | Western Rare-Disease Diagnosis (`RAMEDIS/LIRICAL/HMS/MME`, 448 diseases) | Patient-Isolated (`train=785`, `eval=337`, `68` cards = `11.5×` comp; Scope-Boundary Control) | [`rarebench_report.md`](v6_bench_rarebench_v3/rarebench_report.md) | [`rarebench_report.json`](v6_bench_rarebench_v3/rarebench_report.json) | [`rare_skill_cards.json`](v6_bench_rarebench_v3/rare_skill_cards.json) |

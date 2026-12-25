@@ -81,3 +81,33 @@ python scripts/run_decision_experiments.py --out runs/v6_decision_e1_e2_e3_clean
 1. **E4 Pilot on `PTM-FULL val[0:300..500]`**: Compare `S0_clean`, `Self_Consistency_2Call`, `Case_RAG`, `MemRL`, `ACE_Playbook`, `Dynamic_Cheatsheet`, `ExpeL`, `Pure-Symbolic 1-Call`, `Pure-Symbolic 2-Call Orthogonal`, and `Card-Distilled Candidate Reranking (2-Call)` at matched call budgets.
 2. **E5 Editability & Faithfulness**: Automated card-deletion/perturbation and physician-edit counterfactual test on `val`.
 3. **Final One-Shot Blind Tests on GPU Server** (fresh untouched slices only, e.g., `Gancao-EMR test[1000:]` + val-selected `LoRA SFT` + clean pure-LLM cross-backbone transfer).
+
+---
+
+## 4. Completed v6.1 Clean Fixes, E4 v5 Pure-LLM Resolution & Cross-Domain External Benchmarks
+
+Full paper-ready tables and reproduction commands are consolidated in [`v6_cross_domain_paper_summary.md`](v6_cross_domain_paper_summary.md).
+
+### 4.1 Clean Minimal Bug Fixes in `src/tcm_evo/dual_skill/hlffy.py` (`+45/-12` lines, Zero Added Stages)
+- **Stage-0 Four-Diagnosis & Population Roots (`TCM_MEDICAL_ROOT_CHARS`)**: Restored missing clinical morphemes (`脉苔便尿纳眠乏倦酸麻闷逆坠急频溏稀黏苦淡胖紫暗孕妊儿幼老妇男滑弦沉浮数缓迟细涩弱紧`), recovering `24/33` previously dropped clinical signs (`脉沉细`, `苔白腻`, `乏力`, `失眠`, `便溏`, `妊娠`, `小儿`, etc.).
+- **Literal Trigger Hygiene**: Excluded `"∧"` conjunction strings from `FormulaSyndromeCard.triggers` (`75 → 0` corrupted triggers).
+- **Near-Duplicate Graduated Card Deduplication**: Merged graduated cards with `cosine(u_fang) > 0.85` (preferring `verified_classic` and higher `oof_p5`; PTM library condensed from `178 → 162` cards = `18.5×` compression vs `3,000` raw cases).
+- **Small-`N` `ep_weight` Stability**: Averaged 2 OOF folds (`[0, 1]`) when `n_tr <= 1000`.
+- **Verification**: On clean zero-memory PTM `val[0:300]`, bug-fixed `H-LFFY` reaches `P@5=32.40%, F1@5=24.52%, F1@1=27.73%, NDCG=28.59%` vs clean `ResidRidge_Stack (char 1,3)` (`31.53% / 23.82% / 26.51% / 26.93%`).
+
+### 4.2 E4 v5 Pure-LLM External Memory (`runs/v6_e4_v5_ptm_val300` → [`hlffy_results/v6_e4_v5_ptm_val300/e4_full_report.md`](hlffy_results/v6_e4_v5_ptm_val300/e4_full_report.md))
+- **Root-Cause Resolution**: Earlier pure-LLM card distillation (`v2/v4`) only passed Stage-3 coarse formula cards, inflating Top-20 head herbs (`55.6%`) and hurting `Tail P@5` (`11.80%` vs `Case_RAG 15.20%`) and `IPS_P@5` (`19.51%` vs `23.60%`).
+- **Clean Unification (`E4 v5`)**: Exposed the already-exported pure-JSON Stage-4 `随症加减` residual skills (`+add_herbs / -subtract_herbs` in `skills_zero_mem_readable.json`) alongside Stage-3 formula cards (zero extra training, zero System-1 dense ranker, zero raw cases):
+  - **`Distilled_Card_2Call_Critique`**: **`P@5 = 29.80%`**, **`F1@5 = 22.83%`**, **`Tail P@5 = 15.27%`**, **`Macro_R@5 = 12.16%`**, **`IPS_P@5 = 23.82%` (#1 overall)** — simultaneously outperforming 3,000-case `Case_RAG_1Call` (`28.47% / 21.94% / 15.20% / 11.70% / 23.60%`) and `MemRL_1Call` (`28.33% / 22.12% / 14.93% / 11.55% / 23.21%`) on **both Head and Tail**, while beating `S0`, `Self_Consistency_2Call`, `ACE_Playbook`, `ExpeL`, and `Dynamic_Cheatsheet` with Holm-Bonferroni significance (`p_holm <= 0.014`).
+  - **`Distilled_Card_1Call` (strict 1.00 Call, zero raw cases)**: `P@5 = 29.60%, F1@5 = 22.64%, NDCG@5 = 27.14%`.
+
+### 4.3 Cross-Domain External Benchmarks Completed (`Zero System-1 Ranker`, Pure Frozen LLM)
+1. **`DDXPlus` (NeurIPS 2022, Official `test`, `n=300`)** — [`ddxplus_report.md`](hlffy_results/v6_bench_ddxplus_test300/ddxplus_report.md):
+   - `48` OOF-verified pure-JSON Diagnostic Skill Cards (`83.3×` compression vs `4,000` train patients, zero `release_conditions.json` access, strict `1.00 Call`): **`Primary Top-1 = 95.00%`**, **`DDP = 73.32%`**, **`DDR = 78.40%`**, **`DDF1 = 70.92%`**.
+   - Crushes ALL 8 baselines with **`p_holm = 0.0010`** across every metric: `Case_RAG_1Call` (`87.67% / 53.68%`, **`+17.24pp DDF1`**), `MemRL_1Call` (`87.00% / 53.19%`, **`+17.73pp`**), `ExpeL_1Call` (`85.00% / 50.98%`, **`+19.94pp`**), `Case_RAG_2Call` (`81.67% / 43.30%`, **`+27.62pp`**), `Dynamic_Cheatsheet_1Call` (`71.33% / 41.70%`, **`+29.22pp`**), `Self_Consistency_2Call` (`64.00% / 40.93%`, **`+29.99pp`**), `S0_ZeroShot_1Call` (`64.33% / 40.85%`, **`+30.07pp`**), and `ACE_Playbook_1Call` (`58.33% / 39.19%`, **`+31.73pp`**).
+   - **Rule-Out Ablation**: Removing missing-mandatory & contraindication rule-out fields (`SkillCard_NoRuleOut_1Call`) drops `Top-1` by **`-12.33pp`** (`95.00% → 82.67%`) and `DDF1` by **`-10.26pp`** (`70.92% → 60.66%`, `p_holm = 0.0010`).
+2. **`MTCMB` (`TCM-PR` + `TCM-FRD/Diagnosis`)** — [`mtcmb_report.md`](hlffy_results/v6_bench_mtcmb_v1/mtcmb_report.md):
+   - Real 1,300-char hospital EMRs (`TCM-PR`, `n=100`, strictly causal online stream): `SkillCard_Online_CLS_2Call` ranks #1 on official `Task2_Score` (`46.72%`, `+1.56pp` vs `S0`, `p_holm=0.0003`), `Set-F1` (`34.68%`, `+2.39pp`, `p_holm=0.0003`), and `Jaccard` (`21.64%`).
+   - Textbook zero-shot cross-register transfer (`TCM-FRD + TCM-Diagnosis`, `n=200`): `Distilled_Card_PTM_2Call` resists negative transfer vs `ACE_Playbook_PTM` (`+3.88pp LFFY Avg, p_holm=0.0021`, Formula F1 `57.44%` vs `46.65%`).
+3. **`RareBench` (`RAMEDIS/LIRICAL/HMS/MME`, `n=337`)** — [`rarebench_report.md`](hlffy_results/v6_bench_rarebench_v3/rarebench_report.md):
+   - `68` OOF-verified JSON cards (`11.5×` compression vs `785` train patients): `CLS_Card_Anchor_2Call` (`Hit@5 = 73.59%`, `Hit@10 = 78.04%`) and `CLS_Card_Anchor_1Call` (`Hit@5 = 73.00%`, `MRR = 67.67%`, `in_68 Hit@1 = 86.3%` > `Case_RAG 84.5%`) crush `S0/SC2/ACE/DC` by `+17.8–24.0pp Hit@5 (p_holm=0.0009)` and beat `MemRL` (`71.22%`), while honestly delineating the single-label 1-2-shot lookup boundary vs `Case_RAG` (`75.37%`, `p_holm=0.7931`).

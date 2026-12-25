@@ -410,3 +410,70 @@ def test_hlffy_v6_stage2_hydration_card_audit_stacking_and_safety_parity(tmp_pat
     assert f1_padded < f1_clean
     hb = holm_bonferroni({"a": 0.01, "b": 0.04, "c": 0.20})
     assert hb["a"] == 0.03 and hb["b"] == 0.08 and hb["c"] == 0.20
+
+
+def test_hlffy_v6_clean_fixes_and_cross_domain_cards(tmp_path):
+    """Verify four-diagnosis root-char retention, clean triggers, card dedup, E4 distillation, and RareBench cards."""
+    from tcm_evo.dual_skill.hlffy import induce_autonomous_sign_lexicon
+
+    # 1. Stage-0 retains core TCM four-diagnosis terms (脉/苔/便/纳/眠/乏/孕/儿) previously dropped
+    emr_eps = [
+        {"text": "患者纳差，乏力，大便溏，苔白腻，脉沉细", "gold_idx": [0, 1]} if i % 2 == 0
+        else {"text": "患者失眠，口苦，小便频，妊娠，恶露", "gold_idx": [2, 3]}
+        for i in range(16)
+    ]
+    signs = induce_autonomous_sign_lexicon(emr_eps, n_herbs=6, min_df=3, max_signs=100)
+    assert any(t in signs for t in ("苔白腻", "脉沉细", "大便溏", "乏力", "纳差")), f"Missing four-diagnosis signs: {signs}"
+    assert any(t in signs for t in ("失眠", "小便频", "妊娠")), f"Missing population/sleep signs: {signs}"
+
+    # 2. Graduated cards have zero corrupted conjunction ('∧') triggers & E4 distillation has no 13x inflation
+    kb, train_cases, _ = _make_hlffy_fixture()
+    runner = HLFFYStreamRunner(
+        kb, MockLLM(), train_cases[:24], tmp_path / "clean_tr",
+        consult_mode="1call", batch_size=6, consolidate_every=12, reflect_every=0,
+    )
+    runner.run()
+    for card in runner.memory.grad_cards:
+        assert all("∧" not in t for t in card.triggers), f"Corrupted trigger in {card}"
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from run_e4_pure_llm_pilot import PureSymbolicCardIndex, distill_standalone_card_library
+
+    readable = runner.memory.export_readable_lffy_skills()
+    dist = distill_standalone_card_library(readable, train_cases[:24], kb)
+    for cd in dist["stage3_formula_syndrome_cards"]:
+        assert "specific_core_herbs" in cd
+        assert "exemplar_text" in cd
+        assert cd["empirical_member_cases"] <= 24
+    idx = PureSymbolicCardIndex(dist)
+    pkt = idx.retrieve(train_cases[0].text, kb, d1=None)
+    assert pkt is None or "distilled_skill_cards" in pkt
+
+    # 3. RareBench domain-agnostic OOF-gated Diagnostic Skill Cards
+    from run_rarebench_benchmark import PureRareCardIndex, induce_oof_rare_skill_cards, score_rare_prediction
+
+    synth_rare = []
+    for i in range(18):
+        if i % 3 == 0:
+            ph, dis = ["Hyperphenylalaninemia", "Seizure", "Microcephaly"], "Phenylketonuria"
+        elif i % 3 == 1:
+            ph, dis = ["Methylmalonic aciduria", "Metabolic acidosis", "Vomiting"], "Methylmalonic acidemia"
+        else:
+            ph, dis = ["Glutaric aciduria", "Macrocephaly", "Dystonia"], "Glutaric acidemia type I"
+        synth_rare.append({
+            "cid": f"r{i:02d}", "text_key": f"k{i:02d}",
+            "phenotypes": ph + [f"Noise_{i}"], "diseases": [dis], "primary_disease": dis,
+        })
+    rlib = induce_oof_rare_skill_cards(synth_rare, min_support=3)
+    assert rlib["n_graduated_cards"] == 3
+    ridx = PureRareCardIndex(rlib)
+    got = ridx.retrieve(["Hyperphenylalaninemia", "Seizure", "Microcephaly"])
+    assert got and got[0]["disease"] == "Phenylketonuria"
+    # Unrelated ultra-rare phenotype cluster is cleanly rejected (zero anchor hijacking!)
+    assert ridx.retrieve(["Polydactyly", "Retinitis pigmentosa", "Situs inversus"]) == []
+    sc = score_rare_prediction(["Classic Phenylketonuria", "Other"], [["phenylketonuria", "pku"]])
+    assert sc["hit@1"] == 1.0 and sc["mrr@10"] == 1.0
+    # Subtype contradiction guard: type 2 must NOT match type 1!
+    sc_bad = score_rare_prediction(["Glutaric acidemia type II"], [["glutaric acidemia type 1"]])
+    assert sc_bad["hit@1"] == 0.0
+

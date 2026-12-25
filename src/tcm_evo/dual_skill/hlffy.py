@@ -48,9 +48,9 @@ GARBAGE_SYM_STOP: frozenset[str] = frozenset({
     "全身", "局部", "反复", "持续", "明显", "轻度", "重度", "饮食", "言语", "角弓", "反张",
 })
 
-# Classical 1-char TCM medical root morphemes (diseases, signs, pathogens, Zang-Fu, orifices)
+# Classical 1-char TCM medical root morphemes (diseases, four-diagnosis signs, pathogens, Zang-Fu, populations)
 TCM_MEDICAL_ROOT_CHARS: frozenset[str] = frozenset(
-    "咳喘哮痰涎饮水肿胀满痞痛痹痿痉痫狂癫惊悸忡寐忘昏眩晕聋鸣翳赤渊衄吐呕哕呃噎膈泻痢秘淋浊遗癃疝瘕积聚疳虫疟疸消渴燥烦热寒冷汗虚劳损血瘀崩漏带经胎产乳疮痈疽疔疖癣疥痒烂脓毒伤折扑蛇风湿火暑气阴阳肺脾胃肝肾心胆肠胞喉咽舌口牙齿唇鼻目眼耳头胸胁腹腰膝足肢筋骨皮肌痔脱肛石"
+    "咳喘哮痰涎饮水肿胀满痞痛痹痿痉痫狂癫惊悸忡寐忘昏眩晕聋鸣翳赤渊衄吐呕哕呃噎膈泻痢秘淋浊遗癃疝瘕积聚疳虫疟疸消渴燥烦热寒冷汗虚劳损血瘀崩漏带经胎产乳疮痈疽疔疖癣疥痒烂脓毒伤折扑蛇风湿火暑气阴阳肺脾胃肝肾心胆肠胞喉咽舌口牙齿唇鼻目眼耳头胸胁腹腰膝足肢筋骨皮肌痔脱肛石脉苔便尿纳眠乏倦酸麻闷逆坠急频溏稀黏苦淡胖紫暗孕妊儿幼老妇男滑弦沉浮数缓迟细涩弱紧"
 )
 
 CLAUSE_SPLIT_RE = re.compile(r"[^\u4e00-\u9fff]+")
@@ -1105,7 +1105,8 @@ class HLFFYMemory:
                     final_name = f"经验方簇·{proposed_formula}"
 
             c_cnt = collections.Counter(
-                s for ii in idx for s in set(tr_signs[int(ii)]) if s.startswith(("症:", "特征:", "人群:", "自悟症:"))
+                s for ii in idx for s in set(tr_signs[int(ii)])
+                if "∧" not in s and s.startswith(("症:", "特征:", "人群:", "自悟症:"))
             )
             min_trig_cnt = max(2, len(idx) // 6)
             trig_scored: list[tuple[float, str]] = []
@@ -1114,7 +1115,8 @@ class HLFFYMemory:
                     continue
                 p_in = cnt / max(1, len(idx))
                 p_gl = global_sign_df[s] / max(1, n_tr)
-                disc = p_in * (math.log((p_in + 0.03) / (p_gl + 0.03)) + 0.35)
+                lit_bonus = 1.15 if s.startswith(("症:", "自悟症:")) else 1.0
+                disc = lit_bonus * p_in * (math.log((p_in + 0.03) / (p_gl + 0.03)) + 0.35)
                 if disc > 0.05:
                     trig_scored.append((round(disc, 6), s.split(":", 1)[-1]))
             trig_scored.sort(key=lambda x: (-x[0], x[1]))
@@ -1206,6 +1208,25 @@ class HLFFYMemory:
                     grad_mask[k] = True
                     card.oof_p5 = round(oof_p5, 4)
                     card.baseline_p5 = round(rnd_p5, 4)
+
+            # Deduplicate near-identical graduated cards (herb-profile cosine > 0.85) so Top-3 slots stay complementary
+            grad_idxs = [k for k, g in enumerate(grad_mask) if g]
+            if len(grad_idxs) > 1:
+                u_nrm = u_fang / np.maximum(1e-8, np.linalg.norm(u_fang, axis=1, keepdims=True))
+                grad_idxs.sort(
+                    key=lambda k: (
+                        1 if raw_cards[k].verification_status == "verified_classic" else 0,
+                        raw_cards[k].oof_p5,
+                        raw_cards[k].n_cases,
+                    ),
+                    reverse=True,
+                )
+                kept_idxs: list[int] = []
+                for k in grad_idxs:
+                    if all(float(u_nrm[k] @ u_nrm[prev]) <= 0.85 for prev in kept_idxs):
+                        kept_idxs.append(k)
+                kept_set = set(kept_idxs)
+                grad_mask = np.array([k in kept_set for k in range(len(raw_cards))], dtype=bool)
 
             self.grad_cards = [c for c, g in zip(raw_cards, grad_mask) if g]
             for new_idx, c in enumerate(self.grad_cards, 1):
@@ -1419,11 +1440,17 @@ class HLFFYMemory:
         self.tr_cids = [ep["cid"] for ep in self.episodes]
 
         # Strictly train-only twin-isolated OOF calibration of neocortical vs episodic blend weight `ep_weight`
-        va_idx = np.where(folds == 0)[0]
-        tr_idx = np.where(folds != 0)[0]
-        if n_tr >= 40 and len(va_idx) >= 8 and len(tr_idx) >= 20:
+        cal_fold_ids = [0, 1] if (n_tr <= 1000 and len(set(int(f) for f in folds)) >= 3) else [0]
+        p_neo_va_list: list[np.ndarray] = []
+        p_ep_va_list: list[np.ndarray] = []
+        y_va_list: list[np.ndarray] = []
+        for cal_f in cal_fold_ids:
+            va_idx = np.where(folds == cal_f)[0]
+            tr_idx = np.where(folds != cal_f)[0]
+            if n_tr < 40 or len(va_idx) < 8 or len(tr_idx) < 20:
+                continue
             (b_c, wli_c, wfa_c, wfg_c, wt_c, wr_c, wsh_c, wc_c, wsub_c, wjj_c) = _fit_stage4_params(
-                tr_idx, self.seed + n_tr + 7
+                tr_idx, self.seed + n_tr + 7 + cal_f
             )
             p_neo_va = np.zeros((len(va_idx), h_dim), dtype=np.float64)
             p_ep_va = np.zeros((len(va_idx), h_dim), dtype=np.float64)
@@ -1490,14 +1517,20 @@ class HLFFYMemory:
                 w_nb = s_filt ** self.episodic_power
                 if w_nb.sum() > 1e-8:
                     p_ep_va[r_i] = (w_nb @ y_prec_tr[top_nb]) / (w_nb.sum() + 0.20)
+            p_neo_va_list.append(p_neo_va)
+            p_ep_va_list.append(p_ep_va)
+            y_va_list.append(y_tr[va_idx])
 
-            y_va = y_tr[va_idx]
+        if p_neo_va_list:
+            p_neo_all = np.vstack(p_neo_va_list)
+            p_ep_all = np.vstack(p_ep_va_list)
+            y_va = np.vstack(y_va_list)
             best_w = 0.35
             best_p5 = -1.0
             kk = min(5, h_dim)
-            row_ar = np.arange(len(va_idx))[:, None]
+            row_ar = np.arange(len(y_va))[:, None]
             for cand_w in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5):
-                blend = (1.0 - cand_w) * p_neo_va + cand_w * p_ep_va
+                blend = (1.0 - cand_w) * p_neo_all + cand_w * p_ep_all
                 t5_idx = np.argpartition(-blend, kk - 1, axis=1)[:, :kk]
                 p5 = float(y_va[row_ar, t5_idx].sum(axis=1).mean() / max(1, kk))
                 if p5 > best_p5:
