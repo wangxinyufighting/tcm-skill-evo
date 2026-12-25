@@ -2,8 +2,8 @@
 
 > **目标会议**：NeurIPS / ICLR / ICML  
 > **方法全称**：**ArchSkill v4 — Residual Skill-Manifold Evolution (RSME)**  
-> **对应冻结代码基线**：分支 `research/archskill-v4-sota-20261224` · 里程碑标签 `sota-archskill-v4-rebuttal-20261225`  
-> **合规状态**：64/64 离线单元测试通过 · 旧协议锁文件（`configs/default.yaml`, `src/tcmskill/mock.py`）0 字节变更 · 全实验预揭晓原子 `seal()` + SHA-256 防泄露 · 零密钥/零患者隐私信息泄露。
+> **对应冻结代码基线**：分支 `research/archskill-v4-sota-20261224` · 里程碑标签 `sota-archskill-v4-final-rebuttal-20261225`  
+> **合规状态**：66/66 离线单元测试通过 · 旧协议锁文件（`configs/default.yaml`, `src/tcmskill/mock.py`）0 字节变更 · 全实验预揭晓原子 `seal()` + SHA-256 防泄露 · 零密钥/零患者隐私信息泄露。
 
 ---
 

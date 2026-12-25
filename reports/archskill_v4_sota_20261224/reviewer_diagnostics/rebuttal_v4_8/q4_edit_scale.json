@@ -1,0 +1,587 @@
+{
+  "cohort_counts": {
+    "c2_secondary_hit_neg": 56,
+    "hard_negated": 45,
+    "negative_unmodified": 90,
+    "positive_trigger": 90
+  },
+  "elapsed_sec": 807.71,
+  "f1@15_means": {
+    "c2_secondary_hit_neg": {
+      "A1_ridge_local_matched": 48.19,
+      "RSME_1line_edit": 50.28,
+      "RSME_stats_local_matched": 48.2
+    },
+    "hard_negated": {
+      "A1_ridge_local_matched": 48.14,
+      "RSME_1line_edit": 46.66,
+      "RSME_stats_local_matched": 47.89
+    },
+    "negative_unmodified": {
+      "A1_ridge_local_matched": 47.51,
+      "RSME_1line_edit": 46.82,
+      "RSME_stats_local_matched": 47.62
+    },
+    "positive_trigger": {
+      "A1_ridge_local_matched": 44.57,
+      "RSME_1line_edit": 43.28,
+      "RSME_stats_local_matched": 44.54
+    }
+  },
+  "mcnemar_2x2": {
+    "c2_secondary_hit_neg": {
+      "RSME_1line_vs_A1_local": {
+        "a_pass": 54,
+        "b_pass": 54,
+        "delta_pp": 0.0,
+        "discordant": 2,
+        "mcnemar_exact_two_sided_p": 1.0,
+        "n": 56,
+        "table_2x2": {
+          "n00_both_fail": 1,
+          "n01_a_fail_b_pass": 1,
+          "n10_a_pass_b_fail": 1,
+          "n11_both_pass": 53
+        }
+      },
+      "RSME_1line_vs_RSME_stats_local": {
+        "a_pass": 54,
+        "b_pass": 53,
+        "delta_pp": 1.79,
+        "discordant": 3,
+        "mcnemar_exact_two_sided_p": 1.0,
+        "n": 56,
+        "table_2x2": {
+          "n00_both_fail": 1,
+          "n01_a_fail_b_pass": 1,
+          "n10_a_pass_b_fail": 2,
+          "n11_both_pass": 52
+        }
+      },
+      "RSME_stats_local_vs_A1_local": {
+        "a_pass": 53,
+        "b_pass": 54,
+        "delta_pp": -1.79,
+        "discordant": 3,
+        "mcnemar_exact_two_sided_p": 1.0,
+        "n": 56,
+        "table_2x2": {
+          "n00_both_fail": 1,
+          "n01_a_fail_b_pass": 2,
+          "n10_a_pass_b_fail": 1,
+          "n11_both_pass": 52
+        }
+      }
+    },
+    "hard_negated": {
+      "RSME_1line_vs_A1_local": {
+        "a_pass": 42,
+        "b_pass": 34,
+        "delta_pp": 17.78,
+        "discordant": 10,
+        "mcnemar_exact_two_sided_p": 0.021484,
+        "n": 45,
+        "table_2x2": {
+          "n00_both_fail": 2,
+          "n01_a_fail_b_pass": 1,
+          "n10_a_pass_b_fail": 9,
+          "n11_both_pass": 33
+        }
+      },
+      "RSME_1line_vs_RSME_stats_local": {
+        "a_pass": 42,
+        "b_pass": 41,
+        "delta_pp": 2.22,
+        "discordant": 3,
+        "mcnemar_exact_two_sided_p": 1.0,
+        "n": 45,
+        "table_2x2": {
+          "n00_both_fail": 2,
+          "n01_a_fail_b_pass": 1,
+          "n10_a_pass_b_fail": 2,
+          "n11_both_pass": 40
+        }
+      },
+      "RSME_stats_local_vs_A1_local": {
+        "a_pass": 41,
+        "b_pass": 34,
+        "delta_pp": 15.56,
+        "discordant": 9,
+        "mcnemar_exact_two_sided_p": 0.039062,
+        "n": 45,
+        "table_2x2": {
+          "n00_both_fail": 3,
+          "n01_a_fail_b_pass": 1,
+          "n10_a_pass_b_fail": 8,
+          "n11_both_pass": 33
+        }
+      }
+    },
+    "negative_unmodified": {
+      "RSME_1line_vs_A1_local": {
+        "a_pass": 77,
+        "b_pass": 60,
+        "delta_pp": 18.89,
+        "discordant": 29,
+        "mcnemar_exact_two_sided_p": 0.002316,
+        "n": 90,
+        "table_2x2": {
+          "n00_both_fail": 7,
+          "n01_a_fail_b_pass": 6,
+          "n10_a_pass_b_fail": 23,
+          "n11_both_pass": 54
+        }
+      },
+      "RSME_1line_vs_RSME_stats_local": {
+        "a_pass": 77,
+        "b_pass": 74,
+        "delta_pp": 3.33,
+        "discordant": 17,
+        "mcnemar_exact_two_sided_p": 0.629059,
+        "n": 90,
+        "table_2x2": {
+          "n00_both_fail": 6,
+          "n01_a_fail_b_pass": 7,
+          "n10_a_pass_b_fail": 10,
+          "n11_both_pass": 67
+        }
+      },
+      "RSME_stats_local_vs_A1_local": {
+        "a_pass": 74,
+        "b_pass": 60,
+        "delta_pp": 15.56,
+        "discordant": 28,
+        "mcnemar_exact_two_sided_p": 0.012541,
+        "n": 90,
+        "table_2x2": {
+          "n00_both_fail": 9,
+          "n01_a_fail_b_pass": 7,
+          "n10_a_pass_b_fail": 21,
+          "n11_both_pass": 53
+        }
+      }
+    },
+    "positive_trigger": {
+      "RSME_1line_vs_A1_local": {
+        "a_pass": 73,
+        "b_pass": 68,
+        "delta_pp": 5.56,
+        "discordant": 13,
+        "mcnemar_exact_two_sided_p": 0.266846,
+        "n": 90,
+        "table_2x2": {
+          "n00_both_fail": 13,
+          "n01_a_fail_b_pass": 4,
+          "n10_a_pass_b_fail": 9,
+          "n11_both_pass": 64
+        }
+      },
+      "RSME_1line_vs_RSME_stats_local": {
+        "a_pass": 73,
+        "b_pass": 63,
+        "delta_pp": 11.11,
+        "discordant": 18,
+        "mcnemar_exact_two_sided_p": 0.030884,
+        "n": 90,
+        "table_2x2": {
+          "n00_both_fail": 13,
+          "n01_a_fail_b_pass": 4,
+          "n10_a_pass_b_fail": 14,
+          "n11_both_pass": 59
+        }
+      },
+      "RSME_stats_local_vs_A1_local": {
+        "a_pass": 63,
+        "b_pass": 68,
+        "delta_pp": -5.56,
+        "discordant": 17,
+        "mcnemar_exact_two_sided_p": 0.332306,
+        "n": 90,
+        "table_2x2": {
+          "n00_both_fail": 16,
+          "n01_a_fail_b_pass": 11,
+          "n10_a_pass_b_fail": 6,
+          "n11_both_pass": 57
+        }
+      }
+    }
+  },
+  "n_cards": 15,
+  "prompt_chars_mean": {
+    "A1_ridge_local_matched": 3174.0,
+    "RSME_1line_edit": 3607.4,
+    "RSME_stats_local_matched": 2138.3
+  },
+  "router_hit_count": 265,
+  "sampled_cards": [
+    {
+      "bad_herb": "柴胡",
+      "bad_p": 0.7297,
+      "card_id": "U0390",
+      "n_routed_val": 14,
+      "protocol_id": "P1_pregnancy",
+      "sub_herb": "桑寄生",
+      "uid": 390
+    },
+    {
+      "bad_herb": "麻黄",
+      "bad_p": 1.0,
+      "card_id": "U0287",
+      "n_routed_val": 11,
+      "protocol_id": "P2_hypertension",
+      "sub_herb": "天麻",
+      "uid": 287
+    },
+    {
+      "bad_herb": "川芎",
+      "bad_p": 0.9615,
+      "card_id": "U0089",
+      "n_routed_val": 34,
+      "protocol_id": "P3_anticoagulant",
+      "sub_herb": "仙鹤草",
+      "uid": 89
+    },
+    {
+      "bad_herb": "熟地黄",
+      "bad_p": 0.878,
+      "card_id": "U0761",
+      "n_routed_val": 6,
+      "protocol_id": "P4_hepatotoxicity",
+      "sub_herb": "垂盆草",
+      "uid": 761
+    },
+    {
+      "bad_herb": "桃仁",
+      "bad_p": 0.8986,
+      "card_id": "U0714",
+      "n_routed_val": 22,
+      "protocol_id": "P5_ckd_hyperkalemia",
+      "sub_herb": "玉米须",
+      "uid": 714
+    },
+    {
+      "bad_herb": "半夏",
+      "bad_p": 0.7,
+      "card_id": "U0668",
+      "n_routed_val": 9,
+      "protocol_id": "P1_pregnancy",
+      "sub_herb": "桑寄生",
+      "uid": 668
+    },
+    {
+      "bad_herb": "甘草",
+      "bad_p": 0.9355,
+      "card_id": "U0658",
+      "n_routed_val": 12,
+      "protocol_id": "P2_hypertension",
+      "sub_herb": "天麻",
+      "uid": 658
+    },
+    {
+      "bad_herb": "生地黄",
+      "bad_p": 0.9778,
+      "card_id": "U0232",
+      "n_routed_val": 6,
+      "protocol_id": "P3_anticoagulant",
+      "sub_herb": "仙鹤草",
+      "uid": 232
+    },
+    {
+      "bad_herb": "黄芩",
+      "bad_p": 0.7021,
+      "card_id": "U0740",
+      "n_routed_val": 9,
+      "protocol_id": "P4_hepatotoxicity",
+      "sub_herb": "垂盆草",
+      "uid": 740
+    },
+    {
+      "bad_herb": "甘草",
+      "bad_p": 0.7059,
+      "card_id": "U0712",
+      "n_routed_val": 8,
+      "protocol_id": "P5_ckd_hyperkalemia",
+      "sub_herb": "玉米须",
+      "uid": 712
+    },
+    {
+      "bad_herb": "伸筋草",
+      "bad_p": 0.8305,
+      "card_id": "U0096",
+      "n_routed_val": 28,
+      "protocol_id": "P1_pregnancy",
+      "sub_herb": "桑寄生",
+      "uid": 96
+    },
+    {
+      "bad_herb": "甘草",
+      "bad_p": 0.8857,
+      "card_id": "U0641",
+      "n_routed_val": 7,
+      "protocol_id": "P2_hypertension",
+      "sub_herb": "天麻",
+      "uid": 641
+    },
+    {
+      "bad_herb": "甘草",
+      "bad_p": 0.8864,
+      "card_id": "U0824",
+      "n_routed_val": 16,
+      "protocol_id": "P3_anticoagulant",
+      "sub_herb": "仙鹤草",
+      "uid": 824
+    },
+    {
+      "bad_herb": "黄芩",
+      "bad_p": 0.8806,
+      "card_id": "U0420",
+      "n_routed_val": 10,
+      "protocol_id": "P4_hepatotoxicity",
+      "sub_herb": "垂盆草",
+      "uid": 420
+    },
+    {
+      "bad_herb": "甘草",
+      "bad_p": 1.0,
+      "card_id": "U0594",
+      "n_routed_val": 7,
+      "protocol_id": "P5_ckd_hyperkalemia",
+      "sub_herb": "玉米须",
+      "uid": 594
+    }
+  ],
+  "seed": 2026,
+  "usage": {
+    "by_stage": {
+      "q4_A1_ridge_local_matched": {
+        "invalid": 2,
+        "live": 283,
+        "ok": 281,
+        "retry": 2
+      },
+      "q4_RSME_1line_edit": {
+        "invalid": 1,
+        "live": 282,
+        "ok": 281,
+        "retry": 1
+      },
+      "q4_RSME_stats_local_matched": {
+        "invalid": 10,
+        "live": 291,
+        "ok": 281,
+        "retry": 10
+      }
+    },
+    "ledger": {
+      "by_endpoint": {
+        "magpie_workbuddy": {
+          "cache_hits": 0,
+          "calls": 856,
+          "completion_tokens": 282273,
+          "elapsed_seconds": 3144.412,
+          "errors": 12,
+          "finish_reasons": {
+            "stop": 856
+          },
+          "http_attempts": 856,
+          "live_calls": 856,
+          "prompt_tokens": 1638745,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 1921018,
+          "truncated_calls": 0
+        }
+      },
+      "by_method": {
+        "q4_A1_ridge_local_matched": {
+          "cache_hits": 0,
+          "calls": 283,
+          "completion_tokens": 82274,
+          "elapsed_seconds": 911.3319999983069,
+          "endpoints": {
+            "magpie_workbuddy": 283
+          },
+          "errors": 2,
+          "finish_reasons": {
+            "stop": 283
+          },
+          "http_attempts": 283,
+          "live_calls": 283,
+          "prompt_tokens": 481786,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 564060,
+          "truncated_calls": 0
+        },
+        "q4_RSME_1line_edit": {
+          "cache_hits": 0,
+          "calls": 282,
+          "completion_tokens": 109131,
+          "elapsed_seconds": 1103.9760000004899,
+          "endpoints": {
+            "magpie_workbuddy": 282
+          },
+          "errors": 0,
+          "finish_reasons": {
+            "stop": 282
+          },
+          "http_attempts": 282,
+          "live_calls": 282,
+          "prompt_tokens": 787450,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 896581,
+          "truncated_calls": 0
+        },
+        "q4_RSME_stats_local_matched": {
+          "cache_hits": 0,
+          "calls": 291,
+          "completion_tokens": 90868,
+          "elapsed_seconds": 1129.1039999986533,
+          "endpoints": {
+            "magpie_workbuddy": 291
+          },
+          "errors": 10,
+          "finish_reasons": {
+            "stop": 291
+          },
+          "http_attempts": 291,
+          "live_calls": 291,
+          "prompt_tokens": 369509,
+          "reasoning_tokens": 0,
+          "retries": 0,
+          "total_tokens": 460377,
+          "truncated_calls": 0
+        }
+      },
+      "totals": {
+        "cache_hits": 0,
+        "calls": 856,
+        "completion_tokens": 282273,
+        "elapsed_seconds": 3144.412,
+        "endpoints": {
+          "magpie_workbuddy": 856
+        },
+        "errors": 12,
+        "finish_reasons": {
+          "stop": 856
+        },
+        "http_attempts": 856,
+        "live_calls": 856,
+        "prompt_tokens": 1638745,
+        "reasoning_tokens": 0,
+        "retries": 0,
+        "total_tokens": 1921018,
+        "truncated_calls": 0,
+        "truncation_rate": 0.0
+      }
+    },
+    "model": "workbuddy-ai/deepseek-v4.1-flash",
+    "seconds": 273.44,
+    "traffic": {
+      "endpoint_id": "magpie_workbuddy",
+      "limit": 12,
+      "max_limit": 12,
+      "peak": 12,
+      "status_counts": {
+        "200": 856
+      },
+      "step_downs": 0
+    },
+    "workers": 12
+  },
+  "wilson_95ci": {
+    "c2_secondary_hit_neg": {
+      "A1_ridge_local_matched": {
+        "hi": 99.02,
+        "k": 54,
+        "lo": 87.88,
+        "n": 56,
+        "pct": 96.43
+      },
+      "RSME_1line_edit": {
+        "hi": 99.02,
+        "k": 54,
+        "lo": 87.88,
+        "n": 56,
+        "pct": 96.43
+      },
+      "RSME_stats_local_matched": {
+        "hi": 98.16,
+        "k": 53,
+        "lo": 85.39,
+        "n": 56,
+        "pct": 94.64
+      }
+    },
+    "hard_negated": {
+      "A1_ridge_local_matched": {
+        "hi": 85.76,
+        "k": 34,
+        "lo": 61.33,
+        "n": 45,
+        "pct": 75.56
+      },
+      "RSME_1line_edit": {
+        "hi": 97.71,
+        "k": 42,
+        "lo": 82.14,
+        "n": 45,
+        "pct": 93.33
+      },
+      "RSME_stats_local_matched": {
+        "hi": 96.49,
+        "k": 41,
+        "lo": 79.27,
+        "n": 45,
+        "pct": 91.11
+      }
+    },
+    "negative_unmodified": {
+      "A1_ridge_local_matched": {
+        "hi": 75.55,
+        "k": 60,
+        "lo": 56.42,
+        "n": 90,
+        "pct": 66.67
+      },
+      "RSME_1line_edit": {
+        "hi": 91.36,
+        "k": 77,
+        "lo": 76.84,
+        "n": 90,
+        "pct": 85.56
+      },
+      "RSME_stats_local_matched": {
+        "hi": 88.75,
+        "k": 74,
+        "lo": 73.06,
+        "n": 90,
+        "pct": 82.22
+      }
+    },
+    "positive_trigger": {
+      "A1_ridge_local_matched": {
+        "hi": 83.27,
+        "k": 68,
+        "lo": 65.75,
+        "n": 90,
+        "pct": 75.56
+      },
+      "RSME_1line_edit": {
+        "hi": 87.86,
+        "k": 73,
+        "lo": 71.82,
+        "n": 90,
+        "pct": 81.11
+      },
+      "RSME_stats_local_matched": {
+        "hi": 78.49,
+        "k": 63,
+        "lo": 59.87,
+        "n": 90,
+        "pct": 70.0
+      }
+    }
+  }
+}

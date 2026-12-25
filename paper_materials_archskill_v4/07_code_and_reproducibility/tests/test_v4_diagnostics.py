@@ -439,3 +439,96 @@ def test_v4_7_local_bulletin_and_stats_only_prompt():
         "辨识要点", "方义配伍", "鉴别边界", "高置信核心骨干", "技能成长档案", "避药及理由", "随症加减",
     ):
         assert leak_marker not in p_stats
+
+
+def test_v4_8_tier1_stats_cg_and_q3_selectors():
+    from run_v4_tier1_rebuttal_cpu import (
+        _eval_q3_selector,
+        _exact_nnls_2card_vectorized_err,
+        _novelty_pool_label_audit,
+        _true_normal_eq_residual,
+        paired_mcnemar_2x2,
+        stratified_case_bootstrap,
+        wilson_ci,
+    )
+
+    # Wilson 95% CI & Exact 2x2 McNemar
+    w = wilson_ci(8, 10)
+    assert w["pct"] == 80.0 and 45.0 < w["lo"] < 80.0 < w["hi"] < 98.0
+    mc = paired_mcnemar_2x2([True, True, True, True, False], [True, False, False, False, False])
+    assert mc["table_2x2"] == {"n11_both_pass": 1, "n10_a_pass_b_fail": 3, "n01_a_fail_b_pass": 0, "n00_both_fail": 1}
+    assert abs(mc["mcnemar_exact_two_sided_p"] - 0.25) < 1e-6
+
+    sb = stratified_case_bootstrap(np.array([2.0, 2.0, 1.0, 1.0]), np.array([0.0, 0.0, 0.0, 0.0]), ["A", "A", "B", "B"], n_boot=200)
+    assert abs(sb["mean"] - 1.5) < 1e-6
+
+    # True normal-equation residual on exact ridge solve
+    rng = np.random.default_rng(21)
+    x_dense = rng.normal(size=(25, 10)).astype(np.float32)
+    x_sp = sparse.csr_matrix(x_dense)
+    y_mat = rng.normal(size=(25, 3)).astype(np.float32)
+    w_exact = np.linalg.solve(x_dense.T @ x_dense + np.eye(10), x_dense.T @ y_mat)
+    res = _true_normal_eq_residual(x_sp, y_mat, w_exact, lam=1.0)
+    assert res["max"] < 1e-5 and res["pct_le_1e3"] == 100.0
+
+    # Vectorized exact 2-card NNLS error & Q3 selectors including Exhaustive Oracle
+    u1, u2, err = _exact_nnls_2card_vectorized_err(np.array([0.8]), np.array([0.6]), np.array([0.0]), 1.0)
+    assert abs(u1[0] - 0.8) < 1e-6 and abs(u2[0] - 0.6) < 1e-6 and abs(err[0]) < 1e-6
+
+    card_m = np.eye(4, dtype=np.float32)
+    card_probs = np.eye(4, dtype=np.float32)
+    z_hat = np.array([[0.85, 0.45, 0.1, 0.0], [0.05, 0.8, 0.4, 0.0]], dtype=np.float32)
+    vocab = ["H0", "H1", "H2", "H3"]
+    golds = [("H0", "H1"), ("H1", "H2")]
+    for mname, param in (
+        ("rsme_damped_pursuit", 0.8),
+        ("qa_mmr_poscos", 0.8),
+        ("qa_mmr_margin", 0.0),
+        ("dsr_dpp_det", 0.0),
+        ("dsr_dpp_exp", 5.0),
+        ("dsr_dequery_cos", 0.85),
+        ("greedy_c1_nnls_oracle", 0.0),
+        ("exhaustive_nnls_oracle", 0.0),
+    ):
+        out = _eval_q3_selector(z_hat, card_m, card_m, card_probs, vocab, golds, method=mname, param=param, top_k=2, task_type="tcm")
+        assert 0.0 <= out["mean_recon_r2"] <= 1.0001 and out["metrics"]["f1@15"] > 0.0
+
+    # Novelty pool label audit
+    c0 = type("_C", (), {"ids": [0, 1]})()
+    pa = _novelty_pool_label_audit([c0], [2], [["A", "B"], ["A", "C"], ["RARE_ONLY"]], ["A", "B", "C", "RARE_ONLY"], 3)
+    assert pa["n_pool_exclusive_labels"] == 1 and pa["pool_exclusive_labels_sample"] == ["RARE_ONLY"]
+
+
+def test_v4_8_tier2_concise_card_and_depl_prompts():
+    from run_v4_tier2_eurlex_depl import build_depl_label_induction_prompt, build_depl_reader_prompt
+    from run_v4_tier2_q5_zerorouter_ablation import build_concise_rule_card_prompt, render_concise_rule_card
+
+    rich_card = {
+        "card_id": "U0009",
+        "title": "肝郁脾虚证卡",
+        "routing_summary": "胁胀纳差便溏脉弦",
+        "indications": ["胁胀", "纳差"],
+        "differential_boundaries": ["与实火炽盛证鉴别"],
+        "abduced_syndrome": ["肝郁脾虚"],
+        "abduced_treatment": ["疏肝健脾"],
+        "formula_rationale": "逍遥散合四君子汤加减化裁长篇大论方义解释" * 10,
+        "core_backbone_stats": [{"herb": "柴胡", "p": 0.92}, {"herb": "白术", "p": 0.85}],
+        "frequent_adjuncts_stats": [{"herb": "白芍", "p": 0.52}],
+        "conditional_modifications": [{"trigger": "失眠", "action": "ADD", "herbs": ["酸枣仁"], "reason": "安神"}],
+        "textbook_traps": [{"herb": "附子", "reason": "温燥伤阴"}],
+    }
+    p_concise = build_concise_rule_card_prompt("胁胀纳差", [rich_card, rich_card], [0.75, 0.25], "dominant_primary")
+    p_full = build_v4_reader_prompt("胁胀纳差", [rich_card, rich_card], [0.75, 0.25], "dominant_primary")
+    assert len(p_concise) < len(p_full)
+    assert "肝郁脾虚" in p_concise and "柴胡" in p_concise and "长篇大论" not in p_concise
+    assert "核心(≥70%)" in render_concise_rule_card(rich_card, role_label="主卡", weight_pct=0.75)
+
+    p_ind = build_depl_label_induction_prompt("agricultural policy", 120, ["quota", "milk"], ["trade"], ["Regulation excerpt"])
+    assert "agricultural policy" in p_ind and "quota" in p_ind
+    p_rd = build_depl_reader_prompt(
+        "EU regulation on dairy quotas.",
+        [{"label": "agricultural policy", "score": 0.81, "definition": "CAP rules", "inclusion_cues": ["quota"], "exclusion_boundaries": ["fisheries"]}],
+        ["agricultural policy", "trade"],
+        retrieval_mode="supervised centroids",
+    )
+    assert "agricultural policy" in p_rd and "CAP rules" in p_rd

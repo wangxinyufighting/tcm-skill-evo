@@ -46,10 +46,14 @@
 | **v4.7 Batch 1 纯 CPU 审稿补强（$2\times2\times2$ 网格 + MMR + 工程统计 + 非平稳流）** | `experiment_scripts/run_v4_cpu_rebuttal_suite.py` | `scripts/run_v4_cpu_rebuttal_suite.py` | `rebuttal_v4_7/cpu_rebuttal_suite.{json,md}` |
 | **v4.7 Batch 2a 定向 LLM 补强（局部 A1 + `c2` 负例 & EUR-LEX 零训练标签描述）** | `experiment_scripts/run_v4_rebuttal_edit_and_eurlex.py` | `scripts/run_v4_rebuttal_edit_and_eurlex.py` | `rebuttal_v4_7/edit_and_eurlex_rebuttal.{json,md}` |
 | **v4.7 Batch 2b 锁定盲测 1K 事后无原例基线（`A1` & `S_stats_only` + Kimi 裁判）** | `experiment_scripts/run_v4_blind_test_1k_rebuttal.py` | `scripts/run_v4_blind_test_1k_rebuttal.py` | `rebuttal_v4_7/blind_test_1k_rebuttal.{json,md}` |
+| **v4.8 第一梯队纯 CPU 套件（Q1 配对 CI/McNemar + Q2 CG 严容差/新奇池 + Q3 DSR/穷举上界 + 平行缩放对照）** | `experiment_scripts/run_v4_tier1_rebuttal_cpu.py` | `scripts/run_v4_tier1_rebuttal_cpu.py` | `rebuttal_v4_8/tier1_cpu_rebuttal.{json,md}` |
+| **v4.8 第二梯队 Q4（15 张随机卡扩容编辑安全性 + 精确 McNemar）** | `experiment_scripts/run_v4_tier2_q4_edit_scale.py` | `scripts/run_v4_tier2_q4_edit_scale.py` | `rebuttal_v4_8/q4_edit_scale.{json,md}` |
+| **v4.8 第二梯队 Q5（Zero-Router 跨家族 `Stats-Only` / `Concise-Rule` 消融）** | `experiment_scripts/run_v4_tier2_q5_zerorouter_ablation.py` | `scripts/run_v4_tier2_q5_zerorouter_ablation.py` | `rebuttal_v4_8/q5_zerorouter_ablation.{json,md}` |
+| **v4.8 可选加分项（`EUR-LEX` 监督式 Case-Free DEPL 风格基线）** | `experiment_scripts/run_v4_tier2_eurlex_depl.py` | `scripts/run_v4_tier2_eurlex_depl.py` | `rebuttal_v4_8/eurlex_depl_rebuttal.{json,md}` |
 
 ---
 
-## 三、离线确定性单元测试（`64 passed`，零网络/零密钥）
+## 三、离线确定性单元测试（`66 passed`，零网络/零密钥）
 
 | 测试文件 | 覆盖的关键不变量 |
 |---|---|
