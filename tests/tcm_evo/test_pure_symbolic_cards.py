@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import audit_ddx_matchers_and_sizematch as ddx_aud
 import run_ddxplus_csse_routeA as ddx_ra
 import run_ddxplus_symbolic_litmus as ddx_lit
 import run_tcm_rolesep_symbolic_bench as tcm_rs
@@ -68,3 +69,22 @@ def test_tcm_role_separated_cards_zero_floats_and_gate_abstention() -> None:
     # JSON round-trip stays strictly float-free
     dumped = json.loads(json.dumps(lib, ensure_ascii=False))
     tcm_rs.assert_zero_floats(dumped)
+
+
+def test_suiteb_content_word_matcher_and_size_matched_ddf1() -> None:
+    note = "A 72-year-old male presents with productive cough, fever, and chest discomfort."
+    nl = note.lower()
+    ntoks = ddx_aud.content_tokens(note)
+    assert ddx_aud.content_match_ev("Age: elderly(>60)", ntoks, nl, 0.6) is True
+    assert ddx_aud.content_match_ev("Age: pediatric(<18)", ntoks, nl, 0.6) is False
+    assert ddx_aud.content_match_ev("Sex: M", ntoks, nl, 0.6) is True
+    assert ddx_aud.content_match_ev("Sex: F", ntoks, nl, 0.6) is False
+    assert ddx_aud.content_match_ev("Do you have a cough", ntoks, nl, 0.6) is True
+    assert ddx_aud.content_match_ev("Do you feel pain somewhere: chest", ntoks, nl, 0.6) is True
+    assert ddx_aud.content_match_ev("Do you feel pain somewhere: ankle", ntoks, nl, 0.6) is False
+
+    # Size-matched DDF1@k truncates strictly to k unique diagnoses
+    sc_all = ddx_aud.score_at_k("A", ["A", "B", "C", "D", "E", "F"], "A", ["A", "B", "C", "G"], None)
+    sc_k3 = ddx_aud.score_at_k("A", ["A", "B", "C", "D", "E", "F"], "A", ["A", "B", "C", "G"], 3)
+    assert sc_all["size"] == 6.0 and sc_k3["size"] == 3.0
+    assert sc_k3["ddf1"] > sc_all["ddf1"]
