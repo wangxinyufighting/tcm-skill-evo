@@ -1,0 +1,283 @@
+{
+  "e5a_ptm_blind_test": {
+    "Case_RAG_CorpusMutation": {
+      "adoption": 0.12,
+      "bleed": 0.12,
+      "bleed_ci95": [
+        0.04,
+        0.22
+      ],
+      "joint_ci95": [
+        0.04,
+        0.22
+      ],
+      "joint_efficacy": 0.12,
+      "locality": 0.8843,
+      "pre_has_old": 0.44,
+      "removal": 0.78
+    },
+    "Case_RAG_GlobalPromptPatch": {
+      "adoption": 0.22,
+      "bleed": 0.04,
+      "bleed_ci95": [
+        0.0,
+        0.1
+      ],
+      "joint_ci95": [
+        0.1,
+        0.32
+      ],
+      "joint_efficacy": 0.2,
+      "locality": 0.6685,
+      "pre_has_old": 0.44,
+      "removal": 0.68
+    },
+    "Oracle_Ridge_1ExampleRetrain": {
+      "adoption": 0.02,
+      "bleed": 0.02,
+      "bleed_ci95": [
+        0.0,
+        0.06
+      ],
+      "joint_ci95": [
+        0.0,
+        0.0
+      ],
+      "joint_efficacy": 0.0,
+      "locality": 0.9933,
+      "pre_has_old": 0.64,
+      "removal": 0.46
+    },
+    "Oracle_Ridge_FullCorpusRelabelRetrain": {
+      "adoption": 0.44,
+      "bleed": 0.42,
+      "bleed_ci95": [
+        0.28,
+        0.56
+      ],
+      "joint_ci95": [
+        0.3,
+        0.58
+      ],
+      "joint_efficacy": 0.44,
+      "locality": 0.86,
+      "pre_has_old": 0.64,
+      "removal": 0.98
+    },
+    "Oracle_Ridge_NoRetrain": {
+      "adoption": 0.02,
+      "bleed": 0.0,
+      "bleed_ci95": [
+        0.0,
+        0.0
+      ],
+      "joint_ci95": [
+        0.0,
+        0.0
+      ],
+      "joint_efficacy": 0.0,
+      "locality": 1.0,
+      "pre_has_old": 0.64,
+      "removal": 0.36
+    },
+    "PureSymbolicCard_1LineEdit": {
+      "adoption": 0.74,
+      "bleed": 0.0,
+      "bleed_ci95": [
+        0.0,
+        0.0
+      ],
+      "hard_neg_bleed": 0.46,
+      "hard_neg_bleed_ci95": [
+        0.32,
+        0.6
+      ],
+      "hard_neg_locality": 0.6983,
+      "hard_neg_locality_ci95": [
+        0.616,
+        0.7771
+      ],
+      "joint_ci95": [
+        0.62,
+        0.86
+      ],
+      "joint_efficacy": 0.74,
+      "locality": 1.0,
+      "n_hard_neg_controls": 50,
+      "pre_has_old": 1.0,
+      "removal": 0.96
+    },
+    "avg_raw_records_mutated_for_corpus_ops": 54.4,
+    "full_ridge_retrain_sec": 5.86,
+    "n_edits": 50,
+    "paired_p_vs_card_joint": {
+      "rag_glob": {
+        "delta": 0.54,
+        "p": 0.0001
+      },
+      "rag_mut": {
+        "delta": 0.62,
+        "p": 0.0001
+      },
+      "ridge_0": {
+        "delta": 0.74,
+        "p": 0.0001
+      },
+      "ridge_1ex": {
+        "delta": 0.74,
+        "p": 0.0001
+      },
+      "ridge_full": {
+        "delta": 0.3,
+        "p": 0.0022
+      }
+    },
+    "ptm_cards_kb": 16.5
+  },
+  "e5b_ddx_blind_test": {
+    "Oracle_LogReg_1ExampleRetrain": {
+      "compliance_rate": 0.0,
+      "comply_ci95": [
+        0.0,
+        0.0
+      ],
+      "flip_ci95": [
+        0.0,
+        0.0
+      ],
+      "flip_rate": 0.0,
+      "loc_ci95": [
+        1.0,
+        1.0
+      ],
+      "locality": 1.0,
+      "n_same_disease_nocue": 49,
+      "pre_match_rate": 1.0,
+      "same_disease_nocue_ci95": [
+        1.0,
+        1.0
+      ],
+      "same_disease_nocue_locality": 1.0
+    },
+    "Oracle_LogReg_FullCorpusRelabelRetrain": {
+      "compliance_rate": 0.82,
+      "comply_ci95": [
+        0.7,
+        0.92
+      ],
+      "flip_ci95": [
+        0.7,
+        0.92
+      ],
+      "flip_rate": 0.82,
+      "loc_ci95": [
+        1.0,
+        1.0
+      ],
+      "locality": 1.0,
+      "n_same_disease_nocue": 49,
+      "pre_match_rate": 1.0,
+      "same_disease_nocue_ci95": [
+        0.8163,
+        0.9796
+      ],
+      "same_disease_nocue_locality": 0.898
+    },
+    "Oracle_LogReg_NoRetrain": {
+      "compliance_rate": 0.0,
+      "comply_ci95": [
+        0.0,
+        0.0
+      ],
+      "flip_ci95": [
+        0.0,
+        0.0
+      ],
+      "flip_rate": 0.0,
+      "loc_ci95": [
+        1.0,
+        1.0
+      ],
+      "locality": 1.0,
+      "n_same_disease_nocue": 49,
+      "pre_match_rate": 1.0,
+      "same_disease_nocue_ci95": [
+        1.0,
+        1.0
+      ],
+      "same_disease_nocue_locality": 1.0
+    },
+    "Oracle_NB_FullCorpusRelabelRetrain": {
+      "compliance_rate": 0.2,
+      "comply_ci95": [
+        0.1,
+        0.32
+      ],
+      "flip_ci95": [
+        0.1,
+        0.32
+      ],
+      "flip_rate": 0.2,
+      "loc_ci95": [
+        1.0,
+        1.0
+      ],
+      "locality": 1.0,
+      "n_same_disease_nocue": 49,
+      "pre_match_rate": 1.0,
+      "same_disease_nocue_ci95": [
+        0.9388,
+        1.0
+      ],
+      "same_disease_nocue_locality": 0.9796
+    },
+    "PureSymbolicCard_1LineRuleOut": {
+      "compliance_rate": 0.94,
+      "comply_ci95": [
+        0.86,
+        1.0
+      ],
+      "flip_ci95": [
+        0.86,
+        1.0
+      ],
+      "flip_rate": 0.94,
+      "loc_ci95": [
+        0.8,
+        0.98
+      ],
+      "locality": 0.9,
+      "n_same_disease_nocue": 49,
+      "pre_match_rate": 1.0,
+      "same_disease_nocue_ci95": [
+        0.898,
+        1.0
+      ],
+      "same_disease_nocue_locality": 0.9592
+    },
+    "avg_raw_records_mutated_for_corpus_retrain": 75.3,
+    "ddx_cards_kb": 31.2,
+    "full_logreg_retrain_sec": 1.8,
+    "full_nb_retrain_sec": 0.41,
+    "n_edits": 50,
+    "paired_p_vs_card_flip": {
+      "lr_0": {
+        "delta": 0.94,
+        "p": 0.0001
+      },
+      "lr_1ex": {
+        "delta": 0.94,
+        "p": 0.0001
+      },
+      "lr_full": {
+        "delta": 0.12,
+        "p": 0.1044
+      },
+      "nb_full": {
+        "delta": 0.74,
+        "p": 0.0001
+      }
+    }
+  },
+  "model": "workbuddy-ai/kimi-k3.2-flash"
+}

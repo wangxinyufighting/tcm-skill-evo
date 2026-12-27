@@ -1,0 +1,1182 @@
+{
+  "freetext": {
+    "contrasts": [
+      {
+        "ddf1": {
+          "ci95": [
+            0.21674167449486303,
+            0.29813237656268626
+          ],
+          "mean_difference": 0.25766760081685497,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.2075315836940837,
+            0.29223698593073594
+          ],
+          "mean_difference": 0.25006872294372295,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.2555831732226155,
+            0.35580140869850985
+          ],
+          "mean_difference": 0.30629185924914704,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.65,
+            0.775
+          ],
+          "mean_difference": 0.715,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "Oracle_BernoulliNB",
+        "top1": {
+          "ci95": [
+            0.645,
+            0.77
+          ],
+          "mean_difference": 0.71,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            -0.0964322838712526,
+            -0.006818257801686366
+          ],
+          "mean_difference": -0.052278813621409466,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0446,
+          "p_value": 0.022297770222977704,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            -0.27579858766641857,
+            -0.19404463795900523
+          ],
+          "mean_difference": -0.2347149642153512,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.02424464588390576,
+            0.11880394720288695
+          ],
+          "mean_difference": 0.07179057132436392,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0028,
+          "p_value": 0.0027997200279972004,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            -0.06,
+            0.03
+          ],
+          "mean_difference": -0.015,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 0.5881411858814118,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "Oracle_LogReg_TFIDF",
+        "top1": {
+          "ci95": [
+            -0.285,
+            -0.16
+          ],
+          "mean_difference": -0.22,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.1825431629994926,
+            0.27765903676409115
+          ],
+          "mean_difference": 0.2298621553338203,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.18033473575036077,
+            0.2756285669191919
+          ],
+          "mean_difference": 0.22791594516594516,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.2279029645237645,
+            0.3409596172621323
+          ],
+          "mean_difference": 0.28488527979040285,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.585,
+            0.73
+          ],
+          "mean_difference": 0.66,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "SymbolicCard_NoLLM_RuleScore",
+        "top1": {
+          "ci95": [
+            0.605,
+            0.74
+          ],
+          "mean_difference": 0.675,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.1359481180981377,
+            0.19429328671465043
+          ],
+          "mean_difference": 0.16484188725536747,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.039420616883116884,
+            0.10452925685425683
+          ],
+          "mean_difference": 0.07193578643578644,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0008,
+          "p_value": 0.00019998000199980003,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.2083038939934615,
+            0.27682344484245486
+          ],
+          "mean_difference": 0.24199171411372142,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.05,
+            0.15
+          ],
+          "mean_difference": 0.1,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.002,
+          "p_value": 0.00039996000399960006,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "S0_ZeroShot_1Call",
+        "top1": {
+          "ci95": [
+            0.09,
+            0.215
+          ],
+          "mean_difference": 0.15,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            -0.0052213081706111,
+            0.04355543182627578
+          ],
+          "mean_difference": 0.01925792460225414,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.1185,
+          "p_value": 0.11848815118488151,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            -0.07338675144300144,
+            -0.020382472041847045
+          ],
+          "mean_difference": -0.04683802308802309,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0012,
+          "p_value": 0.00039996000399960006,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.058097136927228454,
+            0.11046543101984206
+          ],
+          "mean_difference": 0.08401700041563125,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            -0.095,
+            -0.03
+          ],
+          "mean_difference": -0.06,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.006,
+          "p_value": 0.0014998500149985001,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "Case_RAG_k5_1Call",
+        "top1": {
+          "ci95": [
+            -0.165,
+            -0.045
+          ],
+          "mean_difference": -0.105,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0024,
+          "p_value": 0.0007999200079992001,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.0875526162513817,
+            0.14172907320900816
+          ],
+          "mean_difference": 0.11434521628417922,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.017041373556998553,
+            0.0746614402958153
+          ],
+          "mean_difference": 0.04586237373737374,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0024,
+          "p_value": 0.0023997600239976003,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.14524516280652136,
+            0.2076526124577614
+          ],
+          "mean_difference": 0.17604054082487772,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            -0.04,
+            0.03
+          ],
+          "mean_difference": -0.005,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 0.8897110288971103,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "ACE_Expanded_1Call",
+        "top1": {
+          "ci95": [
+            -0.025,
+            0.1
+          ],
+          "mean_difference": 0.035,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.4866,
+          "p_value": 0.29827017298270175,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.11658712950170823,
+            0.17008891222124328
+          ],
+          "mean_difference": 0.14341995407652283,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.02279102182539682,
+            0.08471131854256851
+          ],
+          "mean_difference": 0.05395364357864357,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0014,
+          "p_value": 0.0006999300069993001,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.18070185583443463,
+            0.24027047362685663
+          ],
+          "mean_difference": 0.21059310428278008,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            -0.06,
+            0.015
+          ],
+          "mean_difference": -0.02,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 0.35076492350764926,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "SymbolicCard_RoleSep_NoCoDDX_1Call",
+        "top1": {
+          "ci95": [
+            -0.065,
+            0.01
+          ],
+          "mean_difference": -0.025,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.4866,
+          "p_value": 0.24327567243275672,
+          "samples": 10000,
+          "seed": 42
+        }
+      }
+    ],
+    "summaries": {
+      "ACE_Expanded_1Call": {
+        "avg_prompt_kb": 9.6,
+        "build_calls": 20,
+        "build_tokens": 88181,
+        "calls_per_case": 1.0,
+        "ddf1": 0.4204,
+        "ddp": 0.5498,
+        "ddr": 0.4149,
+        "mem_kb": 8.4,
+        "prim_in_ddx": 0.945,
+        "top1": 0.685
+      },
+      "Case_RAG_k5_1Call": {
+        "avg_prompt_kb": 5.74,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.5155,
+        "ddp": 0.6425,
+        "ddr": 0.507,
+        "mem_kb": 4926.5,
+        "prim_in_ddx": 1.0,
+        "top1": 0.825
+      },
+      "Oracle_BernoulliNB": {
+        "avg_prompt_kb": 0.0,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 0.0,
+        "ddf1": 0.2771,
+        "ddp": 0.3456,
+        "ddr": 0.2847,
+        "mem_kb": 2885.8,
+        "prim_in_ddx": 0.225,
+        "top1": 0.01
+      },
+      "Oracle_LogReg_TFIDF": {
+        "avg_prompt_kb": 0.0,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 0.0,
+        "ddf1": 0.587,
+        "ddp": 0.8304,
+        "ddr": 0.5192,
+        "mem_kb": 2158.1,
+        "prim_in_ddx": 0.955,
+        "top1": 0.94
+      },
+      "S0_ZeroShot_1Call": {
+        "avg_prompt_kb": 2.11,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.3699,
+        "ddp": 0.5238,
+        "ddr": 0.349,
+        "mem_kb": 0.0,
+        "prim_in_ddx": 0.84,
+        "top1": 0.57
+      },
+      "SymbolicCard_NoLLM_RuleScore": {
+        "avg_prompt_kb": 0.0,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 0.0,
+        "ddf1": 0.3049,
+        "ddp": 0.3678,
+        "ddr": 0.3061,
+        "mem_kb": 31.2,
+        "prim_in_ddx": 0.28,
+        "top1": 0.045
+      },
+      "SymbolicCard_RoleSep_NoCoDDX_1Call": {
+        "avg_prompt_kb": 10.69,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.3913,
+        "ddp": 0.5417,
+        "ddr": 0.3804,
+        "mem_kb": 24.1,
+        "prim_in_ddx": 0.96,
+        "top1": 0.745
+      },
+      "SymbolicCard_RoleSep_Top15_1Call": {
+        "avg_prompt_kb": 13.13,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.5347,
+        "ddp": 0.5957,
+        "ddr": 0.591,
+        "mem_kb": 31.2,
+        "prim_in_ddx": 0.94,
+        "top1": 0.72
+      }
+    }
+  },
+  "model": "workbuddy-ai/kimi-k3.2-flash",
+  "n_eval": 200,
+  "n_groups": 200,
+  "n_train": 4000,
+  "pre_registered_primary_arm": "SymbolicCard_RoleSep_Top15_1Call",
+  "pure_symbolic_cards_bytes": 31973,
+  "raw_train_bytes": 5044755,
+  "split": "official_test_blind",
+  "structured": {
+    "contrasts": [
+      {
+        "ddf1": {
+          "ci95": [
+            -0.1930194804060663,
+            -0.14334207058418572
+          ],
+          "mean_difference": -0.168090090759855,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            -0.07795369241168787,
+            -0.02269036371247234
+          ],
+          "mean_difference": -0.050207741349403874,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0009,
+          "p_value": 0.00029997000299970003,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            -0.31299078759053467,
+            -0.24316246035632366
+          ],
+          "mean_difference": -0.27794756038478907,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.0,
+            0.015
+          ],
+          "mean_difference": 0.005,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 0.6332366763323668,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "Oracle_BernoulliNB",
+        "top1": {
+          "ci95": [
+            -0.08,
+            -0.015
+          ],
+          "mean_difference": -0.045,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0392,
+          "p_value": 0.009799020097990201,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            -0.3320992827703347,
+            -0.283254602825684
+          ],
+          "mean_difference": -0.30781690390766303,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            -0.24069065454604413,
+            -0.1769938073654315
+          ],
+          "mean_difference": -0.20821797776999595,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            -0.35498492011479066,
+            -0.28708998921789736
+          ],
+          "mean_difference": -0.32062910771635955,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "mean_difference": 0.0,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 1.0,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "Oracle_LogReg_TFIDF",
+        "top1": {
+          "ci95": [
+            -0.085,
+            -0.02
+          ],
+          "mean_difference": -0.05,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.031,
+          "p_value": 0.006199380061993801,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            -0.11824683056958726,
+            -0.07394470607615072
+          ],
+          "mean_difference": -0.09600906631951787,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            -0.09958374368686868,
+            -0.05229757846320347
+          ],
+          "mean_difference": -0.07605537518037517,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            -0.1308637526917174,
+            -0.08312986305745818
+          ],
+          "mean_difference": -0.1071236216130366,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.0,
+            0.015
+          ],
+          "mean_difference": 0.005,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 0.628937106289371,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "SymbolicCard_NoLLM_RuleScore",
+        "top1": {
+          "ci95": [
+            -0.06,
+            0.01
+          ],
+          "mean_difference": -0.025,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.6491,
+          "p_value": 0.21637836216378362,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.15126206735807507,
+            0.21012639240875822
+          ],
+          "mean_difference": 0.18057477763407145,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.042613059163059165,
+            0.10952954094516597
+          ],
+          "mean_difference": 0.07614502164502164,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.23774386936362635,
+            0.3016739321956698
+          ],
+          "mean_difference": 0.2692982763082798,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.05,
+            0.125
+          ],
+          "mean_difference": 0.085,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0014,
+          "p_value": 0.00019998000199980003,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "S0_ZeroShot_1Call",
+        "top1": {
+          "ci95": [
+            0.265,
+            0.405
+          ],
+          "mean_difference": 0.335,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.027866904162806596,
+            0.07796494046463207
+          ],
+          "mean_difference": 0.05286168716072254,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            -0.044411544011544,
+            0.011707305194805184
+          ],
+          "mean_difference": -0.016313311688311682,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.2572,
+          "p_value": 0.25717428257174285,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.09523845290885169,
+            0.1481293908478338
+          ],
+          "mean_difference": 0.12130321097491889,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "mean_difference": 0.0,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 1.0,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "Case_RAG_k5_1Call",
+        "top1": {
+          "ci95": [
+            -0.035,
+            0.055
+          ],
+          "mean_difference": 0.01,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.75,
+          "p_value": 0.75002499750025,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.13521118607748955,
+            0.1875195602481031
+          ],
+          "mean_difference": 0.1613070594772495,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.05895187590187591,
+            0.11570735028860028
+          ],
+          "mean_difference": 0.08738113275613277,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.2032103123970377,
+            0.26115529583492186
+          ],
+          "mean_difference": 0.2317580645136065,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.0,
+            0.035
+          ],
+          "mean_difference": 0.015,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.8033,
+          "p_value": 0.13388661133886612,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "ACE_Expanded_1Call",
+        "top1": {
+          "ci95": [
+            0.115,
+            0.235
+          ],
+          "mean_difference": 0.175,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        }
+      },
+      {
+        "ddf1": {
+          "ci95": [
+            0.11130743999387256,
+            0.1632982129968183
+          ],
+          "mean_difference": 0.13743966768780974,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddp": {
+          "ci95": [
+            0.016502588383838387,
+            0.07302805284992783
+          ],
+          "mean_difference": 0.044722402597402594,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0032,
+          "p_value": 0.0015998400159984002,
+          "samples": 10000,
+          "seed": 42
+        },
+        "ddr": {
+          "ci95": [
+            0.1915315713592107,
+            0.24879701326951867
+          ],
+          "mean_difference": 0.2194682377763176,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.0007,
+          "p_value": 9.999000099990002e-05,
+          "samples": 10000,
+          "seed": 42
+        },
+        "left": "SymbolicCard_RoleSep_Top15_1Call",
+        "prim_in_ddx": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "mean_difference": 0.0,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 1.0,
+          "p_value": 1.0,
+          "samples": 10000,
+          "seed": 42
+        },
+        "right": "SymbolicCard_RoleSep_NoCoDDX_1Call",
+        "top1": {
+          "ci95": [
+            -0.05,
+            0.01
+          ],
+          "mean_difference": -0.02,
+          "n": 200,
+          "n_cases": 200,
+          "p_holm": 0.6491,
+          "p_value": 0.26447355264473554,
+          "samples": 10000,
+          "seed": 42
+        }
+      }
+    ],
+    "summaries": {
+      "ACE_Expanded_1Call": {
+        "avg_prompt_kb": 10.07,
+        "build_calls": 20,
+        "build_tokens": 88181,
+        "calls_per_case": 1.0,
+        "ddf1": 0.4159,
+        "ddp": 0.5427,
+        "ddr": 0.4092,
+        "mem_kb": 8.4,
+        "prim_in_ddx": 0.985,
+        "top1": 0.77
+      },
+      "Case_RAG_k5_1Call": {
+        "avg_prompt_kb": 6.25,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.5243,
+        "ddp": 0.6464,
+        "ddr": 0.5196,
+        "mem_kb": 4926.5,
+        "prim_in_ddx": 1.0,
+        "top1": 0.935
+      },
+      "Oracle_BernoulliNB": {
+        "avg_prompt_kb": 0.0,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 0.0,
+        "ddf1": 0.7453,
+        "ddp": 0.6803,
+        "ddr": 0.9189,
+        "mem_kb": 2885.8,
+        "prim_in_ddx": 0.995,
+        "top1": 0.99
+      },
+      "Oracle_LogReg_TFIDF": {
+        "avg_prompt_kb": 0.0,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 0.0,
+        "ddf1": 0.885,
+        "ddp": 0.8383,
+        "ddr": 0.9616,
+        "mem_kb": 2158.1,
+        "prim_in_ddx": 1.0,
+        "top1": 0.995
+      },
+      "S0_ZeroShot_1Call": {
+        "avg_prompt_kb": 2.59,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.3966,
+        "ddp": 0.554,
+        "ddr": 0.3716,
+        "mem_kb": 0.0,
+        "prim_in_ddx": 0.915,
+        "top1": 0.61
+      },
+      "SymbolicCard_NoLLM_RuleScore": {
+        "avg_prompt_kb": 0.0,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 0.0,
+        "ddf1": 0.6732,
+        "ddp": 0.7062,
+        "ddr": 0.7481,
+        "mem_kb": 31.2,
+        "prim_in_ddx": 0.995,
+        "top1": 0.97
+      },
+      "SymbolicCard_RoleSep_NoCoDDX_1Call": {
+        "avg_prompt_kb": 10.54,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.4398,
+        "ddp": 0.5854,
+        "ddr": 0.4215,
+        "mem_kb": 24.1,
+        "prim_in_ddx": 1.0,
+        "top1": 0.965
+      },
+      "SymbolicCard_RoleSep_Top15_1Call": {
+        "avg_prompt_kb": 12.97,
+        "build_calls": 0,
+        "build_tokens": 0,
+        "calls_per_case": 1.0,
+        "ddf1": 0.5772,
+        "ddp": 0.6301,
+        "ddr": 0.6409,
+        "mem_kb": 31.2,
+        "prim_in_ddx": 1.0,
+        "top1": 0.945
+      }
+    }
+  },
+  "true_byte_compression": 157.78,
+  "zero_floats_verified": true
+}

@@ -1,0 +1,1413 @@
+[
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "Bronchiectasis",
+      "Pneumonia",
+      "Atrial fibrillation",
+      "Pulmonary embolism",
+      "Anemia",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions"
+    ],
+    "disease": "Acute COPD exacerbation / infection",
+    "id": "C01",
+    "primary_anchors": [
+      "Recent/Hx: one or several flare ups of chronic obstructive pulmonary disease (COPD) in the past year",
+      "Work in the mining sector",
+      "Work in construction",
+      "Hx: gastroesophageal reflux",
+      "Work in agriculture"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Hx: gastroesophageal reflux",
+      "A wheezing sound when you exhale",
+      "Recent/Hx: one or several flare ups of chronic obstructive pulmonary disease (COPD) in the past year"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Scombroid food poisoning",
+      "Myocarditis",
+      "Anemia",
+      "Myasthenia gravis",
+      "Atrial fibrillation",
+      "Guillain-Barré syndrome",
+      "SLE",
+      "Anaphylaxis"
+    ],
+    "disease": "Acute dystonic reactions",
+    "id": "C02",
+    "primary_anchors": [
+      "Feel that muscle spasms or soreness in your neck are keeping you from turning your head to one side",
+      "Have you started or taken any antipsychotic medication within the last 7 days",
+      "Annoying muscle spasms in your face, neck or any other part of your body",
+      "Treated in hospital recently for nausea, agitation, intoxication or aggressive behavior and received medication via an intravenous or intramuscular route",
+      "Have you ever felt like you were suffocating for a very short time associated with inability to breathe or speak"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Feel that muscle spasms or soreness in your neck are keeping you from turning your head to one side",
+      "Have you started or taken any antipsychotic medication within the last 7 days"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "Unstable angina",
+      "Stable angina",
+      "Viral pharyngitis",
+      "Bronchitis",
+      "Chagas",
+      "Tuberculosis",
+      "Epiglottitis"
+    ],
+    "disease": "Acute laryngitis",
+    "id": "C03",
+    "primary_anchors": [
+      "The tone of your voice has become deeper, softer or hoarse",
+      "Pain site: trachea",
+      "Pain site: under the jaw",
+      "Pain site: palace",
+      "Recent/Hx: a cold in the last 2 weeks"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Pain quality: sharp"
+    ],
+    "primary_prerequisites": [
+      "The tone of your voice has become deeper, softer or hoarse",
+      "Pain quality: burning",
+      "Pain radiates to: nowhere"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "URTI",
+      "Chagas",
+      "Tuberculosis"
+    ],
+    "disease": "Acute otitis media",
+    "id": "C04",
+    "primary_anchors": [
+      "Pain site: ear(R)",
+      "Pain site: ear(L)",
+      "Currently being treated or have you recently been treated with an oral antibiotic for an ear infection",
+      "More irritable or has your mood been very unstable recently",
+      "Are your vaccinations up to date"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Smoke cigarettes"
+    ],
+    "primary_prerequisites": [
+      "Pain site: ear(R)",
+      "Pain site: ear(L)",
+      "Pain quality: sharp"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "Myocarditis",
+      "Chagas",
+      "Atrial fibrillation",
+      "Stable angina",
+      "Unstable angina",
+      "Anaphylaxis",
+      "Pulmonary embolism"
+    ],
+    "disease": "Acute pulmonary edema",
+    "id": "C05",
+    "primary_anchors": [
+      "Hx: fluid in your lungs",
+      "Currently undergo dialysis",
+      "Pain radiates to: chin",
+      "Bouts of choking or shortness of breath that wake you up at night",
+      "Where is the swelling located: tibia(R)"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Swelling in one or more areas of your body",
+      "Hx: fluid in your lungs",
+      "Heart failure"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Chronic rhinosinusitis",
+      "Bronchitis",
+      "Chagas",
+      "Viral pharyngitis",
+      "Acute laryngitis",
+      "Cluster headache",
+      "Anemia",
+      "Tuberculosis"
+    ],
+    "disease": "Acute rhinosinusitis",
+    "id": "C06",
+    "primary_anchors": [
+      "Pain radiates to: forehead",
+      "Polyps in your nose",
+      "Pain site: mouth",
+      "Pain radiates to: back of head",
+      "Pain radiates to: nose"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "Shortness of breath or difficulty breathing in a significant way"
+    ],
+    "primary_prerequisites": [
+      "Polyps in your nose",
+      "Pain site: mouth",
+      "Pain radiates to: forehead"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "URTI",
+      "Influenza"
+    ],
+    "disease": "Allergic sinusitis",
+    "id": "C07",
+    "primary_anchors": [
+      "Nose or the back of your throat itchy",
+      "Any close family members who suffer from allergies (any type), hay fever or eczema",
+      "Severe itching in one or both eyes",
+      "Live in in a big city",
+      "Any family members who have asthma"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Nose or the back of your throat itchy",
+      "Any close family members who suffer from allergies (any type), hay fever or eczema",
+      "Severe itching in one or both eyes"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Chagas",
+      "GERD",
+      "Anemia",
+      "Pulmonary embolism",
+      "Inguinal hernia",
+      "Boerhaave",
+      "Larygospasm",
+      "Atrial fibrillation"
+    ],
+    "disease": "Anaphylaxis",
+    "id": "C08",
+    "primary_anchors": [
+      "A known severe food allergy",
+      "Where is the swelling located: nose",
+      "Where is the swelling located: cheek(R)",
+      "Where is the swelling located: forehead",
+      "Where is the swelling located: cheek(L)"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Rash color: pink",
+      "Swelling in one or more areas of your body",
+      "Is the lesion (or are the lesions) larger than 1cm: Y"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Cluster headache",
+      "Myocarditis",
+      "Acute dystonic reactions",
+      "Guillain-Barré syndrome",
+      "Atrial fibrillation",
+      "Myasthenia gravis",
+      "HIV (initial infection)",
+      "Acute pulmonary edema"
+    ],
+    "disease": "Anemia",
+    "id": "C09",
+    "primary_anchors": [
+      "Hx: a diagnosis of anemia",
+      "Chronic kidney failure",
+      "Taking any new oral anticoagulants ((NOACs)",
+      "Any family members who have been diagnosed with anemia",
+      "A poor diet"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Smoke cigarettes"
+    ],
+    "primary_prerequisites": [
+      "BMI less than 18.5, or are you underweight",
+      "Hx: a diagnosis of anemia",
+      "Pain radiates to: nowhere"
+    ]
+  },
+  {
+    "co_differentials": [
+      "PSVT",
+      "Scombroid food poisoning",
+      "Myocarditis",
+      "Anemia",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myasthenia gravis",
+      "Pulmonary embolism"
+    ],
+    "disease": "Atrial fibrillation",
+    "id": "C10",
+    "primary_anchors": [
+      "Feel your heart is beating very irregularly or in a disorganized pattern",
+      "Diagnosed with hyperthyroidism",
+      "A known heart defect",
+      "Severe Chronic Obstructive Pulmonary Disease (COPD)",
+      "A known issue with one of your heart valves"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Feel your heart is beating very irregularly or in a disorganized pattern",
+      "A known issue with one of your heart valves",
+      "High blood pressure or do you take medications to treat high blood pressure"
+    ]
+  },
+  {
+    "co_differentials": [
+      "GERD",
+      "Sarcoidosis",
+      "Pancreatic neoplasm",
+      "Acute dystonic reactions",
+      "Atrial fibrillation",
+      "PSVT",
+      "Possible NSTEMI / STEMI",
+      "Anemia"
+    ],
+    "disease": "Boerhaave",
+    "id": "C11",
+    "primary_anchors": [
+      "Have you vomited several times or have you made several efforts to vomit",
+      "Pain quality: heartbreaking",
+      "Have you recently thrown up blood or something resembling coffee beans",
+      "Pain quality: sickening",
+      "Pain quality: violent"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Have you vomited several times or have you made several efforts to vomit",
+      "Pain quality: sickening",
+      "Feeling nauseous or do you feel like vomiting"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "Pneumonia",
+      "Tuberculosis",
+      "Pulmonary embolism",
+      "Atrial fibrillation",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Bronchospasm / acute asthma exacerbation"
+    ],
+    "disease": "Bronchiectasis",
+    "id": "C12",
+    "primary_anchors": [
+      "Cystic fibrosis",
+      "Rheumatoid Arthritis",
+      "Suffer from Crohn’s disease or ulcerative colitis (UC)",
+      "A cough that produces colored or more abundant sputum than usual",
+      "Immunosuppressed"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Cystic fibrosis",
+      "A cough that produces colored or more abundant sputum than usual"
+    ]
+  },
+  {
+    "co_differentials": [
+      "URTI",
+      "Chagas",
+      "Croup",
+      "Acute dystonic reactions",
+      "Myocarditis",
+      "Acute otitis media",
+      "Pneumonia",
+      "Atrial fibrillation"
+    ],
+    "disease": "Bronchiolitis",
+    "id": "C13",
+    "primary_anchors": [
+      "Age: pediatric(<18)",
+      "A fever (either felt or measured with a thermometer)",
+      "Nasal congestion or a clear runny nose",
+      "Are your vaccinations up to date",
+      "Skin/lesion site: thigh(R)"
+    ],
+    "primary_exclusions": [],
+    "primary_prerequisites": [
+      "Age: pediatric(<18)",
+      "A fever (either felt or measured with a thermometer)",
+      "Nasal congestion or a clear runny nose"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Pneumonia",
+      "Possible NSTEMI / STEMI",
+      "Bronchiectasis",
+      "Stable angina",
+      "Tuberculosis",
+      "Unstable angina",
+      "GERD",
+      "Pericarditis"
+    ],
+    "disease": "Bronchitis",
+    "id": "C14",
+    "primary_anchors": [
+      "A chronic obstructive pulmonary disease (COPD)",
+      "Are your symptoms more prominent at night",
+      "A cough that produces colored or more abundant sputum than usual",
+      "A wheezing sound when you exhale",
+      "Pain quality: burning"
+    ],
+    "primary_exclusions": [
+      "Pain quality: sharp",
+      "Asthma or have you ever had to use a bronchodilator in the past"
+    ],
+    "primary_prerequisites": [
+      "A chronic obstructive pulmonary disease (COPD)",
+      "A cough",
+      "Pain radiates to: nowhere"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Scombroid food poisoning",
+      "Anaphylaxis",
+      "Pulmonary embolism",
+      "Atrial fibrillation",
+      "Anemia",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myasthenia gravis"
+    ],
+    "disease": "Bronchospasm / acute asthma exacerbation",
+    "id": "C15",
+    "primary_anchors": [
+      "Recent/Hx: 2 or more asthma attacks in the past year",
+      "Diagnosed with chronic sinusitis",
+      "Hospitalized for an asthma attack in the past year",
+      "A wheezing sound when you exhale",
+      "Any family members who have asthma"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Recent/Hx: 2 or more asthma attacks in the past year",
+      "Asthma or have you ever had to use a bronchodilator in the past",
+      "Diagnosed with chronic sinusitis"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Acute dystonic reactions",
+      "Sarcoidosis",
+      "Guillain-Barré syndrome",
+      "Anemia",
+      "HIV (initial infection)",
+      "Myocarditis",
+      "Pulmonary embolism",
+      "Possible NSTEMI / STEMI"
+    ],
+    "disease": "Chagas",
+    "id": "C16",
+    "primary_anchors": [
+      "Where is the swelling located: nowhere",
+      "Unintentionally losing weight or have you lost your appetite",
+      "Pain site: cervical spine",
+      "Pain quality: a pulse",
+      "Any new fatigue, generalized and vague discomfort, diffuse (widespread) muscle aches or a change in your general well-being related to your consultation today"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Smoke cigarettes"
+    ],
+    "primary_prerequisites": [
+      "Where is the swelling located: nowhere",
+      "Pain radiates to: nowhere",
+      "Has pain"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Cluster headache",
+      "Acute rhinosinusitis",
+      "Anemia",
+      "Chagas",
+      "Bronchitis",
+      "Acute laryngitis",
+      "Viral pharyngitis"
+    ],
+    "disease": "Chronic rhinosinusitis",
+    "id": "C17",
+    "primary_anchors": [
+      "Polyps in your nose",
+      "Have you lost your sense of smell",
+      "Pain site: nose",
+      "Pain site: mouth",
+      "A deviated nasal septum"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "Shortness of breath or difficulty breathing in a significant way"
+    ],
+    "primary_prerequisites": [
+      "Polyps in your nose",
+      "Pain site: nose",
+      "Have you lost your sense of smell"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Anemia",
+      "Chagas"
+    ],
+    "disease": "Cluster headache",
+    "id": "C18",
+    "primary_anchors": [
+      "Have any of your family members been diagnosed with cluster headaches",
+      "Take medication that dilates your blood vessels",
+      "Feel that your eyes produce excessive tears",
+      "Pain site: eye(L)",
+      "Pain site: eye(R)"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Have any of your family members been diagnosed with cluster headaches",
+      "Pain site: eye(R)",
+      "Take medication that dilates your blood vessels"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Chagas",
+      "Pneumonia",
+      "Atrial fibrillation",
+      "URTI",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myocarditis",
+      "Myasthenia gravis"
+    ],
+    "disease": "Croup",
+    "id": "C19",
+    "primary_anchors": [
+      "Have you or any member of your family ever had croup",
+      "Does the person have a whooping cough",
+      "Are your symptoms more prominent at night",
+      "You produce more saliva than usual",
+      "A high pitched sound when breathing in"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Age: adult(18-60)"
+    ],
+    "primary_prerequisites": [
+      "Age: pediatric(<18)",
+      "Nasal congestion or a clear runny nose",
+      "Shortness of breath or difficulty breathing in a significant way"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Atrial fibrillation",
+      "Acute pulmonary edema",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myasthenia gravis",
+      "Bronchitis",
+      "PSVT",
+      "HIV (initial infection)"
+    ],
+    "disease": "Ebola",
+    "id": "C20",
+    "primary_anchors": [
+      "Recent foreign travel: West Africa",
+      "In contact with a person with similar symptoms in the past 2 weeks",
+      "Feeling nauseous or do you feel like vomiting",
+      "Diffuse (widespread) muscle pain",
+      "Constantly feel fatigued or do you have non-restful sleep"
+    ],
+    "primary_exclusions": [],
+    "primary_prerequisites": [
+      "Recent foreign travel: West Africa",
+      "In contact with a person with similar symptoms in the past 2 weeks",
+      "Feeling nauseous or do you feel like vomiting"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Chagas",
+      "Larygospasm",
+      "Viral pharyngitis",
+      "Acute laryngitis",
+      "Acute dystonic reactions",
+      "Pulmonary embolism",
+      "Myocarditis",
+      "Scombroid food poisoning"
+    ],
+    "disease": "Epiglottitis",
+    "id": "C21",
+    "primary_anchors": [
+      "Pain that improves when you lean forward",
+      "You produce more saliva than usual",
+      "Difficulty swallowing, or have a feeling of discomfort/blockage when swallowing",
+      "The tone of your voice has become deeper, softer or hoarse",
+      "Pain site: back of the neck"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Pain site: tonsil(R)",
+      "Pain site: palace",
+      "Pain site: back of the neck"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "Pancreatic neoplasm",
+      "Possible NSTEMI / STEMI",
+      "Tuberculosis",
+      "Unstable angina",
+      "Spontaneous rib fracture",
+      "Pericarditis",
+      "Boerhaave"
+    ],
+    "disease": "GERD",
+    "id": "C22",
+    "primary_anchors": [
+      "Pain radiates to: lower chest",
+      "Symptoms that get worse after eating",
+      "A burning sensation that starts in your stomach then goes up into your throat, and can be associated with a bitter taste in your mouth",
+      "A hiatal hernia",
+      "Pain radiates to: upper chest"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Pain quality: sharp"
+    ],
+    "primary_prerequisites": [
+      "Pain radiates to: lower chest",
+      "Symptoms that get worse after eating",
+      "A burning sensation that starts in your stomach then goes up into your throat, and can be associated with a bitter taste in your mouth"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Anemia",
+      "Scombroid food poisoning",
+      "Acute dystonic reactions",
+      "Pulmonary embolism",
+      "Panic attack",
+      "SLE",
+      "PSVT",
+      "Atrial fibrillation"
+    ],
+    "disease": "Guillain-Barré syndrome",
+    "id": "C23",
+    "primary_anchors": [
+      "Weakness in your facial muscles and/or eyes",
+      "Numbness, loss of sensation or tingling in the feet",
+      "Recent/Hx: weakness or paralysis on one side of the face, which may still be present or completely resolved",
+      "Feel weakness in both arms and/or both legs",
+      "Have you recently had numbness, loss of sensation or tingling, in both arms and legs and around your mouth"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": []
+  },
+  {
+    "co_differentials": [
+      "Chagas",
+      "Scombroid food poisoning",
+      "Sarcoidosis",
+      "Anemia",
+      "Influenza",
+      "URTI",
+      "Pancreatic neoplasm"
+    ],
+    "disease": "HIV (initial infection)",
+    "id": "C24",
+    "primary_anchors": [
+      "Skin/lesion site: lower gum",
+      "Skin/lesion site: labia majora(L)",
+      "Recent/Hx: sexual intercourse with an HIV-positive partner in the past 12 months",
+      "Skin/lesion site: upper gum",
+      "Skin/lesion site: labia majora(R)"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Rash color: pale",
+      "Itching severity(0-10): 0",
+      "Is the lesion (or are the lesions) larger than 1cm: Y"
+    ]
+  },
+  {
+    "co_differentials": [
+      "URTI",
+      "Chagas",
+      "HIV (initial infection)",
+      "Scombroid food poisoning",
+      "Bronchitis",
+      "Tuberculosis",
+      "Anemia",
+      "Pneumonia"
+    ],
+    "disease": "Influenza",
+    "id": "C25",
+    "primary_anchors": [
+      "Skin/lesion site: forehead",
+      "Pain site: side of the neck(L)",
+      "Recent/Hx: chills or shivers",
+      "Pain site: side of the neck(R)",
+      "Rash color: pink"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Pain quality: sharp"
+    ],
+    "primary_prerequisites": [
+      "Rash color: pink",
+      "Is the lesion (or are the lesions) larger than 1cm: Y",
+      "Any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Scombroid food poisoning",
+      "Anaphylaxis",
+      "Bronchitis",
+      "Whooping cough"
+    ],
+    "disease": "Inguinal hernia",
+    "id": "C26",
+    "primary_anchors": [
+      "Skin/lesion site: iliac fossa(L)",
+      "Skin/lesion site: iliac fossa(R)",
+      "Are the symptoms or pain increased with coughing, with an effort like lifting a weight or from forcing a bowel movement",
+      "Feel your abdomen is bloated or distended (swollen due to pressure from inside)",
+      "Were you born prematurely or did you suffer any complication at birth"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Itching severity(0-10): 0",
+      "Rash color: pale",
+      "Pain quality: heavy"
+    ]
+  },
+  {
+    "co_differentials": [],
+    "disease": "Larygospasm",
+    "id": "C27",
+    "primary_anchors": [
+      "A high pitched sound when breathing in",
+      "Hx: gastroesophageal reflux",
+      "Exposed to secondhand cigarette smoke on a daily basis",
+      "Recent/Hx: a cold in the last 2 weeks"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "A high pitched sound when breathing in"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Chagas",
+      "Anaphylaxis",
+      "SLE",
+      "Pulmonary embolism"
+    ],
+    "disease": "Localized edema",
+    "id": "C28",
+    "primary_anchors": [
+      "Hx: surgery to remove lymph nodes",
+      "Where is the swelling located: thigh(L)",
+      "Where is the swelling located: thigh(R)",
+      "Where is the swelling located: dorsal aspect of the foot(R)",
+      "Liver cirrhosis"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Swelling in one or more areas of your body",
+      "Where is the swelling located: ankle(R)",
+      "Hx: surgery to remove lymph nodes"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Myocarditis",
+      "Scombroid food poisoning",
+      "Acute dystonic reactions",
+      "Pulmonary embolism",
+      "Anaphylaxis",
+      "Atrial fibrillation",
+      "Anemia",
+      "Guillain-Barré syndrome"
+    ],
+    "disease": "Myasthenia gravis",
+    "id": "C29",
+    "primary_anchors": [
+      "The perception of seeing two images of a single object seen overlapping or adjacent to each other (double vision)",
+      "Difficulty articulating words/speaking",
+      "Are there any members of your family who have been diagnosed myasthenia gravis",
+      "Pain or weakness in your jaw",
+      "Do your symptoms of muscle weakness increase with fatigue and/or stress"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "The perception of seeing two images of a single object seen overlapping or adjacent to each other (double vision)",
+      "Difficulty swallowing, or have a feeling of discomfort/blockage when swallowing",
+      "Shortness of breath or difficulty breathing in a significant way"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Sarcoidosis",
+      "Scombroid food poisoning",
+      "Possible NSTEMI / STEMI",
+      "GERD",
+      "Acute dystonic reactions",
+      "Stable angina",
+      "Pericarditis",
+      "Guillain-Barré syndrome"
+    ],
+    "disease": "Myocarditis",
+    "id": "C30",
+    "primary_anchors": [
+      "Feel out of breath with minimal physical effort",
+      "Have you recently had a viral infection",
+      "Are your symptoms worse when lying down and alleviated while sitting up",
+      "Symptoms that are increased with physical exertion but alleviated with rest",
+      "Pain quality: a knife stroke"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Smoke cigarettes"
+    ],
+    "primary_prerequisites": [
+      "Have you recently had a viral infection",
+      "Pain radiates to: nowhere",
+      "Shortness of breath or difficulty breathing in a significant way"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Anemia",
+      "Atrial fibrillation",
+      "Scombroid food poisoning",
+      "Panic attack",
+      "Anaphylaxis",
+      "Chagas",
+      "Acute dystonic reactions",
+      "Pulmonary embolism"
+    ],
+    "disease": "PSVT",
+    "id": "C31",
+    "primary_anchors": [
+      "Have you recently taken decongestants or other substances that may have stimulant effects",
+      "Consume energy drinks regularly",
+      "Regularly drink coffee or tea",
+      "Feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+      "Feel anxious"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+      "Regularly take stimulant drugs",
+      "Pain radiates to: nowhere"
+    ]
+  },
+  {
+    "co_differentials": [
+      "GERD",
+      "Chagas",
+      "Anaphylaxis",
+      "Possible NSTEMI / STEMI",
+      "Anemia",
+      "Bronchitis",
+      "Scombroid food poisoning",
+      "Unstable angina"
+    ],
+    "disease": "Pancreatic neoplasm",
+    "id": "C32",
+    "primary_anchors": [
+      "Are there members of your family who have been diagnosed with pancreatic cancer",
+      "Chronic pancreatitis",
+      "Skin/lesion site: epigastric",
+      "Rash color: yellow",
+      "Pale stools and dark urine"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Pain quality: sharp"
+    ],
+    "primary_prerequisites": [
+      "Are there members of your family who have been diagnosed with pancreatic cancer",
+      "Chronic pancreatitis",
+      "Pain quality: a cramp"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Anaphylaxis",
+      "Guillain-Barré syndrome",
+      "Scombroid food poisoning",
+      "GERD",
+      "Anemia",
+      "Possible NSTEMI / STEMI",
+      "PSVT",
+      "Unstable angina"
+    ],
+    "disease": "Panic attack",
+    "id": "C33",
+    "primary_anchors": [
+      "Suffer from chronic anxiety",
+      "Feel like you are dying or were you afraid that you were about do die",
+      "Hx: depression",
+      "Hx: a head trauma",
+      "Suffer from fibromyalgia"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Have you recently had numbness, loss of sensation or tingling, in both arms and legs and around your mouth",
+      "Suffer from chronic anxiety",
+      "Feel like you are dying or were you afraid that you were about do die"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "GERD",
+      "Scombroid food poisoning",
+      "Stable angina",
+      "Pulmonary embolism",
+      "Spontaneous pneumothorax",
+      "Myocarditis",
+      "Acute dystonic reactions"
+    ],
+    "disease": "Pericarditis",
+    "id": "C34",
+    "primary_anchors": [
+      "Hx: a pericarditis",
+      "Pain radiates to: posterior chest wall(L)",
+      "Pain radiates to: posterior chest wall(R)",
+      "Have you recently had a viral infection",
+      "Are your symptoms worse when lying down and alleviated while sitting up"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Hx: a pericarditis",
+      "Pain radiates to: posterior chest wall(L)",
+      "Pain site: breast(L)"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "Tuberculosis",
+      "Bronchiectasis",
+      "Unstable angina",
+      "Possible NSTEMI / STEMI",
+      "Stable angina",
+      "Myocarditis",
+      "Atrial fibrillation"
+    ],
+    "disease": "Pneumonia",
+    "id": "C35",
+    "primary_anchors": [
+      "Lesions peeling: Y",
+      "Parkinson’s disease",
+      "Hx: a stroke",
+      "Hx: pneumonia",
+      "Rash color: pink"
+    ],
+    "primary_exclusions": [
+      "Pain quality: sensitive",
+      "Pain quality: burning"
+    ],
+    "primary_prerequisites": [
+      "Lesions peeling: Y",
+      "Rash color: pink",
+      "Any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Pericarditis",
+      "Chagas",
+      "GERD",
+      "Unstable angina",
+      "Scombroid food poisoning",
+      "Anemia",
+      "Anaphylaxis",
+      "Panic attack"
+    ],
+    "disease": "Possible NSTEMI / STEMI",
+    "id": "C36",
+    "primary_anchors": [
+      "A problem with poor circulation",
+      "Pain quality: scary",
+      "Pain quality: sickening",
+      "A former smoker",
+      "Pain radiates to: biceps(R)"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "A problem with poor circulation",
+      "Pain radiates to: biceps(R)",
+      "Pain quality: sickening"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "Unstable angina",
+      "Stable angina",
+      "Atrial fibrillation",
+      "Myocarditis",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Sarcoidosis"
+    ],
+    "disease": "Pulmonary embolism",
+    "id": "C37",
+    "primary_anchors": [
+      "Pain radiates to: side of the chest(R)",
+      "Pain radiates to: side of the chest(L)",
+      "An active cancer",
+      "Unable to move or get up for more than 3 consecutive days within the last 4 weeks",
+      "Pain site: scapula(R)"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Recent/Hx: surgery within the last month",
+      "Pain radiates to: side of the chest(R)",
+      "Pain site: scapula(L)"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Pulmonary embolism",
+      "Possible NSTEMI / STEMI",
+      "Myocarditis",
+      "Acute dystonic reactions",
+      "Atrial fibrillation",
+      "Acute pulmonary edema",
+      "Guillain-Barré syndrome",
+      "Unstable angina"
+    ],
+    "disease": "Pulmonary neoplasm",
+    "id": "C38",
+    "primary_anchors": [
+      "Family members who have had lung cancer",
+      "A former smoker",
+      "Recent/Hx: an involuntary weight loss over the last 3 months",
+      "Exposed to secondhand cigarette smoke on a daily basis",
+      "Coughing up blood"
+    ],
+    "primary_exclusions": [
+      "Pain quality: sharp",
+      "Nasal congestion or a clear runny nose"
+    ],
+    "primary_prerequisites": [
+      "A former smoker",
+      "Recent/Hx: an involuntary weight loss over the last 3 months",
+      "Exposed to secondhand cigarette smoke on a daily basis"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Pulmonary embolism",
+      "Anaphylaxis",
+      "Atrial fibrillation",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myocarditis",
+      "Possible NSTEMI / STEMI",
+      "Anemia"
+    ],
+    "disease": "SLE",
+    "id": "C39",
+    "primary_anchors": [
+      "Rash color: red",
+      "Skin/lesion site: cheek(L)",
+      "Skin/lesion site: cheek(R)",
+      "Skin/lesion site: nose",
+      "Painful mouth ulcers or sores"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Nasal congestion or a clear runny nose"
+    ],
+    "primary_prerequisites": [
+      "Rash color: red",
+      "Is the lesion (or are the lesions) larger than 1cm: Y",
+      "Any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Myocarditis",
+      "Acute dystonic reactions",
+      "Possible NSTEMI / STEMI",
+      "Pulmonary embolism",
+      "Chagas",
+      "SLE"
+    ],
+    "disease": "Sarcoidosis",
+    "id": "C40",
+    "primary_anchors": [
+      "Pain site: finger (ring finger)(R)",
+      "Pain site: finger (index)(R)",
+      "A diffuse (widespread) redness in one or both eyes",
+      "Pain site: finger (middle)(L)",
+      "Pain site: finger (index)(L)"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Smoke cigarettes"
+    ],
+    "primary_prerequisites": [
+      "Skin/lesion site: nowhere",
+      "Rash color: NA",
+      "How intense is the pain caused by the rash: 0"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Anaphylaxis",
+      "Anemia",
+      "PSVT",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myasthenia gravis",
+      "Chagas",
+      "Acute pulmonary edema"
+    ],
+    "disease": "Scombroid food poisoning",
+    "id": "C41",
+    "primary_anchors": [
+      "Did your cheeks suddenly turn red",
+      "Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before the reaction occurred",
+      "Rash color: pink",
+      "Skin/lesion site: mouth",
+      "Skin/lesion site: biceps(L)"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Did your cheeks suddenly turn red",
+      "Did you eat dark-fleshed fish (such as tuna) or Swiss cheese before the reaction occurred",
+      "Rash color: pink"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Pulmonary embolism",
+      "Possible NSTEMI / STEMI",
+      "Pericarditis",
+      "Scombroid food poisoning",
+      "Acute dystonic reactions",
+      "Myocarditis",
+      "Atrial fibrillation",
+      "Guillain-Barré syndrome"
+    ],
+    "disease": "Spontaneous pneumothorax",
+    "id": "C42",
+    "primary_anchors": [
+      "Hx: a spontaneous pneumothorax",
+      "Have any of your family members ever had a pneumothorax",
+      "Pain quality: heartbreaking",
+      "Pain that is increased when you breathe in deeply",
+      "Pain quality: violent"
+    ],
+    "primary_exclusions": [
+      "A cough",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Hx: a spontaneous pneumothorax",
+      "Pain that is increased when you breathe in deeply",
+      "Pain site: breast(L)"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Pulmonary embolism",
+      "Bronchitis",
+      "Spontaneous pneumothorax",
+      "Possible NSTEMI / STEMI",
+      "Stable angina",
+      "Whooping cough",
+      "Pericarditis",
+      "Unstable angina"
+    ],
+    "disease": "Spontaneous rib fracture",
+    "id": "C43",
+    "primary_anchors": [
+      "Pain that is increased with movement",
+      "Being treated for osteoporosis",
+      "Metastatic cancer",
+      "Intense coughing fits",
+      "Pain that is increased when you breathe in deeply"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "Pain quality: sensitive"
+    ],
+    "primary_prerequisites": [
+      "Pain that is increased with movement",
+      "Pain that is increased when you breathe in deeply",
+      "Intense coughing fits"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "Unstable angina",
+      "Myocarditis",
+      "Atrial fibrillation",
+      "GERD",
+      "Anemia",
+      "Acute dystonic reactions",
+      "Scombroid food poisoning"
+    ],
+    "disease": "Stable angina",
+    "id": "C44",
+    "primary_anchors": [
+      "Close family members who had a cardiovascular disease problem before the age of 50",
+      "Exercise regularly, 4 times per week or more",
+      "Pain radiates to: shoulder(R)",
+      "Symptoms that are increased with physical exertion but alleviated with rest",
+      "Pain radiates to: biceps(R)"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Close family members who had a cardiovascular disease problem before the age of 50",
+      "Symptoms that are increased with physical exertion but alleviated with rest",
+      "Hx: a heart attack or do you have angina (chest pain)"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis",
+      "Pneumonia",
+      "Pulmonary embolism",
+      "Atrial fibrillation",
+      "Guillain-Barré syndrome",
+      "Acute dystonic reactions",
+      "Myocarditis",
+      "Bronchospasm / acute asthma exacerbation"
+    ],
+    "disease": "Tuberculosis",
+    "id": "C45",
+    "primary_anchors": [
+      "Infected with the human immunodeficiency virus (HIV)",
+      "Take corticosteroids",
+      "Recent/Hx: an involuntary weight loss over the last 3 months",
+      "Currently using intravenous drugs",
+      "Coughing up blood"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "A cough",
+      "Coughing up blood"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Chagas",
+      "Bronchitis",
+      "Influenza",
+      "Chronic rhinosinusitis",
+      "Pneumonia",
+      "Tuberculosis",
+      "HIV (initial infection)",
+      "Acute rhinosinusitis"
+    ],
+    "disease": "URTI",
+    "id": "C46",
+    "primary_anchors": [
+      "A sore throat",
+      "Exposed to secondhand cigarette smoke on a daily basis",
+      "Pain site: occiput",
+      "Live with 4 or more people",
+      "In contact with a person with similar symptoms in the past 2 weeks"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Pain quality: sharp"
+    ],
+    "primary_prerequisites": [
+      "A sore throat",
+      "Nasal congestion or a clear runny nose",
+      "Pain radiates to: nowhere"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "Atrial fibrillation",
+      "GERD",
+      "Pericarditis",
+      "Anaphylaxis",
+      "Stable angina",
+      "Scombroid food poisoning",
+      "Panic attack"
+    ],
+    "disease": "Unstable angina",
+    "id": "C47",
+    "primary_anchors": [
+      "Find that your symptoms have worsened over the last 2 weeks and that progressively less effort is required to cause the symptoms",
+      "Chest pain even at rest",
+      "High cholesterol or do you take medications to treat high cholesterol",
+      "Exercise regularly, 4 times per week or more",
+      "Close family members who had a cardiovascular disease problem before the age of 50"
+    ],
+    "primary_exclusions": [
+      "Pain radiates to: nowhere",
+      "A cough"
+    ],
+    "primary_prerequisites": [
+      "Hx: a heart attack or do you have angina (chest pain)",
+      "Diabetes",
+      "Has pain"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Possible NSTEMI / STEMI",
+      "Unstable angina",
+      "Acute laryngitis",
+      "Bronchitis",
+      "URTI",
+      "Stable angina",
+      "Tuberculosis",
+      "Influenza"
+    ],
+    "disease": "Viral pharyngitis",
+    "id": "C48",
+    "primary_anchors": [
+      "Pain site: thyroid cartilage",
+      "Pain site: tonsil(L)",
+      "In contact with a person with similar symptoms in the past 2 weeks",
+      "Pain site: tonsil(R)",
+      "Pain site: palace"
+    ],
+    "primary_exclusions": [
+      "Shortness of breath or difficulty breathing in a significant way",
+      "Pain quality: sharp"
+    ],
+    "primary_prerequisites": [
+      "In contact with a person with similar symptoms in the past 2 weeks",
+      "Pain site: thyroid cartilage",
+      "Pain site: tonsil(R)"
+    ]
+  },
+  {
+    "co_differentials": [
+      "Bronchitis"
+    ],
+    "disease": "Whooping cough",
+    "id": "C49",
+    "primary_anchors": [
+      "Did you vomit after coughing",
+      "Wheeze while inhaling or is your breathing noisy after coughing spells",
+      "In contact with someone who has had pertussis (whoooping cough)",
+      "Intense coughing fits",
+      "Are your vaccinations up to date"
+    ],
+    "primary_exclusions": [
+      "Has pain",
+      "Pain radiates to: nowhere"
+    ],
+    "primary_prerequisites": [
+      "Did you vomit after coughing",
+      "Are your vaccinations up to date",
+      "Intense coughing fits"
+    ]
+  }
+]

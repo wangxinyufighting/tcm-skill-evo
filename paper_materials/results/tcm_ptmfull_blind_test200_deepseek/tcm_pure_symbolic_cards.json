@@ -1,0 +1,1556 @@
+{
+  "jiajian_rules": [],
+  "syndrome_cards": [
+    {
+      "core_herbs": [
+        "没药",
+        "乳香",
+        "血竭"
+      ],
+      "id": "S01",
+      "jun_herbs": [
+        "没药",
+        "乳香",
+        "血竭"
+      ],
+      "primary_anchors": [
+        "无名肿",
+        "肿毒",
+        "瘰疬",
+        "发背",
+        "痈疽"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "无名肿·肿毒·瘰疬"
+    },
+    {
+      "core_herbs": [
+        "全蝎",
+        "天麻",
+        "僵蚕",
+        "防风",
+        "白附子",
+        "天南星",
+        "羌活"
+      ],
+      "id": "S02",
+      "jun_herbs": [
+        "全蝎",
+        "天麻",
+        "僵蚕"
+      ],
+      "primary_anchors": [
+        "半身不遂",
+        "口噤",
+        "口眼",
+        "伤风",
+        "惊风"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "半身不遂·口噤·口眼"
+    },
+    {
+      "core_herbs": [
+        "石膏",
+        "知母",
+        "葛根",
+        "甘草"
+      ],
+      "id": "S03",
+      "jun_herbs": [
+        "石膏",
+        "知母",
+        "葛根"
+      ],
+      "primary_anchors": [
+        "烦渴",
+        "口干",
+        "烦躁",
+        "烦闷"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "烦渴·口干·烦躁"
+    },
+    {
+      "core_herbs": [
+        "川芎",
+        "细辛",
+        "防风",
+        "甘草",
+        "羌活",
+        "石膏",
+        "白芷"
+      ],
+      "id": "S04",
+      "jun_herbs": [
+        "川芎",
+        "细辛",
+        "防风"
+      ],
+      "primary_anchors": [
+        "风头",
+        "恶风",
+        "风寒"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "风头·恶风·风寒"
+    },
+    {
+      "core_herbs": [
+        "当归",
+        "桃仁",
+        "赤芍",
+        "川芎",
+        "肉桂",
+        "红花"
+      ],
+      "id": "S05",
+      "jun_herbs": [
+        "当归",
+        "桃仁",
+        "赤芍"
+      ],
+      "primary_anchors": [
+        "产后",
+        "恶露",
+        "腰痛",
+        "心腹"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "产后·恶露·腰痛"
+    },
+    {
+      "core_herbs": [
+        "栀子",
+        "大黄",
+        "芒硝",
+        "黄芩",
+        "甘草",
+        "升麻"
+      ],
+      "id": "S06",
+      "jun_herbs": [
+        "栀子",
+        "大黄",
+        "芒硝"
+      ],
+      "primary_anchors": [
+        "壮热",
+        "伤寒"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "壮热·伤寒"
+    },
+    {
+      "core_herbs": [
+        "槟榔",
+        "木香",
+        "青皮",
+        "吴茱萸",
+        "肉桂"
+      ],
+      "id": "S07",
+      "jun_herbs": [
+        "槟榔",
+        "木香",
+        "青皮"
+      ],
+      "primary_anchors": [
+        "心腹",
+        "宿食",
+        "腹胀",
+        "胀满",
+        "胸膈"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "心腹·宿食·腹胀"
+    },
+    {
+      "core_herbs": [
+        "牛黄",
+        "冰片",
+        "麝香",
+        "朱砂",
+        "雄黄",
+        "全蝎",
+        "天竺黄"
+      ],
+      "id": "S08",
+      "jun_herbs": [
+        "牛黄",
+        "冰片",
+        "麝香"
+      ],
+      "primary_anchors": [
+        "惊风",
+        "慢惊",
+        "足抽搐",
+        "急慢",
+        "小儿急",
+        "儿惊"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [
+        "惊风"
+      ],
+      "syndrome_label": "惊风·慢惊·足抽搐"
+    },
+    {
+      "core_herbs": [
+        "防风",
+        "荆芥",
+        "羌活",
+        "甘草",
+        "川芎",
+        "白芷",
+        "当归"
+      ],
+      "id": "S09",
+      "jun_herbs": [
+        "防风",
+        "荆芥",
+        "羌活"
+      ],
+      "primary_anchors": [
+        "鼻塞",
+        "外感",
+        "感风",
+        "风寒",
+        "手足"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "鼻塞·外感·感风"
+    },
+    {
+      "core_herbs": [
+        "半夏",
+        "茯苓",
+        "陈皮",
+        "甘草",
+        "人参",
+        "白术"
+      ],
+      "id": "S10",
+      "jun_herbs": [
+        "半夏",
+        "茯苓",
+        "陈皮"
+      ],
+      "primary_anchors": [
+        "恶心",
+        "胸膈",
+        "痰涎"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "恶心·胸膈·痰涎"
+    },
+    {
+      "core_herbs": [
+        "连翘",
+        "栀子",
+        "黄芩",
+        "甘草",
+        "生地黄",
+        "玄参",
+        "桔梗"
+      ],
+      "id": "S11",
+      "jun_herbs": [
+        "连翘",
+        "栀子",
+        "黄芩"
+      ],
+      "primary_anchors": [
+        "麻疹",
+        "喉肿痛",
+        "咽喉",
+        "壮热"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "麻疹·喉肿痛·咽喉"
+    },
+    {
+      "core_herbs": [
+        "柴胡",
+        "鳖甲",
+        "人参",
+        "甘草",
+        "茯苓",
+        "半夏",
+        "黄芩"
+      ],
+      "id": "S12",
+      "jun_herbs": [
+        "柴胡",
+        "鳖甲",
+        "人参"
+      ],
+      "primary_anchors": [
+        "寒热",
+        "脉弦",
+        "羸瘦",
+        "心烦",
+        "盗汗",
+        "烦热"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "寒热·脉弦·羸瘦"
+    },
+    {
+      "core_herbs": [
+        "肉桂",
+        "白术",
+        "人参",
+        "陈皮",
+        "茯苓",
+        "甘草",
+        "干姜"
+      ],
+      "id": "S13",
+      "jun_herbs": [
+        "肉桂",
+        "白术",
+        "人参"
+      ],
+      "primary_anchors": [
+        "脾胃",
+        "胀满",
+        "心腹",
+        "心胸",
+        "胃虚",
+        "胃气"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "脾胃·胀满·心腹"
+    },
+    {
+      "core_herbs": [
+        "麻黄",
+        "杏仁",
+        "川贝母",
+        "甘草",
+        "陈皮",
+        "石膏"
+      ],
+      "id": "S14",
+      "jun_herbs": [
+        "麻黄",
+        "杏仁",
+        "川贝母"
+      ],
+      "primary_anchors": [
+        "咳嗽",
+        "嗽痰",
+        "伤寒",
+        "喘促",
+        "恶寒",
+        "伤风"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [
+        "咳嗽"
+      ],
+      "syndrome_label": "咳嗽·嗽痰·伤寒"
+    },
+    {
+      "core_herbs": [
+        "山药",
+        "山茱萸",
+        "菟丝子",
+        "熟地黄",
+        "茯苓",
+        "肉桂",
+        "五味子"
+      ],
+      "id": "S15",
+      "jun_herbs": [
+        "山药",
+        "山茱萸",
+        "菟丝子"
+      ],
+      "primary_anchors": [
+        "腰酸",
+        "肾虚",
+        "头晕",
+        "盗汗",
+        "虚冷",
+        "精神"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "腰酸·肾虚·头晕"
+    },
+    {
+      "core_herbs": [
+        "薄荷",
+        "荆芥",
+        "连翘",
+        "甘草",
+        "桔梗",
+        "防风",
+        "牛蒡子"
+      ],
+      "id": "S16",
+      "jun_herbs": [
+        "薄荷",
+        "荆芥",
+        "连翘"
+      ],
+      "primary_anchors": [
+        "喉肿",
+        "感冒",
+        "咽喉",
+        "肿痛",
+        "鼻塞",
+        "风热"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "喉肿·感冒·咽喉"
+    },
+    {
+      "core_herbs": [
+        "青皮",
+        "三棱",
+        "莪术",
+        "陈皮",
+        "木香",
+        "神曲",
+        "麦芽"
+      ],
+      "id": "S17",
+      "jun_herbs": [
+        "青皮",
+        "三棱",
+        "莪术"
+      ],
+      "primary_anchors": [
+        "食积",
+        "噫气",
+        "腹胀",
+        "面黄",
+        "心胸",
+        "困倦"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "食积·噫气·腹胀"
+    },
+    {
+      "core_herbs": [
+        "川贝母",
+        "知母",
+        "桔梗",
+        "甘草",
+        "杏仁",
+        "麦冬",
+        "茯苓"
+      ],
+      "id": "S18",
+      "jun_herbs": [
+        "川贝母",
+        "知母",
+        "桔梗"
+      ],
+      "primary_anchors": [
+        "咳嗽",
+        "肺痿",
+        "热咳",
+        "咯血",
+        "阴虚",
+        "肺气"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [
+        "咳嗽"
+      ],
+      "syndrome_label": "咳嗽·肺痿·热咳"
+    },
+    {
+      "core_herbs": [
+        "白术",
+        "茯苓",
+        "泽泻",
+        "甘草",
+        "苍术",
+        "猪苓",
+        "人参"
+      ],
+      "id": "S19",
+      "jun_herbs": [
+        "白术",
+        "茯苓",
+        "泽泻"
+      ],
+      "primary_anchors": [
+        "小便不利",
+        "湿热",
+        "身体",
+        "脾胃"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "小便不利·湿热·身体"
+    },
+    {
+      "core_herbs": [
+        "干姜",
+        "甘草",
+        "当归"
+      ],
+      "id": "S20",
+      "jun_herbs": [
+        "干姜"
+      ],
+      "primary_anchors": [
+        "泻痢",
+        "冷气",
+        "脱肛",
+        "虚寒",
+        "胀满"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "泻痢·冷气·脱肛"
+    },
+    {
+      "core_herbs": [
+        "菟丝子",
+        "补骨脂",
+        "巴戟天",
+        "杜仲",
+        "鹿茸",
+        "肉苁蓉"
+      ],
+      "id": "S21",
+      "jun_herbs": [
+        "菟丝子",
+        "补骨脂",
+        "巴戟天"
+      ],
+      "primary_anchors": [
+        "腰膝",
+        "膝酸",
+        "等症",
+        "耳鸣",
+        "肾虚",
+        "遗泄"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "腰膝·膝酸·等症"
+    },
+    {
+      "core_herbs": [
+        "朱砂",
+        "雄黄",
+        "珍珠",
+        "牛黄",
+        "麝香"
+      ],
+      "id": "S22",
+      "jun_herbs": [
+        "朱砂",
+        "雄黄",
+        "珍珠"
+      ],
+      "primary_anchors": [
+        "相引",
+        "惊风"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "相引·惊风"
+    },
+    {
+      "core_herbs": [
+        "巴豆",
+        "轻粉",
+        "天南星",
+        "朱砂"
+      ],
+      "id": "S23",
+      "jun_herbs": [
+        "巴豆",
+        "轻粉",
+        "天南星"
+      ],
+      "primary_anchors": [
+        "喘粗",
+        "积滞",
+        "乳食",
+        "小儿惊",
+        "壮热",
+        "惊风"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "喘粗·积滞·乳食"
+    },
+    {
+      "core_herbs": [
+        "杏仁",
+        "紫菀",
+        "桑白皮",
+        "甘草",
+        "陈皮",
+        "半夏",
+        "五味子"
+      ],
+      "id": "S24",
+      "jun_herbs": [
+        "杏仁",
+        "紫菀",
+        "桑白皮"
+      ],
+      "primary_anchors": [
+        "咳嗽",
+        "肺气",
+        "不下饮食",
+        "坐卧",
+        "气肿",
+        "气壅"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [
+        "咳嗽"
+      ],
+      "syndrome_label": "咳嗽·肺气·不下饮食"
+    },
+    {
+      "core_herbs": [
+        "厚朴",
+        "半夏",
+        "广藿香",
+        "陈皮",
+        "甘草",
+        "茯苓",
+        "苍术"
+      ],
+      "id": "S25",
+      "jun_herbs": [
+        "厚朴",
+        "半夏",
+        "广藿香"
+      ],
+      "primary_anchors": [
+        "外感",
+        "感风寒",
+        "内伤",
+        "嘈杂",
+        "吐泻",
+        "脾胃"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "外感·感风寒·内伤"
+    },
+    {
+      "core_herbs": [
+        "香附",
+        "川芎",
+        "白芍",
+        "当归",
+        "白术",
+        "熟地黄",
+        "甘草"
+      ],
+      "id": "S26",
+      "jun_herbs": [
+        "香附",
+        "川芎",
+        "白芍"
+      ],
+      "primary_anchors": [
+        "月经",
+        "白带",
+        "带下",
+        "赤白",
+        "经脉",
+        "血虚"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "月经·白带·带下"
+    },
+    {
+      "core_herbs": [
+        "生地黄",
+        "麦冬",
+        "阿胶",
+        "甘草",
+        "白芍",
+        "当归",
+        "知母"
+      ],
+      "id": "S27",
+      "jun_herbs": [
+        "生地黄",
+        "麦冬",
+        "阿胶"
+      ],
+      "primary_anchors": [
+        "细数",
+        "吐血",
+        "脉细",
+        "咳嗽",
+        "嗽吐",
+        "阴虚"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "细数·吐血·脉细"
+    },
+    {
+      "core_herbs": [
+        "苍术",
+        "厚朴",
+        "砂仁",
+        "陈皮",
+        "甘草",
+        "枳壳",
+        "香附"
+      ],
+      "id": "S28",
+      "jun_herbs": [
+        "苍术",
+        "厚朴",
+        "砂仁"
+      ],
+      "primary_anchors": [
+        "伤食",
+        "气滞腹",
+        "泄泻",
+        "呕吐泄",
+        "食积",
+        "腹泻"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "伤食·气滞腹·泄泻"
+    },
+    {
+      "core_herbs": [
+        "砂仁",
+        "丁香",
+        "木香",
+        "陈皮",
+        "甘草",
+        "香附",
+        "肉桂"
+      ],
+      "id": "S29",
+      "jun_herbs": [
+        "砂仁",
+        "丁香",
+        "木香"
+      ],
+      "primary_anchors": [
+        "心腹",
+        "酸水",
+        "吐酸",
+        "气刺",
+        "膨胀",
+        "肠鸣"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "心腹·酸水·吐酸"
+    },
+    {
+      "core_herbs": [
+        "黄芪",
+        "肉桂",
+        "附子",
+        "当归",
+        "白术",
+        "川芎",
+        "熟地黄"
+      ],
+      "id": "S30",
+      "jun_herbs": [
+        "黄芪",
+        "肉桂",
+        "附子"
+      ],
+      "primary_anchors": [
+        "血气",
+        "身疼痛",
+        "产后",
+        "目眩",
+        "血虚",
+        "拘急"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "血气·身疼痛·产后"
+    },
+    {
+      "core_herbs": [
+        "枳壳",
+        "桔梗",
+        "前胡",
+        "甘草",
+        "黄芩",
+        "防风",
+        "杏仁"
+      ],
+      "id": "S31",
+      "jun_herbs": [
+        "枳壳",
+        "桔梗",
+        "前胡"
+      ],
+      "primary_anchors": [
+        "咳嗽",
+        "流涕",
+        "气促",
+        "胸满",
+        "风寒",
+        "咽喉"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "咳嗽·流涕·气促"
+    },
+    {
+      "core_herbs": [
+        "柴胡",
+        "升麻",
+        "葛根",
+        "甘草",
+        "黄芩",
+        "赤芍",
+        "石膏"
+      ],
+      "id": "S32",
+      "jun_herbs": [
+        "柴胡",
+        "升麻",
+        "葛根"
+      ],
+      "primary_anchors": [
+        "壮热",
+        "心膈烦",
+        "热病",
+        "阳毒",
+        "伤寒",
+        "节疼痛"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "壮热·心膈烦·热病"
+    },
+    {
+      "core_herbs": [
+        "牛膝",
+        "木瓜",
+        "独活",
+        "当归",
+        "羌活",
+        "杜仲",
+        "川芎"
+      ],
+      "id": "S33",
+      "jun_herbs": [
+        "牛膝",
+        "木瓜",
+        "独活"
+      ],
+      "primary_anchors": [
+        "肢麻木",
+        "筋骨",
+        "骨疼痛",
+        "关节",
+        "寒湿",
+        "风毒"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "肢麻木·筋骨·骨疼痛"
+    },
+    {
+      "core_herbs": [
+        "龙骨",
+        "牡蛎",
+        "白矾"
+      ],
+      "id": "S34",
+      "jun_herbs": [
+        "龙骨",
+        "牡蛎",
+        "白矾"
+      ],
+      "primary_anchors": [
+        "痢后脱肛",
+        "脐腹",
+        "白带",
+        "气虚"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "痢后脱肛·脐腹·白带"
+    },
+    {
+      "core_herbs": [
+        "附子",
+        "干姜",
+        "白术",
+        "肉桂",
+        "甘草",
+        "人参",
+        "茯苓"
+      ],
+      "id": "S35",
+      "jun_herbs": [
+        "附子",
+        "干姜",
+        "白术"
+      ],
+      "primary_anchors": [
+        "四肢",
+        "身重",
+        "项强",
+        "风湿",
+        "手足",
+        "口噤"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "四肢·身重·项强"
+    },
+    {
+      "core_herbs": [
+        "熟地黄",
+        "山药",
+        "山茱萸",
+        "当归",
+        "茯苓",
+        "牡丹皮",
+        "生地黄"
+      ],
+      "id": "S36",
+      "jun_herbs": [
+        "熟地黄",
+        "山药",
+        "山茱萸"
+      ],
+      "primary_anchors": [
+        "小腹",
+        "遗精",
+        "盗汗",
+        "虚气",
+        "健忘",
+        "月经"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "小腹·遗精·盗汗"
+    },
+    {
+      "core_herbs": [
+        "大枣",
+        "芍药",
+        "生姜",
+        "甘草",
+        "人参",
+        "半夏",
+        "黄芪"
+      ],
+      "id": "S37",
+      "jun_herbs": [
+        "大枣",
+        "芍药",
+        "生姜"
+      ],
+      "primary_anchors": [
+        "虚乏",
+        "小腹急",
+        "少气",
+        "七伤",
+        "或口",
+        "惊恐"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "虚乏·小腹急·少气"
+    },
+    {
+      "core_herbs": [
+        "麦冬",
+        "远志",
+        "酸枣仁",
+        "茯苓",
+        "熟地黄",
+        "人参",
+        "五味子"
+      ],
+      "id": "S38",
+      "jun_herbs": [
+        "麦冬",
+        "远志",
+        "酸枣仁"
+      ],
+      "primary_anchors": [
+        "遗精",
+        "健忘",
+        "经衰弱",
+        "神经",
+        "惊悸",
+        "失眠"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "遗精·健忘·经衰弱"
+    },
+    {
+      "core_herbs": [
+        "犀角",
+        "麦冬",
+        "升麻",
+        "甘草",
+        "黄芩",
+        "茯苓",
+        "玄参"
+      ],
+      "id": "S39",
+      "jun_herbs": [
+        "犀角",
+        "麦冬",
+        "升麻"
+      ],
+      "primary_anchors": [
+        "壅热",
+        "烦躁",
+        "心脾",
+        "心神",
+        "神烦",
+        "得眠"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "壅热·烦躁·心脾"
+    },
+    {
+      "core_herbs": [
+        "桑白皮",
+        "款冬花",
+        "杏仁",
+        "甘草",
+        "麦冬",
+        "五味子",
+        "茯苓"
+      ],
+      "id": "S40",
+      "jun_herbs": [
+        "桑白皮",
+        "款冬花",
+        "杏仁"
+      ],
+      "primary_anchors": [
+        "咳嗽",
+        "产后咳",
+        "痰喘咳",
+        "唾脓血",
+        "远年",
+        "年咳"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [
+        "咳嗽"
+      ],
+      "syndrome_label": "咳嗽·产后咳·痰喘咳"
+    },
+    {
+      "core_herbs": [
+        "冰片",
+        "薄荷",
+        "硼砂",
+        "甘草"
+      ],
+      "id": "S41",
+      "jun_herbs": [
+        "冰片",
+        "薄荷",
+        "硼砂"
+      ],
+      "primary_anchors": [
+        "鼻衄",
+        "牙痛",
+        "关节",
+        "口疮",
+        "风湿",
+        "干烦"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "鼻衄·牙痛·关节"
+    },
+    {
+      "core_herbs": [
+        "独活",
+        "麻黄",
+        "防己",
+        "肉桂",
+        "防风",
+        "甘草",
+        "人参"
+      ],
+      "id": "S42",
+      "jun_herbs": [
+        "独活",
+        "麻黄",
+        "防己"
+      ],
+      "primary_anchors": [
+        "缓弱",
+        "烦疼",
+        "謇涩",
+        "拘急",
+        "身体",
+        "口噤"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "缓弱·烦疼·謇涩"
+    },
+    {
+      "core_herbs": [
+        "桑白皮",
+        "木通",
+        "葶苈子",
+        "茯苓",
+        "防己",
+        "陈皮",
+        "甘草"
+      ],
+      "id": "S43",
+      "jun_herbs": [
+        "桑白皮",
+        "木通",
+        "葶苈子"
+      ],
+      "primary_anchors": [
+        "浮肿",
+        "小便不利",
+        "面目浮",
+        "喘急",
+        "身体",
+        "涕唾稠粘"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "浮肿·小便不利·面目浮"
+    },
+    {
+      "core_herbs": [
+        "麦芽",
+        "山楂",
+        "神曲",
+        "陈皮",
+        "茯苓",
+        "砂仁",
+        "白术"
+      ],
+      "id": "S44",
+      "jun_herbs": [
+        "麦芽",
+        "山楂",
+        "神曲"
+      ],
+      "primary_anchors": [
+        "消化",
+        "食欲",
+        "吞酸",
+        "高血压",
+        "腹胀满",
+        "食积"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "消化·食欲·吞酸"
+    },
+    {
+      "core_herbs": [
+        "天南星",
+        "白芷",
+        "草乌",
+        "半夏",
+        "猪牙皂"
+      ],
+      "id": "S45",
+      "jun_herbs": [
+        "天南星",
+        "白芷",
+        "草乌"
+      ],
+      "primary_anchors": [
+        "鼻塞",
+        "乳食",
+        "手足"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "鼻塞·乳食·手足"
+    },
+    {
+      "core_herbs": [
+        "阿胶",
+        "艾叶",
+        "当归",
+        "川芎",
+        "白术",
+        "甘草",
+        "人参"
+      ],
+      "id": "S46",
+      "jun_herbs": [
+        "阿胶",
+        "艾叶",
+        "当归"
+      ],
+      "primary_anchors": [
+        "冲任",
+        "从高",
+        "妊娠",
+        "下血",
+        "或从",
+        "胎动"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "冲任·从高·妊娠"
+    },
+    {
+      "core_herbs": [
+        "麝香",
+        "冰片",
+        "丁香",
+        "甘草",
+        "朱砂"
+      ],
+      "id": "S47",
+      "jun_herbs": [
+        "麝香",
+        "冰片",
+        "丁香"
+      ],
+      "primary_anchors": [
+        "绞肠",
+        "吐泻",
+        "恶心",
+        "霍乱"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "绞肠·吐泻·恶心"
+    },
+    {
+      "core_herbs": [
+        "栀子",
+        "柴胡",
+        "牡丹皮",
+        "甘草",
+        "黄芩",
+        "生地黄",
+        "麦冬"
+      ],
+      "id": "S48",
+      "jun_herbs": [
+        "栀子",
+        "柴胡",
+        "牡丹皮"
+      ],
+      "primary_anchors": [
+        "肝火",
+        "左关",
+        "寒热往",
+        "脉弦",
+        "血热",
+        "泄泻"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "肝火·左关·寒热往"
+    },
+    {
+      "core_herbs": [
+        "人参",
+        "枇杷叶",
+        "麦冬",
+        "甘草"
+      ],
+      "id": "S49",
+      "jun_herbs": [
+        "人参",
+        "枇杷叶",
+        "麦冬"
+      ],
+      "primary_anchors": [
+        "干呕",
+        "心烦",
+        "霍乱",
+        "乏力",
+        "气喘",
+        "倦怠"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "干呕·心烦·霍乱"
+    },
+    {
+      "core_herbs": [
+        "黄芪",
+        "升麻",
+        "柴胡",
+        "陈皮",
+        "甘草",
+        "当归",
+        "白术"
+      ],
+      "id": "S50",
+      "jun_herbs": [
+        "黄芪",
+        "升麻",
+        "柴胡"
+      ],
+      "primary_anchors": [
+        "气虚",
+        "短气",
+        "两虚",
+        "血瘀",
+        "身体",
+        "四肢"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "气虚·短气·两虚"
+    },
+    {
+      "core_herbs": [
+        "黄连",
+        "石菖蒲",
+        "茯苓",
+        "吴茱萸",
+        "麦冬",
+        "远志",
+        "当归"
+      ],
+      "id": "S51",
+      "jun_herbs": [
+        "黄连",
+        "石菖蒲",
+        "茯苓"
+      ],
+      "primary_anchors": [
+        "风火",
+        "减少",
+        "面黄",
+        "恶心",
+        "呕逆",
+        "面色"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "风火·减少·面黄"
+    },
+    {
+      "core_herbs": [
+        "干姜",
+        "附子",
+        "花椒",
+        "甘草",
+        "人参",
+        "肉桂",
+        "陈皮"
+      ],
+      "id": "S52",
+      "jun_herbs": [
+        "干姜",
+        "附子",
+        "花椒"
+      ],
+      "primary_anchors": [
+        "肢逆",
+        "四肢",
+        "厥冷",
+        "虚寒",
+        "脐腹",
+        "气虚"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "肢逆·四肢·厥冷"
+    },
+    {
+      "core_herbs": [
+        "天南星",
+        "朱砂",
+        "蜈蚣",
+        "麝香",
+        "全蝎",
+        "白附子",
+        "天麻"
+      ],
+      "id": "S53",
+      "jun_herbs": [
+        "天南星",
+        "朱砂",
+        "蜈蚣"
+      ],
+      "primary_anchors": [
+        "慢惊",
+        "小儿急",
+        "惊风",
+        "急慢",
+        "发搐",
+        "切惊"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "慢惊·小儿急·惊风"
+    },
+    {
+      "core_herbs": [
+        "朱砂",
+        "麝香",
+        "乳香",
+        "木香",
+        "雄黄",
+        "沉香",
+        "苍术"
+      ],
+      "id": "S54",
+      "jun_herbs": [
+        "朱砂",
+        "麝香",
+        "乳香"
+      ],
+      "primary_anchors": [
+        "白痢",
+        "伤寒",
+        "霍乱",
+        "胸膈",
+        "瘟疫",
+        "肿毒"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "白痢·伤寒·霍乱"
+    },
+    {
+      "core_herbs": [
+        "茯苓",
+        "远志",
+        "朱砂",
+        "人参",
+        "麝香",
+        "石菖蒲",
+        "甘草"
+      ],
+      "id": "S55",
+      "jun_herbs": [
+        "茯苓",
+        "远志",
+        "朱砂"
+      ],
+      "primary_anchors": [
+        "热惊",
+        "精神恍惚",
+        "睡卧",
+        "惊痫",
+        "健忘",
+        "惊悸"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "热惊·精神恍惚·睡卧"
+    },
+    {
+      "core_herbs": [
+        "葱白",
+        "淡豆豉",
+        "葛根"
+      ],
+      "id": "S56",
+      "jun_herbs": [
+        "葱白",
+        "淡豆豉",
+        "葛根"
+      ],
+      "primary_anchors": [
+        "二日",
+        "热病",
+        "伤寒",
+        "寒初",
+        "脉洪",
+        "初起"
+      ],
+      "primary_exclusions": [
+        "咳嗽"
+      ],
+      "primary_prerequisites": [],
+      "syndrome_label": "二日·热病·伤寒"
+    },
+    {
+      "core_herbs": [
+        "香附",
+        "砂仁",
+        "甘草",
+        "陈皮"
+      ],
+      "id": "S57",
+      "jun_herbs": [
+        "香附",
+        "砂仁"
+      ],
+      "primary_anchors": [
+        "胸膈",
+        "气郁",
+        "痰逆",
+        "恶心",
+        "胀满",
+        "腹胀"
+      ],
+      "primary_exclusions": [],
+      "primary_prerequisites": [],
+      "syndrome_label": "胸膈·气郁·痰逆"
+    }
+  ]
+}

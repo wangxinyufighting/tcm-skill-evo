@@ -1,0 +1,1147 @@
+[
+  {
+    "confusers": [
+      "vs Bronchiectasis: favor if Have you had one or several flare ups of chronic obstructive pulmonary disease (COPD) in the past year; Do you work in the mining sector",
+      "vs Bronchospasm / acute asthma exacerbation: favor if Have you had one or several flare ups of chronic obstructive pulmonary disease (COPD) in the past year; Do you have a cough that produces colored or more abundant sputum than usual"
+    ],
+    "contraindications": [
+      "Age: pediatric(<18)",
+      "Do you feel pain somewhere: forehead",
+      "Characterize your pain: heavy"
+    ],
+    "disease": "Acute COPD exacerbation / infection",
+    "id": "C01",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have a cough"
+    ],
+    "pathognomonic": [
+      "Have you noticed a wheezing sound when you exhale",
+      "Have you had one or several flare ups of chronic obstructive pulmonary disease (COPD) in the past year",
+      "Do you have a chronic obstructive pulmonary disease (COPD)",
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Do you work in the mining sector"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Have you noticed a wheezing sound when you exhale",
+      "vs Sarcoidosis: favor if Have you noticed a wheezing sound when you exhale"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Characterize your pain: burning",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Acute dystonic reactions",
+    "id": "C02",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: breast(R)",
+      "Have you noticed a wheezing sound when you exhale"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Viral pharyngitis: favor if Have you noticed that the tone of your voice has become deeper, softer or hoarse",
+      "vs Epiglottitis: favor if Have you noticed that the tone of your voice has become deeper, softer or hoarse; Do you feel pain somewhere: palace"
+    ],
+    "contraindications": [
+      "Characterize your pain: tugging",
+      "Do you have swelling in one or more areas of your body",
+      "Characterize your pain: a cramp"
+    ],
+    "disease": "Acute laryngitis",
+    "id": "C03",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Does the pain radiate to another location: nowhere"
+    ],
+    "pathognomonic": [
+      "Have you noticed that the tone of your voice has become deeper, softer or hoarse",
+      "Do you feel pain somewhere: pharynx",
+      "Do you feel pain somewhere: tonsil(R)",
+      "Do you feel pain somewhere: palace",
+      "Do you feel pain somewhere: thyroid cartilage"
+    ]
+  },
+  {
+    "confusers": [],
+    "contraindications": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you smoke cigarettes",
+      "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for"
+    ],
+    "disease": "Acute otitis media",
+    "id": "C04",
+    "mandatory": [
+      "Does the pain radiate to another location: nowhere"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: ear(R)",
+      "Do you feel pain somewhere: ear(L)",
+      "Are you currently being treated or have you recently been treated with an oral antibiotic for an ear infection",
+      "Are you more irritable or has your mood been very unstable recently",
+      "Are your vaccinations up to date"
+    ]
+  },
+  {
+    "confusers": [
+      "vs SLE: favor if Do you have symptoms that are increased with physical exertion but alleviated with rest",
+      "vs Atrial fibrillation: favor if Does the pain radiate to another location: biceps(L)"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Age: pediatric(<18)",
+      "Do you have a fever (either felt or measured with a thermometer)"
+    ],
+    "disease": "Acute pulmonary edema",
+    "id": "C05",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Age: adult(18-60)"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have symptoms that are increased with physical exertion but alleviated with rest",
+      "Do you have high blood pressure or do you take medications to treat high blood pressure",
+      "Have you ever had a heart attack or do you have angina (chest pain)",
+      "Does the pain radiate to another location: biceps(L)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Chronic rhinosinusitis: favor if Do you have greenish or yellowish nasal discharge; Does the pain radiate to another location: back of head",
+      "vs URTI: favor if Do you have polyps in your nose; Do you have greenish or yellowish nasal discharge"
+    ],
+    "contraindications": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Characterize your pain: a knife stroke",
+      "Do you feel pain somewhere: lower chest"
+    ],
+    "disease": "Acute rhinosinusitis",
+    "id": "C06",
+    "mandatory": [
+      "Do you feel pain somewhere: forehead",
+      "Do you have a cough",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "pathognomonic": [
+      "Do you have polyps in your nose",
+      "Do you have greenish or yellowish nasal discharge",
+      "Do you feel pain somewhere: mouth",
+      "Do you feel pain somewhere: nose",
+      "Does the pain radiate to another location: back of head"
+    ]
+  },
+  {
+    "confusers": [],
+    "contraindications": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Characterize your pain: sensitive"
+    ],
+    "disease": "Allergic sinusitis",
+    "id": "C07",
+    "mandatory": [
+      "Is your nose or the back of your throat itchy",
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you have any close family members who suffer from allergies (any type), hay fever or eczema"
+    ],
+    "pathognomonic": [
+      "Is your nose or the back of your throat itchy",
+      "Do you have any close family members who suffer from allergies (any type), hay fever or eczema",
+      "Do you have severe itching in one or both eyes",
+      "Do you live in in a big city",
+      "Do you have any family members who have asthma"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Scombroid food poisoning: favor if Do you have swelling in one or more areas of your body; Do you feel lightheaded and dizzy or do you feel like you are about to faint",
+      "vs PSVT: favor if Do you have swelling in one or more areas of your body; Is the lesion (or are the lesions) larger than 1cm: Y"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Characterize your pain: burning"
+    ],
+    "disease": "Anaphylaxis",
+    "id": "C08",
+    "mandatory": [],
+    "pathognomonic": [
+      "Do you have swelling in one or more areas of your body",
+      "Is the lesion (or are the lesions) larger than 1cm: Y",
+      "Do you feel lightheaded and dizzy or do you feel like you are about to faint",
+      "Are you feeling nauseous or do you feel like vomiting",
+      "Have you noticed a wheezing sound when you exhale"
+    ]
+  },
+  {
+    "confusers": [
+      "vs PSVT: favor if Do you constantly feel fatigued or do you have non-restful sleep; Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long",
+      "vs Panic attack: favor if Do you feel slightly dizzy or lightheaded; Do you constantly feel fatigued or do you have non-restful sleep"
+    ],
+    "contraindications": [
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you feel pain somewhere: tonsil(R)",
+      "Do you feel pain somewhere: pharynx"
+    ],
+    "disease": "Anemia",
+    "id": "C09",
+    "mandatory": [],
+    "pathognomonic": [
+      "Do you feel lightheaded and dizzy or do you feel like you are about to faint",
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you feel slightly dizzy or lightheaded",
+      "Do you constantly feel fatigued or do you have non-restful sleep",
+      "Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Acute pulmonary edema: favor if Do you feel slightly dizzy or lightheaded",
+      "vs SLE: favor if Do you have symptoms that are increased with physical exertion but alleviated with rest; Do you feel slightly dizzy or lightheaded"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Characterize your pain: burning",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Atrial fibrillation",
+    "id": "C10",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have symptoms that are increased with physical exertion but alleviated with rest",
+      "Have you ever had a heart attack or do you have angina (chest pain)",
+      "Do you have high blood pressure or do you take medications to treat high blood pressure",
+      "Do you feel slightly dizzy or lightheaded"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Pericarditis: favor if Are you feeling nauseous or do you feel like vomiting; Do you feel pain somewhere: belly",
+      "vs GERD: favor if Are you feeling nauseous or do you feel like vomiting; Do you feel pain somewhere: belly"
+    ],
+    "contraindications": [
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: temple(R)",
+      "Do you feel pain somewhere: top of the head"
+    ],
+    "disease": "Boerhaave",
+    "id": "C11",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Are you feeling nauseous or do you feel like vomiting",
+      "Do you feel pain somewhere: lower chest",
+      "Do you feel pain somewhere: upper chest",
+      "Do you feel pain somewhere: epigastric",
+      "Do you feel pain somewhere: belly"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Acute COPD exacerbation / infection: favor if Are your symptoms more prominent at night",
+      "vs Pneumonia: favor if Have you noticed a wheezing sound when you exhale"
+    ],
+    "contraindications": [
+      "Do your lesions peel off: N",
+      "Characterize your pain: tugging",
+      "Do you feel pain somewhere: epigastric"
+    ],
+    "disease": "Bronchiectasis",
+    "id": "C12",
+    "mandatory": [
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Do you have a cough",
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Do you have a chronic obstructive pulmonary disease (COPD)",
+      "Do you have a cough",
+      "Have you noticed a wheezing sound when you exhale",
+      "Are your symptoms more prominent at night"
+    ]
+  },
+  {
+    "confusers": [
+      "vs URTI: favor if Have you or any member of your family ever had croup; Age: pediatric(<18)",
+      "vs Influenza: favor if Have you or any member of your family ever had croup; Age: pediatric(<18)"
+    ],
+    "contraindications": [
+      "Age: adult(18-60)",
+      "Characterize your pain: sensitive",
+      "Do you smoke cigarettes"
+    ],
+    "disease": "Bronchiolitis",
+    "id": "C13",
+    "mandatory": [
+      "Age: pediatric(<18)",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "pathognomonic": [
+      "Have you or any member of your family ever had croup",
+      "Age: pediatric(<18)",
+      "Does the person have a whooping cough",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have nasal congestion or a clear runny nose"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Tuberculosis: favor if Do you have nasal congestion or a clear runny nose; Have you ever had pneumonia",
+      "vs Pneumonia: favor if Do you have nasal congestion or a clear runny nose; Have you ever had pneumonia"
+    ],
+    "contraindications": [
+      "Do you have swelling in one or more areas of your body",
+      "Are you feeling nauseous or do you feel like vomiting",
+      "Have you ever had a heart attack or do you have angina (chest pain)"
+    ],
+    "disease": "Bronchitis",
+    "id": "C14",
+    "mandatory": [
+      "Do you have a cough"
+    ],
+    "pathognomonic": [
+      "Do you have a cough",
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Do you have nasal congestion or a clear runny nose",
+      "Have you ever had pneumonia",
+      "Do you have a chronic obstructive pulmonary disease (COPD)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Bronchiectasis: favor if Have you had 2 or more asthma attacks in the past year; Have you been diagnosed with chronic sinusitis",
+      "vs Acute COPD exacerbation / infection: favor if Have you had 2 or more asthma attacks in the past year; Have you been diagnosed with chronic sinusitis"
+    ],
+    "contraindications": [
+      "Do you feel pain somewhere: forehead",
+      "Characterize your pain: heavy",
+      "Characterize your pain: tedious"
+    ],
+    "disease": "Bronchospasm / acute asthma exacerbation",
+    "id": "C15",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have a cough"
+    ],
+    "pathognomonic": [
+      "Have you had 2 or more asthma attacks in the past year",
+      "Have you been diagnosed with chronic sinusitis",
+      "Have you been hospitalized for an asthma attack in the past year",
+      "Have you noticed a wheezing sound when you exhale",
+      "Do you have a chronic obstructive pulmonary disease (COPD)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs HIV (initial infection): favor if Do you feel pain somewhere: occiput; Do you have a sore throat",
+      "vs Cluster headache: favor if Do you feel pain somewhere: occiput; Do you have a sore throat"
+    ],
+    "contraindications": [
+      "Have you been coughing up blood",
+      "Do you feel pain somewhere: thyroid cartilage"
+    ],
+    "disease": "Chagas",
+    "id": "C16",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: occiput",
+      "Do you have a sore throat",
+      "Characterize your pain: tedious",
+      "Have you had significantly increased sweating",
+      "Do you feel pain somewhere: forehead"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Acute rhinosinusitis: favor if Have you lost your sense of smell; Do you feel pain somewhere: cheek(L)",
+      "vs URTI: favor if Have you lost your sense of smell; Do you have polyps in your nose"
+    ],
+    "contraindications": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Characterize your pain: a knife stroke",
+      "Do you feel pain somewhere: lower chest"
+    ],
+    "disease": "Chronic rhinosinusitis",
+    "id": "C17",
+    "mandatory": [
+      "Do you have a cough",
+      "Do you feel pain somewhere: forehead",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "pathognomonic": [
+      "Have you lost your sense of smell",
+      "Do you have polyps in your nose",
+      "Do you feel pain somewhere: nose",
+      "Do you feel pain somewhere: mouth",
+      "Do you feel pain somewhere: cheek(L)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Viral pharyngitis: favor if Do you feel pain somewhere: forehead; Do you feel pain somewhere: cheek(R)",
+      "vs Localized edema: favor if Do you feel pain somewhere: forehead; Do you feel pain somewhere: cheek(R)"
+    ],
+    "contraindications": [
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you feel pain somewhere: lower chest",
+      "Do you feel pain somewhere: side of the chest(R)"
+    ],
+    "disease": "Cluster headache",
+    "id": "C18",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Does the pain radiate to another location: nowhere"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: cheek(R)",
+      "Do you feel pain somewhere: eye(R)",
+      "Have any of your family members been diagnosed with cluster headaches",
+      "Do you feel pain somewhere: cheek(L)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Epiglottitis: favor if Age: pediatric(<18); Are your symptoms more prominent at night",
+      "vs URTI: favor if Age: pediatric(<18); Have you noticed a high pitched sound when breathing in"
+    ],
+    "contraindications": [
+      "Age: adult(18-60)",
+      "Age: elderly(>60)",
+      "Do you feel pain somewhere: lower chest"
+    ],
+    "disease": "Croup",
+    "id": "C19",
+    "mandatory": [
+      "Age: pediatric(<18)",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Does the pain radiate to another location: nowhere"
+    ],
+    "pathognomonic": [
+      "Age: pediatric(<18)",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Have you noticed a high pitched sound when breathing in",
+      "Have you noticed that you produce more saliva than usual",
+      "Are your symptoms more prominent at night"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Have you traveled out of the country in the last 4 weeks: North America; Have you noticed light red blood or blood clots in your stool",
+      "vs Sarcoidosis: favor if Have you traveled out of the country in the last 4 weeks: North America; Have you noticed light red blood or blood clots in your stool"
+    ],
+    "contraindications": [
+      "Have you traveled out of the country in the last 4 weeks: N",
+      "Do you smoke cigarettes",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "disease": "Ebola",
+    "id": "C20",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Have you traveled out of the country in the last 4 weeks: North America",
+      "Have you noticed light red blood or blood clots in your stool",
+      "Have you had surgery within the last month",
+      "Does the pain radiate to another location: side of the chest(R)",
+      "Do you feel pain somewhere: scapula(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Viral pharyngitis: favor if Have you noticed a high pitched sound when breathing in; Have you noticed that you produce more saliva than usual",
+      "vs Croup: favor if Do you have pain that improves when you lean forward; Do you feel pain somewhere: pharynx"
+    ],
+    "contraindications": [
+      "Characterize your pain: tedious",
+      "Characterize your pain: heavy",
+      "Characterize your pain: tugging"
+    ],
+    "disease": "Epiglottitis",
+    "id": "C21",
+    "mandatory": [
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Does the pain radiate to another location: nowhere",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Have you noticed a high pitched sound when breathing in",
+      "Have you noticed that you produce more saliva than usual",
+      "Do you have pain that improves when you lean forward",
+      "Do you feel pain somewhere: pharynx",
+      "Do you feel pain somewhere: tonsil(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Pericarditis: favor if Does the pain radiate to another location: thoracic spine",
+      "vs Boerhaave: favor if Does the pain radiate to another location: thoracic spine; Do you feel pain somewhere: breast(R)"
+    ],
+    "contraindications": [
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: temple(R)",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "GERD",
+    "id": "C22",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: lower chest",
+      "Do you feel pain somewhere: upper chest",
+      "Do you feel pain somewhere: epigastric",
+      "Does the pain radiate to another location: thoracic spine",
+      "Do you feel pain somewhere: breast(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Panic attack: favor if Do you feel pain somewhere: posterior chest wall(R)",
+      "vs Spontaneous pneumothorax: favor if Do you feel lightheaded and dizzy or do you feel like you are about to faint; Do you feel pain somewhere: posterior chest wall(R)"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Characterize your pain: burning",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Guillain-Barré syndrome",
+    "id": "C23",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel lightheaded and dizzy or do you feel like you are about to faint",
+      "Do you feel pain somewhere: posterior chest wall(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs URTI: favor if Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long; Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for",
+      "vs Epiglottitis: favor if Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long; Do you have diffuse (widespread) muscle pain"
+    ],
+    "contraindications": [
+      "Characterize your pain: burning",
+      "Have you had a cold in the last 2 weeks",
+      "Do you feel pain somewhere: thyroid cartilage"
+    ],
+    "disease": "HIV (initial infection)",
+    "id": "C24",
+    "mandatory": [
+      "Does the pain radiate to another location: nowhere",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have diffuse (widespread) muscle pain",
+      "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for",
+      "Have you had significantly increased sweating"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Tuberculosis: favor if Do you have diffuse (widespread) muscle pain; Do you have nasal congestion or a clear runny nose",
+      "vs HIV (initial infection): favor if Do you have nasal congestion or a clear runny nose; Do you have a sore throat"
+    ],
+    "contraindications": [
+      "Characterize your pain: tugging",
+      "Do you feel pain somewhere: epigastric",
+      "Are you significantly overweight compared to people of the same height as you"
+    ],
+    "disease": "Influenza",
+    "id": "C25",
+    "mandatory": [
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have a cough",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "pathognomonic": [
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have diffuse (widespread) muscle pain",
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you have a sore throat",
+      "Do you have a cough"
+    ]
+  },
+  {
+    "confusers": [],
+    "contraindications": [
+      "Do you have a cough",
+      "Characterize your pain: sensitive",
+      "Do you smoke cigarettes"
+    ],
+    "disease": "Inguinal hernia",
+    "id": "C26",
+    "mandatory": [
+      "Do you feel pain somewhere: iliac fossa(R)",
+      "Do you feel pain somewhere: iliac fossa(L)",
+      "Is the lesion (or are the lesions) larger than 1cm: Y"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: iliac fossa(L)",
+      "Do you feel pain somewhere: iliac fossa(R)",
+      "Where is the affected region located: iliac fossa(L)",
+      "Where is the affected region located: iliac fossa(R)",
+      "Are the symptoms or pain increased with coughing, with an effort like lifting a weight or from forcing a bowel movement"
+    ]
+  },
+  {
+    "confusers": [],
+    "contraindications": [
+      "Do you have a cough",
+      "Characterize your pain: sensitive",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "disease": "Larygospasm",
+    "id": "C27",
+    "mandatory": [
+      "Have you noticed a high pitched sound when breathing in"
+    ],
+    "pathognomonic": [
+      "Have you noticed a high pitched sound when breathing in",
+      "Do you have a known severe food allergy",
+      "Where is the swelling located: cheek(L)",
+      "Have you been in contact with or ate something that you have an allergy to",
+      "Where is the swelling located: forehead"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Viral pharyngitis: favor if Have you ever had surgery to remove lymph nodes; Where is the swelling located: thigh(L)",
+      "vs HIV (initial infection): favor if Have you ever had surgery to remove lymph nodes; Where is the swelling located: thigh(L)"
+    ],
+    "contraindications": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have a cough",
+      "Do you smoke cigarettes"
+    ],
+    "disease": "Localized edema",
+    "id": "C28",
+    "mandatory": [
+      "Do you have swelling in one or more areas of your body",
+      "Does the pain radiate to another location: nowhere",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Have you ever had surgery to remove lymph nodes",
+      "Where is the swelling located: thigh(L)",
+      "Where is the swelling located: thigh(R)",
+      "Where is the swelling located: dorsal aspect of the foot(R)",
+      "Do you have liver cirrhosis"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Pulmonary neoplasm: favor if Have you noticed a wheezing sound when you exhale",
+      "vs Bronchospasm / acute asthma exacerbation: favor if Do you feel pain somewhere: posterior chest wall(R)"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Characterize your pain: burning",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Myasthenia gravis",
+    "id": "C29",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Have you noticed a wheezing sound when you exhale",
+      "Do you feel pain somewhere: posterior chest wall(R)",
+      "Do you have a chronic obstructive pulmonary disease (COPD)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Do you have symptoms that are increased with physical exertion but alleviated with rest; Do you feel pain somewhere: posterior chest wall(R)",
+      "vs Unstable angina: favor if Are you experiencing shortness of breath or difficulty breathing in a significant way; Do you have symptoms that are increased with physical exertion but alleviated with rest"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Are you feeling nauseous or do you feel like vomiting",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Myocarditis",
+    "id": "C30",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have symptoms that are increased with physical exertion but alleviated with rest",
+      "Do you feel pain somewhere: posterior chest wall(R)",
+      "Do you feel pain somewhere: breast(L)",
+      "Do you feel pain somewhere: breast(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Anemia: favor if Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations; Have you noticed a wheezing sound when you exhale",
+      "vs Scombroid food poisoning: favor if Do you feel lightheaded and dizzy or do you feel like you are about to faint; Have you noticed a wheezing sound when you exhale"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you feel pain somewhere: forehead",
+      "Characterize your pain: burning"
+    ],
+    "disease": "PSVT",
+    "id": "C31",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+      "Do you feel lightheaded and dizzy or do you feel like you are about to faint",
+      "Have you noticed a wheezing sound when you exhale",
+      "Do you feel slightly dizzy or lightheaded"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Boerhaave: favor if Are there members of your family who have been diagnosed with pancreatic cancer; Do you have chronic pancreatitis",
+      "vs Unstable angina: favor if Do you feel pain somewhere: epigastric; Are there members of your family who have been diagnosed with pancreatic cancer"
+    ],
+    "contraindications": [
+      "Age: pediatric(<18)",
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you feel pain somewhere: forehead"
+    ],
+    "disease": "Pancreatic neoplasm",
+    "id": "C32",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Age: adult(18-60)"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: epigastric",
+      "Are there members of your family who have been diagnosed with pancreatic cancer",
+      "Do you have chronic pancreatitis",
+      "Do you feel pain somewhere: hypochondrium(L)",
+      "Do you feel pain somewhere: belly"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Do you feel lightheaded and dizzy or do you feel like you are about to faint",
+      "vs Sarcoidosis: favor if Do you feel lightheaded and dizzy or do you feel like you are about to faint"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you attend or work in a daycare",
+      "Do you live with 4 or more people"
+    ],
+    "disease": "Panic attack",
+    "id": "C33",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: breast(R)",
+      "Do you feel lightheaded and dizzy or do you feel like you are about to faint"
+    ]
+  },
+  {
+    "confusers": [
+      "vs GERD: favor if Do you feel pain somewhere: breast(L)",
+      "vs Unstable angina: favor if Do you feel pain somewhere: upper chest; Do you feel pain somewhere: epigastric"
+    ],
+    "contraindications": [
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: temple(R)",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Pericarditis",
+    "id": "C34",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: lower chest",
+      "Do you feel pain somewhere: breast(R)",
+      "Do you feel pain somewhere: breast(L)",
+      "Do you feel pain somewhere: upper chest",
+      "Do you feel pain somewhere: epigastric"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Bronchiectasis: favor if Do your lesions peel off: Y",
+      "vs Tuberculosis: favor if Do your lesions peel off: Y; Are your symptoms more prominent at night"
+    ],
+    "contraindications": [
+      "Characterize your pain: tugging",
+      "Do you have swelling in one or more areas of your body",
+      "Do you feel pain somewhere: epigastric"
+    ],
+    "disease": "Pneumonia",
+    "id": "C35",
+    "mandatory": [
+      "Do you have a cough"
+    ],
+    "pathognomonic": [
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Do you have a cough",
+      "Do you have a chronic obstructive pulmonary disease (COPD)",
+      "Do your lesions peel off: Y",
+      "Are your symptoms more prominent at night"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Unstable angina: favor if Does the pain radiate to another location: biceps(R); Does the pain radiate to another location: shoulder(R)",
+      "vs Stable angina: favor if Does the pain radiate to another location: biceps(R); Does the pain radiate to another location: shoulder(R)"
+    ],
+    "contraindications": [
+      "Age: pediatric(<18)",
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: temple(R)"
+    ],
+    "disease": "Possible NSTEMI / STEMI",
+    "id": "C36",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Age: adult(18-60)"
+    ],
+    "pathognomonic": [
+      "Does the pain radiate to another location: biceps(R)",
+      "Does the pain radiate to another location: shoulder(R)",
+      "Does the pain radiate to another location: biceps(L)",
+      "Does the pain radiate to another location: shoulder(L)",
+      "Do you feel pain somewhere: breast(L)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Do you have swelling in one or more areas of your body; Do you feel pain somewhere: posterior chest wall(R)",
+      "vs Sarcoidosis: favor if Do you have swelling in one or more areas of your body; Do you feel pain somewhere: posterior chest wall(R)"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you feel pain somewhere: forehead",
+      "Characterize your pain: burning"
+    ],
+    "disease": "Pulmonary embolism",
+    "id": "C37",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have pain that is increased when you breathe in deeply",
+      "Do you have swelling in one or more areas of your body",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: posterior chest wall(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Tuberculosis: favor if Do you feel pain somewhere: posterior chest wall(R); Do you feel pain somewhere: posterior chest wall(L)",
+      "vs Myasthenia gravis: favor if Do you feel pain somewhere: posterior chest wall(L); Do you have a cough that produces colored or more abundant sputum than usual"
+    ],
+    "contraindications": [
+      "Age: pediatric(<18)",
+      "Do you live with 4 or more people",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Pulmonary neoplasm",
+    "id": "C38",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: posterior chest wall(R)",
+      "Do you feel pain somewhere: posterior chest wall(L)",
+      "Do you have a chronic obstructive pulmonary disease (COPD)",
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Have you been coughing up blood"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Acute pulmonary edema: favor if Does the pain radiate to another location: biceps(R)",
+      "vs Atrial fibrillation: favor if Does the pain radiate to another location: biceps(L); Does the pain radiate to another location: biceps(R)"
+    ],
+    "contraindications": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you feel pain somewhere: forehead"
+    ],
+    "disease": "SLE",
+    "id": "C39",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have high blood pressure or do you take medications to treat high blood pressure",
+      "Have you ever had a heart attack or do you have angina (chest pain)",
+      "Does the pain radiate to another location: biceps(L)",
+      "Does the pain radiate to another location: biceps(R)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Do you have swollen or painful lymph nodes",
+      "vs Panic attack: favor if Do you have swollen or painful lymph nodes; Do you have pain that is increased when you breathe in deeply"
+    ],
+    "contraindications": [
+      "Do you attend or work in a daycare",
+      "Do you live with 4 or more people",
+      "Have you been in contact with a person with similar symptoms in the past 2 weeks"
+    ],
+    "disease": "Sarcoidosis",
+    "id": "C40",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you have swollen or painful lymph nodes",
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: breast(R)",
+      "Do you have pain that is increased when you breathe in deeply"
+    ]
+  },
+  {
+    "confusers": [
+      "vs PSVT: favor if Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for; Is the lesion (or are the lesions) larger than 1cm: Y",
+      "vs Anaphylaxis: favor if Are you experiencing shortness of breath or difficulty breathing in a significant way; Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations"
+    ],
+    "contraindications": [
+      "Characterize your pain: burning",
+      "Have you been coughing up blood",
+      "Do you attend or work in a daycare"
+    ],
+    "disease": "Scombroid food poisoning",
+    "id": "C41",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way"
+    ],
+    "pathognomonic": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+      "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for",
+      "Is the lesion (or are the lesions) larger than 1cm: Y",
+      "Are you feeling nauseous or do you feel like vomiting"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Sarcoidosis: favor if Do you feel pain somewhere: breast(L)",
+      "vs Unstable angina: favor if Do you have pain that is increased when you breathe in deeply"
+    ],
+    "contraindications": [
+      "Do your lesions peel off: N",
+      "Do you feel pain somewhere: forehead",
+      "Is the lesion (or are the lesions) larger than 1cm: Y"
+    ],
+    "disease": "Spontaneous pneumothorax",
+    "id": "C42",
+    "mandatory": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you have pain that is increased when you breathe in deeply",
+      "Do you feel pain somewhere: breast(R)",
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: breast(L)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Viral pharyngitis: favor if Do you have pain that is increased with movement; Do you feel pain somewhere: posterior chest wall(R)",
+      "vs Pulmonary neoplasm: favor if Do you have pain that is increased with movement; Are you being treated for osteoporosis"
+    ],
+    "contraindications": [
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do your lesions peel off: N",
+      "Do you feel pain somewhere: forehead"
+    ],
+    "disease": "Spontaneous rib fracture",
+    "id": "C43",
+    "mandatory": [
+      "Do you have a cough",
+      "Do you have pain somewhere, related to your reason for consulting"
+    ],
+    "pathognomonic": [
+      "Do you have pain that is increased with movement",
+      "Do you feel pain somewhere: posterior chest wall(R)",
+      "Do you feel pain somewhere: posterior chest wall(L)",
+      "Are you being treated for osteoporosis",
+      "Do you have a burning sensation that starts in your stomach then goes up into your throat, and can be associated with a bitter taste in your mouth"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Do you feel pain somewhere: lower chest",
+      "vs Sarcoidosis: favor if Do you feel pain somewhere: breast(L); Do you feel pain somewhere: lower chest"
+    ],
+    "contraindications": [
+      "Age: pediatric(<18)",
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: temple(R)"
+    ],
+    "disease": "Stable angina",
+    "id": "C44",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Age: adult(18-60)"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: breast(R)",
+      "Do you feel pain somewhere: breast(L)",
+      "Do you feel pain somewhere: lower chest"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Pulmonary neoplasm: favor if Do you have a cough; Do you have a fever (either felt or measured with a thermometer)",
+      "vs Pneumonia: favor if Do you have a fever (either felt or measured with a thermometer); Have you been coughing up blood"
+    ],
+    "contraindications": [
+      "Are you feeling nauseous or do you feel like vomiting",
+      "Do you have swelling in one or more areas of your body",
+      "Characterize your pain: a cramp"
+    ],
+    "disease": "Tuberculosis",
+    "id": "C45",
+    "mandatory": [
+      "Do you have a cough"
+    ],
+    "pathognomonic": [
+      "Do you have a cough",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have a cough that produces colored or more abundant sputum than usual",
+      "Have you been coughing up blood",
+      "Do you have a chronic obstructive pulmonary disease (COPD)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs HIV (initial infection): favor if Do you have nasal congestion or a clear runny nose; Do you have a sore throat",
+      "vs Viral pharyngitis: favor if Do you have nasal congestion or a clear runny nose; Do you have a sore throat"
+    ],
+    "contraindications": [
+      "Are you experiencing shortness of breath or difficulty breathing in a significant way",
+      "Characterize your pain: tugging",
+      "Do you feel pain somewhere: epigastric"
+    ],
+    "disease": "URTI",
+    "id": "C46",
+    "mandatory": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you have a cough",
+      "Does the pain radiate to another location: nowhere"
+    ],
+    "pathognomonic": [
+      "Do you have nasal congestion or a clear runny nose",
+      "Do you have a sore throat",
+      "Do you have a fever (either felt or measured with a thermometer)",
+      "Do you have a cough",
+      "Do you have diffuse (widespread) muscle pain"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Spontaneous pneumothorax: favor if Do you feel pain somewhere: lower chest",
+      "vs Sarcoidosis: favor if Do you feel pain somewhere: lower chest; Do you feel pain somewhere: breast(L)"
+    ],
+    "contraindications": [
+      "Age: pediatric(<18)",
+      "Do you feel pain somewhere: forehead",
+      "Do you feel pain somewhere: temple(R)"
+    ],
+    "disease": "Unstable angina",
+    "id": "C47",
+    "mandatory": [
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Age: adult(18-60)"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: side of the chest(R)",
+      "Do you feel pain somewhere: side of the chest(L)",
+      "Do you feel pain somewhere: breast(R)",
+      "Do you feel pain somewhere: lower chest",
+      "Do you feel pain somewhere: breast(L)"
+    ]
+  },
+  {
+    "confusers": [
+      "vs Acute laryngitis: favor if Do you feel pain somewhere: tonsil(L)",
+      "vs Epiglottitis: favor if Do you feel pain somewhere: thyroid cartilage; Do you feel pain somewhere: palace"
+    ],
+    "contraindications": [
+      "Characterize your pain: tugging",
+      "Characterize your pain: tedious",
+      "Do you have swelling in one or more areas of your body"
+    ],
+    "disease": "Viral pharyngitis",
+    "id": "C48",
+    "mandatory": [
+      "Do you have a cough",
+      "Do you have pain somewhere, related to your reason for consulting",
+      "Does the pain radiate to another location: nowhere"
+    ],
+    "pathognomonic": [
+      "Do you feel pain somewhere: pharynx",
+      "Do you feel pain somewhere: thyroid cartilage",
+      "Do you feel pain somewhere: palace",
+      "Do you feel pain somewhere: tonsil(R)",
+      "Do you feel pain somewhere: tonsil(L)"
+    ]
+  },
+  {
+    "confusers": [],
+    "contraindications": [
+      "Characterize your pain: sensitive",
+      "Do you smoke cigarettes",
+      "Do you have nasal congestion or a clear runny nose"
+    ],
+    "disease": "Whooping cough",
+    "id": "C49",
+    "mandatory": [
+      "Do you have intense coughing fits"
+    ],
+    "pathognomonic": [
+      "Do you have intense coughing fits",
+      "Did you vomit after coughing",
+      "Where is the affected region located: iliac fossa(R)",
+      "Do you feel pain somewhere: hip(R)",
+      "Do you wheeze while inhaling or is your breathing noisy after coughing spells"
+    ]
+  }
+]
