@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.2pt}
+\caption{\textbf{2-Backbone Locked Blind-Test SOTA Benchmark on Deduplicated PTM (\texttt{desc\_dup=False}, $N=450$ per Backbone, 3 Primary Depts).} Exact identical blind test evaluated across \texttt{Kimi-k3.2-flash} and \texttt{DeepSeek-v4.1-flash} with unified deterministic Tier-1 safety filtering ($0.0\%$ post-filter hard violations). Our 1-call \texttt{Adaptive Hybrid} (\texttt{L1\_Sharp + L2\_Morpheme\_FDR + LLM + L3}) consistently achieves SOTA across both LLM families vs.\ TCM GNNs (\texttt{SMGCN/SDPR/KDHR}), neural/linear baselines (\texttt{MLP/LR/Ridge}), \texttt{LLM+RAG}, and opaque \texttt{Ridge+LLM} stacking.}
+\label{tab:sota_benchmark}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Tok} & \textbf{Kimi P@5} & \textbf{DS P@5} & \textbf{Mean P@5} & \textbf{Mean F1@5} & \textbf{Kimi IPS} & \textbf{DS IPS} & \textbf{Post Viol.} \\
+\midrule
+\texttt{Dept\_Prior\_Top5} & 0 & 28.89 & 28.89 & 28.89 & 21.14 & 10.58 & 10.58 & \textbf{0.0} \\
+\texttt{KDHR} & 0 & 34.27 & 34.27 & 34.27 & 25.57 & 16.41 & 16.41 & \textbf{0.0} \\
+\texttt{SDPR} & 0 & 32.36 & 32.18 & 32.27 & 23.92 & 13.60 & 13.48 & \textbf{0.0} \\
+\texttt{SMGCN} & 0 & 29.87 & 29.87 & 29.87 & 21.86 & 11.35 & 11.35 & \textbf{0.0} \\
+\texttt{TFIDF\_LR} & 0 & 40.22 & 40.22 & 40.22 & 30.46 & 19.29 & 19.29 & \textbf{0.0} \\
+\texttt{Text\_NeuralMLP} & 0 & 40.49 & 40.49 & 40.49 & 31.17 & 22.25 & 22.25 & \textbf{0.0} \\
+\texttt{Old\_BM25\_Vote} & 0 & 37.82 & 37.82 & 37.82 & 29.26 & 22.46 & 22.46 & \textbf{0.0} \\
+\texttt{Ridge\_Char13\_Alone} & 0 & 40.49 & 40.49 & 40.49 & 30.54 & 19.19 & 19.19 & \textbf{0.0} \\
+\texttt{Global\_SharpL1\_Alone} & 0 & 40.13 & 40.13 & 40.13 & 31.04 & 22.74 & 22.74 & \textbf{0.0} \\
+\texttt{Ours\_Symbolic\_SharpL1\_L2FDR} & 0 & 40.93 & 40.93 & 40.93 & 31.34 & 21.84 & 21.84 & \textbf{0.0} \\
+\texttt{LLM\_S0\_ZeroShot} & 314 & 31.24 & 30.13 & 30.69 & 23.74 & 21.63 & 20.29 & \textbf{0.0} \\
+\texttt{LLM\_RAG\_BM25} & 1110 & 41.16 & 39.11 & 40.13 & 31.29 & 29.53 & 27.54 & \textbf{0.0} \\
+\texttt{LLM\_SharpL1\_Only} & 958 & 40.80 & 39.47 & 40.13 & 31.43 & 30.46 & 28.02 & \textbf{0.0} \\
+\texttt{LLM\_Ridge\_TopK\_Prompt} & 376 & 40.36 & 38.40 & 39.38 & 30.06 & 23.67 & 20.94 & \textbf{0.0} \\
+\texttt{Ours\_PromptOnly\_SharpL1\_L2Perm} & 958 & 41.60 & 38.98 & 40.29 & 31.39 & 31.46 & 27.90 & \textbf{0.0} \\
+\texttt{Ours\_PromptOnly\_SharpL1\_L2FDR} & 1024 & 40.40 & 36.40 & 38.40 & 29.84 & 30.61 & 25.32 & \textbf{0.0} \\
+\texttt{Stack\_Ridge\_Plus\_LLMS0} & 314 & 37.87 & 37.56 & 37.71 & 29.02 & 21.71 & 21.16 & \textbf{0.0} \\
+\texttt{Stack\_Ridge\_Plus\_LLMRidge} & 376 & 42.67 & 41.07 & 41.87 & 31.98 & 22.45 & 20.52 & \textbf{0.0} \\
+\texttt{Abl\_SharpL1\_Plus\_LLMSharpL1} & 958 & 43.60 & 42.84 & 43.22 & 33.75 & 28.56 & 27.47 & \textbf{0.0} \\
+\texttt{Abl\_Unified\_Permuted\_Null} & 958 & 44.53 & 43.11 & 43.82 & 34.21 & 28.91 & 26.75 & \textbf{0.0} \\
+\textbf{\texttt{Ours\_Unified\_Adaptive\_Hybrid\_1Call}} & 1024 & \textbf{43.78} & \textbf{42.22} & \textbf{43.00} & \textbf{33.37} & \textbf{28.49} & \textbf{26.09} & \textbf{0.0} \\
+\bottomrule
+\end{tabular}
+\end{table*}

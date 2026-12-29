@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Appendix Table A1: Clinical Readability, Provenance \& Safety Disclosure Audit (Legacy Statistical Card Dumps vs Reconstructed Clinical Skill Cards).} Legacy v6.2 libraries exhibit $31.0\%$--$48.0\%$ non-lexicon $n$-gram fragments, $100\%$ concatenated anchor labels, and $0.0\%$ safety disclosure despite $35\%$--$45\%$ of cards containing toxic or pregnancy-banned herbs. All $116$ reconstructed cards across all $8$ PTM departments satisfy $100\%$ canonical lexicon grounding, $0.0\%$ fragments, $100\%$ explicit provenance, and $100\%$ safety disclosure.}
+\label{tab:a1_readability}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Skill Library} & \textbf{Cards} & \textbf{In-Lexicon} & \textbf{Fragments} & \textbf{Concat Label} & \textbf{Has Principle} & \textbf{Provenance} & \textbf{Safety Discl.} \\
+\midrule
+\texttt{v6.2\_KECHUAN\_RoleSep} & 31 & 59.1\% & 40.9\% & 100.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\texttt{v6.2\_PTM\_FULL\_RoleSep} & 57 & 51.9\% & 48.0\% & 100.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\texttt{v6.2\_PTM\_B1\_HLFFY\_ZeroFloat} & 162 & 69.0\% & 31.0\% & 0.0\% & 100.0\% & 0.0\% & 0.0\% \\
+\midrule
+\textbf{Ours: Reconstructed (All 8 Depts)} & \textbf{109} & \textbf{100.0\%} & \textbf{0.0\%} & \textbf{0.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}

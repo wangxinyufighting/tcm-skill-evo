@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{E2 Cross-Domain Scope Control on RareBench (4 Real Hospital Cohorts, $n=337$: Seen $255$ [75.7\%], Unseen OOD $82$ [24.3\%]).} Ungated memory collapses Unseen OOD Hit@1 below zero-shot \texttt{S0} ($-6.10$pp, $p=0.0114$); LLM self-policing fails ($15.85\%$). Case-only deterministic routing abstention ($\tau \to \texttt{S0}$) restores $20.73\%$ Unseen OOD Hit@1 ($+0.00$pp drop) while preserving $2.15\times$--$2.59\times$ \texttt{S0} on Seen diseases and outperforming official HPO-IC Phenomizer-style matching ($+8.31$pp, $p=0.0440$). Closed-set baselines structurally score $\approx 0\%$ on Unseen OOD by label-space definition.}
+\label{tab:e2_rarebench}
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Paradigm / Arm} & \textbf{Space} & \textbf{Abstain} & \textbf{All@1} & \textbf{All@5} & \textbf{MRR@10} & \textbf{Seen@1 (95\% CI)} & \textbf{Unseen@1 (95\% CI)} & \textbf{Unseen@5} \\
+\midrule
+S0\_ZeroShot\_1Call & Open-LLM & 0.0\% & 27.60 & 49.55 & 36.57 & 29.80 {\scriptsize [23.7, 36.6]} & 20.73 {\scriptsize [12.2, 29.3]} & 32.93 \\
+ACE\_Playbook\_1Call & Open-LLM & 0.0\% & 27.30 & 51.63 & 36.66 & 28.63 {\scriptsize [22.7, 35.0]} & 23.17 {\scriptsize [14.6, 32.9]} & 41.46 \\
+Dynamic\_Cheatsheet\_1Call & Open-LLM & 0.0\% & 31.16 & 55.79 & 42.63 & 35.29 {\scriptsize [28.6, 42.2]} & 18.29 {\scriptsize [11.0, 26.8]} & 32.93 \\
+MemRL\_1Call & Open-LLM & 0.0\% & 62.91 & 71.22 & 66.83 & 77.25 {\scriptsize [71.7, 82.5]} & 18.29 {\scriptsize [11.0, 26.8]} & 32.93 \\
+Case\_RAG\_1Call (No Gate) & Open-LLM & 0.0\% & 64.39 & 75.37 & 68.90 & 79.22 {\scriptsize [73.7, 84.3]} & 18.29 {\scriptsize [11.0, 26.8]} & 31.71 \\
+SkillCard\_1Call (No Gate) & Open-LLM & 0.0\% & 57.27 & 71.51 & 63.46 & 70.98 {\scriptsize [64.6, 76.9]} & 14.63 {\scriptsize [7.3, 23.2]} & 31.71 \\
+SkillCard\_1Call + LLM Self-Judge & Open-LLM & 28.5\% & 57.57 & 70.92 & 63.53 & 70.98 {\scriptsize [64.6, 76.9]} & 15.85 {\scriptsize [8.5, 24.4]} & 30.49 \\
+SkillCard\_1Call + DetGate(OOF $\tau$=0.30$\to$S0) & Open-LLM & 43.3\% & \textbf{56.08} & 67.95 & 61.47 & \textbf{68.24} {\scriptsize [61.6, 74.4]} & \textbf{18.29} {\scriptsize [9.8, 26.8]} & 30.49 \\
+Case\_RAG\_1Call + DetGate(OOF $\tau$=0.35$\to$S0) & Open-LLM & 25.8\% & \textbf{63.50} & 72.70 & 67.40 & \textbf{77.25} {\scriptsize [71.4, 82.6]} & \textbf{20.73} {\scriptsize [12.2, 29.3]} & 32.93 \\
+CLS\_Card\_Anchor\_1Call + DetGate(OOF $\tau$=0.30$\to$S0) & Open-LLM & 19.0\% & \textbf{62.31} & 71.22 & 66.30 & \textbf{77.65} {\scriptsize [71.8, 83.0]} & \textbf{14.63} {\scriptsize [7.3, 23.2]} & 29.27 \\
+HPO\_IC\_DiseaseProfile (Phenomizer-style) & Closed-Set & 0.0\% & 45.10 & 66.47 & 55.04 & 59.22 {\scriptsize [51.1, 66.9]} & 1.22 {\scriptsize [0.0, 3.7]} & 1.22 \\
+HPO\_IC\_CaseKNN (Official ic\_dict) & Closed-Set & 0.0\% & 55.49 & 66.47 & 60.27 & 72.94 {\scriptsize [66.8, 78.6]} & 1.22 {\scriptsize [0.0, 3.7]} & 3.66 \\
+Supervised\_LogReg (Closed-Set) & Closed-Set & 0.0\% & 58.75 & 67.06 & 62.18 & 77.65 {\scriptsize [71.8, 82.9]} & 0.00 {\scriptsize [0.0, 0.0]} & 2.44 \\
+\bottomrule
+\end{tabular}
+\end{table*}

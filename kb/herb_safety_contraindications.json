@@ -1,0 +1,1669 @@
+{
+  "meta": {
+    "description": "Pharmacopoeia-grounded TCM herb clinical safety & contraindications KB (toxicity grade, pregnancy contraindication, organ/special warnings, processing/decoction notes). Strictly read-only domain reference aligned to PTM canonical herb vocabulary.",
+    "references": [
+      "《中华人民共和国药典》2020年版一部",
+      "全国中医药行业高等教育“十三五/十四五”规划教材《中药学》"
+    ],
+    "version": "1.1"
+  },
+  "herbs": {
+    "附子": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "心脏毒性(乌头碱致心律失常)",
+        "神经毒性"
+      ],
+      "processing_or_route": "须炮制用，入汤剂宜先煎30~60分钟至口尝无麻舌感，严控剂量，反半夏/瓜蒌/贝母/白蔹/白及",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "川乌": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "心脏毒性(乌头碱)",
+        "神经毒性"
+      ],
+      "processing_or_route": "生品剧毒多外用，内服须用制川乌并先煎久煎，严禁与酒同服及过量",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "草乌": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "心脏毒性(乌头碱)",
+        "神经毒性"
+      ],
+      "processing_or_route": "生品剧毒多外用，内服须用制草乌并先煎久煎，严格限量",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "巴豆": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "剧烈胃肠黏膜刺激/出血",
+        "水电解质紊乱",
+        "肾损伤风险"
+      ],
+      "processing_or_route": "须制巴豆霜去油减毒，入丸散微服，畏牵牛子，中病即止，体虚及小儿忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "马钱子": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "中枢神经强直惊厥(士的宁)",
+        "肝肾毒性"
+      ],
+      "processing_or_route": "须砂烫炮制后严格计量入丸散(0.3~0.6g)，忌生用及过量久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "斑蝥": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "剧烈肾毒性/血尿",
+        "消化道及皮肤黏膜发泡溃烂"
+      ],
+      "processing_or_route": "多外用，内服须米炒去头足翅极微慎用，肾功能不全禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "砒石": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属砷剧毒",
+        "肝肾/造血/神经多器官损伤"
+      ],
+      "processing_or_route": "剧毒矿物药，多外用蚀疮，严控内服，忌火煅以免挥发剧毒三氧化二砷",
+      "source": "《中药学》",
+      "pediatric": "禁用"
+    },
+    "轻粉": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属汞毒性",
+        "肾小管损伤",
+        "口腔黏膜及神经毒性"
+      ],
+      "processing_or_route": "剧毒矿物药，外用为主，内服极慎且忌久服，肝肾不全及小儿禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "红粉": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属汞剧毒",
+        "肾毒性"
+      ],
+      "processing_or_route": "仅供外用拔毒去腐，严禁内服，不宜大面积及长期外涂",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "升药": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属汞剧毒",
+        "肾毒性"
+      ],
+      "processing_or_route": "仅供外用提脓拔毒，严禁内服",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "升丹": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属汞剧毒",
+        "肾毒性"
+      ],
+      "processing_or_route": "仅供外用，严禁内服",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "降丹": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属汞剧毒",
+        "肾毒性"
+      ],
+      "processing_or_route": "仅供外用，严禁内服",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "闹羊花": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "心脏及中枢神经毒性(梫木毒素)",
+        "呼吸抑制"
+      ],
+      "processing_or_route": "严格控制剂量(0.6~1.5g)，体虚及心血管病患者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "天仙子": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "抗胆碱能中枢毒性(莨菪碱/东莨菪碱)",
+        "心动过速/青光眼风险"
+      ],
+      "processing_or_route": "严格限量(0.06~0.6g)，心脏病、心动过速及青光眼患者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "莨菪": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "抗胆碱能中枢毒性",
+        "心脏及青光眼风险"
+      ],
+      "processing_or_route": "严控微量，青光眼及心动过速禁用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "雪上一枝蒿": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "心脏毒性(二萜生物碱)",
+        "神经毒性"
+      ],
+      "processing_or_route": "多外用，内服剧毒风险极高须严格炮制极微剂量",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "藤黄": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "剧烈胃肠刺激/肝肾毒性"
+      ],
+      "processing_or_route": "多外用消肿解毒，内服须炮制极微慎用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "雷公藤": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "肝肾毒性",
+        "骨髓抑制",
+        "生殖腺毒性"
+      ],
+      "processing_or_route": "严控剂量与疗程，须监测肝肾功能与血常规，育龄期慎用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "朱砂": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属汞蓄积风险",
+        "肝肾及中枢神经毒性"
+      ],
+      "processing_or_route": "须水飞入丸散(0.1~0.5g)，严忌火煅，不宜过量或久服，肝肾不全及小儿慎/禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "雄黄": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属砷蓄积风险",
+        "肝肾及造血系统毒性"
+      ],
+      "processing_or_route": "须水飞极微入丸散(0.05~0.1g)或外用，严忌火煅(生成剧毒砒霜)，忌久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "半夏": {
+      "toxicity": "有毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "生品黏膜强烈刺激及致吐毒性"
+      ],
+      "processing_or_route": "内服须用炮制品(法半夏/姜半夏/清半夏)，不宜与川乌/草乌/附子同用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "天南星": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "生品黏膜强烈刺激及神经毒性"
+      ],
+      "processing_or_route": "内服须用制天南星或胆南星，生品仅供外用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "白附子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "生品黏膜及神经毒性"
+      ],
+      "processing_or_route": "内服须炮制(制白附子)，生品一般外用，不宜过量",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "胆南星": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "源自天南星炮制品，仍需注意剂量"
+      ],
+      "processing_or_route": "炮制减毒后入药，孕妇及虚寒者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "芫花": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水致脱水/电解质紊乱",
+        "肝肾刺激"
+      ],
+      "processing_or_route": "醋炙减毒，不宜与甘草同用(十八反)，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "甘遂": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水致严重腹泻/虚脱",
+        "肾刺激"
+      ],
+      "processing_or_route": "醋炙入丸散(0.5~1.5g)，不宜与甘草同用(十八反)，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "大戟": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水致胃肠刺激/虚脱"
+      ],
+      "processing_or_route": "醋炙减毒，不宜与甘草同用(十八反)，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "红大戟": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水/肾及胃肠刺激"
+      ],
+      "processing_or_route": "醋炙减毒，不宜与甘草同用(十八反)，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "商陆": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水",
+        "神经及心脏抑制风险"
+      ],
+      "processing_or_route": "醋炙减毒，红商陆毒烈多外用，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "牵牛子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水/胃肠黏膜刺激",
+        "肾刺激"
+      ],
+      "processing_or_route": "炒用减毒，不宜与巴豆同用(十九畏)，体虚忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "全蝎": {
+      "toxicity": "有毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "虫类神经/肝肾毒性风险",
+        "过敏风险"
+      ],
+      "processing_or_route": "严控剂量(3~6g，研末1g)，血虚生风者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "蜈蚣": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "虫类溶血/肝肾及过敏毒性风险"
+      ],
+      "processing_or_route": "严控剂量(3~5g，研末0.6~1g)，血虚生风及孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "蟾酥": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "强心苷类心脏毒性(致心律失常)",
+        "黏膜刺激"
+      ],
+      "processing_or_route": "多入丸散微量(0.015~0.03g)或外用，切勿入目",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "木鳖子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "皂苷类溶血/神经及胃肠毒性"
+      ],
+      "processing_or_route": "多外用，内服须去油制霜极微慎用，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "常山": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "强烈致吐/胃肠出血及肝肾风险"
+      ],
+      "processing_or_route": "酒炒减毒，正气虚弱者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "山豆根": {
+      "toxicity": "有毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "苦参碱类神经/心脏及肝毒性"
+      ],
+      "processing_or_route": "严控剂量(3~6g)，不宜过量久服，脾胃虚寒者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "苍耳子": {
+      "toxicity": "有毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "肝肾毒性(苍术苷)",
+        "低血糖及神经毒性"
+      ],
+      "processing_or_route": "须炒去刺减毒，严控剂量(3~10g)及疗程，血虚头痛忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "千金子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下逐水/胃肠剧烈刺激"
+      ],
+      "processing_or_route": "须去油制霜(千金子霜)入丸散，体虚禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "蓖麻子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "蓖麻毒蛋白剧毒(肝肾/凝血/胃肠损伤)"
+      ],
+      "processing_or_route": "多外用，严忌生食及误服，内服须加热破坏毒蛋白并极慎",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "蓖麻": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "蓖麻毒蛋白风险"
+      ],
+      "processing_or_route": "多外用，严禁生食",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "铅丹": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属铅蓄积中毒",
+        "造血/神经/肾损伤"
+      ],
+      "processing_or_route": "外用为主，严控内服及大面积长期涂敷",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "硫黄": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "硫化氢胃肠及神经刺激"
+      ],
+      "processing_or_route": "外用为主，内服须豆腐制并严格限量(1.5~3g)，畏朴硝/芒硝",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "干漆": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "强烈致敏/接触性皮炎及胃肠刺激"
+      ],
+      "processing_or_route": "须炒炭(煅至烟尽)入药，过敏体质及体虚无瘀者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "白果": {
+      "toxicity": "有毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "银杏毒(中枢神经惊厥/胃肠中毒)，小儿尤易中毒"
+      ],
+      "processing_or_route": "去壳熟用，严控剂量(5~10g)，切忌生食过量，小儿慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "洋金花": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "抗胆碱能中枢毒性(东莨菪碱)",
+        "心动过速/青光眼风险"
+      ],
+      "processing_or_route": "严控剂量(0.3~0.6g)，青光眼、高血压、心动过速禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "藜芦": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "剧烈催吐/血压骤降/呼吸抑制"
+      ],
+      "processing_or_route": "涌吐峻药，反人参/沙参/丹参/玄参/苦参/细辛/芍药(十八反)，体虚禁用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "瓜蒂": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "剧烈催吐/消化道出血/虚脱"
+      ],
+      "processing_or_route": "涌吐药，体虚、失血、心脑血管病禁用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "胆矾": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "重金属铜盐剧烈催吐/溶血/肝肾损伤"
+      ],
+      "processing_or_route": "外用为主，内服涌吐极慎，体虚禁用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "马兜铃": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含马兜铃酸(明确肾毒性及致癌风险，现代临床严禁/禁用)"
+      ],
+      "processing_or_route": "含马兜铃酸，现代临床已禁用，须以无马兜铃酸清肺平喘药替代",
+      "source": "《中国药典》风险警示",
+      "pediatric": "慎用"
+    },
+    "青木香": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含马兜铃酸(明确肾毒性及致癌风险，现代临床已禁用)"
+      ],
+      "processing_or_route": "含马兜铃酸，现代临床已取消药用标准，须以木香/土木香等替代",
+      "source": "《中国药典》风险警示",
+      "pediatric": "慎用"
+    },
+    "天仙藤": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含马兜铃酸(肾毒性及致癌风险)"
+      ],
+      "processing_or_route": "含马兜铃酸，肾功能不全禁用，现代临床建议规避替代",
+      "source": "《中国药典》风险警示",
+      "pediatric": "慎用"
+    },
+    "寻骨风": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含马兜铃酸(肾毒性及致癌风险)"
+      ],
+      "processing_or_route": "含马兜铃酸，现代临床建议规避替代",
+      "source": "《中国药典》风险警示",
+      "pediatric": "慎用"
+    },
+    "朱砂莲": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含马兜铃酸(肾毒性及致癌风险)"
+      ],
+      "processing_or_route": "含马兜铃酸，严禁长期或大剂量使用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "木通": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "须严防混用含马兜铃酸之关木通(肾毒性)"
+      ],
+      "processing_or_route": "现代临床须严格使用木通科木通或川木通，禁用关木通，肾功能不全慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "防己": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "须严防混用含马兜铃酸之广防己(肾毒性)"
+      ],
+      "processing_or_route": "现代临床须严格使用粉防己(汉防己)，严禁混用广防己",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "鸦胆子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "胃肠黏膜强刺激/肝肾及中枢毒性"
+      ],
+      "processing_or_route": "内服须装胶囊吞服(0.5~2g)以免灼伤胃肠，小儿及胃肠出血忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "禁用"
+    },
+    "香加皮": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含强心苷(杠柳毒苷)，过量致心律失常"
+      ],
+      "processing_or_route": "严控剂量(3~6g)，勿与五加皮混用，忌过量久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "两头尖": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "神经及消化道刺激毒性"
+      ],
+      "processing_or_route": "严格限量(1~3g)，忌过量",
+      "source": "《中国药典》2020版",
+      "pediatric": "慎用"
+    },
+    "泽漆": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "胃肠刺激/逐水毒性"
+      ],
+      "processing_or_route": "严控剂量，脾胃虚弱忌用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "大风子": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "肝肾及胃肠毒性"
+      ],
+      "processing_or_route": "多外用，内服须去油制霜慎用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "土荆芥": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "驱虫挥发油致神经/肝肾及听力毒性"
+      ],
+      "processing_or_route": "驱虫药，严控剂量，体虚及小儿慎用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "白屈菜": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "异喹啉生物碱致肝损及中枢抑制"
+      ],
+      "processing_or_route": "严控剂量与疗程，监测肝功能",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "了哥王": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "胃肠及肝肾毒性"
+      ],
+      "processing_or_route": "须久煎减毒，体虚禁用",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "毛茛": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "强烈皮肤黏膜发泡刺激"
+      ],
+      "processing_or_route": "仅供外用敷贴，严禁内服",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "万年青": {
+      "toxicity": "有毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含强心苷，过量致心律失常"
+      ],
+      "processing_or_route": "严控剂量，忌过量",
+      "source": "《中药学》",
+      "pediatric": "慎用"
+    },
+    "细辛": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "含马兜铃酸微量及黄樟醚(肾/呼吸中枢抑制风险)"
+      ],
+      "processing_or_route": "药典严限用量1~3g(散剂0.5~1g)，水煎久煎可大幅降黄樟醚，反藜芦",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "吴茱萸": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "过量致视觉障碍/中枢兴奋及肝损风险"
+      ],
+      "processing_or_route": "炮制(甘草水制)减毒，用量2~5g，阴虚有热者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "川楝子": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "川楝素致肝毒性(尤其大剂量或久服)"
+      ],
+      "processing_or_route": "严控剂量(5~10g)与疗程，肝功能不全及脾胃虚寒者慎/忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "苦楝皮": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "川楝素致肝毒性及胃肠神经毒性"
+      ],
+      "processing_or_route": "驱虫药，严控剂量，肝肾不全及体虚者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "杏仁": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "苦杏仁苷过量水解产氢氰酸(呼吸抑制)，婴幼儿尤慎"
+      ],
+      "processing_or_route": "燀制去皮尖煎服(5~10g)，切忌生食过量，婴儿慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "桃仁": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "破血行瘀风险",
+        "微量苦杏仁苷"
+      ],
+      "processing_or_route": "活血化瘀药，孕妇及便溏出血者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "重楼": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "皂苷致胃肠刺激及溶血风险"
+      ],
+      "processing_or_route": "严控剂量(3~9g)，虚寒无实火者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "蛇床子": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "大剂量黏膜刺激"
+      ],
+      "processing_or_route": "下焦湿热及阴虚火旺忌服",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "鹤虱": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "驱虫胃肠刺激"
+      ],
+      "processing_or_route": "不宜过量久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "艾叶": {
+      "toxicity": "小毒",
+      "pregnancy": "无明确禁忌",
+      "organ_warnings": [
+        "大剂量挥发油致肝及神经刺激"
+      ],
+      "processing_or_route": "常规3~9g温经安胎，切忌大剂量久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "水蛭": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "强效抗凝/出血风险"
+      ],
+      "processing_or_route": "破血逐瘀峻药，孕妇、经期及有出血倾向者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "虻虫": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血逐瘀出血风险"
+      ],
+      "processing_or_route": "孕妇、体虚及无瘀血者禁用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "土鳖虫": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血逐瘀风险"
+      ],
+      "processing_or_route": "孕妇禁用，无瘀者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "蕲蛇": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "虫蛇类过敏及出血风险"
+      ],
+      "processing_or_route": "阴虚内热者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "蝮蛇": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "虫蛇类毒性/过敏风险"
+      ],
+      "processing_or_route": "炮制入药，忌过量",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "金钱白花蛇": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "虫蛇类毒性/过敏风险"
+      ],
+      "processing_or_route": "血虚生风者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "急性子": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血软坚致堕胎风险"
+      ],
+      "processing_or_route": "孕妇严禁使用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "皂荚": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "皂苷强烈刺激胃肠黏膜及致溶血"
+      ],
+      "processing_or_route": "豁痰开窍峻药，孕妇、咯血、吐血及体虚者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "猪牙皂": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "皂苷胃肠刺激及溶血风险"
+      ],
+      "processing_or_route": "严控剂量(1~1.5g)，孕妇及咯血吐血禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "罂粟壳": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含吗啡/可待因类生物碱(易成瘾、呼吸抑制)"
+      ],
+      "processing_or_route": "国家管制麻醉药材，仅用于久咳久泻不止，严禁久服，儿童及孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "黄药子": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "明确肝毒性(黄独素致药物性肝损伤)"
+      ],
+      "processing_or_route": "严控剂量与疗程并监测肝功能，肝病患者禁用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "山慈菇": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含秋水仙碱样成分(骨髓抑制/胃肠/肝肾毒性)"
+      ],
+      "processing_or_route": "严控剂量(3~9g)，体虚及孕妇禁用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "北豆根": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "生物碱致神经/胃肠及肝损风险"
+      ],
+      "processing_or_route": "严控剂量(3~9g)，脾胃虚寒忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "千里光": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含吡咯里西啶生物碱(肝窦阻塞综合征/肝毒性)"
+      ],
+      "processing_or_route": "不宜大剂量或长期内服，肝病患者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "两面针": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "生物碱致胃肠及心脏抑制风险"
+      ],
+      "processing_or_route": "忌与酸味食物同服，不可过量",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "花椒": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "温燥刺激"
+      ],
+      "processing_or_route": "阴虚火旺及孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "白矾": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "含铝盐(长期内服铝蓄积/神经及胃刺激)"
+      ],
+      "processing_or_route": "多外用，内服严格限量(0.6~1.5g)且忌久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "樟脑": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "中枢惊厥及肝毒性，G6PD缺乏及婴幼儿慎/禁"
+      ],
+      "processing_or_route": "多外用，内服极微(0.1~0.2g)，孕妇及婴幼儿禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "丁公藤": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "发汗峻烈致缩瞳/流涎/虚脱(含东莨菪素类)"
+      ],
+      "processing_or_route": "严控剂量，体虚及孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "何首乌": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "药物性肝损伤风险(生首乌尤甚)"
+      ],
+      "processing_or_route": "补益须用制何首乌，肝功能不全及有肝病史者慎/禁用，定期监测肝功能",
+      "source": "国家药监局警示/《中国药典》",
+      "pediatric": "无明确禁忌"
+    },
+    "补骨脂": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "药物性肝损伤风险(大剂量或久服)"
+      ],
+      "processing_or_route": "肝功能不全者慎用，不宜大剂量长期服用，阴虚火旺忌用",
+      "source": "国家药监局警示/《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "贯众": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "胃肠及肝肾刺激风险"
+      ],
+      "processing_or_route": "孕妇及脾胃虚寒忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "蒺藜": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "血虚气弱慎用"
+      ],
+      "processing_or_route": "炒去刺用，孕妇慎用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "壁虎": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "虫类攻毒散结风险"
+      ],
+      "processing_or_route": "孕妇及体虚慎/禁用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "苦木": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "胃肠刺激"
+      ],
+      "processing_or_route": "孕妇禁用，脾胃虚寒慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "麝香": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "强效走窜开窍/兴奋子宫致流产"
+      ],
+      "processing_or_route": "孕妇严禁使用(含外用含麝香膏药)，入丸散不入煎剂",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "三棱": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血行气峻药，出血倾向慎用"
+      ],
+      "processing_or_route": "孕妇及月经过多者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "莪术": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血行气峻药，出血倾向慎用"
+      ],
+      "processing_or_route": "孕妇及月经过多者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "穿山甲": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "国家一级保护动物药材(现行药典已除名，临床严禁非法使用)"
+      ],
+      "processing_or_route": "野生保护替代：现代临床须以王不留行/路路通/皂角刺等替代，孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "犀角": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "濒危保护动物药材(国家严禁贸易与入药)"
+      ],
+      "processing_or_route": "现代临床须以水牛角替代，严禁使用犀角",
+      "source": "国家法规/《中国药典》",
+      "pediatric": "无明确禁忌"
+    },
+    "虎骨": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "濒危保护动物药材(国家严禁贸易与入药)"
+      ],
+      "processing_or_route": "现代临床须以人工虎骨粉/狗骨/透骨草等替代，严禁使用虎骨",
+      "source": "国家法规/《中国药典》",
+      "pediatric": "无明确禁忌"
+    },
+    "牛黄": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "芳香开窍凉下"
+      ],
+      "processing_or_route": "孕妇慎用，非实热闭证忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "冰片": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "走窜开窍易耗气伤胎"
+      ],
+      "processing_or_route": "孕妇慎用，入丸散不入煎剂",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "红花": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血通经兴奋子宫，出血倾向慎用"
+      ],
+      "processing_or_route": "孕妇慎/禁用，月经过多忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "西红花": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血化瘀兴奋子宫"
+      ],
+      "processing_or_route": "孕妇慎/禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "大黄": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "苦寒攻下，久服易致结肠黑变病"
+      ],
+      "processing_or_route": "孕妇、经期、哺乳期及脾胃虚寒者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "芒硝": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "峻下软坚，电解质失衡风险"
+      ],
+      "processing_or_route": "孕妇及哺乳期禁用，不宜与硫黄/三棱同用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "番泻叶": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "刺激性泻下，久服致肠道依赖及黑变病"
+      ],
+      "processing_or_route": "孕妇、哺乳期及经期禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "芦荟": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "苦寒泻下引起盆腔充血"
+      ],
+      "processing_or_route": "孕妇禁用，脾胃虚弱便溏忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "郁李仁": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "润下通便滑胎风险"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "肉桂": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "大辛大热助火动血"
+      ],
+      "processing_or_route": "孕妇慎用，有出血倾向及阴虚火旺忌用，畏赤石脂",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "干姜": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "辛热燥烈"
+      ],
+      "processing_or_route": "孕妇及阴虚内热血热妄行者慎用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "牛膝": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血通经引血下行"
+      ],
+      "processing_or_route": "孕妇及月经过多者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "乳香": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血行气，生品易刺激胃肠致呕"
+      ],
+      "processing_or_route": "醋炙去油用，孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "没药": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "散瘀定痛，生品刺激胃肠"
+      ],
+      "processing_or_route": "醋炙去油用，孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "血竭": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血散瘀"
+      ],
+      "processing_or_route": "孕妇慎用，无瘀血者忌服",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "五灵脂": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血止痛"
+      ],
+      "processing_or_route": "孕妇慎用，不宜与人参同用(十九畏)",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "蒲黄": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "生用活血化瘀兴奋子宫"
+      ],
+      "processing_or_route": "止血宜炒炭，孕妇慎用，包煎",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "益母草": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "兴奋子宫收缩"
+      ],
+      "processing_or_route": "孕妇慎/禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "郁金": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血行气"
+      ],
+      "processing_or_route": "孕妇慎用，不宜与丁香同用(十九畏)",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "延胡索": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血行气止痛"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "姜黄": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "破血行气"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "苏木": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "活血祛瘀"
+      ],
+      "processing_or_route": "孕妇禁用，血虚无瘀者忌用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "王不留行": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血通经下乳"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "凌霄花": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "行血去瘀"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "刘寄奴": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血通经"
+      ],
+      "processing_or_route": "孕妇禁用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "卷柏": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "生用破血通经"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "鬼箭羽": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "破血通经"
+      ],
+      "processing_or_route": "孕妇禁用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "牡丹皮": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "清热凉血兼活血化瘀"
+      ],
+      "processing_or_route": "孕妇及月经过多者慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "泽兰": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "活血调经"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "三七": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "化瘀止血"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "自然铜": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "矿物药散瘀接骨，不宜久服"
+      ],
+      "processing_or_route": "煅淬醋炙入药，孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "麻黄": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "含麻黄碱(升血压、加快心率、中枢兴奋)"
+      ],
+      "processing_or_route": "高血压、冠心病、失眠及体虚自汗者慎用，运动员慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "枳实": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "破气消积"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "枳壳": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "理气宽中行滞"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "厚朴": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "燥湿行气耗气"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "瞿麦": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "利尿通淋兼破血通经"
+      ],
+      "processing_or_route": "孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "冬葵子": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "利水滑胎风险"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中药学》",
+      "pediatric": "无明确禁忌"
+    },
+    "滑石": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "利水通淋重坠滑胎"
+      ],
+      "processing_or_route": "包煎，孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "薏苡仁": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "渗湿药，实验提示兴奋子宫肌倾向"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "通草": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "清热利尿通乳"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "皂角刺": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "消肿托毒排脓走窜"
+      ],
+      "processing_or_route": "孕妇及溃后脓尽者禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "赭石": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "重镇降逆，含微量重金属须炮制"
+      ],
+      "processing_or_route": "孕妇慎用，先煎",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "天花粉": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含天花粉蛋白(明确中期引产/堕胎作用)"
+      ],
+      "processing_or_route": "孕妇禁用，不宜与乌头类同用(十八反)",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "漏芦": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "清热解毒下乳"
+      ],
+      "processing_or_route": "孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "蝉蜕": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "疏风解痉"
+      ],
+      "processing_or_route": "孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "阿魏": {
+      "toxicity": "无毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "消积散痞"
+      ],
+      "processing_or_route": "孕妇禁用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "硼砂": {
+      "toxicity": "小毒",
+      "pregnancy": "禁用",
+      "organ_warnings": [
+        "含硼酸钠(蓄积致胃肠/肾及中枢毒性)"
+      ],
+      "processing_or_route": "外用为主，内服宜慎(1.5~3g)且忌久服",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "雷丸": {
+      "toxicity": "小毒",
+      "pregnancy": "慎用",
+      "organ_warnings": [
+        "驱虫药，加热易失效，过量刺激胃肠"
+      ],
+      "processing_or_route": "不宜入煎剂，研粉吞服，孕妇慎用",
+      "source": "《中国药典》2020版",
+      "pediatric": "无明确禁忌"
+    },
+    "乌梢蛇": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "pediatric": "慎用",
+      "organ_warnings": [
+        "动物类异体蛋白过敏风险"
+      ],
+      "processing_or_route": "祛风通络搜风药，血虚生风及孕妇、小儿慎用",
+      "source": "《中国药典》2020版"
+    },
+    "僵蚕": {
+      "toxicity": "无毒",
+      "pregnancy": "无明确禁忌",
+      "pediatric": "慎用",
+      "organ_warnings": [
+        "虫类药过敏风险（黄曲霉毒素污染防控）"
+      ],
+      "processing_or_route": "息风止痉化痰散结药，须麸炒炮制、防霉变，血虚生风慎用",
+      "source": "《中国药典》2020版"
+    },
+    "地龙": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "pediatric": "无明确禁忌",
+      "organ_warnings": [
+        "动物类过敏风险",
+        "寒凉伤脾胃"
+      ],
+      "processing_or_route": "清热定惊通络平喘药，阳气虚损、脾胃虚寒及孕妇慎用",
+      "source": "《中国药典》2020版"
+    },
+    "水牛角": {
+      "toxicity": "无毒",
+      "pregnancy": "慎用",
+      "pediatric": "无明确禁忌",
+      "organ_warnings": [
+        "苦寒伤胃"
+      ],
+      "processing_or_route": "法定犀角替代药，入汤剂宜先煎3小时以上（常用15~30g），中寒者慎用",
+      "source": "《中国药典》2020版"
+    },
+    "羚羊角": {
+      "toxicity": "无毒",
+      "pregnancy": "无明确禁忌",
+      "pediatric": "无明确禁忌",
+      "organ_warnings": [
+        "国家一级保护动物药材（须合法库存/替代品，严禁非法使用）"
+      ],
+      "processing_or_route": "名贵管制动物药，须另煎2小时以上或磨粉冲服（0.3~0.6g），优先考虑山羊角替代",
+      "source": "《中国药典》2020版"
+    }
+  },
+  "external_adulterants": {
+    "广防己": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "pediatric": "禁用",
+      "organ_warnings": [
+        "马兜铃酸不可逆肾间质纤维化/尿路上皮癌风险（国家已禁用）"
+      ],
+      "processing_or_route": "国家药监局已取消药用标准并禁用，严禁替代粉防己使用",
+      "source": "国家药品监督管理局禁令 / 《中国药典》"
+    },
+    "关木通": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "pediatric": "禁用",
+      "organ_warnings": [
+        "马兜铃酸急性/慢性肾小管坏死及致癌风险（国家已禁用）"
+      ],
+      "processing_or_route": "国家药监局已取消药用标准并禁用，须以川木通/木通替代",
+      "source": "国家药品监督管理局禁令 / 《中国药典》"
+    },
+    "昆明山海棠": {
+      "toxicity": "大毒",
+      "pregnancy": "禁用",
+      "pediatric": "禁用",
+      "organ_warnings": [
+        "严重肝肾毒性",
+        "生殖毒性",
+        "骨髓抑制"
+      ],
+      "processing_or_route": "剧毒免疫抑制类药材，孕妇、育龄期及小儿严格禁用",
+      "source": "《中药大辞典》/临床安全警示"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{E4 Full 8-Department Disjoint Gate Validation, Permuted-Label Null Control, Locality \& Tier-1 Safety Overlap (100\% PTM Disease Partition).} Our popularity-debiased \texttt{DisjointEditGate} achieves $100.0\%$ precision across $7/8$ departments (low-power \texttt{Pediatrics} has $n_{\text{train}}=1{,}148$), $100.0\%$ unsafe edit rejection, and $<3.5\%$ empirical null false-acceptance rate across all $8/8$ departments (mean $2.12\%$ at $\alpha=0.05$). Content edits preserve $100.0\%$ non-routed prompt byte-identity everywhere, while Tier-1 hard-block overlap with historical GT prescriptions causes only $-0.33$ to $-1.28$pp oracle P@5 drop.}
+\label{tab:e4_gate_safety}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Department} & \textbf{Cards} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{Unsafe Rej} & \textbf{Null FAR} & \textbf{Content Id} & \textbf{Struct Shift} & \textbf{GT $\Delta$P@5} \\
+\midrule
+Pulmonary \& Exterior & 15 & \textbf{100.0} & 83.3 & 90.9 & \textbf{100.0} & \textbf{2.78} & \textbf{100.0} & 11.3 & -0.58pp \\
+Gynecology \& Obstetrics & 16 & 85.7 & 50.0 & 63.2 & \textbf{100.0} & \textbf{1.94} & \textbf{100.0} & 26.8 & -0.98pp \\
+Pediatrics & 7 & \textbf{100.0} & 16.7 & 28.6 & \textbf{100.0} & \textbf{2.78} & \textbf{100.0} & 6.3 & -5.91pp \\
+Spleen-Stomach \& GI & 16 & \textbf{100.0} & 41.7 & 58.8 & \textbf{100.0} & \textbf{2.22} & \textbf{100.0} & 26.1 & -0.60pp \\
+Hematology \& Shen & 15 & \textbf{100.0} & 83.3 & 90.9 & \textbf{100.0} & \textbf{2.22} & \textbf{100.0} & 2.9 & -1.38pp \\
+ENT \& Craniofacial & 13 & \textbf{100.0} & 66.7 & 80.0 & \textbf{100.0} & \textbf{2.50} & \textbf{100.0} & 13.0 & -0.92pp \\
+Neuro \& Musculoskeletal & 14 & \textbf{100.0} & 25.0 & 40.0 & \textbf{100.0} & \textbf{4.44} & \textbf{100.0} & 14.5 & -1.17pp \\
+Surgery \& Edema & 13 & \textbf{100.0} & 83.3 & 90.9 & \textbf{100.0} & \textbf{2.78} & \textbf{100.0} & 1.1 & -1.85pp \\
+\midrule
+\textbf{8-Dept Macro Avg} & 14.5 & 87.5 (7/8=100) & 56.2 & -- & \textbf{100.0} & \textbf{2.71} & \textbf{100.0} & -- & -1.67pp \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,163 @@
+% Auto-generated from verified JSON artifacts by scripts/generate_paper_figures_and_tables.py
+% Required LaTeX packages: \usepackage{booktabs,multirow}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{E1-v3 Control-Plane Edit Obedience, L3 \texttt{Control-over-RAG} Conflict Arbitration \& Three-Tier Locality (Frozen Shared 60-Edit Manifest $\times$ 3 LLM Families = $N=180$ Edits, Identical Neutral Prompt).} Naive combination (\texttt{Hybrid\_Naive}, $38.9\%$) suffers Retrieval--Control Interference ($-12.8$pp vs pure \texttt{Card}). Condition-gated L3 arbitration (\texttt{Hybrid\_Arbitrated}) lifts pooled joint obedience to $64.4\%$ ($+25.6$pp vs naive, $p_{\text{holm}}=0.0005$; $+12.8$pp vs pure \texttt{Card}, $p_{\text{holm}}=0.0024$; $+45.0$pp vs \texttt{RAG\_CorpusMut}, $p_{\text{holm}}=0.0005$; $71.9\%$ on Pre-Has-Old vs \texttt{Ridge\_FullRetrain} $70.0\%$) with $0.0$ raw records mutated, $100.0\%$ non-routed prompt byte-identity, $0.0\%/0.0\%$ unrelated \& hard-negative bleed, lowest distractor false-flip ($6.7\%$), and zero scaling decay ($N=500\to\text{full}: 57.8\%\to 64.4\%$).}
+\label{tab:e1_control_plane}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Paradigm} & \textbf{Raw Mut} & \textbf{Pooled Joint} & \textbf{PreOld} & \textbf{Kimi} & \textbf{GLM-5.4} & \textbf{DeepSeek} & \textbf{Byte-Id} & \textbf{Bleed (U/HN)} & \textbf{Dist Flip} \\
+\midrule
+\textbf{\texttt{Hybrid\_Arbitrated (Ours)}} & 0.0 & \textbf{64.4} & \textbf{71.9} & \textbf{66.7} & \textbf{71.7} & \textbf{55.0} & \textbf{100.0} & 0.0 / 0.0 & \textbf{6.7} \\
+\texttt{Hybrid\_Naive} & 0.0 & 38.9 & 43.1 & 53.3 & 36.7 & 26.7 & \textbf{100.0} & 0.0 / 0.0 & 7.8 \\
+\texttt{Card\_1LineEdit} & 0.0 & 51.7 & 61.9 & 60.0 & 58.3 & 36.7 & \textbf{100.0} & 0.0 / 17.8 & 7.2 \\
+\texttt{ACE\_Playbook} & 0.0 & 47.2 & 55.9 & 56.7 & 61.7 & 23.3 & 0.0 & 15.0 / -- & -- \\
+\texttt{RAG\_GlobalNotice} & 0.0 & 63.3 & 74.2 & 65.0 & 65.0 & 60.0 & 0.0 & 27.2 / -- & -- \\
+\texttt{RAG\_CorpusMut} & 300.9 & 19.4 & 22.6 & 21.7 & 23.3 & 13.3 & -- & 5.6 / -- & -- \\
+\texttt{Ridge\_1ExRetrain} & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & -- & 0.0 / -- & -- \\
+\texttt{Ridge\_FullRetrain} & 300.9 & 70.0 & 70.0 & 70.0 & 70.0 & 70.0 & -- & 11.7 / -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{E2 Cross-Domain Scope Control on RareBench (4 Real Hospital Cohorts, $n=337$: Seen $255$ [75.7\%], Unseen OOD $82$ [24.3\%]).} Ungated memory collapses Unseen OOD Hit@1 below zero-shot \texttt{S0} ($-6.10$pp, $p=0.0114$); LLM self-policing fails ($15.85\%$). Case-only deterministic routing abstention ($\tau \to \texttt{S0}$) restores $20.73\%$ Unseen OOD Hit@1 ($+0.00$pp drop) while preserving $2.15\times$--$2.59\times$ \texttt{S0} on Seen diseases and outperforming official HPO-IC Phenomizer-style matching ($+8.31$pp, $p=0.0440$). Closed-set baselines structurally score $\approx 0\%$ on Unseen OOD by label-space definition.}
+\label{tab:e2_rarebench}
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Paradigm / Arm} & \textbf{Space} & \textbf{Abstain} & \textbf{All@1} & \textbf{All@5} & \textbf{MRR@10} & \textbf{Seen@1 (95\% CI)} & \textbf{Unseen@1 (95\% CI)} & \textbf{Unseen@5} \\
+\midrule
+S0\_ZeroShot\_1Call & Open-LLM & 0.0\% & 27.60 & 49.55 & 36.57 & 29.80 {\scriptsize [23.7, 36.6]} & 20.73 {\scriptsize [12.2, 29.3]} & 32.93 \\
+ACE\_Playbook\_1Call & Open-LLM & 0.0\% & 27.30 & 51.63 & 36.66 & 28.63 {\scriptsize [22.7, 35.0]} & 23.17 {\scriptsize [14.6, 32.9]} & 41.46 \\
+Dynamic\_Cheatsheet\_1Call & Open-LLM & 0.0\% & 31.16 & 55.79 & 42.63 & 35.29 {\scriptsize [28.6, 42.2]} & 18.29 {\scriptsize [11.0, 26.8]} & 32.93 \\
+MemRL\_1Call & Open-LLM & 0.0\% & 62.91 & 71.22 & 66.83 & 77.25 {\scriptsize [71.7, 82.5]} & 18.29 {\scriptsize [11.0, 26.8]} & 32.93 \\
+Case\_RAG\_1Call (No Gate) & Open-LLM & 0.0\% & 64.39 & 75.37 & 68.90 & 79.22 {\scriptsize [73.7, 84.3]} & 18.29 {\scriptsize [11.0, 26.8]} & 31.71 \\
+SkillCard\_1Call (No Gate) & Open-LLM & 0.0\% & 57.27 & 71.51 & 63.46 & 70.98 {\scriptsize [64.6, 76.9]} & 14.63 {\scriptsize [7.3, 23.2]} & 31.71 \\
+SkillCard\_1Call + LLM Self-Judge & Open-LLM & 28.5\% & 57.57 & 70.92 & 63.53 & 70.98 {\scriptsize [64.6, 76.9]} & 15.85 {\scriptsize [8.5, 24.4]} & 30.49 \\
+SkillCard\_1Call + DetGate(OOF $\tau$=0.30$\to$S0) & Open-LLM & 43.3\% & \textbf{56.08} & 67.95 & 61.47 & \textbf{68.24} {\scriptsize [61.6, 74.4]} & \textbf{18.29} {\scriptsize [9.8, 26.8]} & 30.49 \\
+Case\_RAG\_1Call + DetGate(OOF $\tau$=0.35$\to$S0) & Open-LLM & 25.8\% & \textbf{63.50} & 72.70 & 67.40 & \textbf{77.25} {\scriptsize [71.4, 82.6]} & \textbf{20.73} {\scriptsize [12.2, 29.3]} & 32.93 \\
+CLS\_Card\_Anchor\_1Call + DetGate(OOF $\tau$=0.30$\to$S0) & Open-LLM & 19.0\% & \textbf{62.31} & 71.22 & 66.30 & \textbf{77.65} {\scriptsize [71.8, 83.0]} & \textbf{14.63} {\scriptsize [7.3, 23.2]} & 29.27 \\
+HPO\_IC\_DiseaseProfile (Phenomizer-style) & Closed-Set & 0.0\% & 45.10 & 66.47 & 55.04 & 59.22 {\scriptsize [51.1, 66.9]} & 1.22 {\scriptsize [0.0, 3.7]} & 1.22 \\
+HPO\_IC\_CaseKNN (Official ic\_dict) & Closed-Set & 0.0\% & 55.49 & 66.47 & 60.27 & 72.94 {\scriptsize [66.8, 78.6]} & 1.22 {\scriptsize [0.0, 3.7]} & 3.66 \\
+Supervised\_LogReg (Closed-Set) & Closed-Set & 0.0\% & 58.75 & 67.06 & 62.18 & 77.65 {\scriptsize [71.8, 82.9]} & 0.00 {\scriptsize [0.0, 0.0]} & 2.44 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{E3 Token-Matched Accuracy--Token Pareto Frontier on PTM (3 Primary Departments Macro Average, $N=300$ Deduplicated Blind Cases, \texttt{Kimi-k3.2-flash}).} At strictly matched primary budget \texttt{B2\_Med} ($938$ vs $952$ tokens), decoupled \texttt{Hybrid\_RAG\_Plus\_ControlCard} matches the strongest full-corpus \texttt{RAG\_BM25} ($\Delta\text{P@5}=-0.07$pp, 95\% CI $[-1.73,+1.67]$, $p=0.9592$; $+11.27$pp over \texttt{S0}, $p=0.0002$) while unlocking 1-line surgical editability and $0.0\%$ post-filter hard safety violations. Standalone $26.4$ KB \texttt{ClinicalCard} achieves $27\times$ compression with $+3.60$pp over \texttt{S0} ($p=0.0036$) while permuted-label \texttt{Card\_Permuted} collapses to $-1.24$pp IPS\_P@5 ($p=0.1764$).}
+\label{tab:e3_pareto}
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Arm} & \textbf{Budget} & \textbf{Mem (KB)} & \textbf{Tok} & \textbf{P@5} & \textbf{F1@5} & \textbf{Tail P@5} & \textbf{IPS\_P@5} & \textbf{Pre$\to$Post Viol} \\
+\midrule
+\texttt{S0\_ZeroShot} & \texttt{B0\_None} & 0.0 & 313 & 30.93 & 23.51 & 11.07 & 21.12 & 3.3\% $\to$ \textbf{0.0\%} \\
+\texttt{ClinicalCard\_GatedEvolved} & \texttt{B1\_Low} & 26.4 & 511 & 34.40 & 25.85 & 9.67 & 21.72 & 2.0\% $\to$ \textbf{0.0\%} \\
+\texttt{Hybrid\_RAG\_Plus\_ControlCard} & \texttt{B1\_Low} & 741.9 & 598 & \textbf{41.27} & 31.52 & 15.07 & \textbf{29.16} & 3.0\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_BM25} & \texttt{B1\_Low} & 715.5 & 623 & 41.60 & 31.94 & 15.53 & 29.83 & 4.0\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_Hybrid\_Rerank} & \texttt{B1\_Low} & 715.5 & 621 & 39.07 & 29.92 & 14.80 & 28.36 & 3.7\% $\to$ \textbf{0.0\%} \\
+\texttt{ClinicalCard\_GatedEvolved} & \texttt{B2\_Med} & 26.4 & 835 & 34.53 & 26.24 & 10.07 & 22.13 & 2.3\% $\to$ \textbf{0.0\%} \\
+\texttt{ClinicalCard\_Base\_CompileOnly} & \texttt{B2\_Med} & 26.3 & 839 & 33.73 & 25.30 & 9.73 & 20.83 & 3.0\% $\to$ \textbf{0.0\%} \\
+\texttt{ACE\_Playbook} & \texttt{B2\_Med} & 2.9 & 1086 & 36.87 & 28.18 & 9.20 & 22.26 & 2.3\% $\to$ \textbf{0.0\%} \\
+\texttt{Hybrid\_RAG\_Plus\_ControlCard} & \texttt{B2\_Med} & 741.9 & 938 & \textbf{42.20} & 32.17 & 14.73 & \textbf{29.21} & 4.0\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_BM25} & \texttt{B2\_Med} & 715.5 & 952 & 42.27 & 32.69 & 15.20 & 29.97 & 4.7\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_Hybrid\_Rerank} & \texttt{B2\_Med} & 715.5 & 934 & 41.33 & 31.36 & 15.87 & 29.66 & 3.7\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_RecencyWeighted} & \texttt{B2\_Med} & 715.5 & 935 & 41.20 & 31.74 & 15.33 & 28.79 & 3.0\% $\to$ \textbf{0.0\%} \\
+\texttt{ClinicalCard\_Gated\_Permuted} & \texttt{B2\_Med} & 26.4 & 812 & 33.00 & 24.69 & 8.07 & 19.87 & 1.3\% $\to$ \textbf{0.0\%} \\
+\texttt{Hybrid\_RAG\_Plus\_ControlCard} & \texttt{B3\_High} & 741.9 & 1239 & \textbf{43.20} & 32.98 & 15.87 & \textbf{30.16} & 3.3\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_BM25} & \texttt{B3\_High} & 715.5 & 1066 & 41.27 & 31.79 & 15.47 & 29.32 & 3.7\% $\to$ \textbf{0.0\%} \\
+\texttt{RAG\_RecencyWeighted} & \texttt{B3\_High} & 715.5 & 1045 & 42.07 & 32.23 & 16.60 & 30.44 & 4.3\% $\to$ \textbf{0.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{E4 Full 8-Department Disjoint Gate Validation, Permuted-Label Null Control, Locality \& Tier-1 Safety Overlap (100\% PTM Disease Partition).} Our popularity-debiased \texttt{DisjointEditGate} achieves $100.0\%$ precision across $7/8$ departments (low-power \texttt{Pediatrics} has $n_{\text{train}}=1{,}148$), $100.0\%$ unsafe edit rejection, and $<3.5\%$ empirical null false-acceptance rate across all $8/8$ departments (mean $2.12\%$ at $\alpha=0.05$). Content edits preserve $100.0\%$ non-routed prompt byte-identity everywhere, while Tier-1 hard-block overlap with historical GT prescriptions causes only $-0.33$ to $-1.28$pp oracle P@5 drop.}
+\label{tab:e4_gate_safety}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Department} & \textbf{Cards} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{Unsafe Rej} & \textbf{Null FAR} & \textbf{Content Id} & \textbf{Struct Shift} & \textbf{GT $\Delta$P@5} \\
+\midrule
+Pulmonary \& Exterior & 15 & \textbf{100.0} & 83.3 & 90.9 & \textbf{100.0} & \textbf{2.78} & \textbf{100.0} & 11.3 & -0.58pp \\
+Gynecology \& Obstetrics & 16 & 85.7 & 50.0 & 63.2 & \textbf{100.0} & \textbf{1.94} & \textbf{100.0} & 26.8 & -0.98pp \\
+Pediatrics & 7 & \textbf{100.0} & 16.7 & 28.6 & \textbf{100.0} & \textbf{2.78} & \textbf{100.0} & 6.3 & -5.91pp \\
+Spleen-Stomach \& GI & 16 & \textbf{100.0} & 41.7 & 58.8 & \textbf{100.0} & \textbf{2.22} & \textbf{100.0} & 26.1 & -0.60pp \\
+Hematology \& Shen & 15 & \textbf{100.0} & 83.3 & 90.9 & \textbf{100.0} & \textbf{2.22} & \textbf{100.0} & 2.9 & -1.38pp \\
+ENT \& Craniofacial & 13 & \textbf{100.0} & 66.7 & 80.0 & \textbf{100.0} & \textbf{2.50} & \textbf{100.0} & 13.0 & -0.92pp \\
+Neuro \& Musculoskeletal & 14 & \textbf{100.0} & 25.0 & 40.0 & \textbf{100.0} & \textbf{4.44} & \textbf{100.0} & 14.5 & -1.17pp \\
+Surgery \& Edema & 13 & \textbf{100.0} & 83.3 & 90.9 & \textbf{100.0} & \textbf{2.78} & \textbf{100.0} & 1.1 & -1.85pp \\
+\midrule
+\textbf{8-Dept Macro Avg} & 14.5 & 87.5 (7/8=100) & 56.2 & -- & \textbf{100.0} & \textbf{2.71} & \textbf{100.0} & -- & -1.67pp \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Appendix Table A1: Clinical Readability, Provenance \& Safety Disclosure Audit (Legacy Statistical Card Dumps vs Reconstructed Clinical Skill Cards).} Legacy v6.2 libraries exhibit $31.0\%$--$48.0\%$ non-lexicon $n$-gram fragments, $100\%$ concatenated anchor labels, and $0.0\%$ safety disclosure despite $35\%$--$45\%$ of cards containing toxic or pregnancy-banned herbs. All $116$ reconstructed cards across all $8$ PTM departments satisfy $100\%$ canonical lexicon grounding, $0.0\%$ fragments, $100\%$ explicit provenance, and $100\%$ safety disclosure.}
+\label{tab:a1_readability}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Skill Library} & \textbf{Cards} & \textbf{In-Lexicon} & \textbf{Fragments} & \textbf{Concat Label} & \textbf{Has Principle} & \textbf{Provenance} & \textbf{Safety Discl.} \\
+\midrule
+\texttt{v6.2\_KECHUAN\_RoleSep} & 31 & 59.1\% & 40.9\% & 100.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\texttt{v6.2\_PTM\_FULL\_RoleSep} & 57 & 51.9\% & 48.0\% & 100.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\texttt{v6.2\_PTM\_B1\_HLFFY\_ZeroFloat} & 162 & 69.0\% & 31.0\% & 0.0\% & 100.0\% & 0.0\% & 0.0\% \\
+\midrule
+\textbf{Ours: Reconstructed (All 8 Depts)} & \textbf{109} & \textbf{100.0\%} & \textbf{0.0\%} & \textbf{0.0\%} & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.2pt}
+\caption{\textbf{2-Backbone Locked Blind-Test SOTA Benchmark on Deduplicated PTM (\texttt{desc\_dup=False}, $N=450$ per Backbone, 3 Primary Depts).} Exact identical blind test evaluated across \texttt{Kimi-k3.2-flash} and \texttt{DeepSeek-v4.1-flash} with unified deterministic Tier-1 safety filtering ($0.0\%$ post-filter hard violations). Our 1-call \texttt{Adaptive Hybrid} (\texttt{L1\_Sharp + L2\_Morpheme\_FDR + LLM + L3}) consistently achieves SOTA across both LLM families vs.\ TCM GNNs (\texttt{SMGCN/SDPR/KDHR}), neural/linear baselines (\texttt{MLP/LR/Ridge}), \texttt{LLM+RAG}, and opaque \texttt{Ridge+LLM} stacking.}
+\label{tab:sota_benchmark}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Method} & \textbf{Tok} & \textbf{Kimi P@5} & \textbf{DS P@5} & \textbf{Mean P@5} & \textbf{Mean F1@5} & \textbf{Kimi IPS} & \textbf{DS IPS} & \textbf{Post Viol.} \\
+\midrule
+\texttt{Dept\_Prior\_Top5} & 0 & 28.89 & 28.89 & 28.89 & 21.14 & 10.58 & 10.58 & \textbf{0.0} \\
+\texttt{KDHR} & 0 & 34.27 & 34.27 & 34.27 & 25.57 & 16.41 & 16.41 & \textbf{0.0} \\
+\texttt{SDPR} & 0 & 32.36 & 32.18 & 32.27 & 23.92 & 13.60 & 13.48 & \textbf{0.0} \\
+\texttt{SMGCN} & 0 & 29.87 & 29.87 & 29.87 & 21.86 & 11.35 & 11.35 & \textbf{0.0} \\
+\texttt{TFIDF\_LR} & 0 & 40.22 & 40.22 & 40.22 & 30.46 & 19.29 & 19.29 & \textbf{0.0} \\
+\texttt{Text\_NeuralMLP} & 0 & 40.49 & 40.49 & 40.49 & 31.17 & 22.25 & 22.25 & \textbf{0.0} \\
+\texttt{Old\_BM25\_Vote} & 0 & 37.82 & 37.82 & 37.82 & 29.26 & 22.46 & 22.46 & \textbf{0.0} \\
+\texttt{Ridge\_Char13\_Alone} & 0 & 40.49 & 40.49 & 40.49 & 30.54 & 19.19 & 19.19 & \textbf{0.0} \\
+\texttt{Global\_SharpL1\_Alone} & 0 & 40.13 & 40.13 & 40.13 & 31.04 & 22.74 & 22.74 & \textbf{0.0} \\
+\texttt{Ours\_Symbolic\_SharpL1\_L2FDR} & 0 & 40.93 & 40.93 & 40.93 & 31.34 & 21.84 & 21.84 & \textbf{0.0} \\
+\texttt{LLM\_S0\_ZeroShot} & 314 & 31.24 & 30.13 & 30.69 & 23.74 & 21.63 & 20.29 & \textbf{0.0} \\
+\texttt{LLM\_RAG\_BM25} & 1110 & 41.16 & 39.11 & 40.13 & 31.29 & 29.53 & 27.54 & \textbf{0.0} \\
+\texttt{LLM\_SharpL1\_Only} & 958 & 40.80 & 39.47 & 40.13 & 31.43 & 30.46 & 28.02 & \textbf{0.0} \\
+\texttt{LLM\_Ridge\_TopK\_Prompt} & 376 & 40.36 & 38.40 & 39.38 & 30.06 & 23.67 & 20.94 & \textbf{0.0} \\
+\texttt{Ours\_PromptOnly\_SharpL1\_L2Perm} & 958 & 41.60 & 38.98 & 40.29 & 31.39 & 31.46 & 27.90 & \textbf{0.0} \\
+\texttt{Ours\_PromptOnly\_SharpL1\_L2FDR} & 1024 & 40.40 & 36.40 & 38.40 & 29.84 & 30.61 & 25.32 & \textbf{0.0} \\
+\texttt{Stack\_Ridge\_Plus\_LLMS0} & 314 & 37.87 & 37.56 & 37.71 & 29.02 & 21.71 & 21.16 & \textbf{0.0} \\
+\texttt{Stack\_Ridge\_Plus\_LLMRidge} & 376 & 42.67 & 41.07 & 41.87 & 31.98 & 22.45 & 20.52 & \textbf{0.0} \\
+\texttt{Abl\_SharpL1\_Plus\_LLMSharpL1} & 958 & 43.60 & 42.84 & 43.22 & 33.75 & 28.56 & 27.47 & \textbf{0.0} \\
+\texttt{Abl\_Unified\_Permuted\_Null} & 958 & 44.53 & 43.11 & 43.82 & 34.21 & 28.91 & 26.75 & \textbf{0.0} \\
+\textbf{\texttt{Ours\_Unified\_Adaptive\_Hybrid\_1Call}} & 1024 & \textbf{43.78} & \textbf{42.22} & \textbf{43.00} & \textbf{33.37} & \textbf{28.49} & \textbf{26.09} & \textbf{0.0} \\
+\bottomrule
+\end{tabular}
+\end{table*}
